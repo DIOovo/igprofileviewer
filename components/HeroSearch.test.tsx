@@ -52,9 +52,24 @@ function enterUsernameAndSubmit() {
 }
 
 describe("HeroSearch", () => {
+  it("disables lookup and makes no API or Turnstile requests when paused", () => {
+    stubConfigPending();
+    const { container } = render(createElement(HeroSearch, { profileLookupEnabled: false }));
+    const button = screen.getByRole("button", { name: "View Profile" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText(/Profile lookup is temporarily unavailable/)).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Enter an Instagram username" }), {
+      target: { value: "nasa" },
+    });
+    fireEvent.click(button);
+    fireEvent.submit(container.querySelector("form")!);
+    expect(mocks.fetchProfile).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("renders an enabled View Profile button on first paint", () => {
     stubConfigPending();
-    render(createElement(HeroSearch));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
     const button = screen.getByRole("button", {
       name: "View Profile",
     }) as HTMLButtonElement;
@@ -64,13 +79,13 @@ describe("HeroSearch", () => {
 
   it("does not show Loading verification text on first paint", () => {
     stubConfigPending();
-    render(createElement(HeroSearch));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
     expect(screen.queryByText("Loading verification...")).toBeNull();
   });
 
   it("keeps a standard form with a submit button", () => {
     stubConfigPending();
-    const { container } = render(createElement(HeroSearch));
+    const { container } = render(createElement(HeroSearch, { profileLookupEnabled: true }));
     const form = container.querySelector("form");
     expect(form).toBeTruthy();
     const submit = form!.querySelector('button[type="submit"]');
@@ -81,7 +96,7 @@ describe("HeroSearch", () => {
   it("starts a valid lookup while Turnstile config is still pending", async () => {
     stubConfigPending();
     mocks.fetchProfile.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
-    render(createElement(HeroSearch));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
     enterUsernameAndSubmit();
     await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith("nasa", "", false));
   });
@@ -92,7 +107,7 @@ describe("HeroSearch", () => {
       ok: false,
       error: { code: "BOT_VERIFICATION_REQUIRED" },
     });
-    render(createElement(HeroSearch));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
     enterUsernameAndSubmit();
     await screen.findByRole("button", { name: "Complete verification" });
     fireEvent.click(screen.getByRole("button", { name: "Complete verification" }));
@@ -110,7 +125,7 @@ describe("HeroSearch", () => {
       ok: false,
       error: { code: "BOT_VERIFICATION_REQUIRED" },
     });
-    render(createElement(HeroSearch));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
     enterUsernameAndSubmit();
     fireEvent.click(await screen.findByRole("button", { name: "Script failed" }));
     await screen.findByText(/Verification is unavailable/);

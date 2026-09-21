@@ -16,7 +16,7 @@ type Status =
   | { type: "success"; profile: InstagramProfile }
   | { type: "error"; code: ProfileErrorCode; username: string };
 
-export default function HeroSearch() {
+export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnabled: boolean }) {
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
@@ -30,6 +30,7 @@ export default function HeroSearch() {
   const requestInFlightRef = useRef(false);
 
   useEffect(() => {
+    if (!profileLookupEnabled) return;
     fetch("/api/turnstile/config", { cache: "no-store" })
       .then(async (response) => {
         const payload = (await response.json()) as {
@@ -47,7 +48,7 @@ export default function HeroSearch() {
         setVerificationUnavailable(true);
       })
       .finally(() => setTurnstileConfigLoaded(true));
-  }, []);
+  }, [profileLookupEnabled]);
 
   useEffect(() => {
     if (
@@ -71,6 +72,7 @@ export default function HeroSearch() {
   ]);
 
   async function runLookup(raw: string) {
+    if (!profileLookupEnabled) return;
     if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
     if (!username) {
@@ -116,6 +118,7 @@ export default function HeroSearch() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!profileLookupEnabled) return;
     void runLookup(input);
   }
 
@@ -151,25 +154,31 @@ export default function HeroSearch() {
         </div>
         <button
           type="submit"
-          disabled={status.type === "loading"}
+          disabled={!profileLookupEnabled || status.type === "loading"}
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           View Profile
         </button>
       </form>
 
-      {verificationPrompted && turnstileSiteKey && !verificationUnavailable ? (
+      {!profileLookupEnabled ? (
+        <p role="status" className="mt-3 text-center text-sm text-slate-600">
+          Profile lookup is temporarily unavailable. We&apos;re making improvements and will be back soon.
+        </p>
+      ) : null}
+
+      {profileLookupEnabled && verificationPrompted && turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}
           onTokenChange={setTurnstileToken}
           onUnavailable={() => setVerificationUnavailable(true)}
         />
-      ) : verificationPrompted && verificationUnavailable ? (
+      ) : profileLookupEnabled && verificationPrompted && verificationUnavailable ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
           Verification is unavailable. You can try again with a limited lookup.
         </p>
-      ) : verificationPrompted ? (
+      ) : profileLookupEnabled && verificationPrompted ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
           Loading verification...
         </p>

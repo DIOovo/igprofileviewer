@@ -21,6 +21,7 @@ export interface InstagramProfile {
 }
 
 export type ProfileErrorCode =
+  | "PROFILE_LOOKUP_DISABLED"
   | "NOT_FOUND"
   | "PRIVATE"
   | "BOT_VERIFICATION_REQUIRED"

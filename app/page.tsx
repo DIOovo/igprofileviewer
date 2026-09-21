@@ -92,7 +92,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8">
-            <HeroSearch />
+            <HeroSearch profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"} />
           </div>
 
           <div className="mt-5">

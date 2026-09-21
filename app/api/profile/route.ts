@@ -19,6 +19,7 @@ const FALLBACK_WINDOW_SECONDS = 24 * 60 * 60;
 const FALLBACK_MAX_REQUESTS = 2;
 
 const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
+  PROFILE_LOOKUP_DISABLED: 503,
   INVALID_USERNAME: 400,
   NOT_FOUND: 404,
   PRIVATE: 403,
@@ -67,6 +68,13 @@ function error(code: ProfileErrorCode, message: string): ProfileResponse {
 }
 
 export async function POST(request: Request) {
+  if (process.env.PROFILE_LOOKUP_ENABLED !== "true") {
+    return NextResponse.json(
+      error("PROFILE_LOOKUP_DISABLED", "Profile lookup is temporarily unavailable."),
+      { status: 503, headers: NO_STORE_HEADERS },
+    );
+  }
+
   const requestId = randomUUID();
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {

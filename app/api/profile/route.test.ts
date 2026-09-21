@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   createCache: vi.fn(),
   lookup: vi.fn(),
   verify: vi.fn(),
+  socialCrawl: vi.fn(),
 }));
 
 vi.mock("@/lib/profile/cache", () => ({
@@ -15,6 +16,9 @@ vi.mock("@/lib/profile/service", () => ({
 }));
 vi.mock("@/lib/security/turnstile", () => ({
   verifyTurnstileToken: mocks.verify,
+}));
+vi.mock("@/lib/profile/socialcrawl", () => ({
+  fetchSocialCrawlProfile: mocks.socialCrawl,
 }));
 
 import { POST } from "./route";
@@ -53,6 +57,7 @@ function request(body: unknown) {
 }
 
 beforeEach(() => {
+  vi.stubEnv("PROFILE_LOOKUP_ENABLED", "true");
   vi.stubEnv("ENABLE_MOCK", "0");
   vi.stubEnv("SOCIALCRAWL_API_KEY", "provider-key");
   vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
@@ -70,6 +75,46 @@ afterEach(() => {
 });
 
 describe("POST /api/profile", () => {
+  it.each([undefined, "false", "0", "TRUE", ""])(
+    "blocks lookup when PROFILE_LOOKUP_ENABLED is %s before any work",
+    async (value) => {
+      vi.stubEnv("PROFILE_LOOKUP_ENABLED", value);
+      const malformed = new Request("https://scaninsta.com/api/profile", {
+        method: "POST",
+        body: "{",
+      });
+      const response = await POST(malformed);
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toEqual({
+        ok: false,
+        error: {
+          code: "PROFILE_LOOKUP_DISABLED",
+          message: "Profile lookup is temporarily unavailable.",
+        },
+      });
+      expect(mocks.createCache).not.toHaveBeenCalled();
+      expect(cache.increment).not.toHaveBeenCalled();
+      expect(cache.acquireLock).not.toHaveBeenCalled();
+      expect(mocks.verify).not.toHaveBeenCalled();
+      expect(mocks.lookup).not.toHaveBeenCalled();
+      expect(mocks.socialCrawl).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects repeated direct lookups with different users and forged verification flags", async () => {
+    vi.stubEnv("PROFILE_LOOKUP_ENABLED", "false");
+    const responses = await Promise.all(
+      ["nasa", "kjdriven", "other_public_user"].map((input) =>
+        POST(request({ input, turnstileToken: "forged", turnstileUnavailable: true })),
+      ),
+    );
+    expect(responses.map(({ status }) => status)).toEqual([503, 503, 503]);
+    expect(mocks.createCache).not.toHaveBeenCalled();
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(mocks.lookup).not.toHaveBeenCalled();
+    expect(mocks.socialCrawl).not.toHaveBeenCalled();
+  });
+
   it("rejects malformed JSON before verification or provider work", async () => {
     const malformed = new Request("https://scaninsta.com/api/profile", {
       method: "POST",

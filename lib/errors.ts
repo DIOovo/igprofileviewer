@@ -7,6 +7,11 @@ export interface ErrorCopy {
 }
 
 export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
+  PROFILE_LOOKUP_DISABLED: {
+    title: "Profile lookup is temporarily unavailable",
+    description: "We're making improvements and will be back soon.",
+    retryable: false,
+  },
   PRIVATE: {
     title: "This profile is private",
     description:
