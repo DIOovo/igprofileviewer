@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { site } from "@/lib/site";
+import { ogImage, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -18,20 +18,13 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     siteName: site.name,
-    images: [
-      {
-        url: `${site.url}/og.png`,
-        width: 1200,
-        height: 630,
-        alt: "ScanInsta — Instagram Profile Viewer",
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: [`${site.url}/og.png`],
+    images: [ogImage.url],
   },
   icons: {
     icon: "/favicon.ico",

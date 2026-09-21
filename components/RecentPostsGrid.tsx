@@ -2,7 +2,7 @@ import type { InstagramPost } from "@/lib/types";
 
 interface RecentPostsGridProps {
   posts: InstagramPost[];
-  status: "available" | "empty" | "unavailable";
+  status: "available" | "empty" | "unavailable" | "insufficient";
   username: string;
 }
 
@@ -11,23 +11,24 @@ export default function RecentPostsGrid({
   status,
   username,
 }: RecentPostsGridProps) {
+  if (posts.length < 3) {
+    return (
+      <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">
+        {status === "unavailable"
+          ? "Recent posts are temporarily unavailable."
+          : "Recent posts are not available for this profile right now."}
+      </p>
+    );
+  }
+
   return (
     <div>
       <h3 className="mb-4 text-base font-semibold text-slate-900">
         Recent Posts
       </h3>
 
-      {posts.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center">
-          <p className="text-sm text-slate-500">
-            {status === "unavailable"
-              ? "Recent posts are temporarily unavailable."
-              : "This public profile has no recent posts."}
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {posts.map((post) => (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {posts.map((post) => (
             <a
               key={post.id}
               href={post.url ?? `https://www.instagram.com/p/${post.id}/`}
@@ -49,9 +50,8 @@ export default function RecentPostsGrid({
                 </span>
               ) : null}
             </a>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   );
 }

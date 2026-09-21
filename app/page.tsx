@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import JsonLd from "@/components/JsonLd";
 import HeroSearch from "@/components/HeroSearch";
 import TrustBar from "@/components/TrustBar";
@@ -15,14 +14,14 @@ import BottomCTA from "@/components/BottomCTA";
 import ProfileExample from "@/components/ProfileExample";
 import { site } from "@/lib/site";
 import { buildFaqPageSchema } from "@/lib/faq";
+import { isAdEnabled } from "@/lib/ads";
 
 export const metadata: Metadata = {
   title: site.title,
   description: site.description,
 };
 
-// The example is fetched only when the homepage is requested, never during build.
-export const dynamic = "force-dynamic";
+export const revalidate = 86_400;
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -64,7 +63,10 @@ const webApplicationSchema = {
 
 const faqSchema = buildFaqPageSchema();
 
-export default function HomePage() {
+export default async function HomePage() {
+  const example = await ProfileExample();
+  const adsEnabled = isAdEnabled();
+
   return (
     <>
       <JsonLd
@@ -97,9 +99,11 @@ export default function HomePage() {
             <TrustBar />
           </div>
 
-          <div className="mt-10">
-            <AdSlot variant="leaderboard" />
-          </div>
+          {adsEnabled ? (
+            <div className="mt-10">
+              <AdSlot variant="leaderboard" />
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -108,9 +112,7 @@ export default function HomePage() {
           <h2 id="profile-example-heading" className="mb-8 text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             See what you get
           </h2>
-          <Suspense fallback={<p className="text-sm text-slate-500">Loading example...</p>}>
-            <ProfileExample />
-          </Suspense>
+          {example}
         </div>
       </section>
 
@@ -119,9 +121,11 @@ export default function HomePage() {
       <UseCases />
       <ComparisonTable />
 
-      <section className="container-page py-14">
-        <AdSlot variant="rectangle" />
-      </section>
+      {adsEnabled ? (
+        <section className="container-page py-14">
+          <AdSlot variant="rectangle" />
+        </section>
+      ) : null}
 
       <WhyChooseUs />
       <ContentSections />

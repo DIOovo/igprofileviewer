@@ -6,6 +6,8 @@ import type {
   ProfileErrorCode,
   ProfileResponse,
 } from "../types";
+import { sanitizeProfileResponse } from "./ownership";
+import { normalizeInstagramUsername } from "./username";
 
 const BASE_URL = "https://www.socialcrawl.dev";
 const ABOUT_PATH = "/v1/instagram/profile/about";
@@ -41,6 +43,7 @@ export interface SocialCrawlAboutResponse {
 interface SocialCrawlPost {
   id?: string | null;
   url?: string | null;
+  author?: { username?: string | null } | null;
   content?: {
     thumbnail_url?: string | null;
     media_urls?: string | string[] | null;
@@ -138,6 +141,9 @@ function normalizePost(row: unknown): InstagramPost | null {
     thumbnailUrl,
     isVideo: mediaType === null ? null : mediaType === "video",
     url: asString(post.url),
+    authorUsername: isRecord(post.author)
+      ? normalizeInstagramUsername(post.author.username)
+      : null,
   };
 }
 
@@ -516,9 +522,12 @@ export async function fetchSocialCrawlProfile(
     });
   }
 
-  return mergeProfileResponse(
-    about,
-    posts,
-    cachedAbout?.fetchedAt ?? new Date().toISOString(),
+  return sanitizeProfileResponse(
+    username,
+    mergeProfileResponse(
+      about,
+      posts,
+      cachedAbout?.fetchedAt ?? new Date().toISOString(),
+    ),
   );
 }

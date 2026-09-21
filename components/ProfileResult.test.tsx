@@ -1,12 +1,49 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { InstagramProfile } from "@/lib/types";
 import ProfileResult from "./ProfileResult";
 
+afterEach(cleanup);
+
 describe("ProfileResult optional fields", () => {
+  it("hides the recent-post grid below three verified posts", () => {
+    const profile: InstagramProfile = {
+      username: "nasa", fullName: null, bio: null, avatarUrl: null,
+      followers: null, following: null, posts: null, isVerified: null,
+      recentPosts: [
+        { id: "one", thumbnailUrl: "https://example.com/one.jpg", url: "https://www.instagram.com/nasa/p/one/", isVideo: false },
+        { id: "two", thumbnailUrl: "https://example.com/two.jpg", url: "https://www.instagram.com/nasa/p/two/", isVideo: false },
+      ],
+      recentPostsStatus: "insufficient",
+      fetchedAt: "2026-09-21T23:59:00.000Z",
+    };
+    render(createElement(ProfileResult, { profile }));
+    expect(screen.queryByText("Recent Posts")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Instagram post/ })).toBeNull();
+    expect(screen.getByText("Recent posts are not available for this profile right now.")).toBeTruthy();
+    expect(screen.getByText(/Updated Sep 21, 2026/)).toBeTruthy();
+    expect(screen.queryByText(/11:59|23:59/)).toBeNull();
+  });
+
+  it("shows the grid when at least three verified posts remain", () => {
+    const profile: InstagramProfile = {
+      username: "nasa", fullName: null, bio: null, avatarUrl: null,
+      followers: null, following: null, posts: null, isVerified: null,
+      recentPosts: ["one", "two", "three"].map((id) => ({
+        id, thumbnailUrl: `https://example.com/${id}.jpg`,
+        url: `https://www.instagram.com/nasa/p/${id}/`, isVideo: false,
+      })),
+      recentPostsStatus: "available",
+      fetchedAt: "2026-09-21T00:00:00.000Z",
+    };
+    render(createElement(ProfileResult, { profile }));
+    expect(screen.getByText("Recent Posts")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /Instagram post/ })).toHaveLength(3);
+  });
+
   it("renders a minimal public profile without invented values", () => {
     const profile: InstagramProfile = {
       username: "minimal",

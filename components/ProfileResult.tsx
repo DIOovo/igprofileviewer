@@ -12,9 +12,9 @@ export default function ProfileResult({ profile }: ProfileResultProps) {
   const fetchedAt = new Date(profile.fetchedAt);
   const updatedLabel = Number.isNaN(fetchedAt.getTime())
     ? null
-    : new Intl.DateTimeFormat("en", {
+      : new Intl.DateTimeFormat("en", {
         dateStyle: "medium",
-        timeStyle: "short",
+        timeZone: "UTC",
       }).format(fetchedAt);
 
   return (

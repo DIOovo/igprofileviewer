@@ -3,6 +3,7 @@ export interface InstagramPost {
   thumbnailUrl: string;
   isVideo: boolean | null;
   url: string | null;
+  authorUsername?: string | null;
 }
 
 export interface InstagramProfile {
@@ -15,7 +16,7 @@ export interface InstagramProfile {
   posts: number | null;
   isVerified: boolean | null;
   recentPosts: InstagramPost[];
-  recentPostsStatus: "available" | "empty" | "unavailable";
+  recentPostsStatus: "available" | "empty" | "unavailable" | "insufficient";
   fetchedAt: string;
 }
 

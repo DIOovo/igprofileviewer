@@ -128,6 +128,30 @@ describe("ProfileExample", () => {
     expect(cache.set).not.toHaveBeenCalled();
   });
 
+  it("does not expose wrong-author posts from an existing nasa cache entry", async () => {
+    const { cache, values } = fakeCache();
+    mocks.createCache.mockReturnValue(cache);
+    values.set("instagram-profile:nasa", {
+      ok: true,
+      profile: {
+        ...profile.profile,
+        recentPostsStatus: "available",
+        recentPosts: [
+          { id: "nasa", url: "https://www.instagram.com/nasa/p/nasa/", thumbnailUrl: "https://example.com/nasa.jpg", isVideo: false },
+          { id: "ravens", url: "https://www.instagram.com/ravens/p/ravens/", thumbnailUrl: "https://example.com/ravens.jpg", isVideo: false },
+          { id: "unknown", url: "https://www.instagram.com/p/unknown/", thumbnailUrl: "https://example.com/unknown.jpg", isVideo: false },
+        ],
+      },
+    });
+
+    render(await ProfileExample());
+
+    expect(screen.getByText("@nasa")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Instagram post/ })).toBeNull();
+    expect(screen.getByText("Recent posts are not available for this profile right now.")).toBeTruthy();
+    expect(mocks.provider).not.toHaveBeenCalled();
+  });
+
   it.each(["UPSTREAM_TIMEOUT", "UPSTREAM_UNAVAILABLE", "NOT_FOUND", "PRIVATE"] as const)(
     "keeps the example section usable when the provider returns %s",
     async (code) => {

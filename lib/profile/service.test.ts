@@ -80,6 +80,60 @@ function jsonResponse(payload: unknown): Response {
 }
 
 describe("rolling profile cache", () => {
+  it("sanitizes contaminated cached posts without rewriting or extending the cache", async () => {
+    const cache = new FakeCache();
+    if (!profile.ok) throw new Error("Expected profile fixture");
+    cache.values.set("instagram-profile:nasa", {
+      ok: true,
+      profile: {
+        ...profile.profile,
+        username: "nasa",
+        recentPostsStatus: "available",
+        recentPosts: [
+          { id: "owned", url: "https://www.instagram.com/nasa/p/owned/", thumbnailUrl: "https://example.com/owned.jpg", isVideo: false },
+          { id: "wrong", url: "https://www.instagram.com/ravens/p/wrong/", thumbnailUrl: "https://example.com/wrong.jpg", isVideo: false },
+          { id: "unknown", url: "https://www.instagram.com/p/unknown/", thumbnailUrl: "https://example.com/unknown.jpg", isVideo: false },
+        ],
+      },
+    });
+    const fetchProfile = vi.fn();
+
+    const result = await getProfileWithCache("nasa", { cache, fetchProfile });
+
+    expect(result).toMatchObject({
+      ok: true,
+      profile: { recentPosts: [{ id: "owned" }], recentPostsStatus: "insufficient" },
+    });
+    expect(fetchProfile).not.toHaveBeenCalled();
+    expect(cache.writes).toEqual([]);
+  });
+
+  it("filters fresh mixed posts before writing the shared Redis cache", async () => {
+    const cache = new FakeCache();
+    if (!profile.ok) throw new Error("Expected profile fixture");
+    const fetchProfile = vi.fn().mockResolvedValue({
+      ok: true,
+      profile: {
+        ...profile.profile,
+        username: "nasa",
+        recentPostsStatus: "available",
+        recentPosts: [
+          { id: "one", authorUsername: "nasa", url: "https://www.instagram.com/p/one/", thumbnailUrl: "https://example.com/one.jpg", isVideo: false },
+          { id: "two", authorUsername: "nasa", url: "https://www.instagram.com/p/two/", thumbnailUrl: "https://example.com/two.jpg", isVideo: false },
+          { id: "three", authorUsername: "nasa", url: "https://www.instagram.com/p/three/", thumbnailUrl: "https://example.com/three.jpg", isVideo: false },
+          { id: "wrong", authorUsername: "steelers", url: "https://www.instagram.com/steelers/p/wrong/", thumbnailUrl: "https://example.com/wrong.jpg", isVideo: false },
+        ],
+      },
+    });
+
+    const result = await getProfileWithCache("nasa", { cache, fetchProfile });
+
+    expect(result.ok && result.profile.recentPosts.map((post) => post.id)).toEqual(["one", "two", "three"]);
+    const stored = cache.values.get("instagram-profile:nasa");
+    expect(stored?.ok && stored.profile.recentPosts.map((post) => post.id)).toEqual(["one", "two", "three"]);
+    expect(cache.writes).toEqual([{ key: "instagram-profile:nasa", ttlSeconds: 86_400 }]);
+  });
+
   it("keeps about and posts at one call each for repeated lookups", async () => {
     const cache = new FakeCache();
     let aboutCalls = 0;
@@ -207,7 +261,7 @@ describe("rolling profile cache", () => {
     });
     expect(recovered).toMatchObject({
       ok: true,
-      profile: { recentPostsStatus: "empty" },
+      profile: { recentPostsStatus: "insufficient" },
     });
     expect(aboutCalls).toBe(1);
     expect(postsCalls).toBe(2);

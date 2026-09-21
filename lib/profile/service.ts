@@ -6,6 +6,7 @@ import {
   profileCacheKey,
   type ProfileCache,
 } from "./cache";
+import { sanitizeProfileResponse } from "./ownership";
 
 const inFlight = new Map<string, Promise<ProfileResponse>>();
 
@@ -61,7 +62,7 @@ export async function getProfileWithDistributedCache(
   const aboutKey = profileAboutCacheKey(username);
   const lockKey = `${cacheKey}:lock`;
 
-  const cached = await dependencies.cache.get(cacheKey);
+  const cached = sanitizeProfileResponse(username, await dependencies.cache.get(cacheKey));
   if (isComplete(cached)) {
     dependencies.onCacheEvent?.("hit");
     return cached;
@@ -74,13 +75,15 @@ export async function getProfileWithDistributedCache(
   if (!acquired) {
     for (let attempt = 0; attempt < 280; attempt += 1) {
       await sleep(250);
-      const filled = await dependencies.cache.get(cacheKey);
+      const filled = sanitizeProfileResponse(username, await dependencies.cache.get(cacheKey));
       if (isComplete(filled)) {
         dependencies.onCacheEvent?.("hit_after_lock");
         return filled;
       }
       if (attempt % 4 === 0) {
-        const about = partialProfile(await dependencies.cache.get(aboutKey));
+        const about = partialProfile(
+          sanitizeProfileResponse(username, await dependencies.cache.get(aboutKey)),
+        );
         if (about) {
           dependencies.onCacheEvent?.("about_hit");
           return { ok: true, profile: about };
@@ -88,7 +91,9 @@ export async function getProfileWithDistributedCache(
       }
     }
 
-    const about = partialProfile(await dependencies.cache.get(aboutKey));
+    const about = partialProfile(
+      sanitizeProfileResponse(username, await dependencies.cache.get(aboutKey)),
+    );
     if (about) {
       dependencies.onCacheEvent?.("about_hit");
       return { ok: true, profile: about };
@@ -104,7 +109,10 @@ export async function getProfileWithDistributedCache(
   }
 
   try {
-    const cachedAfterLock = await dependencies.cache.get(cacheKey);
+    const cachedAfterLock = sanitizeProfileResponse(
+      username,
+      await dependencies.cache.get(cacheKey),
+    );
     if (isComplete(cachedAfterLock)) {
       dependencies.onCacheEvent?.("hit_after_lock");
       return cachedAfterLock;
@@ -112,12 +120,13 @@ export async function getProfileWithDistributedCache(
 
     const cachedAbout =
       partialProfile(cachedAfterLock) ??
-      partialProfile(await dependencies.cache.get(aboutKey));
+      partialProfile(
+        sanitizeProfileResponse(username, await dependencies.cache.get(aboutKey)),
+      );
     if (cachedAbout) dependencies.onCacheEvent?.("about_hit");
-    const response = await dependencies.fetchProfile(
+    const response = sanitizeProfileResponse(
       username,
-      randomUUID(),
-      cachedAbout,
+      await dependencies.fetchProfile(username, randomUUID(), cachedAbout),
     );
     if (response.ok) {
       if (response.profile.recentPostsStatus === "unavailable") {

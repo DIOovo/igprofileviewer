@@ -7,3 +7,10 @@ export const site = {
   tagline:
     "View any public Instagram profile — bio, follower count and recent posts. No login, no password, nothing to install.",
 };
+
+export const ogImage = {
+  url: `${site.url}/og.png`,
+  width: 1200,
+  height: 630,
+  alt: "ScanInsta — Instagram Profile Viewer",
+};

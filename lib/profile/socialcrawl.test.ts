@@ -32,6 +32,7 @@ const postsPayload = {
         post: {
           id: "ABC123",
           url: "https://www.instagram.com/p/ABC123/",
+          author: { username: "nasa" },
           content: { thumbnail_url: "https://example.com/post.jpg" },
           ext: { media_type: "image" },
         },
@@ -84,6 +85,7 @@ describe("SocialCrawl adapters", () => {
             thumbnailUrl: "https://example.com/post.jpg",
             isVideo: false,
             url: "https://www.instagram.com/p/ABC123/",
+            authorUsername: "nasa",
           },
         ],
         recentPostsStatus: "available",
@@ -150,6 +152,29 @@ describe("SocialCrawl adapters", () => {
 });
 
 describe("SocialCrawl request strategy", () => {
+  it("keeps only posts authored by the queried account from the documented profile/posts rows", async () => {
+    const mixedPosts = {
+      success: true,
+      data: {
+        items: [
+          { post: { id: "ours", url: "https://www.instagram.com/p/ours/", author: { username: "Nasa" }, content: { thumbnail_url: "https://example.com/ours.jpg" } } },
+          { post: { id: "collab", url: "https://www.instagram.com/ravens/p/collab/", author: { username: "ravens" }, ext: { coauthors: [{ username: "nasa" }] }, content: { thumbnail_url: "https://example.com/collab.jpg" } } },
+          { post: { id: "unknown", url: "https://www.instagram.com/p/unknown/", content: { thumbnail_url: "https://example.com/unknown.jpg" } } },
+        ],
+      },
+    };
+    const fetchImpl = vi.fn((input: RequestInfo | URL) => Promise.resolve(
+      jsonResponse(endpoint(input) === "about" ? aboutPayload : mixedPosts),
+    ));
+
+    const result = await fetchSocialCrawlProfile("nasa", lookupId, { apiKey: "key", fetchImpl });
+
+    expect(result).toMatchObject({
+      ok: true,
+      profile: { recentPosts: [{ id: "ours", authorUsername: "nasa" }], recentPostsStatus: "insufficient" },
+    });
+  });
+
   it("calls About then Posts, with distinct endpoint idempotency keys", async () => {
     const calls: Array<{ endpoint: string; key: string }> = [];
     const fetchImpl = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {

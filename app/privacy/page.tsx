@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/site";
+import { ogImage, site } from "@/lib/site";
 
 const title = "Privacy Policy — ScanInsta";
 const description =
@@ -15,7 +15,9 @@ export const metadata: Metadata = {
     title,
     description,
     siteName: site.name,
+    images: [ogImage],
   },
+  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
 };
 
 export default function PrivacyPage() {
