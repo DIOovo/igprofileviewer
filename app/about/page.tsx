@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
+const title = "About — ScanInsta";
+const description =
+  "ScanInsta is a free browser tool for viewing publicly available Instagram profile information.";
+
 export const metadata: Metadata = {
-  title: "About — ScanInsta",
-  description:
-    "ScanInsta is a free browser tool for viewing publicly available Instagram profile information.",
+  title,
+  description,
   alternates: { canonical: "/about" },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/about`,
+    title,
+    description,
+    siteName: site.name,
+  },
 };
 
 export default function AboutPage() {

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { ProfileResponse } from "../types";
+import type { InstagramProfile, ProfileResponse } from "../types";
 import {
   PROFILE_CACHE_TTL_SECONDS,
+  profileAboutCacheKey,
   profileCacheKey,
   type ProfileCache,
 } from "./cache";
@@ -13,11 +14,22 @@ export interface ProfileLookupDependencies {
   fetchProfile: (
     username: string,
     cacheGeneration: string,
+    cachedAbout?: InstagramProfile,
   ) => Promise<ProfileResponse>;
   sleep?: (milliseconds: number) => Promise<void>;
   onCacheEvent?: (
-    event: "hit" | "miss" | "in_flight" | "hit_after_lock",
+    event: "hit" | "miss" | "in_flight" | "hit_after_lock" | "about_hit",
   ) => void;
+}
+
+function isComplete(response: ProfileResponse | null): response is ProfileResponse & { ok: true } {
+  return response?.ok === true && response.profile.recentPostsStatus !== "unavailable";
+}
+
+function partialProfile(response: ProfileResponse | null): InstagramProfile | undefined {
+  return response?.ok === true && response.profile.recentPostsStatus === "unavailable"
+    ? response.profile
+    : undefined;
 }
 
 export function getProfileWithCache(
@@ -46,26 +58,40 @@ export async function getProfileWithDistributedCache(
     ((milliseconds: number) =>
       new Promise<void>((resolve) => setTimeout(resolve, milliseconds)));
   const cacheKey = profileCacheKey(username);
+  const aboutKey = profileAboutCacheKey(username);
   const lockKey = `${cacheKey}:lock`;
 
   const cached = await dependencies.cache.get(cacheKey);
-  if (cached) {
+  if (isComplete(cached)) {
     dependencies.onCacheEvent?.("hit");
     return cached;
   }
   dependencies.onCacheEvent?.("miss");
 
   const token = randomUUID();
-  const acquired = await dependencies.cache.acquireLock(lockKey, token, 20_000);
+  const acquired = await dependencies.cache.acquireLock(lockKey, token, 70_000);
 
   if (!acquired) {
-    for (let attempt = 0; attempt < 40; attempt += 1) {
+    for (let attempt = 0; attempt < 280; attempt += 1) {
       await sleep(250);
       const filled = await dependencies.cache.get(cacheKey);
-      if (filled) {
+      if (isComplete(filled)) {
         dependencies.onCacheEvent?.("hit_after_lock");
         return filled;
       }
+      if (attempt % 4 === 0) {
+        const about = partialProfile(await dependencies.cache.get(aboutKey));
+        if (about) {
+          dependencies.onCacheEvent?.("about_hit");
+          return { ok: true, profile: about };
+        }
+      }
+    }
+
+    const about = partialProfile(await dependencies.cache.get(aboutKey));
+    if (about) {
+      dependencies.onCacheEvent?.("about_hit");
+      return { ok: true, profile: about };
     }
 
     return {
@@ -79,18 +105,43 @@ export async function getProfileWithDistributedCache(
 
   try {
     const cachedAfterLock = await dependencies.cache.get(cacheKey);
-    if (cachedAfterLock) {
+    if (isComplete(cachedAfterLock)) {
       dependencies.onCacheEvent?.("hit_after_lock");
       return cachedAfterLock;
     }
 
-    const response = await dependencies.fetchProfile(username, randomUUID());
+    const cachedAbout =
+      partialProfile(cachedAfterLock) ??
+      partialProfile(await dependencies.cache.get(aboutKey));
+    if (cachedAbout) dependencies.onCacheEvent?.("about_hit");
+    const response = await dependencies.fetchProfile(
+      username,
+      randomUUID(),
+      cachedAbout,
+    );
     if (response.ok) {
-      await dependencies.cache.set(
-        cacheKey,
-        response,
-        PROFILE_CACHE_TTL_SECONDS,
-      );
+      if (response.profile.recentPostsStatus === "unavailable") {
+        if (!cachedAbout) {
+          await dependencies.cache.set(aboutKey, response, PROFILE_CACHE_TTL_SECONDS);
+        }
+      } else {
+        const aboutAgeMs = cachedAbout
+          ? Date.now() - Date.parse(cachedAbout.fetchedAt)
+          : 0;
+        const ttlSeconds = Number.isFinite(aboutAgeMs)
+          ? Math.max(
+              1,
+              Math.ceil(
+                PROFILE_CACHE_TTL_SECONDS - Math.max(0, aboutAgeMs) / 1_000,
+              ),
+            )
+          : 1;
+        await dependencies.cache.set(
+          cacheKey,
+          response,
+          ttlSeconds,
+        );
+      }
     }
     return response;
   } finally {

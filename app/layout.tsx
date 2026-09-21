@@ -18,11 +18,23 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     siteName: site.name,
+    images: [
+      {
+        url: `${site.url}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: "ScanInsta — Instagram Profile Viewer",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
+    images: [`${site.url}/og.png`],
+  },
+  icons: {
+    icon: "/favicon.ico",
   },
   robots: {
     index: true,

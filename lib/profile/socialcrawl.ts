@@ -231,11 +231,12 @@ export function mergeProfileResponse(
 
 function mapUpstreamError(status: number, payload: unknown): ProfileErrorCode {
   const type = providerErrorType(payload);
+  if (status >= 500) return "UPSTREAM_UNAVAILABLE";
+  if (status === 429) return "RATE_LIMITED";
+  if (status === 408) return "UPSTREAM_TIMEOUT";
   if (status === 402 || type === "INSUFFICIENT_CREDITS") {
     return "INSUFFICIENT_CREDITS";
   }
-  if (status === 404 || type?.includes("NOT_FOUND")) return "NOT_FOUND";
-  if (type?.includes("PRIVATE")) return "PRIVATE";
   if (
     status === 401 ||
     status === 403 ||
@@ -245,13 +246,15 @@ function mapUpstreamError(status: number, payload: unknown): ProfileErrorCode {
   ) {
     return "CONFIGURATION_ERROR";
   }
-  if (status === 429 || type === "RATE_LIMITED" || type === "CONCURRENCY_LIMIT") {
+  if (type?.includes("NOT_FOUND")) return "NOT_FOUND";
+  if (type?.includes("PRIVATE")) return "PRIVATE";
+  if (type === "RATE_LIMITED" || type === "CONCURRENCY_LIMIT") {
     return "RATE_LIMITED";
   }
-  if (status === 408 || status === 504 || type?.includes("TIMEOUT")) {
+  if (type?.includes("TIMEOUT")) {
     return "UPSTREAM_TIMEOUT";
   }
-  if (status >= 500 || type === "SERVICE_UNAVAILABLE" || type === "INTERNAL_ERROR") {
+  if (type === "SERVICE_UNAVAILABLE" || type === "INTERNAL_ERROR") {
     return "UPSTREAM_UNAVAILABLE";
   }
   return "UPSTREAM_ERROR";
@@ -259,6 +262,17 @@ function mapUpstreamError(status: number, payload: unknown): ProfileErrorCode {
 
 function isRetryable(status: number, payload: unknown): boolean {
   const type = providerErrorType(payload);
+  if (
+    type === "INVALID_PARAMETER" ||
+    type === "INVALID_AUTH" ||
+    type === "INSUFFICIENT_CREDITS" ||
+    type === "IDEMPOTENCY_MISMATCH" ||
+    type === "CONFIGURATION_ERROR" ||
+    type?.includes("PRIVATE") ||
+    type?.includes("NOT_FOUND")
+  ) {
+    return false;
+  }
   return (
     status === 429 ||
     [500, 502, 503].includes(status) ||
@@ -349,7 +363,8 @@ async function fetchEndpoint(
         cache: "no-store",
       });
       const payload = await response.json().catch(() => null);
-      const errorCode = response.ok ? null : mapUpstreamError(response.status, payload);
+      const succeeded = response.ok && isRecord(payload) && payload.success === true;
+      const errorCode = succeeded ? null : mapUpstreamError(response.status, payload);
       console.info("SocialCrawl request", {
         lookupId: options.lookupId,
         endpoint: path,
@@ -360,13 +375,7 @@ async function fetchEndpoint(
         retryCount: attempt,
       });
 
-      if (response.ok) {
-        if (!isRecord(payload)) {
-          return {
-            ok: false,
-            error: { code: "UPSTREAM_ERROR", message: `Invalid ${endpoint} response.` },
-          };
-        }
+      if (succeeded && isRecord(payload)) {
         return { ok: true, payload };
       }
 
@@ -443,6 +452,7 @@ export async function fetchSocialCrawlProfile(
     random?: () => number;
     now?: () => number;
   } = {},
+  cachedAbout?: InstagramProfile,
 ): Promise<ProfileResponse> {
   const apiKey = options.apiKey ?? process.env.SOCIALCRAWL_API_KEY;
   if (!apiKey) {
@@ -465,15 +475,29 @@ export async function fetchSocialCrawlProfile(
     lookupId,
   };
 
-  const aboutEndpoint = await fetchEndpoint(
-    username,
-    "about",
-    randomUUID(),
-    requestOptions,
-  );
-  const about = aboutEndpoint.ok
-    ? mapAboutResponse(aboutEndpoint.payload)
-    : aboutEndpoint;
+  const about: AboutResult = cachedAbout
+    ? {
+        ok: true,
+        profile: {
+          username: cachedAbout.username,
+          fullName: cachedAbout.fullName,
+          bio: cachedAbout.bio,
+          avatarUrl: cachedAbout.avatarUrl,
+          followers: cachedAbout.followers,
+          following: cachedAbout.following,
+          posts: cachedAbout.posts,
+          isVerified: cachedAbout.isVerified,
+        },
+      }
+    : await (async () => {
+        const endpoint = await fetchEndpoint(
+          username,
+          "about",
+          randomUUID(),
+          requestOptions,
+        );
+        return endpoint.ok ? mapAboutResponse(endpoint.payload) : endpoint;
+      })();
   if (!about.ok) return about;
 
   const postsEndpoint = await fetchEndpoint(
@@ -492,5 +516,9 @@ export async function fetchSocialCrawlProfile(
     });
   }
 
-  return mergeProfileResponse(about, posts, new Date().toISOString());
+  return mergeProfileResponse(
+    about,
+    posts,
+    cachedAbout?.fetchedAt ?? new Date().toISOString(),
+  );
 }

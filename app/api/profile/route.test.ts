@@ -38,6 +38,7 @@ const profile: ProfileResponse = {
 
 const cache = {
   increment: vi.fn().mockResolvedValue(1),
+  acquireLock: vi.fn().mockResolvedValue(true),
 };
 
 function request(body: unknown) {
@@ -54,9 +55,11 @@ function request(body: unknown) {
 beforeEach(() => {
   vi.stubEnv("ENABLE_MOCK", "0");
   vi.stubEnv("SOCIALCRAWL_API_KEY", "provider-key");
+  vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
   mocks.createCache.mockReturnValue(cache);
   cache.increment.mockResolvedValue(1);
+  cache.acquireLock.mockResolvedValue(true);
   mocks.verify.mockResolvedValue({ ok: true });
   mocks.lookup.mockResolvedValue(profile);
 });
@@ -77,6 +80,7 @@ describe("POST /api/profile", () => {
     expect(response.status).toBe(400);
     expect(mocks.verify).not.toHaveBeenCalled();
     expect(mocks.lookup).not.toHaveBeenCalled();
+    expect(cache.acquireLock).not.toHaveBeenCalled();
   });
 
   it("rejects oversized request bodies before parsing", async () => {
@@ -97,6 +101,7 @@ describe("POST /api/profile", () => {
   it("rejects an invalid username before verification or provider work", async () => {
     const response = await POST(request({ input: "not valid!", turnstileToken: "x" }));
     expect(response.status).toBe(400);
+    expect(cache.acquireLock).not.toHaveBeenCalled();
     expect(mocks.verify).not.toHaveBeenCalled();
     expect(mocks.lookup).not.toHaveBeenCalled();
   });
@@ -109,10 +114,10 @@ describe("POST /api/profile", () => {
   });
 
   it.each([
-    ["missing", "", 400],
     ["invalid", "bad", 403],
     ["wrong-action", "wrong", 403],
   ])("blocks %s Turnstile verification before provider work", async (_case, token, status) => {
+    cache.acquireLock.mockResolvedValue(false);
     mocks.verify.mockResolvedValue({
       ok: false,
       status,
@@ -126,7 +131,93 @@ describe("POST /api/profile", () => {
     expect(mocks.lookup).not.toHaveBeenCalled();
   });
 
+  it("allows the first valid request without a Turnstile token", async () => {
+    const response = await POST(request({ input: "nasa" }));
+    expect(response.status).toBe(200);
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(mocks.lookup).toHaveBeenCalledTimes(1);
+    expect(cache.acquireLock).toHaveBeenCalledWith(
+      expect.stringMatching(/^profile-first:[a-f0-9]{64}$/),
+      "claimed",
+      86_400_000,
+    );
+    expect(cache.acquireLock.mock.calls[0][0]).not.toContain("203.0.113.5");
+  });
+
+  it("requires Turnstile from the second request onward", async () => {
+    cache.acquireLock.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect((await POST(request({ input: "nasa" }))).status).toBe(200);
+    const response = await POST(request({ input: "nasa" }));
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "BOT_VERIFICATION_REQUIRED" },
+    });
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(mocks.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it("permits only one of two concurrent requests to claim the first pass", async () => {
+    cache.acquireLock.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const responses = await Promise.all([
+      POST(request({ input: "nasa" })),
+      POST(request({ input: "nasa" })),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 403]);
+    expect(mocks.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it("bounds the unavailable-widget fallback to two requests per IP in 24 hours", async () => {
+    cache.acquireLock.mockResolvedValue(false);
+    let fallbackCount = 0;
+    cache.increment.mockImplementation(async (key: string) =>
+      key.startsWith("profile-turnstile-fallback:") ? ++fallbackCount : 1,
+    );
+    const statuses = [];
+    for (let index = 0; index < 3; index++) {
+      statuses.push((await POST(request({ input: "nasa", turnstileUnavailable: true }))).status);
+    }
+    expect(statuses).toEqual([200, 200, 429]);
+    expect(mocks.lookup).toHaveBeenCalledTimes(2);
+    const fallbackCalls = cache.increment.mock.calls.filter(([key]) =>
+      key.startsWith("profile-turnstile-fallback:"),
+    );
+    expect(fallbackCalls).toHaveLength(3);
+    expect(fallbackCalls[0][1]).toBe(86_400);
+    expect(fallbackCalls[0][0]).not.toContain("203.0.113.5");
+  });
+
+  it("does not accept a missing token without the unavailable signal", async () => {
+    cache.acquireLock.mockResolvedValue(false);
+    const response = await POST(request({ input: "nasa", turnstileToken: "" }));
+    expect(response.status).toBe(403);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["invalid", "bad", 403],
+    ["wrong-action", "wrong", 403],
+  ])("rejects %s even when unavailable is claimed", async (_case, token, status) => {
+    cache.acquireLock.mockResolvedValue(false);
+    mocks.verify.mockResolvedValue({
+      ok: false,
+      status,
+      error: { code: "BOT_VERIFICATION_REQUIRED", message: "Please complete the verification and try again." },
+    });
+    const response = await POST(request({ input: "nasa", turnstileToken: token, turnstileUnavailable: true }));
+    expect(response.status).toBe(status);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when Redis configuration is unavailable", async () => {
+    mocks.createCache.mockReturnValue(null);
+    const response = await POST(request({ input: "nasa", turnstileToken: "valid" }));
+    expect(response.status).toBe(503);
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
   it("allows a verified request to reach the cached profile service", async () => {
+    cache.acquireLock.mockResolvedValue(false);
     const response = await POST(
       request({ input: "https://instagram.com/nasa/", turnstileToken: "valid" }),
     );
@@ -158,10 +249,34 @@ describe("POST /api/profile", () => {
     expect(mocks.lookup).not.toHaveBeenCalled();
   });
 
+  it.each([
+    "SOCIALCRAWL_API_KEY",
+    "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+    "TURNSTILE_SECRET_KEY",
+  ])("fails closed when %s is missing", async (variable) => {
+    vi.stubEnv(variable, "");
+    const response = await POST(request({ input: "nasa", turnstileToken: "valid" }));
+    expect(response.status).toBe(503);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it("never enables mock in production even with ENABLE_MOCK=1", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ENABLE_MOCK", "1");
+    vi.stubEnv("SOCIALCRAWL_API_KEY", "");
+    const response = await POST(request({ input: "public.demo", turnstileToken: "valid" }));
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      error: { code: "CONFIGURATION_ERROR" },
+    });
+  });
+
   it("applies the cheap rate limit before Turnstile", async () => {
     cache.increment.mockResolvedValue(61);
     const response = await POST(request({ input: "nasa", turnstileToken: "valid" }));
     expect(response.status).toBe(429);
+    expect(cache.acquireLock).not.toHaveBeenCalled();
     expect(mocks.verify).not.toHaveBeenCalled();
     expect(mocks.lookup).not.toHaveBeenCalled();
   });

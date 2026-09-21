@@ -21,11 +21,13 @@ export default function HeroSearch() {
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [verificationRequired, setVerificationRequired] = useState(true);
   const [turnstileConfigLoaded, setTurnstileConfigLoaded] = useState(false);
+  const [verificationPrompted, setVerificationPrompted] = useState(false);
+  const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [turnstileReset, setTurnstileReset] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestInFlightRef = useRef(false);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -37,26 +39,45 @@ export default function HeroSearch() {
         if (!response.ok || typeof payload.verificationRequired !== "boolean") {
           throw new Error("Turnstile configuration unavailable");
         }
-        setVerificationRequired(payload.verificationRequired);
         setTurnstileSiteKey(
           typeof payload.siteKey === "string" ? payload.siteKey : null,
         );
       })
       .catch(() => {
-        setVerificationRequired(true);
-        setStatus({ type: "error", code: "CONFIGURATION_ERROR", username: "" });
+        setVerificationUnavailable(true);
       })
       .finally(() => setTurnstileConfigLoaded(true));
   }, []);
 
+  useEffect(() => {
+    if (
+      !verificationPrompted ||
+      turnstileSiteKey ||
+      verificationUnavailable
+    ) {
+      return;
+    }
+    if (turnstileConfigLoaded) {
+      setVerificationUnavailable(true);
+      return;
+    }
+    const timeout = setTimeout(() => setVerificationUnavailable(true), 2_000);
+    return () => clearTimeout(timeout);
+  }, [
+    verificationPrompted,
+    turnstileSiteKey,
+    verificationUnavailable,
+    turnstileConfigLoaded,
+  ]);
+
   async function runLookup(raw: string) {
+    if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
     if (!username) {
       setStatus({ type: "error", code: "INVALID_USERNAME", username: "" });
       return;
     }
-    if (!turnstileConfigLoaded) return;
-    if (verificationRequired && !turnstileToken) {
+    if (verificationPrompted && !turnstileToken && !verificationUnavailable) {
       setStatus({
         type: "error",
         code: "BOT_VERIFICATION_REQUIRED",
@@ -65,19 +86,25 @@ export default function HeroSearch() {
       return;
     }
 
+    const token = turnstileToken ?? "";
+    requestInFlightRef.current = true;
+    if (token) setTurnstileToken(null);
     setStatus({ type: "loading", username });
     try {
-      const data = await fetchProfile(raw, turnstileToken ?? "");
+      const data = await fetchProfile(raw, token, verificationUnavailable);
       if (data.ok) {
         setStatus({ type: "success", profile: data.profile });
       } else {
+        if (data.error.code === "BOT_VERIFICATION_REQUIRED") {
+          setVerificationPrompted(true);
+        }
         setStatus({ type: "error", code: data.error.code, username });
       }
     } catch {
       setStatus({ type: "error", code: "NETWORK", username });
     } finally {
-      if (verificationRequired) {
-        setTurnstileToken(null);
+      requestInFlightRef.current = false;
+      if (token) {
         setTurnstileReset((value) => value + 1);
       }
     }
@@ -124,31 +151,27 @@ export default function HeroSearch() {
         </div>
         <button
           type="submit"
-          disabled={
-            !turnstileConfigLoaded ||
-            (verificationRequired && !turnstileToken) ||
-            status.type === "loading"
-          }
-          aria-describedby="turnstile-help"
+          disabled={status.type === "loading"}
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           View Profile
         </button>
       </form>
 
-      {verificationRequired && turnstileSiteKey ? (
+      {verificationPrompted && turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}
           onTokenChange={setTurnstileToken}
+          onUnavailable={() => setVerificationUnavailable(true)}
         />
-      ) : !turnstileConfigLoaded ? (
-        <p id="turnstile-help" role="status" className="mt-3 text-center text-xs text-slate-500">
-          Loading verification...
+      ) : verificationPrompted && verificationUnavailable ? (
+        <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
+          Verification is unavailable. You can try again with a limited lookup.
         </p>
-      ) : verificationRequired ? (
-        <p id="turnstile-help" role="alert" className="mt-3 text-center text-xs text-red-600">
-          Verification is temporarily unavailable.
+      ) : verificationPrompted ? (
+        <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
+          Loading verification...
         </p>
       ) : null}
 
@@ -162,11 +185,7 @@ export default function HeroSearch() {
         {status.type === "error" ? (
           <ErrorState
             code={status.code}
-            onRetry={
-              lastUsername && (!verificationRequired || turnstileToken)
-                ? () => void runLookup(lastUsername)
-                : undefined
-            }
+            onRetry={lastUsername ? () => void runLookup(lastUsername) : undefined}
           />
         ) : null}
       </div>

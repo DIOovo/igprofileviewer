@@ -1,10 +1,20 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
+const title = "Contact — ScanInsta";
+const description = `Contact ${site.name} about feedback, support, or data concerns.`;
+
 export const metadata: Metadata = {
-  title: "Contact — ScanInsta",
-  description: `Contact ${site.name} about feedback, support, or data concerns.`,
+  title,
+  description,
   alternates: { canonical: "/contact" },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/contact`,
+    title,
+    description,
+    siteName: site.name,
+  },
 };
 
 export default function ContactPage() {

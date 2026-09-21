@@ -1,3 +1,5 @@
+import { isAdEnabled } from "@/lib/ads";
+
 export type AdSlotVariant = "leaderboard" | "rectangle";
 
 interface AdSlotProps {
@@ -19,6 +21,8 @@ export default function AdSlot({
   className = "",
   label = "Advertisement",
 }: AdSlotProps) {
+  if (!isAdEnabled()) return null;
+
   const isLeaderboard = variant === "leaderboard";
 
   return (

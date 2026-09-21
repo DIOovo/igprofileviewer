@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ProfileCache } from "@/lib/profile/cache";
+import type { ProfileResponse } from "@/lib/types";
+
+const mocks = vi.hoisted(() => ({
+  createCache: vi.fn(),
+  provider: vi.fn(),
+}));
+
+vi.mock("@/lib/profile/cache", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/profile/cache")>()),
+  createProfileCacheFromEnv: mocks.createCache,
+}));
+vi.mock("@/lib/profile/socialcrawl", () => ({
+  fetchSocialCrawlProfile: mocks.provider,
+}));
+
+import ProfileExample from "./ProfileExample";
+import { getProfileWithCache } from "@/lib/profile/service";
+
+const profile: Extract<ProfileResponse, { ok: true }> = {
+  ok: true,
+  profile: {
+    username: "nasa",
+    fullName: "Provider supplied name",
+    bio: "Provider supplied bio",
+    avatarUrl: null,
+    followers: 123,
+    following: 4,
+    posts: 5,
+    isVerified: true,
+    recentPosts: [],
+    recentPostsStatus: "unavailable",
+    fetchedAt: "2026-09-21T00:00:00.000Z",
+  },
+};
+
+function fakeCache() {
+  const values = new Map<string, ProfileResponse>();
+  const locks = new Map<string, string>();
+  const cache: ProfileCache = {
+    get: vi.fn(async (key) => values.get(key) ?? null),
+    set: vi.fn(async (key, value) => { values.set(key, value); }),
+    acquireLock: vi.fn(async (key, token) => {
+      if (locks.has(key)) return false;
+      locks.set(key, token);
+      return true;
+    }),
+    releaseLock: vi.fn(async (key, token) => {
+      if (locks.get(key) === token) locks.delete(key);
+    }),
+    increment: vi.fn(async () => 1),
+  };
+  return { cache, values };
+}
+
+beforeEach(() => {
+  mocks.createCache.mockReset();
+  mocks.provider.mockReset();
+  mocks.provider.mockResolvedValue({
+    ...profile,
+    profile: { ...profile.profile, recentPostsStatus: "empty" },
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("ProfileExample", () => {
+  it("fetches the fixed nasa handle through the shared service and cache", async () => {
+    const { cache, values } = fakeCache();
+    mocks.createCache.mockReturnValue(cache);
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+
+    render(await ProfileExample());
+
+    expect(mocks.provider).toHaveBeenCalledOnce();
+    expect(mocks.provider).toHaveBeenCalledWith(
+      "nasa",
+      expect.any(String),
+      {},
+      undefined,
+    );
+    expect(values.has("instagram-profile:nasa")).toBe(true);
+    expect(screen.getByText("Provider supplied bio")).toBeTruthy();
+    expect(screen.getByText("Example output for a public profile.")).toBeTruthy();
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it("serves a warm example and a normal nasa lookup from the same cache", async () => {
+    const { cache } = fakeCache();
+    mocks.createCache.mockReturnValue(cache);
+
+    render(await ProfileExample());
+    const normalLookup = await getProfileWithCache("nasa", {
+      cache,
+      fetchProfile: mocks.provider,
+    });
+
+    expect(normalLookup).toMatchObject({ ok: true, profile: { username: "nasa" } });
+    expect(mocks.provider).toHaveBeenCalledOnce();
+    expect(cache.set).toHaveBeenCalledWith(
+      "instagram-profile:nasa",
+      expect.objectContaining({ ok: true }),
+      86_400,
+    );
+    expect(cache.set).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a nasa profile cached by a normal lookup without calling the provider or extending TTL", async () => {
+    const { cache, values } = fakeCache();
+    mocks.createCache.mockReturnValue(cache);
+    values.set("instagram-profile:nasa", {
+      ok: true,
+      profile: { ...profile.profile, recentPostsStatus: "empty" },
+    });
+
+    render(await ProfileExample());
+
+    expect(screen.getByText("Provider supplied bio")).toBeTruthy();
+    expect(mocks.provider).not.toHaveBeenCalled();
+    expect(cache.set).not.toHaveBeenCalled();
+  });
+
+  it.each(["UPSTREAM_TIMEOUT", "UPSTREAM_UNAVAILABLE", "NOT_FOUND", "PRIVATE"] as const)(
+    "keeps the example section usable when the provider returns %s",
+    async (code) => {
+      mocks.createCache.mockReturnValue(fakeCache().cache);
+      mocks.provider.mockResolvedValue({ ok: false, error: { code, message: "Provider failure" } });
+
+      render(await ProfileExample());
+
+      expect(screen.getByText("Example temporarily unavailable.")).toBeTruthy();
+      expect(screen.queryByText("Provider failure")).toBeNull();
+    },
+  );
+
+  it("handles Redis failure without throwing", async () => {
+    const { cache } = fakeCache();
+    cache.get = vi.fn(async () => { throw new Error("Redis unavailable"); });
+    mocks.createCache.mockReturnValue(cache);
+    render(await ProfileExample());
+    expect(screen.getByText("Example temporarily unavailable.")).toBeTruthy();
+  });
+
+  it("uses existing optional-field, avatar fallback, and posts-unavailable rendering", async () => {
+    const { cache } = fakeCache();
+    mocks.createCache.mockReturnValue(cache);
+    mocks.provider.mockResolvedValue({
+      ok: true,
+      profile: {
+        ...profile.profile,
+        fullName: null,
+        bio: null,
+        followers: null,
+        recentPostsStatus: "unavailable",
+      },
+    });
+
+    render(await ProfileExample());
+
+    expect(screen.getByLabelText("nasa avatar unavailable")).toBeTruthy();
+    expect(screen.getByText("Recent posts are temporarily unavailable.")).toBeTruthy();
+    expect(screen.queryByText("Provider supplied name")).toBeNull();
+    expect(screen.queryByText("Provider supplied bio")).toBeNull();
+  });
+});

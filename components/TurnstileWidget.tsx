@@ -34,23 +34,41 @@ declare global {
 export default function TurnstileWidget({
   siteKey,
   onTokenChange,
+  onUnavailable,
 }: {
   siteKey: string;
   onTokenChange: (token: string | null) => void;
+  onUnavailable: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const onTokenChangeRef = useRef(onTokenChange);
+  const onUnavailableRef = useRef(onUnavailable);
+  const unavailableRef = useRef(false);
   const [state, setState] = useState<WidgetState>("loading");
 
   useEffect(() => {
     onTokenChangeRef.current = onTokenChange;
-  }, [onTokenChange]);
+    onUnavailableRef.current = onUnavailable;
+  }, [onTokenChange, onUnavailable]);
+
+  const markUnavailable = useCallback(() => {
+    if (unavailableRef.current) return;
+    unavailableRef.current = true;
+    onTokenChangeRef.current(null);
+    onUnavailableRef.current();
+    setState("error");
+  }, []);
 
   const renderWidget = useCallback(() => {
-    if (!containerRef.current || !window.turnstile || widgetIdRef.current) return;
+    if (
+      unavailableRef.current ||
+      !containerRef.current ||
+      !window.turnstile ||
+      widgetIdRef.current
+    ) return;
     try {
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+      const widgetId = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         action: TURNSTILE_PROFILE_VIEWER_ACTION,
         theme: "auto",
@@ -70,16 +88,26 @@ export default function TurnstileWidget({
           setState("expired");
         },
         "error-callback": () => {
-          onTokenChangeRef.current(null);
-          setState("error");
+          markUnavailable();
         },
       });
+      if (!widgetId) {
+        markUnavailable();
+        return;
+      }
+      widgetIdRef.current = widgetId;
       setState("ready");
     } catch {
-      onTokenChangeRef.current(null);
-      setState("error");
+      markUnavailable();
     }
-  }, [siteKey]);
+  }, [siteKey, markUnavailable]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!widgetIdRef.current) markUnavailable();
+    }, 2_000);
+    return () => clearTimeout(timeout);
+  }, [markUnavailable]);
 
   useEffect(
     () => () => {
@@ -105,10 +133,7 @@ export default function TurnstileWidget({
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={renderWidget}
-        onError={() => {
-          onTokenChangeRef.current(null);
-          setState("error");
-        }}
+        onError={markUnavailable}
       />
       <div ref={containerRef} className="min-h-[65px] w-full" />
       <p id="turnstile-help" role="status" className="mt-1 text-center text-xs text-slate-500">

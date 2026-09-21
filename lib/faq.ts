@@ -48,4 +48,33 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer:
       "ScanInsta only reads publicly available profile data and does not require access to the account.",
   },
+  {
+    question: "Can I use this Instagram profile viewer online for free?",
+    answer:
+      "Yes. ScanInsta is a browser-based Instagram profile viewer that is free to use. There is no charge and no registration required — just open the site, enter a username, and view the public profile.",
+  },
+  {
+    question: "Do I need to download anything to view a profile?",
+    answer:
+      "No. ScanInsta works right in your browser, so there is no download and no installation. You can look up a public Instagram profile entirely online without installing an app.",
+  },
 ];
+
+/**
+ * Builds the FAQPage JSON-LD from the same FAQ_ITEMS source, so the
+ * structured data always matches the visible FAQ word for word.
+ */
+export function buildFaqPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}

@@ -181,7 +181,11 @@ describe("SocialCrawl request strategy", () => {
       }),
       "PRIVATE",
     ],
-    ["missing", jsonResponse({ success: false }, 404), "NOT_FOUND"],
+    [
+      "missing",
+      jsonResponse({ success: false, error: { type: "NOT_FOUND" } }, 404),
+      "NOT_FOUND",
+    ],
   ])("avoids Posts when About establishes %s", async (_name, response, code) => {
     const fetchImpl = vi.fn().mockResolvedValue(response);
     await expect(
@@ -266,6 +270,8 @@ describe("SocialCrawl request strategy", () => {
   it.each([
     [402, "INSUFFICIENT_CREDITS"],
     [500, "UPSTREAM_UNAVAILABLE"],
+    [401, "CONFIGURATION_ERROR"],
+    [404, "UPSTREAM_ERROR"],
   ])("maps HTTP %i to %s", async (status, code) => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({}, status));
     await expect(
@@ -276,6 +282,36 @@ describe("SocialCrawl request strategy", () => {
       }),
     ).resolves.toMatchObject({ ok: false, error: { code } });
   });
+
+  it("does not call a provider 5xx account-not-found", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      jsonResponse({ success: false, error: { type: "NOT_FOUND" } }, 503),
+    );
+    await expect(
+      fetchSocialCrawlProfile("nasa", lookupId, {
+        apiKey: "key",
+        fetchImpl,
+        maxRetries: 0,
+      }),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { code: "UPSTREAM_UNAVAILABLE" },
+    });
+  });
+
+  it.each(["INVALID_AUTH", "INSUFFICIENT_CREDITS", "IDEMPOTENCY_MISMATCH"])(
+    "does not retry terminal %s even when the HTTP status is transient",
+    async (type) => {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        jsonResponse({ success: false, error: { type } }, 503),
+      );
+      await fetchSocialCrawlProfile("nasa", lookupId, {
+        apiKey: "key",
+        fetchImpl,
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("maps network failure without exposing its message", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);

@@ -85,3 +85,7 @@ export const PROFILE_CACHE_TTL_SECONDS = 24 * 60 * 60;
 export function profileCacheKey(username: string): string {
   return `instagram-profile:${username}`;
 }
+
+export function profileAboutCacheKey(username: string): string {
+  return `instagram-profile-about:${username}`;
+}

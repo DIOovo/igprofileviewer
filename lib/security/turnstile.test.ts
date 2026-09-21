@@ -58,6 +58,22 @@ describe("Turnstile verification", () => {
     ).resolves.toMatchObject({ ok: false, status: 403 });
   });
 
+  it("rejects success without the expected action", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      verifyResponse({ success: true, hostname: "example.com" }),
+    );
+    await expect(
+      verifyTurnstileToken("test-key-token", "secret", {
+        ...options,
+        fetchImpl,
+      }),
+    ).resolves.toMatchObject({
+      ok: false,
+      status: 403,
+      error: { code: "BOT_VERIFICATION_REQUIRED" },
+    });
+  });
+
   it("accepts a valid token and sends it only in the form body", async () => {
     const fetchImpl = vi
       .fn()

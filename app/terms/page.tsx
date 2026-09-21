@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
+const title = "Terms of Service — ScanInsta";
+const description =
+  "The terms for using ScanInsta, a free tool for viewing public Instagram profiles.";
+
 export const metadata: Metadata = {
-  title: "Terms of Service — ScanInsta",
-  description:
-    "The terms for using ScanInsta, a free tool for viewing public Instagram profiles.",
+  title,
+  description,
   alternates: { canonical: "/terms" },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/terms`,
+    title,
+    description,
+    siteName: site.name,
+  },
 };
 
 export default function TermsPage() {

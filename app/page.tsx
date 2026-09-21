@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import JsonLd from "@/components/JsonLd";
 import HeroSearch from "@/components/HeroSearch";
 import TrustBar from "@/components/TrustBar";
@@ -8,15 +9,20 @@ import FeatureCards from "@/components/FeatureCards";
 import UseCases from "@/components/UseCases";
 import ComparisonTable from "@/components/ComparisonTable";
 import WhyChooseUs from "@/components/WhyChooseUs";
+import ContentSections from "@/components/ContentSections";
 import FAQ from "@/components/FAQ";
 import BottomCTA from "@/components/BottomCTA";
+import ProfileExample from "@/components/ProfileExample";
 import { site } from "@/lib/site";
-import { FAQ_ITEMS } from "@/lib/faq";
+import { buildFaqPageSchema } from "@/lib/faq";
 
 export const metadata: Metadata = {
   title: site.title,
   description: site.description,
 };
+
+// The example is fetched only when the homepage is requested, never during build.
+export const dynamic = "force-dynamic";
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -56,18 +62,7 @@ const webApplicationSchema = {
   ],
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ_ITEMS.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
-};
+const faqSchema = buildFaqPageSchema();
 
 export default function HomePage() {
   return (
@@ -108,6 +103,17 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="container-page py-14" aria-labelledby="profile-example-heading">
+        <div className="mx-auto max-w-3xl">
+          <h2 id="profile-example-heading" className="mb-8 text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            See what you get
+          </h2>
+          <Suspense fallback={<p className="text-sm text-slate-500">Loading example...</p>}>
+            <ProfileExample />
+          </Suspense>
+        </div>
+      </section>
+
       <HowItWorks />
       <FeatureCards />
       <UseCases />
@@ -118,6 +124,7 @@ export default function HomePage() {
       </section>
 
       <WhyChooseUs />
+      <ContentSections />
       <FAQ />
       <BottomCTA />
     </>

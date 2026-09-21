@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ProfileCache } from "./cache";
-import type { ProfileResponse } from "../types";
+import type { InstagramProfile, ProfileResponse } from "../types";
 import {
   getProfileWithCache,
   getProfileWithDistributedCache,
@@ -157,5 +157,96 @@ describe("rolling profile cache", () => {
     expect(cache.writes).toEqual([
       { key: "instagram-profile:rolling.demo", ttlSeconds: 86_400 },
     ]);
+  });
+
+  it("retries only Posts after a partial failure while reusing cached About", async () => {
+    const cache = new FakeCache();
+    let aboutCalls = 0;
+    let postsCalls = 0;
+    const fetchImpl = vi.fn((input: RequestInfo | URL) => {
+      const path = new URL(input.toString()).pathname;
+      if (path.endsWith("/about")) {
+        aboutCalls += 1;
+        return Promise.resolve(jsonResponse(aboutPayload));
+      }
+      postsCalls += 1;
+      return Promise.resolve(
+        postsCalls === 1
+          ? new Response(JSON.stringify({ success: false }), { status: 503 })
+          : jsonResponse(postsPayload),
+      );
+    });
+    const fetchProfile = (
+      username: string,
+      generation: string,
+      cachedAbout?: InstagramProfile,
+    ) =>
+      fetchSocialCrawlProfile(
+        username,
+        generation,
+        { apiKey: "test-key", fetchImpl, maxRetries: 0 },
+        cachedAbout,
+      );
+
+    const partial = await getProfileWithCache("public.demo", {
+      cache,
+      fetchProfile,
+    });
+    expect(partial).toMatchObject({
+      ok: true,
+      profile: { recentPostsStatus: "unavailable" },
+    });
+    expect(cache.values.has("instagram-profile:public.demo")).toBe(false);
+    expect(cache.writes).toEqual([
+      { key: "instagram-profile-about:public.demo", ttlSeconds: 86_400 },
+    ]);
+
+    const recovered = await getProfileWithCache("public.demo", {
+      cache,
+      fetchProfile,
+    });
+    expect(recovered).toMatchObject({
+      ok: true,
+      profile: { recentPostsStatus: "empty" },
+    });
+    expect(aboutCalls).toBe(1);
+    expect(postsCalls).toBe(2);
+    expect(cache.writes.at(-1)).toEqual({
+      key: "instagram-profile:public.demo",
+      ttlSeconds: 86_400,
+    });
+
+    await getProfileWithCache("public.demo", { cache, fetchProfile });
+    expect(aboutCalls).toBe(1);
+    expect(postsCalls).toBe(2);
+  });
+
+  it("does not extend About freshness when Posts recovers later", async () => {
+    const cache = new FakeCache();
+    const fetchedAt = new Date(Date.now() - 3_600_000).toISOString();
+    if (!profile.ok) throw new Error("Expected profile fixture");
+    const aboutOnly: ProfileResponse = {
+      ok: true,
+      profile: {
+        ...profile.profile,
+        fetchedAt,
+        recentPostsStatus: "unavailable",
+      },
+    };
+    cache.values.set("instagram-profile-about:public.demo", aboutOnly);
+    const fetchProfile = vi.fn().mockResolvedValue({
+      ...aboutOnly,
+      profile: { ...aboutOnly.profile, recentPostsStatus: "empty" },
+    });
+
+    await getProfileWithCache("public.demo", { cache, fetchProfile });
+    expect(fetchProfile).toHaveBeenCalledWith(
+      "public.demo",
+      expect.any(String),
+      aboutOnly.profile,
+    );
+    expect(cache.writes[0].key).toBe("instagram-profile:public.demo");
+    expect(cache.writes[0].ttlSeconds).toBeGreaterThanOrEqual(82_790);
+    expect(cache.writes[0].ttlSeconds).toBeLessThanOrEqual(82_800);
   });
 });

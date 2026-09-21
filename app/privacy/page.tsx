@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
+const title = "Privacy Policy — ScanInsta";
+const description =
+  "How ScanInsta handles data when you use the tool to view public Instagram profiles.";
+
 export const metadata: Metadata = {
-  title: "Privacy Policy — ScanInsta",
-  description:
-    "How ScanInsta handles data when you use the tool to view public Instagram profiles.",
+  title,
+  description,
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    url: `${site.url}/privacy`,
+    title,
+    description,
+    siteName: site.name,
+  },
 };
 
 export default function PrivacyPage() {

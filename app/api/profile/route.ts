@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { ProfileErrorCode, ProfileResponse } from "@/lib/types";
 import { getMockProfile } from "@/lib/mock";
@@ -14,6 +14,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 4_096;
+const FIRST_PASS_TTL_MS = 24 * 60 * 60 * 1_000;
+const FALLBACK_WINDOW_SECONDS = 24 * 60 * 60;
+const FALLBACK_MAX_REQUESTS = 2;
 
 const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
   INVALID_USERNAME: 400,
@@ -44,6 +47,7 @@ function respond(
 
 function requestIp(request: Request): string {
   return (
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
     "unknown"
@@ -78,6 +82,8 @@ export async function POST(request: Request) {
 
   const input = isRecord(body) ? body.input : undefined;
   const turnstileToken = isRecord(body) ? body.turnstileToken : undefined;
+  const turnstileUnavailable =
+    isRecord(body) && body.turnstileUnavailable === true;
   const username = normalizeInstagramUsername(input);
   if (!username) {
     return respond(error("INVALID_USERNAME", "Enter a valid username."), requestId);
@@ -88,7 +94,12 @@ export async function POST(request: Request) {
   if (mockEnabled) return respond(getMockProfile(username), requestId);
 
   const cache = createProfileCacheFromEnv();
-  if (!cache || !process.env.SOCIALCRAWL_API_KEY) {
+  if (
+    !cache ||
+    !process.env.SOCIALCRAWL_API_KEY?.trim() ||
+    !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+    !process.env.TURNSTILE_SECRET_KEY?.trim()
+  ) {
     console.error("Profile API configuration error", { requestId });
     return respond(
       error("CONFIGURATION_ERROR", "Profile lookup is not configured."),
@@ -97,33 +108,72 @@ export async function POST(request: Request) {
   }
 
   try {
+    const ip = requestIp(request);
+    const clientHash = createHmac(
+      "sha256",
+      process.env.TURNSTILE_SECRET_KEY!,
+    )
+      .update(ip)
+      .digest("hex");
     const requestCount = await cache.increment(
-      `profile-rate:all:${requestIp(request)}:${minuteStamp(new Date())}`,
+      `profile-rate:all:${clientHash}:${minuteStamp(new Date())}`,
       120,
     );
     if (requestCount > 60) {
+      console.warn("Profile rate limit reached", { requestId, stage: "base" });
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const verification = await verifyTurnstileToken(
-      turnstileToken,
-      process.env.TURNSTILE_SECRET_KEY,
-      {
-        expectedAction: TURNSTILE_PROFILE_VIEWER_ACTION,
-        remoteIp: requestIp(request),
-      },
+    let verificationMode: "first-pass" | "turnstile" | "fallback";
+    const firstPass = await cache.acquireLock(
+      `profile-first:${clientHash}`,
+      "claimed",
+      FIRST_PASS_TTL_MS,
     );
-    if (!verification.ok) {
-      console.warn("Profile verification rejected", {
+    if (firstPass) {
+      verificationMode = "first-pass";
+    } else if (typeof turnstileToken === "string" && turnstileToken.trim()) {
+      const verification = await verifyTurnstileToken(
+        turnstileToken,
+        process.env.TURNSTILE_SECRET_KEY,
+        {
+          expectedAction: TURNSTILE_PROFILE_VIEWER_ACTION,
+          remoteIp: ip,
+        },
+      );
+      if (!verification.ok) {
+        console.warn("Profile verification rejected", {
+          requestId,
+          code: verification.error.code,
+        });
+        return respond(verification, requestId, verification.status);
+      }
+      verificationMode = "turnstile";
+    } else if (turnstileUnavailable) {
+      const fallbackCount = await cache.increment(
+        `profile-turnstile-fallback:${clientHash}`,
+        FALLBACK_WINDOW_SECONDS,
+      );
+      if (fallbackCount > FALLBACK_MAX_REQUESTS) {
+        console.warn("Profile rate limit reached", {
+          requestId,
+          stage: "fallback",
+        });
+        return respond(error("RATE_LIMITED", "Too many requests."), requestId);
+      }
+      verificationMode = "fallback";
+    } else {
+      return respond(
+        error("BOT_VERIFICATION_REQUIRED", "Please complete the verification and try again."),
         requestId,
-        code: verification.error.code,
-      });
-      return respond(verification, requestId, verification.status);
+      );
     }
+    console.info("Profile verification mode", { requestId, verificationMode });
 
     const result = await getProfileWithCache(username, {
       cache,
-      fetchProfile: fetchSocialCrawlProfile,
+      fetchProfile: (handle, generation, cachedAbout) =>
+        fetchSocialCrawlProfile(handle, generation, {}, cachedAbout),
       onCacheEvent: (cacheEvent) => {
         console.info("Profile cache event", { requestId, cacheEvent });
       },
