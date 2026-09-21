@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Contact — ScanInsta",
+  description: `Contact ${site.name} about feedback, support, or data concerns.`,
+  alternates: { canonical: "/contact" },
+};
+
+export default function ContactPage() {
+  return (
+    <section className="container-page py-14">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Contact
+        </h1>
+        <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
+          <p>
+            Contact details for feedback, support, and data concerns will be
+            published here before the public launch.
+          </p>
+          <p>
+            Please do not send Instagram passwords or other sensitive account
+            information when contacting {site.name}.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

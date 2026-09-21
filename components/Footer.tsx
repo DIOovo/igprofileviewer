@@ -1,0 +1,50 @@
+import Link from "next/link";
+import Logo from "./Logo";
+import { site } from "@/lib/site";
+
+const FOOTER_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/contact", label: "Contact" },
+];
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-white">
+      <div className="container-page flex flex-col items-center justify-between gap-6 py-10 sm:flex-row sm:items-start">
+        <div className="flex flex-col items-center gap-2 sm:items-start">
+          <Logo />
+          <p className="max-w-xs text-center text-sm text-slate-500 sm:text-left">
+            A browser tool for viewing publicly available Instagram profile
+            information.
+          </p>
+        </div>
+
+        <nav className="flex items-center gap-6">
+          {FOOTER_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      <div className="border-t border-slate-100">
+        <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-slate-400">
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
+          </p>
+          <p className="max-w-md text-xs text-slate-400">
+            {site.name} is an independent tool and is not affiliated with,
+            endorsed by, or sponsored by Instagram or Meta.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
