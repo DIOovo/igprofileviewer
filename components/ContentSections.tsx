@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function ContentSections() {
   return (
     <section className="container-page py-14">
@@ -55,6 +57,15 @@ export default function ContentSections() {
             private posts, private followers, or any other non-public content.
             It is a viewer for public profiles only.
           </p>
+        </div>
+
+        <div className="pt-2 text-center">
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+          >
+            Explore Instagram Profile Guides →
+          </Link>
         </div>
       </div>
     </section>

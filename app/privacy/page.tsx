@@ -28,55 +28,126 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-slate-500">
-          Last updated: September 20, 2026
+          Last updated: September 21, 2026
         </p>
 
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
           <p>
             This Privacy Policy explains what information {site.name}{" "}
-            (&quot;we&quot;, &quot;us&quot;) processes when you use our
-            website.
+            (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;) processes when you
+            use our website.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            What we look up
+            Information We Process
+          </h2>
+          <p>
+            The information we process through {site.name} is limited. We do not
+            require an Instagram login, and we never ask for any user&apos;s
+            password. The only profile information we handle is the publicly
+            available data for the username you look up. Our hosting
+            infrastructure may also log standard technical information such as
+            browser type, device type, and approximate request data to keep the
+            service running and secure. This does not include Instagram
+            passwords or private account content.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Public Instagram Profile Data
           </h2>
           <p>
             {site.name} only reads publicly available Instagram profile
             information. When you enter a username, we fetch the public data for
-            that profile — such as profile photo, bio, follower and post counts,
-            and recent public posts. The username is sent to our data provider
-            and may be cached for the rest of the UTC calendar day to reduce
-            repeated requests.
+            that profile — such as profile photo, bio, follower, following, and
+            post counts, and recent public posts. We do not collect private
+            account data, and we do not attempt to access private Instagram
+            profiles. The username you enter may be sent to a data provider and
+            cached for up to 24 hours to reduce repeated requests.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            Information we do not collect
+            Cookies and Similar Technologies
           </h2>
           <p>
-            We do not require an Instagram login and we never ask for any
-            user&apos;s password. We do not collect private account data, and we
-            do not attempt to access private Instagram profiles.
+            {site.name} and its service providers may use cookies, browser
+            storage, and similar technologies to operate, secure, measure, and
+            improve the website. These technologies can help remember technical
+            preferences, understand how pages are used, detect abuse, and
+            measure site performance. A cookie is a small text file stored by
+            your browser, and similar identifiers can also be kept in browser
+            storage.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            Automatically collected data
+            Analytics
           </h2>
           <p>
-            Like most websites, our hosting infrastructure may log standard
-            technical information such as browser type, device type, and
-            approximate request data to keep the service running and secure.
-            This does not include Instagram passwords or private account
-            content.
+            {site.name} uses Google Analytics to understand how the site is used
+            and to measure performance. Google Analytics may use cookies or
+            similar identifiers to process information such as page views,
+            browser or device information, approximate geographic information
+            derived from network data, and general interaction data. We do not
+            intentionally send Instagram usernames entered into the profile
+            lookup tool to Google Analytics.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            Third-party services
+            Advertising
+          </h2>
+          <p>
+            If Google AdSense is enabled, Google and its advertising partners may
+            use cookies or similar technologies to serve, measure, and, where
+            permitted, personalize advertising. Where applicable law requires
+            consent for advertising technologies, those technologies will be
+            subject to the appropriate consent choices.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Third-Party Services
           </h2>
           <p>
             We may use third-party analytics or advertising services to
             understand usage and support the free service. Where such services
             are used, they process data under their own privacy policies.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Data Retention
+          </h2>
+          <p>
+            Public profile data is used to show requested profiles and the
+            homepage example. A username and its public profile data may be
+            cached for up to 24 hours after a successful lookup to reduce
+            repeated requests.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Your Choices
+          </h2>
+          <p>
+            You can control or delete cookies and similar technologies through
+            your browser settings, including blocking them. Disabling some
+            technologies may affect certain site features. We do not currently
+            offer a separate on-site cookie consent control.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Children&apos;s Privacy
+          </h2>
+          <p>
+            {site.name} is a general-audience service and is not directed to
+            children. We do not knowingly collect personal information from
+            children. If you believe a child has provided personal information
+            through the site, contact us so we can address it.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Changes to This Policy
+          </h2>
+          <p>
+            We may update this Privacy Policy from time to time. When we make
+            changes, we will update the &quot;Last updated&quot; date at the top
+            of this page. We encourage you to review this page periodically.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">

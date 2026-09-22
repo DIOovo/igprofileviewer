@@ -6,6 +6,26 @@ interface RecentPostsGridProps {
   username: string;
 }
 
+function postHref(post: InstagramPost): string {
+  if (post.url) {
+    try {
+      const segments = new URL(post.url).pathname.split("/").filter(Boolean);
+      const mediaPath = (segment: string) => ["p", "reel", "tv"].includes(segment);
+      const media = segments.length === 3 && mediaPath(segments[1])
+        ? segments.slice(1)
+        : segments.length === 2 && mediaPath(segments[0])
+          ? segments
+          : null;
+      if (media) {
+        return `https://www.instagram.com/${media[0]}/${encodeURIComponent(media[1])}/`;
+      }
+    } catch {
+      // Fall back to the post ID when the provider URL is malformed.
+    }
+  }
+  return `https://www.instagram.com/p/${encodeURIComponent(post.id)}/`;
+}
+
 export default function RecentPostsGrid({
   posts,
   status,
@@ -31,7 +51,7 @@ export default function RecentPostsGrid({
         {posts.map((post) => (
             <a
               key={post.id}
-              href={post.url ?? `https://www.instagram.com/p/${post.id}/`}
+              href={postHref(post)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Instagram post ${post.id} by ${username}`}

@@ -42,6 +42,27 @@ describe("ProfileResult optional fields", () => {
     render(createElement(ProfileResult, { profile }));
     expect(screen.getByText("Recent Posts")).toBeTruthy();
     expect(screen.getAllByRole("link", { name: /Instagram post/ })).toHaveLength(3);
+    expect(screen.getAllByRole("link", { name: /Instagram post/ }).map((link) => link.getAttribute("href"))).toEqual([
+      "https://www.instagram.com/p/one/",
+      "https://www.instagram.com/p/two/",
+      "https://www.instagram.com/p/three/",
+    ]);
+  });
+
+  it("removes account names and query parameters from outbound post links", () => {
+    const profile: InstagramProfile = {
+      username: "nasa", fullName: null, bio: null, avatarUrl: null,
+      followers: null, following: null, posts: null, isVerified: null,
+      recentPosts: ["one", "two", "three"].map((id) => ({
+        id, thumbnailUrl: `https://example.com/${id}.jpg`,
+        url: `https://www.instagram.com/nasa/p/${id}/?utm_source=profile`, isVideo: false,
+      })),
+      recentPostsStatus: "available", fetchedAt: "2026-09-21T00:00:00.000Z",
+    };
+    render(createElement(ProfileResult, { profile }));
+    for (const link of screen.getAllByRole("link", { name: /Instagram post/ })) {
+      expect(link.getAttribute("href")).toMatch(/^https:\/\/www\.instagram\.com\/p\/\w+\/$/);
+    }
   });
 
   it("renders a minimal public profile without invented values", () => {

@@ -36,6 +36,8 @@ describe("home page ISR shell", () => {
     expect(html.indexOf("See what you get")).toBeLessThan(html.indexOf("How it works"));
     expect(html).not.toContain("Advertisement");
     expect(html).not.toContain('class="mt-10"');
+    expect(html).toContain('href="/guides"');
+    expect(html).not.toContain('<section class="container-page py-14"></section>');
   });
 
   it("passes the server kill switch to the search form without hiding the example", async () => {
