@@ -91,6 +91,7 @@ describe("POST /api/billing/checkout", () => {
       buyerEmail: "member@example.com",
       successUrl: "https://scaninsta.com/billing/success",
       orderMerchantExternalId: expect.any(String),
+      metadata: { sku: "pro_yearly" },
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ checkoutUrl: "https://pay.waffo.ai/checkout/xyz" });

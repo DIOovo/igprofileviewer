@@ -61,6 +61,9 @@ export async function POST(request: Request) {
       buyerEmail: user.email ?? undefined,
       successUrl,
       orderMerchantExternalId,
+      // The webhook carries no productId; the SKU is the server-side key the
+      // fulfillment handler maps back through lib/billing/products.
+      metadata: { sku },
     });
     return NextResponse.json({ checkoutUrl: result.checkoutUrl });
   } catch (cause) {
