@@ -3,7 +3,7 @@ export const site = {
   url: "https://scaninsta.com",
   title: "Instagram Profile Viewer — View Any Public Profile",
   description:
-    "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to use.",
+    "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
   tagline:
     "View any public Instagram profile — bio, follower count and recent posts. No login, no password, nothing to install.",
 };

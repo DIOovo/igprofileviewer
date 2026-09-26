@@ -49,9 +49,11 @@ const webApplicationSchema = {
   browserRequirements: "Requires a modern web browser",
   description: site.description,
   offers: {
-    "@type": "Offer",
-    price: "0",
+    "@type": "AggregateOffer",
+    lowPrice: "0",
+    highPrice: "79",
     priceCurrency: "USD",
+    offerCount: "4",
   },
   featureList: [
     "View public Instagram profile photo and bio",

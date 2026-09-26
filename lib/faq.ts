@@ -29,9 +29,9 @@ export const FAQ_ITEMS: FaqItem[] = [
       "Never. ScanInsta only reads public profile information. We never ask for, store, or require anyone's password.",
   },
   {
-    question: "Is it free?",
+    question: "Is ScanInsta free?",
     answer:
-      "Yes. ScanInsta is free to use. You can look up public Instagram profiles without paying.",
+      "Yes — you can run up to 3 profile lookups a day for free, with no signup. Paid plans start at $9/month and add unlimited lookups, batch checks, CSV export and profile tracking.",
   },
   {
     question: "What information can I see?",
@@ -51,7 +51,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I use this Instagram profile viewer online for free?",
     answer:
-      "Yes. ScanInsta is a browser-based Instagram profile viewer that is free to use. There is no charge and no registration required — just open the site, enter a username, and view the public profile.",
+      "Yes. ScanInsta is a browser-based Instagram profile viewer with a free tier — up to 3 lookups a day, no registration required. Paid plans start at $9/month.",
   },
   {
     question: "Do I need to download anything to view a profile?",

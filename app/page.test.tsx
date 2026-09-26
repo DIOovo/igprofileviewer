@@ -22,6 +22,32 @@ import ContactPage from "./contact/page";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("home page ISR shell", () => {
+  it("uses free-to-start descriptions and an AggregateOffer in JSON-LD", async () => {
+    mocks.isAdEnabled.mockReturnValue(false);
+    mocks.profileExample.mockResolvedValue(createElement("div", null, "Provider example card"));
+    const html = renderToStaticMarkup(await HomePage());
+    const match = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/);
+    expect(match).toBeTruthy();
+    const schemas = JSON.parse(match![1]);
+    const organizationSchema = schemas.find((schema: { "@type": string }) => schema["@type"] === "Organization");
+    const websiteSchema = schemas.find((schema: { "@type": string }) => schema["@type"] === "WebSite");
+    const webApplicationSchema = schemas.find((schema: { "@type": string }) => schema["@type"] === "WebApplication");
+
+    for (const schema of [organizationSchema, websiteSchema, webApplicationSchema]) {
+      expect(schema.description).toContain("Free to start.");
+      expect(schema.description).not.toContain("Free to use.");
+    }
+    expect(webApplicationSchema.offers).toEqual({
+      "@type": "AggregateOffer",
+      lowPrice: "0",
+      highPrice: "79",
+      priceCurrency: "USD",
+      offerCount: "4",
+    });
+    expect(JSON.stringify(webApplicationSchema)).not.toContain('"@type":"Offer"');
+    expect(JSON.stringify(webApplicationSchema)).not.toContain('"price":"0"');
+  });
+
   it("uses a 24-hour ISR window and renders the example into HTML", async () => {
     mocks.isAdEnabled.mockReturnValue(false);
     mocks.profileExample.mockResolvedValue(createElement("div", null, "Provider example card"));

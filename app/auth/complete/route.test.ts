@@ -1,0 +1,55 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  getCurrentUser: vi.fn(),
+  createDatabase: vi.fn(),
+  ensureAppUser: vi.fn(),
+}));
+vi.mock("@/lib/auth/server", () => ({ getCurrentUser: mocks.getCurrentUser }));
+vi.mock("@/lib/db", () => ({ createDatabaseFromEnv: mocks.createDatabase }));
+vi.mock("@/lib/db/entitlements", () => ({ ensureAppUser: mocks.ensureAppUser }));
+import { GET } from "./route";
+
+const db = { query: vi.fn() };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.createDatabase.mockReturnValue(db);
+  mocks.ensureAppUser.mockResolvedValue("app-user-id");
+});
+
+describe("GET /auth/complete", () => {
+  it("syncs the signed-in Neon Auth user into app_users, then redirects home", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+    const response = await GET(new Request("https://scaninsta.com/auth/complete"));
+    expect(mocks.ensureAppUser).toHaveBeenCalledWith(db, {
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/");
+  });
+
+  it("redirects home without creating app_users when there is no session", async () => {
+    mocks.getCurrentUser.mockResolvedValue(null);
+    const response = await GET(new Request("https://scaninsta.com/auth/complete"));
+    expect(mocks.createDatabase).not.toHaveBeenCalled();
+    expect(mocks.ensureAppUser).not.toHaveBeenCalled();
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/");
+  });
+
+  it("still redirects home when the app user sync fails", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+    mocks.ensureAppUser.mockRejectedValue(new Error("db down"));
+    const response = await GET(new Request("https://scaninsta.com/auth/complete"));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/");
+  });
+});

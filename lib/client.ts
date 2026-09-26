@@ -8,12 +8,11 @@ import type { ProfileResponse } from "./types";
 export async function fetchProfile(
   input: string,
   turnstileToken: string,
-  turnstileUnavailable = false,
 ): Promise<ProfileResponse> {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input, turnstileToken, turnstileUnavailable }),
+    body: JSON.stringify({ input, turnstileToken }),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as ProfileResponse | null;

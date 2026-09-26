@@ -22,7 +22,6 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileConfigLoaded, setTurnstileConfigLoaded] = useState(false);
-  const [verificationPrompted, setVerificationPrompted] = useState(false);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [turnstileReset, setTurnstileReset] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -37,7 +36,7 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
           siteKey?: unknown;
           verificationRequired?: unknown;
         };
-        if (!response.ok || typeof payload.verificationRequired !== "boolean") {
+        if (!response.ok || payload.verificationRequired !== true) {
           throw new Error("Turnstile configuration unavailable");
         }
         setTurnstileSiteKey(
@@ -50,27 +49,6 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
       .finally(() => setTurnstileConfigLoaded(true));
   }, [profileLookupEnabled]);
 
-  useEffect(() => {
-    if (
-      !verificationPrompted ||
-      turnstileSiteKey ||
-      verificationUnavailable
-    ) {
-      return;
-    }
-    if (turnstileConfigLoaded) {
-      setVerificationUnavailable(true);
-      return;
-    }
-    const timeout = setTimeout(() => setVerificationUnavailable(true), 2_000);
-    return () => clearTimeout(timeout);
-  }, [
-    verificationPrompted,
-    turnstileSiteKey,
-    verificationUnavailable,
-    turnstileConfigLoaded,
-  ]);
-
   async function runLookup(raw: string) {
     if (!profileLookupEnabled) return;
     if (requestInFlightRef.current) return;
@@ -79,36 +57,33 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
       setStatus({ type: "error", code: "INVALID_USERNAME", username: "" });
       return;
     }
-    if (verificationPrompted && !turnstileToken && !verificationUnavailable) {
+    if (!turnstileToken) {
       setStatus({
         type: "error",
-        code: "BOT_VERIFICATION_REQUIRED",
+        code: verificationUnavailable
+          ? "BOT_VERIFICATION_UNAVAILABLE"
+          : "BOT_VERIFICATION_REQUIRED",
         username,
       });
       return;
     }
 
-    const token = turnstileToken ?? "";
+    const token = turnstileToken;
     requestInFlightRef.current = true;
-    if (token) setTurnstileToken(null);
+    setTurnstileToken(null);
     setStatus({ type: "loading", username });
     try {
-      const data = await fetchProfile(raw, token, verificationUnavailable);
+      const data = await fetchProfile(raw, token);
       if (data.ok) {
         setStatus({ type: "success", profile: data.profile });
       } else {
-        if (data.error.code === "BOT_VERIFICATION_REQUIRED") {
-          setVerificationPrompted(true);
-        }
         setStatus({ type: "error", code: data.error.code, username });
       }
     } catch {
       setStatus({ type: "error", code: "NETWORK", username });
     } finally {
       requestInFlightRef.current = false;
-      if (token) {
-        setTurnstileReset((value) => value + 1);
-      }
+      setTurnstileReset((value) => value + 1);
     }
 
     requestAnimationFrame(() => {
@@ -154,7 +129,12 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
         </div>
         <button
           type="submit"
-          disabled={!profileLookupEnabled || status.type === "loading"}
+          disabled={
+            !profileLookupEnabled ||
+            status.type === "loading" ||
+            !turnstileToken ||
+            verificationUnavailable
+          }
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           View Profile
@@ -167,20 +147,27 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
         </p>
       ) : null}
 
-      {profileLookupEnabled && verificationPrompted && turnstileSiteKey && !verificationUnavailable ? (
+      {profileLookupEnabled && turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}
           onTokenChange={setTurnstileToken}
-          onUnavailable={() => setVerificationUnavailable(true)}
+          onUnavailable={() => {
+            setTurnstileToken(null);
+            setVerificationUnavailable(true);
+          }}
         />
-      ) : profileLookupEnabled && verificationPrompted && verificationUnavailable ? (
+      ) : profileLookupEnabled && verificationUnavailable ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
-          Verification is unavailable. You can try again with a limited lookup.
+          Verification is temporarily unavailable. Please try again shortly.
         </p>
-      ) : profileLookupEnabled && verificationPrompted ? (
+      ) : profileLookupEnabled && !turnstileConfigLoaded ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
           Loading verification...
+        </p>
+      ) : profileLookupEnabled ? (
+        <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
+          Verification is temporarily unavailable. Please try again shortly.
         </p>
       ) : null}
 

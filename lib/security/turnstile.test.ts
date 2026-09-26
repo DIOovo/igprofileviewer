@@ -101,4 +101,48 @@ describe("Turnstile verification", () => {
       error: { code: "CONFIGURATION_ERROR" },
     });
   });
+
+  it("fails closed with a distinct error when Siteverify is unavailable", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new Error("offline"));
+    await expect(
+      verifyTurnstileToken("token", "secret", { ...options, fetchImpl }),
+    ).resolves.toMatchObject({
+      ok: false,
+      status: 503,
+      error: {
+        code: "BOT_VERIFICATION_UNAVAILABLE",
+        message: "Verification is temporarily unavailable. Please try again shortly.",
+      },
+    });
+  });
+
+  it("treats a Siteverify HTTP 500 as unavailable and fails closed", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(verifyResponse({ message: "error" }, 500));
+    await expect(
+      verifyTurnstileToken("token", "secret", { ...options, fetchImpl }),
+    ).resolves.toMatchObject({
+      ok: false,
+      status: 503,
+      error: { code: "BOT_VERIFICATION_UNAVAILABLE" },
+    });
+  });
+
+  it("fails closed when Siteverify times out", async () => {
+    const fetchImpl = vi.fn((_url: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      }),
+    );
+    await expect(
+      verifyTurnstileToken("token", "secret", {
+        ...options,
+        fetchImpl,
+        timeoutMs: 1,
+      }),
+    ).resolves.toMatchObject({
+      ok: false,
+      status: 503,
+      error: { code: "BOT_VERIFICATION_UNAVAILABLE" },
+    });
+  });
 });

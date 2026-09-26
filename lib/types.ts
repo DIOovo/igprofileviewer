@@ -25,6 +25,9 @@ export type ProfileErrorCode =
   | "NOT_FOUND"
   | "PRIVATE"
   | "BOT_VERIFICATION_REQUIRED"
+  | "BOT_VERIFICATION_UNAVAILABLE"
+  | "FREE_DAILY_LIMIT_REACHED"
+  | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "UPSTREAM_TIMEOUT"
   | "UPSTREAM_ERROR"
   | "UPSTREAM_UNAVAILABLE"
@@ -39,6 +42,10 @@ export type ProfileErrorCode =
 export type ProfileError = {
   code: ProfileErrorCode;
   message: string;
+  pricingUrl?: string;
+  upgradeUrl?: string;
+  upgradePlan?: "pro" | "team" | null;
+  extraCreditsAvailable?: boolean;
 };
 
 export type ProfileResponse =

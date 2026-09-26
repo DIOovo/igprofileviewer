@@ -6,6 +6,7 @@ import { metadata as about } from "./about/page";
 import { metadata as privacy } from "./privacy/page";
 import { metadata as terms } from "./terms/page";
 import { metadata as contact } from "./contact/page";
+import { site } from "@/lib/site";
 
 const image = {
   url: "https://scaninsta.com/og.png",
@@ -15,6 +16,14 @@ const image = {
 };
 
 describe("social metadata", () => {
+  it("uses the same free-to-start description for homepage metadata", () => {
+    expect(site.description).toBe(
+      "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
+    );
+    expect(home.description).toBe(site.description);
+    expect(home.openGraph?.description).toBe(site.description);
+    expect(home.twitter?.description).toBe(site.description);
+  });
   it("includes the full OG image on the homepage", () => {
     expect(home.openGraph).toMatchObject({ images: [image] });
     expect(home.twitter).toMatchObject({

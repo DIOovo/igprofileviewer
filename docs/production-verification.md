@@ -4,7 +4,7 @@
 
 - Set `ENABLE_MOCK=1` only for local UI development.
 - Leave real SocialCrawl and Turnstile credentials out of committed files.
-- Confirm the mock lookup works without a Turnstile widget.
+- Confirm every browser lookup, including local mock data, requires a fresh Turnstile token.
 
 ## Preview
 

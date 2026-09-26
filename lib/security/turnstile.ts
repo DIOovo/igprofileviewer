@@ -16,7 +16,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function failure(
-  code: "BOT_VERIFICATION_REQUIRED" | "CONFIGURATION_ERROR",
+  code:
+    | "BOT_VERIFICATION_REQUIRED"
+    | "BOT_VERIFICATION_UNAVAILABLE"
+    | "CONFIGURATION_ERROR",
   status: number,
 ): VerificationResult {
   return {
@@ -27,7 +30,9 @@ function failure(
       message:
         code === "BOT_VERIFICATION_REQUIRED"
           ? "Please complete the verification and try again."
-          : "Profile lookup is not configured.",
+          : code === "BOT_VERIFICATION_UNAVAILABLE"
+            ? "Verification is temporarily unavailable. Please try again shortly."
+            : "Profile lookup is not configured.",
     },
   };
 }
@@ -76,17 +81,15 @@ export async function verifyTurnstileToken(
     });
     const payload = await response.json().catch(() => null);
 
-    if (
-      !response.ok ||
-      !isRecord(payload) ||
-      payload.success !== true ||
-      payload.action !== options.expectedAction
-    ) {
+    if (!response.ok || !isRecord(payload)) {
+      return failure("BOT_VERIFICATION_UNAVAILABLE", 503);
+    }
+    if (payload.success !== true || payload.action !== options.expectedAction) {
       return failure("BOT_VERIFICATION_REQUIRED", 403);
     }
     return { ok: true };
   } catch {
-    return failure("BOT_VERIFICATION_REQUIRED", 503);
+    return failure("BOT_VERIFICATION_UNAVAILABLE", 503);
   } finally {
     clearTimeout(timeout);
   }

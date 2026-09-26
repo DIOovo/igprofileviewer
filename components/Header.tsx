@@ -4,6 +4,7 @@ const NAV_LINKS = [
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#faq", label: "FAQ" },
+  { href: "/pricing", label: "Pricing" },
 ];
 
 export default function Header() {

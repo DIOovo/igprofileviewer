@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy",
     "/terms",
     "/contact",
+    "/pricing",
     "/guides",
     "/guides/public-instagram-profile-data",
     "/guides/instagram-profile-research",

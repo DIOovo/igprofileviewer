@@ -1,0 +1,36 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { DatabaseClient } from "@/lib/db";
+import { RedisEntitlementStore } from "./store";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("server-side anonymous enforcement", () => {
+  it("uses an atomic daily counter keyed by server identity and resets at the next UTC day", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+    }));
+    let now = new Date("2026-09-25T23:59:30.000Z");
+    const store = new RedisEntitlementStore("https://redis.test", "token", {} as DatabaseClient, () => now);
+    await store.reserve({ kind: "anonymous", identityHash: "hash-a", plan: "free" }, "00000000-0000-4000-8000-000000000001", 1);
+    now = new Date("2026-09-26T00:00:01.000Z");
+    await store.reserve({ kind: "anonymous", identityHash: "hash-a", plan: "free" }, "00000000-0000-4000-8000-000000000002", 1);
+
+    expect(commands[0]).toContain("free-daily:hash-a:2026-09-25");
+    expect(commands[0]).toContain(30);
+    expect(commands[1]).toContain("free-daily:hash-a:2026-09-26");
+    expect(commands[0]).toContain(3);
+  });
+
+  it("stores only a hash for one-time Turnstile replay prevention", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({ result: "OK" }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const store = new RedisEntitlementStore("https://redis.test", "token", {} as DatabaseClient);
+    await expect(store.claimTurnstileToken("token-hash")).resolves.toBe(true);
+    const command = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(command).toEqual(["SET", "turnstile-used:token-hash", "1", "NX", "EX", 600]);
+  });
+});

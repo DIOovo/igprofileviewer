@@ -1,4 +1,5 @@
 import { Check, Minus } from "lucide-react";
+import Link from "next/link";
 
 const ROWS = [
   {
@@ -18,7 +19,7 @@ const ROWS = [
   },
   {
     feature: "Price",
-    browser: "Free",
+    browser: "Free tier",
     app: "Free or paid",
   },
 ];
@@ -64,7 +65,17 @@ export default function ComparisonTable() {
                       className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
                       aria-hidden="true"
                     />
-                    {row.browser}
+                    <span>
+                      {row.browser}
+                      {row.feature === "Price" ? (
+                        <Link
+                          href="/pricing"
+                          className="ml-2 font-semibold text-indigo-600 hover:text-indigo-700"
+                        >
+                          See plans
+                        </Link>
+                      ) : null}
+                    </span>
                   </span>
                 </td>
                 <td className="px-5 py-4">

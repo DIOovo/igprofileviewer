@@ -35,8 +35,8 @@ export default function FeatureCards() {
         Everything you need from an ig profile viewer
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        A focused set of tools for viewing public Instagram profiles — free and
-        in your browser.
+        A focused set of tools for viewing public Instagram profiles — free to
+        start, right in your browser.
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2">

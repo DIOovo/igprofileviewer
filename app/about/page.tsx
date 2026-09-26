@@ -3,7 +3,7 @@ import { ogImage, site } from "@/lib/site";
 
 const title = "About — ScanInsta";
 const description =
-  "ScanInsta is a free browser tool for viewing publicly available Instagram profile information.";
+  "ScanInsta is a free-to-start browser tool for viewing publicly available Instagram profile information.";
 
 export const metadata: Metadata = {
   title,

@@ -35,6 +35,21 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
     description: "Please complete the verification and try again.",
     retryable: false,
   },
+  BOT_VERIFICATION_UNAVAILABLE: {
+    title: "Verification is temporarily unavailable",
+    description: "Verification is temporarily unavailable. Please try again shortly.",
+    retryable: false,
+  },
+  FREE_DAILY_LIMIT_REACHED: {
+    title: "Daily lookup limit reached",
+    description: "You've used today's 3 free lookups. Upgrade for unlimited lookups — plans from $9/month.",
+    retryable: false,
+  },
+  MONTHLY_CREDIT_LIMIT_REACHED: {
+    title: "Monthly credit limit reached",
+    description: "Your monthly lookup credits have been used. View plans or add extra credits to continue.",
+    retryable: false,
+  },
   NETWORK: {
     title: "We couldn't load this profile right now.",
     description: "Please check the username or try again.",

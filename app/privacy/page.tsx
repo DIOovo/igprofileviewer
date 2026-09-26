@@ -107,7 +107,7 @@ export default function PrivacyPage() {
           </h2>
           <p>
             We may use third-party analytics or advertising services to
-            understand usage and support the free service. Where such services
+            understand usage and support the service. Where such services
             are used, they process data under their own privacy policies.
           </p>
 

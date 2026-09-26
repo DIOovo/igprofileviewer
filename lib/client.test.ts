@@ -11,7 +11,7 @@ describe("profile client", () => {
     }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await fetchProfile("example_user", "", false);
+    await fetchProfile("example_user", "fresh-token");
 
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -20,6 +20,10 @@ describe("profile client", () => {
     );
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({
       input: "example_user",
+      turnstileToken: "fresh-token",
     });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).not.toHaveProperty(
+      "turnstileUnavailable",
+    );
   });
 });
