@@ -11,6 +11,21 @@ import type {
 import type { DatabaseClient } from "./index";
 
 const PAID_PLANS = new Set<PlanId>(["plus", "pro", "team"]);
+const ENTITLEMENT_STATUSES = new Set(["active", "paused", "canceled", "expired"] as const);
+
+export interface ActiveCreditPack {
+  type: "pack_1000" | "pack_2500";
+  amount: number;
+  creditsRemaining: number;
+  expiresAt: Date;
+}
+
+export interface AccountOverview {
+  plan: PlanId;
+  subscriptionStatus: "active" | "paused" | "canceled" | "expired" | null;
+  creditsRemaining: number;
+  activeCreditPacks: ActiveCreditPack[];
+}
 
 function allocations(value: unknown): CreditAllocation[] {
   if (!Array.isArray(value)) return [];
@@ -107,6 +122,76 @@ export async function ensureAppUser(db: DatabaseClient, user: AuthUser): Promise
   );
   if (!row?.id) throw new Error("Failed to resolve app user for authenticated session");
   return row.id;
+}
+
+/**
+ * Reads the account-facing entitlement and balance without exposing provider,
+ * billing, or grant identifiers. Available credits use the same eligibility
+ * rule as reservation: a positive balance on a grant that has not expired.
+ */
+export async function getAccountOverview(
+  db: DatabaseClient,
+  accountId: string,
+  now = new Date(),
+): Promise<AccountOverview> {
+  const [entitlements, balances, packs] = await Promise.all([
+    db.query<{ plan: string; status: string }>(
+      `select plan, status
+         from public.account_entitlements
+        where account_id = $1::uuid
+        limit 1`,
+      [accountId],
+    ),
+    db.query<{ credits_remaining: number }>(
+      `select coalesce(sum(credits_remaining), 0)::integer as credits_remaining
+         from public.credit_grants
+        where account_id = $1::uuid
+          and credits_remaining > 0
+          and expires_at > $2::timestamptz`,
+      [accountId, now.toISOString()],
+    ),
+    db.query<{
+      source: string;
+      credits_total: number;
+      credits_remaining: number;
+      expires_at: string | Date;
+    }>(
+      `select source, credits_total, credits_remaining, expires_at
+         from public.credit_grants
+        where account_id = $1::uuid
+          and source in ('pack_1000', 'pack_2500')
+          and credits_remaining > 0
+          and expires_at > $2::timestamptz
+        order by expires_at asc, created_at asc, id asc`,
+      [accountId, now.toISOString()],
+    ),
+  ]);
+
+  const entitlement = entitlements[0];
+  const plan = entitlement && PAID_PLANS.has(entitlement.plan as PlanId)
+    ? entitlement.plan as Exclude<PlanId, "free">
+    : "free";
+  const subscriptionStatus = entitlement
+    && ENTITLEMENT_STATUSES.has(entitlement.status as AccountOverview["subscriptionStatus"] & string)
+    ? entitlement.status as NonNullable<AccountOverview["subscriptionStatus"]>
+    : null;
+
+  return {
+    plan,
+    subscriptionStatus,
+    creditsRemaining: Number(balances[0]?.credits_remaining ?? 0),
+    activeCreditPacks: packs.flatMap((pack) => {
+      if (pack.source !== "pack_1000" && pack.source !== "pack_2500") return [];
+      const expiresAt = new Date(pack.expires_at);
+      if (!Number.isFinite(expiresAt.getTime())) return [];
+      return [{
+        type: pack.source,
+        amount: Number(pack.credits_total),
+        creditsRemaining: Number(pack.credits_remaining),
+        expiresAt,
+      }];
+    }),
+  };
 }
 
 export async function resolvePaidAccount(

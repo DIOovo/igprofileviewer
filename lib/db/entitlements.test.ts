@@ -3,6 +3,7 @@ import type { DatabaseClient } from "./index";
 import {
   commitPaidReservation,
   ensureAppUser,
+  getAccountOverview,
   insertUsage,
   releasePaidReservation,
   reservePaidCredits,
@@ -53,6 +54,43 @@ describe("ensureAppUser", () => {
 });
 
 describe("Neon entitlement database adapter", () => {
+  it("reads the visible balance and active packs from the same eligible credit grants", async () => {
+    const db = database();
+    db.query
+      .mockResolvedValueOnce([{ plan: "pro", status: "active" }])
+      .mockResolvedValueOnce([{ credits_remaining: 2750 }])
+      .mockResolvedValueOnce([{
+        source: "pack_2500",
+        credits_total: 2500,
+        credits_remaining: 2400,
+        expires_at: "2027-09-26T00:00:00.000Z",
+      }]);
+
+    await expect(getAccountOverview(
+      db,
+      "app-user-id",
+      new Date("2026-09-26T00:00:00.000Z"),
+    )).resolves.toEqual({
+      plan: "pro",
+      subscriptionStatus: "active",
+      creditsRemaining: 2750,
+      activeCreditPacks: [{
+        type: "pack_2500",
+        amount: 2500,
+        creditsRemaining: 2400,
+        expiresAt: new Date("2027-09-26T00:00:00.000Z"),
+      }],
+    });
+
+    const balanceSql = String(db.query.mock.calls[1][0]);
+    const packsSql = String(db.query.mock.calls[2][0]);
+    for (const sql of [balanceSql, packsSql]) {
+      expect(sql).toContain("credits_remaining > 0");
+      expect(sql).toContain("expires_at > $2::timestamptz");
+    }
+    expect(packsSql).not.toContain("external_reference");
+  });
+
   it("maps a provider user to a stable app user before resolving entitlement", async () => {
     const db = database();
     db.query

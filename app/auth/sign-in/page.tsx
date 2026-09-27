@@ -18,6 +18,17 @@ export default function SignInPage() {
           We&apos;ll email you a verification code. No password needed.
         </p>
         <EmailOtpSignIn />
+        <div className="mt-8 border-t border-slate-200 pt-6 text-center">
+          <p className="text-sm font-semibold text-slate-900">
+            Already purchased a plan or credits?
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Sign in with the same email to access them on any device.
+          </p>
+          <p className="mt-1 text-xs leading-5 text-slate-500">
+            Your plan and credits are linked to your account, not this device.
+          </p>
+        </div>
       </div>
     </section>
   );
