@@ -2,6 +2,7 @@ import "server-only";
 
 import type { DatabaseClient } from "@/lib/db";
 import { getBillingProduct, isBillingSku } from "./products";
+import { slotKey } from "./subscription-slots";
 
 /**
  * Waffo webhook fulfillment. Runs after signature verification (see the route in
@@ -103,14 +104,17 @@ async function grantSubscriptionCycle(
 
   // Monthly grant covers one calendar month. Yearly plans still grant monthly
   // allowances, so issue a single one-month slice here; months 2..N are the
-  // responsibility of the (future) monthly grant scheduler, not this webhook.
-  const externalRef = `${orderId}:${periodStart}`;
+  // responsibility of the yearly grant scheduler, not this webhook.
   if (interval === "yearly") {
+    // Slice 0 key uses the canonical UTC date of the annual start so the scheduler
+    // produces the identical reference and dedupes instead of double-granting.
+    const externalRef = `${orderId}:${slotKey(new Date(periodStart))}`;
     await db.query(
       "select public.create_monthly_credit_grant($1::uuid, $2, $3::timestamptz, $3::timestamptz + interval '1 month', $4)",
       [accountId, plan, periodStart, externalRef],
     );
   } else {
+    const externalRef = `${orderId}:${periodStart}`;
     await db.query(
       "select public.create_monthly_credit_grant($1::uuid, $2, $3::timestamptz, $4::timestamptz, $5)",
       [accountId, plan, periodStart, periodEnd, externalRef],

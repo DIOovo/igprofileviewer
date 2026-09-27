@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/yearly-credit-grants",
+      "schedule": "17 3 * * *"
+    }
+  ]
+}
