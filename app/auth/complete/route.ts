@@ -11,13 +11,16 @@ export const dynamic = "force-dynamic";
  * so the account mapping exists even before the first profile lookup.
  */
 export async function GET(request: Request) {
-  const home = new URL("/", request.url);
+  const requestUrl = new URL(request.url);
+  const returnTo = requestUrl.searchParams.get("returnTo") === "/account"
+    ? "/account"
+    : "/";
+  const destination = new URL(returnTo, request.url);
   if (process.env.NODE_ENV === "development") {
     // Diagnostic only: booleans, never token/verifier/cookie values.
-    const url = new URL(request.url);
     const cookieHeader = request.headers.get("cookie") ?? "";
     console.log("[auth/complete]", {
-      hasVerifier: url.searchParams.has("neon_auth_session_verifier"),
+      hasVerifier: requestUrl.searchParams.has("neon_auth_session_verifier"),
       hasChallengeCookie: /__Secure-neon-auth\.session_chall?enge=/.test(cookieHeader),
       hasSessionCookie: cookieHeader.includes("__Secure-neon-auth.session_token="),
     });
@@ -34,5 +37,5 @@ export async function GET(request: Request) {
   } catch (cause) {
     console.error("Auth complete: app user sync failed", { cause });
   }
-  return NextResponse.redirect(home, { status: 303 });
+  return NextResponse.redirect(destination, { status: 303 });
 }

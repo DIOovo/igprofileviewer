@@ -7,7 +7,7 @@ const SEND_ERROR = "We couldn't send the verification code. Please try again.";
 const VERIFY_ERROR = "That verification code is invalid or expired.";
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export default function EmailOtpSignIn() {
+export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: "/" | "/account" }) {
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [phase, setPhase] = useState<"email" | "otp">("email");
@@ -70,7 +70,10 @@ export default function EmailOtpSignIn() {
       }
       // Session cookie has been written by the authClient response. Navigate
       // to /auth/complete so the server maps the user into app_users.
-      window.location.assign("/auth/complete");
+      const completionUrl = returnTo === "/account"
+        ? "/auth/complete?returnTo=%2Faccount"
+        : "/auth/complete";
+      window.location.assign(completionUrl);
     } catch {
       setStatus("error");
       setMessage(VERIFY_ERROR);

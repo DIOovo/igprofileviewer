@@ -81,7 +81,7 @@ describe("My Account page", () => {
   it("redirects a signed-out visitor to the existing sign-in flow", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
     await expect(AccountPage()).rejects.toThrow("NEXT_REDIRECT");
-    expect(mocks.redirect).toHaveBeenCalledWith("/auth/sign-in");
+    expect(mocks.redirect).toHaveBeenCalledWith("/auth/sign-in?returnTo=/account");
     expect(mocks.ensureAppUser).not.toHaveBeenCalled();
     expect(mocks.getAccountOverview).not.toHaveBeenCalled();
   });

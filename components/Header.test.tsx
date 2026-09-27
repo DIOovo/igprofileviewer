@@ -14,14 +14,15 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe("Header account navigation", () => {
-  it("shows Sign in and hides My Account for a signed-out visitor", () => {
+  it("uses My Account as the signed-out entry to the account sign-in flow", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "My Account" })).toBeNull();
+    expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
+      .toBe("/auth/sign-in?returnTo=/account");
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
-  it("shows My Account and hides Sign in for a signed-in user", () => {
+  it("links My Account directly to the account page for a signed-in user", () => {
     mocks.useSession.mockReturnValue({
       data: { user: { id: "provider-user-id", email: "member@example.com" } },
       isPending: false,
@@ -29,6 +30,13 @@ describe("Header account navigation", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
       .toBe("/account");
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
+  it("never renders separate Sign in and My Account navigation labels together", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: true });
+    render(<Header />);
+    expect(screen.getAllByRole("link", { name: "My Account" })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 });

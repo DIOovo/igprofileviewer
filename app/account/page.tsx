@@ -26,7 +26,7 @@ function formatDate(date: Date) {
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/sign-in");
+  if (!user) redirect("/auth/sign-in?returnTo=/account");
 
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Account database is not configured");

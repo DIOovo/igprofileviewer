@@ -11,22 +11,10 @@ const NAV_LINKS = [
 ];
 
 export default function Header() {
-  const { data: session, isPending } = authClient.useSession();
-  const accountLink = isPending ? null : session?.user ? (
-    <a
-      href="/account"
-      className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-    >
-      My Account
-    </a>
-  ) : (
-    <a
-      href="/auth/sign-in"
-      className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-    >
-      Sign in
-    </a>
-  );
+  const { data: session } = authClient.useSession();
+  const accountHref = session?.user
+    ? "/account"
+    : "/auth/sign-in?returnTo=/account";
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur">
@@ -44,7 +32,12 @@ export default function Header() {
               </a>
             ))}
           </nav>
-          {accountLink}
+          <a
+            href={accountHref}
+            className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+          >
+            My Account
+          </a>
           <a
             href="#search"
             className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 sm:inline-flex"

@@ -71,6 +71,24 @@ describe("EmailOtpSignIn", () => {
     expect(window.location.assign).toHaveBeenCalledWith("/auth/complete");
   });
 
+  it("returns the My Account sign-in flow to /account through auth completion", async () => {
+    mocks.sendVerificationOtp.mockResolvedValue({ error: null });
+    mocks.signInEmailOtp.mockResolvedValue({ error: null });
+
+    render(<EmailOtpSignIn returnTo="/account" />);
+    await sendCode("member@example.com");
+    fireEvent.change(screen.getByLabelText("Verification code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify & sign in" }));
+
+    await waitFor(() =>
+      expect(window.location.assign).toHaveBeenCalledWith(
+        "/auth/complete?returnTo=%2Faccount",
+      ),
+    );
+  });
+
   it("shows a validation error when the code is rejected", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: { message: "invalid" } });

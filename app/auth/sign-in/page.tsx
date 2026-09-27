@@ -7,17 +7,24 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function SignInPage() {
+interface SignInPageProps {
+  searchParams?: Promise<{ returnTo?: string | string[] }>;
+}
+
+export default async function SignInPage({ searchParams }: SignInPageProps) {
+  const requestedReturnTo = (await searchParams)?.returnTo;
+  const returnTo = requestedReturnTo === "/account" ? "/account" : "/";
+
   return (
     <section className="container-page py-16">
       <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900">
-          Sign in
+          Sign in to your account
         </h1>
         <p className="mt-2 text-center text-sm text-slate-600">
           We&apos;ll email you a verification code. No password needed.
         </p>
-        <EmailOtpSignIn />
+        <EmailOtpSignIn returnTo={returnTo} />
         <div className="mt-8 border-t border-slate-200 pt-6 text-center">
           <p className="text-sm font-semibold text-slate-900">
             Already purchased a plan or credits?
