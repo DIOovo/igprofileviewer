@@ -42,7 +42,7 @@ export default function TurnstileWidget({
   onTokenChange: (token: string | null) => void;
   onUnavailable: () => void;
   action?: string;
-  subject?: "profile" | "post";
+  subject?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);

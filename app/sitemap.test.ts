@@ -19,6 +19,7 @@ describe("sitemap", () => {
         "/contact",
         "/pricing",
         "/post-viewer",
+        "/highlights-viewer",
         "/guides",
         "/guides/public-instagram-profile-data",
         "/guides/instagram-profile-research",
@@ -27,6 +28,11 @@ describe("sitemap", () => {
 
   it("publishes the post viewer weekly with priority 0.8", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
+    expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
+  });
+
+  it("publishes the highlights viewer weekly with priority 0.8", () => {
+    const entry = sitemap().find((item) => new URL(item.url).pathname === "/highlights-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
   });
 });

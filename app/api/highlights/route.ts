@@ -1,0 +1,38 @@
+import { createHighlightsCacheFromEnv } from "@/lib/highlights/cache";
+import { highlightsError, highlightsResponse, runHighlightsLookup } from "@/lib/highlights/api";
+import { getHighlightsListWithCache } from "@/lib/highlights/service";
+import { fetchSocialCrawlHighlightsList } from "@/lib/highlights/socialcrawl";
+import { normalizeInstagramUsername } from "@/lib/profile/username";
+import { TURNSTILE_HIGHLIGHTS_LIST_ACTION } from "@/lib/security/turnstile-shared";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const MAX_REQUEST_BYTES = 4_096;
+
+export async function POST(request: Request) {
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
+    return highlightsResponse(highlightsError("INVALID_USERNAME", "Enter a valid Instagram username."), randomUUID());
+  }
+  const body = await request.json().catch(() => null) as { input?: unknown; turnstileToken?: unknown } | null;
+  const username = normalizeInstagramUsername(body?.input);
+  if (!username) return highlightsResponse(highlightsError("INVALID_USERNAME", "Enter a valid Instagram username."), randomUUID());
+  const cache = createHighlightsCacheFromEnv();
+  if (!cache) return highlightsResponse(highlightsError("CONFIGURATION_ERROR", "Highlights lookup is not configured."), randomUUID());
+
+  return runHighlightsLookup({
+    request,
+    turnstileToken: body?.turnstileToken,
+    expectedAction: TURNSTILE_HIGHLIGHTS_LIST_ACTION,
+    target: username,
+    operation: "highlights_list_lookup",
+    perform: (requestId, markProviderCalled) => getHighlightsListWithCache(username, {
+      cache,
+      fetchList: () => {
+        markProviderCalled();
+        return fetchSocialCrawlHighlightsList(username, requestId);
+      },
+    }),
+  });
+}
+import { randomUUID } from "node:crypto";

@@ -64,6 +64,7 @@ describe("home page ISR shell", () => {
     expect(html).not.toContain('class="mt-10"');
     expect(html).toContain('href="/guides"');
     expect(html).toContain('href="/post-viewer"');
+    expect(html).toContain('href="/highlights-viewer"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
   });
 
@@ -74,6 +75,7 @@ describe("home page ISR shell", () => {
     const schemas = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)![1]);
     const app = schemas.find((schema: { "@type": string }) => schema["@type"] === "WebApplication");
     expect(app.featureList).toContain("View public Instagram posts");
+    expect(app.featureList).toContain("View public Instagram story highlights");
   });
 
   it("passes the server kill switch to the search form without hiding the example", async () => {

@@ -1,0 +1,65 @@
+import { FREE_TIER_FAQ_ANSWER } from "@/lib/faq";
+
+export const HIGHLIGHTS_VIEWER_TITLE = "Instagram Highlights Viewer — View Public Story Highlights";
+export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View a public Instagram account's story highlights — the highlights list, their covers and the media inside. No login, no app, nothing to install. Free to start.";
+export const HIGHLIGHTS_VIEWER_URL = "https://scaninsta.com/highlights-viewer";
+
+export const HIGHLIGHTS_VIEWER_FAQ = [
+  {
+    question: "How do I view Instagram highlights without logging in?",
+    answer: "Enter the public account's username and select View Highlights. ScanInsta shows the public highlight collections returned for that account. Open a highlight to see its available media in your browser.",
+  },
+  {
+    question: "Can I view highlights from a private account?",
+    answer: "No. Only publicly available highlights can be viewed.",
+  },
+  {
+    question: "Can I download highlights from this page?",
+    answer: "No. ScanInsta's Highlights Viewer is for viewing publicly available highlights in the browser and does not provide a download feature.",
+  },
+  {
+    question: "What's the difference between Instagram Stories and Highlights?",
+    answer: "Stories are temporary content. Highlights are collections of Stories that the account owner chooses to keep on their Profile for longer-term viewing.",
+  },
+  {
+    question: "Can I see who viewed a highlight?",
+    answer: "No. ScanInsta does not provide viewer lists.",
+  },
+  {
+    question: "How many highlights can I see for an account?",
+    answer: "ScanInsta shows the public highlights returned for the account. The number depends on how many public highlights that account currently has available.",
+  },
+  { question: "Is ScanInsta free?", answer: FREE_TIER_FAQ_ANSWER },
+  {
+    question: "Do I need to install an app?",
+    answer: "No. ScanInsta is browser-based, so you can view public highlights without installing an app.",
+  },
+] as const;
+
+export function buildHighlightsViewerFaqSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HIGHLIGHTS_VIEWER_FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export const HIGHLIGHTS_VIEWER_WEB_APPLICATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "ScanInsta Highlights Viewer",
+  url: HIGHLIGHTS_VIEWER_URL,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: {
+    "@type": "AggregateOffer",
+    lowPrice: "0",
+    highPrice: "79",
+    offerCount: "4",
+    priceCurrency: "USD",
+  },
+};

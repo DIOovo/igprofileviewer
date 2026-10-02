@@ -94,3 +94,51 @@ export type PostLookupResponse =
         pricingUrl?: string;
       };
     };
+
+export interface InstagramHighlightSummary {
+  id: string;
+  title: string;
+  coverUrl: string | null;
+  itemCount: number | null;
+}
+
+export interface InstagramHighlightItem {
+  id: string;
+  mediaUrl: string | null;
+  thumbnailUrl: string | null;
+  mediaType: "image" | "video" | null;
+  publishedAt: string | null;
+  durationSeconds: number | null;
+  caption: string | null;
+  authorUsername: string | null;
+  authorDisplayName: string | null;
+  authorAvatarUrl: string | null;
+  authorVerified: boolean | null;
+}
+
+export type HighlightsErrorCode =
+  | "INVALID_USERNAME"
+  | "INVALID_HIGHLIGHT_ID"
+  | "PRIVATE_OR_UNAVAILABLE"
+  | "NO_HIGHLIGHTS"
+  | "HIGHLIGHT_UNAVAILABLE"
+  | "BOT_VERIFICATION_REQUIRED"
+  | "BOT_VERIFICATION_UNAVAILABLE"
+  | "FREE_DAILY_LIMIT_REACHED"
+  | "MONTHLY_CREDIT_LIMIT_REACHED"
+  | "UPSTREAM_TIMEOUT"
+  | "PROVIDER_ERROR"
+  | "UPSTREAM_UNAVAILABLE"
+  | "INSUFFICIENT_CREDITS"
+  | "CONFIGURATION_ERROR"
+  | "RATE_LIMITED"
+  | "NETWORK_ERROR"
+  | "INTERNAL";
+
+export type HighlightsListResponse =
+  | { ok: true; username: string; highlights: InstagramHighlightSummary[] }
+  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string } };
+
+export type HighlightDetailResponse =
+  | { ok: true; highlightId: string; items: InstagramHighlightItem[] }
+  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string } };

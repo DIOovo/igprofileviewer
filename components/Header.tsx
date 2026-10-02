@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/#faq", label: "FAQ" },
   { href: "/", label: "Profile Viewer" },
   { href: "/post-viewer", label: "Post Viewer" },
+  { href: "/highlights-viewer", label: "Highlights Viewer" },
   { href: "/pricing", label: "Pricing" },
 ];
 
@@ -24,7 +25,7 @@ export default function Header() {
       <div className="container-page flex h-16 items-center justify-between">
         <Logo />
         <div className="flex items-center gap-4 sm:gap-6">
-          <nav className="hidden items-center gap-4 lg:flex">
+          <nav className="hidden items-center gap-3 xl:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}

@@ -14,16 +14,19 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe("Header account navigation", () => {
-  it("links to Profile Viewer and Post Viewer before Pricing", () => {
+  it("links to Profile Viewer, Post Viewer, and Highlights Viewer before Pricing", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
     const profile = screen.getByRole("link", { name: "Profile Viewer" });
     const post = screen.getByRole("link", { name: "Post Viewer" });
+    const highlights = screen.getByRole("link", { name: "Highlights Viewer" });
     const pricing = screen.getByRole("link", { name: "Pricing" });
     expect(profile.getAttribute("href")).toBe("/");
     expect(post.getAttribute("href")).toBe("/post-viewer");
+    expect(highlights.getAttribute("href")).toBe("/highlights-viewer");
     expect(profile.compareDocumentPosition(post) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(post.compareDocumentPosition(pricing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(post.compareDocumentPosition(highlights) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(highlights.compareDocumentPosition(pricing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it("uses My Account as the signed-out entry to the account sign-in flow", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });

@@ -1,0 +1,199 @@
+"use client";
+
+import Image from "next/image";
+import { FormEvent, useEffect, useState } from "react";
+import TurnstileWidget from "./TurnstileWidget";
+import {
+  TURNSTILE_HIGHLIGHT_DETAIL_ACTION,
+  TURNSTILE_HIGHLIGHTS_LIST_ACTION,
+} from "@/lib/security/turnstile-shared";
+import type {
+  HighlightDetailResponse,
+  HighlightsListResponse,
+  InstagramHighlightSummary,
+} from "@/lib/types";
+
+function messageFor(response: HighlightsListResponse | HighlightDetailResponse) {
+  return response.ok ? null : response.error.message;
+}
+
+function HighlightDetail({
+  highlight,
+  siteKey,
+  onClose,
+}: {
+  highlight: InstagramHighlightSummary;
+  siteKey: string;
+  onClose: () => void;
+}) {
+  const [result, setResult] = useState<HighlightDetailResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [verificationUnavailable, setVerificationUnavailable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  async function load(token: string | null) {
+    if (!token || loading || result?.ok) return;
+    setLoading(true);
+    setResult(null);
+    try {
+      const response = await fetch("/api/highlights/detail", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ highlightId: highlight.id, turnstileToken: token }),
+      });
+      setResult(await response.json() as HighlightDetailResponse);
+    } catch {
+      setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load this highlight right now." } });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm" aria-live="polite">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Selected highlight</p>
+          <h3 className="mt-1 text-xl font-bold text-slate-900">{highlight.title}</h3>
+        </div>
+        <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+
+      {!result?.ok && !loading && !verificationUnavailable ? (
+        <div className="mt-5 rounded-xl bg-slate-50 p-4">
+          <p className="text-center text-sm text-slate-600">Complete a fresh verification to open this highlight.</p>
+          <TurnstileWidget
+            key={`${highlight.id}:${attempt}`}
+            siteKey={siteKey}
+            action={TURNSTILE_HIGHLIGHT_DETAIL_ACTION}
+            subject="highlight"
+            onTokenChange={load}
+            onUnavailable={() => setVerificationUnavailable(true)}
+          />
+        </div>
+      ) : null}
+
+      {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">Loading this highlight...</p> : null}
+      {verificationUnavailable ? <p role="alert" className="mt-5 text-center text-sm text-amber-700">Verification is temporarily unavailable. Please try again later.</p> : null}
+      {result && !result.ok ? (
+        <div className="mt-5 rounded-xl bg-amber-50 p-4 text-center">
+          <p role="alert" className="text-sm text-amber-800">{messageFor(result)}</p>
+          <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">Try again</button>
+        </div>
+      ) : null}
+      {result?.ok ? (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {result.items.map((item) => {
+            const preview = item.thumbnailUrl ?? item.mediaUrl;
+            return (
+              <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <div className="relative aspect-[9/16] bg-slate-200">
+                  {item.mediaType === "video" && item.mediaUrl ? (
+                    <video src={item.mediaUrl} poster={item.thumbnailUrl ?? undefined} controls controlsList="nodownload" className="h-full w-full object-cover" />
+                  ) : preview ? (
+                    <Image src={preview} alt={`Public media in ${highlight.title}`} fill unoptimized className="object-cover" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-500">Media preview unavailable</div>
+                  )}
+                </div>
+                <div className="p-3">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                    <span className="capitalize">{item.mediaType ?? "Media"}</span>
+                    {item.publishedAt ? <time dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</time> : null}
+                  </div>
+                  {item.caption ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{item.caption}</p> : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export default function HighlightsViewerTool() {
+  const [input, setInput] = useState("");
+  const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [verificationUnavailable, setVerificationUnavailable] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<HighlightsListResponse | null>(null);
+  const [selected, setSelected] = useState<InstagramHighlightSummary | null>(null);
+  const [widgetGeneration, setWidgetGeneration] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/turnstile/config", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("verification unavailable");
+        return response.json() as Promise<{ siteKey?: string }>;
+      })
+      .then((data) => setSiteKey(data.siteKey ?? null))
+      .catch(() => setVerificationUnavailable(true));
+  }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setResult(null);
+    setSelected(null);
+    if (!token) {
+      setResult({ ok: false, error: { code: "BOT_VERIFICATION_REQUIRED", message: "Complete the verification before viewing highlights." } });
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/highlights", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input, turnstileToken: token }),
+      });
+      setResult(await response.json() as HighlightsListResponse);
+    } catch {
+      setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load highlights right now." } });
+    } finally {
+      setLoading(false);
+      setToken(null);
+      setWidgetGeneration((value) => value + 1);
+    }
+  }
+
+  return (
+    <div id="highlights-search" className="mx-auto max-w-3xl scroll-mt-24">
+      <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
+        <label htmlFor="highlights-username" className="sr-only">Enter an Instagram username</label>
+        <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder="Enter an Instagram username" className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
+        <button type="submit" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
+          {loading ? "Loading..." : "View Highlights"}
+        </button>
+      </form>
+      <p className="mt-3 text-center text-sm text-slate-500">Works with public accounts and public highlights only.</p>
+      {siteKey && !verificationUnavailable ? (
+        <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} subject="highlights list" onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
+      ) : null}
+      {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">Verification is temporarily unavailable. Please try again later.</p> : null}
+      {result && !result.ok ? <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p> : null}
+      {result?.ok ? (
+        <div className="mt-8">
+          <div className="flex items-end justify-between gap-4 text-left">
+            <div><p className="text-sm text-slate-500">Public highlights for</p><h2 className="text-2xl font-bold text-slate-900">@{result.username}</h2></div>
+            <p className="text-sm text-slate-500">Opening each highlight uses another lookup.</p>
+          </div>
+          <div className="mt-5 flex gap-5 overflow-x-auto pb-3">
+            {result.highlights.map((highlight) => (
+              <button key={highlight.id} type="button" onClick={() => setSelected(highlight)} className="group w-28 shrink-0 text-center">
+                <span className="relative mx-auto block h-24 w-24 overflow-hidden rounded-full border-2 border-indigo-200 bg-slate-100 p-1 transition group-hover:border-indigo-500">
+                  <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-200">
+                    {highlight.coverUrl ? <Image src={highlight.coverUrl} alt="" fill unoptimized className="object-cover" /> : null}
+                  </span>
+                </span>
+                <span className="mt-2 block truncate text-sm font-semibold text-slate-800">{highlight.title}</span>
+                {highlight.itemCount !== null ? <span className="block text-xs text-slate-500">{highlight.itemCount} items</span> : null}
+              </button>
+            ))}
+          </div>
+          {selected && siteKey ? <HighlightDetail key={selected.id} highlight={selected} siteKey={siteKey} onClose={() => setSelected(null)} /> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

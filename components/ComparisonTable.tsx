@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import Link from "next/link";
 
-const ROWS = [
+const DEFAULT_ROWS = [
   {
     feature: "Install",
     browser: "Nothing — runs in your browser",
@@ -24,16 +24,25 @@ const ROWS = [
   },
 ];
 
-export default function ComparisonTable() {
+export default function ComparisonTable({
+  title = "No app to install — it runs in your browser",
+  description = "A browser-based viewer keeps things simple compared to app-style Instagram profile viewers.",
+  rows = DEFAULT_ROWS,
+  dataSection,
+  showPricingLink = true,
+}: {
+  title?: string;
+  description?: string | null;
+  rows?: ReadonlyArray<{ feature: string; browser: string; app: string }>;
+  dataSection?: string;
+  showPricingLink?: boolean;
+} = {}) {
   return (
-    <section className="container-page py-14">
+    <section data-section={dataSection} className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        No app to install — it runs in your browser
+        {title}
       </h2>
-      <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        A browser-based viewer keeps things simple compared to app-style
-        Instagram profile viewers.
-      </p>
+      {description ? <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">{description}</p> : null}
 
       <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[560px] border-collapse text-left">
@@ -51,7 +60,7 @@ export default function ComparisonTable() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((row) => (
+            {rows.map((row) => (
               <tr
                 key={row.feature}
                 className="border-b border-slate-100 last:border-0"
@@ -67,7 +76,7 @@ export default function ComparisonTable() {
                     />
                     <span>
                       {row.browser}
-                      {row.feature === "Price" ? (
+                      {row.feature === "Price" && showPricingLink ? (
                         <Link
                           href="/pricing"
                           className="ml-2 font-semibold text-indigo-600 hover:text-indigo-700"

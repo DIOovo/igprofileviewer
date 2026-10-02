@@ -5,6 +5,28 @@ import { RedisEntitlementStore } from "./store";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("server-side anonymous enforcement", () => {
+  it("keeps all viewer reservations in the same free daily counter", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return new Response(JSON.stringify({ result: commands.length }), { status: 200 });
+    }));
+    const store = new RedisEntitlementStore(
+      "https://redis.test",
+      "token",
+      {} as DatabaseClient,
+      () => new Date("2026-10-02T12:00:00.000Z"),
+    );
+
+    // Routes identify the operation in usage_ledger; reserve intentionally has no viewer type.
+    await store.reserve({ kind: "anonymous", identityHash: "shared", plan: "free" }, "00000000-0000-4000-8000-000000000001", 1);
+    await store.reserve({ kind: "anonymous", identityHash: "shared", plan: "free" }, "00000000-0000-4000-8000-000000000002", 1);
+    await store.reserve({ kind: "anonymous", identityHash: "shared", plan: "free" }, "00000000-0000-4000-8000-000000000003", 1);
+
+    expect(commands).toHaveLength(3);
+    expect(commands.every((command) => command.includes("free-daily:shared:2026-10-02"))).toBe(true);
+  });
+
   it("uses an atomic daily counter keyed by server identity and resets at the next UTC day", async () => {
     const commands: unknown[][] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url, init) => {

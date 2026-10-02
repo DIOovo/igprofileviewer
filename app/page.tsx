@@ -60,6 +60,7 @@ const webApplicationSchema = {
     "View public follower, following, and post counts",
     "View recent public posts",
     "View public Instagram posts",
+    "View public Instagram story highlights",
     "No login or password required",
   ],
 };
@@ -106,6 +107,11 @@ export default async function HomePage() {
             Looking up one post?{" "}
             <a href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
               Instagram Post Viewer →
+            </a>
+            <span className="mx-2 text-slate-300">·</span>
+            Exploring saved Stories?{" "}
+            <a href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              Instagram Highlights Viewer →
             </a>
           </p>
 

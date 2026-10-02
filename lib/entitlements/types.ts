@@ -26,7 +26,11 @@ export interface UsageEntry {
   anonymousIdentityHash: string | null;
   usernameHash: string;
   credits: number;
-  operation: "profile_lookup" | "post_lookup";
+  operation:
+    | "profile_lookup"
+    | "post_lookup"
+    | "highlights_list_lookup"
+    | "highlight_detail_lookup";
   cacheHit: boolean;
   plan: PlanId;
   allocations: CreditAllocation[];
