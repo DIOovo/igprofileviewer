@@ -59,6 +59,7 @@ const webApplicationSchema = {
     "View public Instagram profile photo and bio",
     "View public follower, following, and post counts",
     "View recent public posts",
+    "View public Instagram posts",
     "No login or password required",
   ],
 };
@@ -100,6 +101,13 @@ export default async function HomePage() {
           <div className="mt-5">
             <TrustBar />
           </div>
+
+          <p className="mt-5 text-center text-sm text-slate-600">
+            Looking up one post?{" "}
+            <a href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              Instagram Post Viewer →
+            </a>
+          </p>
 
           {adsEnabled ? (
             <div className="mt-10">

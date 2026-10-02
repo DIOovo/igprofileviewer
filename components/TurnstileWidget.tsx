@@ -35,10 +35,14 @@ export default function TurnstileWidget({
   siteKey,
   onTokenChange,
   onUnavailable,
+  action = TURNSTILE_PROFILE_VIEWER_ACTION,
+  subject = "profile",
 }: {
   siteKey: string;
   onTokenChange: (token: string | null) => void;
   onUnavailable: () => void;
+  action?: string;
+  subject?: "profile" | "post";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -70,7 +74,7 @@ export default function TurnstileWidget({
     try {
       const widgetId = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        action: TURNSTILE_PROFILE_VIEWER_ACTION,
+        action,
         theme: "auto",
         size: "flexible",
         retry: "auto",
@@ -100,7 +104,7 @@ export default function TurnstileWidget({
     } catch {
       markUnavailable();
     }
-  }, [siteKey, markUnavailable]);
+  }, [siteKey, action, markUnavailable]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -120,7 +124,7 @@ export default function TurnstileWidget({
 
   const copy = {
     loading: "Loading verification...",
-    ready: "Complete the verification to view a profile.",
+    ready: `Complete the verification to view a ${subject}.`,
     verified: "Verification complete.",
     expired: "Verification expired. Complete the refreshed challenge.",
     error: "Verification could not load. Refresh the page and try again.",

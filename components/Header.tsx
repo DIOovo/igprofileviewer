@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import Logo from "./Logo";
 import { authClient } from "@/lib/auth/client";
 
 const NAV_LINKS = [
-  { href: "#features", label: "Features" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#features", label: "Features" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/", label: "Profile Viewer" },
+  { href: "/post-viewer", label: "Post Viewer" },
   { href: "/pricing", label: "Pricing" },
 ];
 
@@ -21,7 +24,7 @@ export default function Header() {
       <div className="container-page flex h-16 items-center justify-between">
         <Logo />
         <div className="flex items-center gap-4 sm:gap-6">
-          <nav className="hidden items-center gap-6 sm:flex">
+          <nav className="hidden items-center gap-4 lg:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -38,12 +41,12 @@ export default function Header() {
           >
             My Account
           </a>
-          <a
-            href="#search"
+          <Link
+            href="/#search"
             className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 sm:inline-flex"
           >
             View a profile
-          </a>
+          </Link>
         </div>
       </div>
     </header>

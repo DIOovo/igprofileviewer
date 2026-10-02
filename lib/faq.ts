@@ -3,6 +3,9 @@ export interface FaqItem {
   answer: string;
 }
 
+export const FREE_TIER_FAQ_ANSWER =
+  "Yes — you can run up to 3 lookups a day for free, with no signup. Paid plans start at $9/month.";
+
 /**
  * Single source of truth for FAQ copy. Used by both the visible FAQ
  * section and the FAQPage JSON-LD, so they always stay consistent.
@@ -30,8 +33,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: "Is ScanInsta free?",
-    answer:
-      "Yes — you can run up to 3 profile lookups a day for free, with no signup. Paid plans start at $9/month and add unlimited lookups, batch checks, CSV export and profile tracking.",
+    answer: FREE_TIER_FAQ_ANSWER,
   },
   {
     question: "What information can I see?",

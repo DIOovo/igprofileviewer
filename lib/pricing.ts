@@ -164,13 +164,13 @@ export interface PricingFaqItem {
 
 /**
  * Single source of truth for the Pricing FAQ. Visible FAQ renders from this,
- * and Codex Phase B will generate FAQPage JSON-LD from the same list.
+ * and FAQPage JSON-LD is generated from the same list.
  */
 export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "ScanInsta has a free plan with 3 profile lookups per day. Paid plans start at $9 per month for Plus, $29 per month for Pro, and $79 per month for Team.",
+      "The free plan includes 3 profile lookups per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",
@@ -180,22 +180,22 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "Do I need an account to pay?",
     answer:
-      "The free plan needs no account. Paid account access details will be published before paid plans go live.",
+      "The free plan does not require an account. You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
   },
   {
     question: "Can I cancel anytime?",
     answer:
-      "Cancellation terms will be published before paid plans go live. Paid subscriptions are not available yet.",
+      "ScanInsta does not currently provide self-service subscription cancellation. Confirm the cancellation process and timing with ScanInsta before subscribing.",
   },
   {
     question: "Do you offer refunds?",
     answer:
-      "The refund policy will be published before paid plans go live. For now, please contact us with any billing questions.",
+      "A formal refund policy is not currently published, and ScanInsta does not provide an in-app refund request flow. Confirm refund eligibility with ScanInsta before purchasing.",
   },
   {
     question: "What payment methods do you accept?",
     answer:
-      "Payment methods will be confirmed when checkout launches. We will publish the supported methods before you are asked to pay.",
+      "Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility.",
   },
 ];
 

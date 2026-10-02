@@ -9,12 +9,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms",
     "/contact",
     "/pricing",
+    "/post-viewer",
     "/guides",
     "/guides/public-instagram-profile-data",
     "/guides/instagram-profile-research",
   ].map((path) => ({
     url: `${site.url}${path}`,
-    changeFrequency: path === "/" ? "weekly" : "monthly",
-    priority: path === "/" ? 1 : 0.5,
+    changeFrequency: path === "/" || path === "/post-viewer" ? "weekly" : "monthly",
+    priority: path === "/" ? 1 : path === "/post-viewer" ? 0.8 : 0.5,
   }));
 }

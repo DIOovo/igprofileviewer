@@ -149,6 +149,44 @@ describe("pricing FAQ single source", () => {
     expect(freeFaq?.answer).toContain("no credit card required");
   });
 
+  it("lists the live plan and credit-pack prices and allowances", () => {
+    const costFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "How much does ScanInsta cost?");
+    expect(costFaq?.answer).toContain("Plus costs $9 per month or $90 per year");
+    expect(costFaq?.answer).toContain("1,000 credits per month");
+    expect(costFaq?.answer).toContain("Pro costs $29 per month or $290 per year");
+    expect(costFaq?.answer).toContain("3,000 credits per month");
+    expect(costFaq?.answer).toContain("Team costs $79 per month");
+    expect(costFaq?.answer).toContain("8,000 credits per month");
+    expect(costFaq?.answer).toContain("there is no yearly Team plan");
+    expect(costFaq?.answer).toContain("$9 for 1,000 credits or $19 for 2,500 credits");
+  });
+
+  it("describes the account requirement for paid purchases", () => {
+    const accountFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Do I need an account to pay?");
+    expect(accountFaq?.answer).toContain("must sign in");
+    expect(accountFaq?.answer).toContain("paid plan or credit pack");
+    expect(accountFaq?.answer).toContain("another device");
+  });
+
+  it("states the current cancellation, refund, and checkout limitations", () => {
+    const cancellationFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Can I cancel anytime?");
+    const refundFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Do you offer refunds?");
+    const paymentFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "What payment methods do you accept?");
+
+    expect(cancellationFaq?.answer).toContain("does not currently provide self-service subscription cancellation");
+    expect(refundFaq?.answer).toContain("formal refund policy is not currently published");
+    expect(refundFaq?.answer).toContain("does not provide an in-app refund request flow");
+    expect(paymentFaq?.answer).toContain("processed through Waffo Checkout");
+    expect(paymentFaq?.answer).toContain("shown on the hosted checkout page");
+  });
+
+  it("contains no pre-launch paid-plan language", () => {
+    const answers = PRICING_FAQ_ITEMS.map((item) => item.answer).join("\n");
+    expect(answers).not.toMatch(
+      /paid (?:subscriptions|plans).*(?:available yet|go live)/i,
+    );
+  });
+
   it("keeps all six visible FAQ entries identical to FAQPage JSON-LD", () => {
     const schema = buildPricingFaqPageSchema();
     expect(schema.mainEntity).toHaveLength(6);

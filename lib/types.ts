@@ -51,3 +51,46 @@ export type ProfileError = {
 export type ProfileResponse =
   | { ok: true; profile: InstagramProfile }
   | { ok: false; error: ProfileError };
+
+export interface InstagramPostDetail {
+  id: string;
+  url: string;
+  caption: string | null;
+  thumbnailUrl: string | null;
+  mediaUrl: string | null;
+  mediaType: "image" | "video" | "carousel" | null;
+  authorUsername: string;
+  authorDisplayName: string | null;
+  publishedAt: string | null;
+  likeCount: number | null;
+  commentCount: number | null;
+}
+
+export type PostLookupErrorCode =
+  | "INVALID_POST_URL"
+  | "PRIVATE_OR_UNAVAILABLE"
+  | "DELETED"
+  | "NOT_FOUND"
+  | "BOT_VERIFICATION_REQUIRED"
+  | "BOT_VERIFICATION_UNAVAILABLE"
+  | "FREE_DAILY_LIMIT_REACHED"
+  | "MONTHLY_CREDIT_LIMIT_REACHED"
+  | "UPSTREAM_TIMEOUT"
+  | "UPSTREAM_ERROR"
+  | "UPSTREAM_UNAVAILABLE"
+  | "INSUFFICIENT_CREDITS"
+  | "CONFIGURATION_ERROR"
+  | "RATE_LIMITED"
+  | "NETWORK_ERROR"
+  | "INTERNAL";
+
+export type PostLookupResponse =
+  | { ok: true; post: InstagramPostDetail }
+  | {
+      ok: false;
+      error: {
+        code: PostLookupErrorCode;
+        message: string;
+        pricingUrl?: string;
+      };
+    };

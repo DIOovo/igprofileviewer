@@ -1,0 +1,64 @@
+import { FREE_TIER_FAQ_ANSWER } from "@/lib/faq";
+
+export const POST_VIEWER_TITLE = "Instagram Post Viewer — View Any Public Post";
+export const POST_VIEWER_DESCRIPTION = "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.";
+
+export const POST_VIEWER_FAQ = [
+  {
+    question: "How do I view an Instagram post without logging in?",
+    answer: "Paste the public Instagram post or Reel link into the viewer and select View Post. ScanInsta loads the public media, caption, author, publish time, like count, and comment count when those fields are available.",
+  },
+  {
+    question: "Can I view a post from a private account?",
+    answer: "No. Only publicly available post data can be viewed. Posts from private accounts and other unavailable content are not supported.",
+  },
+  {
+    question: "Can I see who liked a post?",
+    answer: "ScanInsta shows the public like count when available, but does not provide a list of people who liked the post.",
+  },
+  {
+    question: "Does it work for Reels and videos?",
+    answer: "Yes. Public Instagram Reel, video, photo, and carousel links are supported by the post lookup. Media availability still depends on what Instagram exposes for that public post.",
+  },
+  {
+    question: "Can I view a post that has been deleted?",
+    answer: "No. A deleted post is no longer publicly available and cannot be displayed by ScanInsta.",
+  },
+  {
+    question: "Do I need to install an app?",
+    answer: "No. ScanInsta is browser-based, so you can look up a public post without installing an app.",
+  },
+  { question: "Is ScanInsta free?", answer: FREE_TIER_FAQ_ANSWER },
+  {
+    question: "Can I see the comments on a post?",
+    answer: "ScanInsta shows the public comment count when available, but does not provide the individual comment list.",
+  },
+] as const;
+
+export function buildPostViewerFaqSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: POST_VIEWER_FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export const POST_VIEWER_WEB_APPLICATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "ScanInsta Post Viewer",
+  url: "https://scaninsta.com/post-viewer",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: {
+    "@type": "AggregateOffer",
+    lowPrice: "0",
+    highPrice: "79",
+    offerCount: "4",
+    priceCurrency: "USD",
+  },
+};

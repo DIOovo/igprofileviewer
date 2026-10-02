@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import { site } from "@/lib/site";
 
 const FOOTER_LINKS = [
+  { href: "/post-viewer", label: "Post Viewer" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
@@ -22,7 +23,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <nav className="flex items-center gap-6">
+        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end">
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.href}

@@ -63,7 +63,17 @@ describe("home page ISR shell", () => {
     expect(html).not.toContain("Advertisement");
     expect(html).not.toContain('class="mt-10"');
     expect(html).toContain('href="/guides"');
+    expect(html).toContain('href="/post-viewer"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
+  });
+
+  it("advertises public post viewing in the WebApplication schema", async () => {
+    mocks.isAdEnabled.mockReturnValue(false);
+    mocks.profileExample.mockResolvedValue(createElement("div", null, "Provider example card"));
+    const html = renderToStaticMarkup(await HomePage());
+    const schemas = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)![1]);
+    const app = schemas.find((schema: { "@type": string }) => schema["@type"] === "WebApplication");
+    expect(app.featureList).toContain("View public Instagram posts");
   });
 
   it("passes the server kill switch to the search form without hiding the example", async () => {
