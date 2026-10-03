@@ -23,7 +23,7 @@ describe("homepage freemium copy", () => {
   it("states the Why Choose free allowance", () => {
     render(createElement(WhyChooseUs));
     expect(screen.getByRole("heading", { name: "Free to Start" })).toBeTruthy();
-    expect(screen.getByText(/Run up to 3 profile lookups a day/)).toBeTruthy();
+    expect(screen.getByText(/Run up to 3 lookups a day/)).toBeTruthy();
   });
 
   it("links the comparison price row to pricing", () => {

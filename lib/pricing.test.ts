@@ -31,7 +31,7 @@ describe("pricing plans", () => {
     expect(byId.plus.quota).toBe("1,000 credits per month");
     expect(byId.pro.quota).toBe("3,000 credits per month");
     expect(byId.team.quota).toBe("8,000 credits per month");
-    expect(byId.free.quota).toBe("3 profile lookups per day");
+    expect(byId.free.quota).toBe("3 lookups per day");
   });
 
   it("uses the required CTA copy", () => {
@@ -46,7 +46,7 @@ describe("pricing plans", () => {
 
   it("keeps the free tier honest about its daily limit and no-signup offer", () => {
     const free = PLANS.find((p) => p.id === "free");
-    expect(free?.quota).toBe("3 profile lookups per day");
+    expect(free?.quota).toBe("3 lookups per day");
     expect(free?.features).toEqual([
       "3 lookups a day",
       "1 username per lookup",
@@ -144,7 +144,8 @@ describe("pricing FAQ single source", () => {
 
   it("explains the free plan without login or card", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
-    expect(freeFaq?.answer).toContain("3 profile lookups per day");
+    expect(freeFaq?.answer).toContain("3 lookups per day");
+    expect(freeFaq?.answer).toContain("shared across Profile Viewer, Post Viewer and Highlights Viewer");
     expect(freeFaq?.answer).toContain("no login required");
     expect(freeFaq?.answer).toContain("no credit card required");
   });

@@ -14,7 +14,7 @@ const POINTS = [
   {
     icon: Zap,
     title: "Free to Start",
-    text: "Run up to 3 profile lookups a day at no cost — no signup, no card.",
+    text: "Run up to 3 lookups a day at no cost — no signup, no card.",
   },
   {
     icon: Briefcase,

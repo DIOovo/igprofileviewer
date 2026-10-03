@@ -5,13 +5,13 @@ import Logo from "./Logo";
 import { authClient } from "@/lib/auth/client";
 
 const NAV_LINKS = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#faq", label: "FAQ" },
   { href: "/", label: "Profile Viewer" },
   { href: "/post-viewer", label: "Post Viewer" },
   { href: "/highlights-viewer", label: "Highlights Viewer" },
+  { href: "/#features", label: "Features" },
+  { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export default function Header() {

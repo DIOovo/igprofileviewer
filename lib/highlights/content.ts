@@ -4,6 +4,21 @@ export const HIGHLIGHTS_VIEWER_TITLE = "Instagram Highlights Viewer — View Pub
 export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View a public Instagram account's story highlights — the highlights list, their covers and the media inside. No login, no app, nothing to install. Free to start.";
 export const HIGHLIGHTS_VIEWER_URL = "https://scaninsta.com/highlights-viewer";
 
+export const HIGHLIGHTS_EXAMPLE = {
+  username: "instagram",
+  covers: [
+    { title: "close friends", src: "/highlights-viewer-instagram-close-friends.jpg" },
+    { title: "🎤🎶🎸", src: "/highlights-viewer-instagram-music.jpg" },
+    { title: "what’s new", src: "/highlights-viewer-instagram-whats-new.jpg" },
+  ],
+  expanded: {
+    title: "what’s new",
+    src: "/highlights-viewer-instagram-whats-new-detail.jpg",
+    publishedAt: "2026-01-26T18:57:40.000Z",
+    publishedLabel: "Jan 26, 2026",
+  },
+} as const;
+
 export const HIGHLIGHTS_VIEWER_FAQ = [
   {
     question: "How do I view Instagram highlights without logging in?",

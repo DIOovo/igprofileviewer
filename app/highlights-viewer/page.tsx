@@ -8,6 +8,7 @@ import TrustBar from "@/components/TrustBar";
 import ComparisonTable from "@/components/ComparisonTable";
 import {
   buildHighlightsViewerFaqSchema,
+  HIGHLIGHTS_EXAMPLE,
   HIGHLIGHTS_VIEWER_DESCRIPTION,
   HIGHLIGHTS_VIEWER_FAQ,
   HIGHLIGHTS_VIEWER_TITLE,
@@ -58,20 +59,20 @@ export default function HighlightsViewerPage() {
         <div className="mx-auto max-w-3xl">
           <h2 id="highlights-example-heading" className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">See what you get</h2>
           <article className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="mb-5 text-sm font-semibold text-slate-700">@nasa</p>
+            <p className="mb-5 text-sm font-semibold text-slate-700">@{HIGHLIGHTS_EXAMPLE.username}</p>
             <div className="flex gap-5 overflow-x-auto pb-3">
-              {["Artemis", "Earth", "Space"].map((title, index) => (
-                <div key={title} className="w-28 shrink-0 text-center">
+              {HIGHLIGHTS_EXAMPLE.covers.map((highlight) => (
+                <div key={highlight.title} className="w-28 shrink-0 text-center">
                   <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-2 border-indigo-200 bg-slate-100 p-1">
-                    <div className="relative h-full w-full overflow-hidden rounded-full"><Image src="/post-viewer-nasa-example.jpg" alt="" fill className="object-cover" style={{ objectPosition: `${50 + index * 8}% center` }} /></div>
+                    <div className="relative h-full w-full overflow-hidden rounded-full"><Image src={highlight.src} alt="" fill className="object-cover" /></div>
                   </div>
-                  <p className="mt-2 truncate text-sm font-semibold text-slate-800">{title}</p>
+                  <p className="mt-2 truncate text-sm font-semibold text-slate-800">{highlight.title}</p>
                 </div>
               ))}
             </div>
             <div className="mt-6 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-[180px_1fr] sm:items-center">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-slate-100"><Image src="/post-viewer-nasa-example.jpg" alt="Public NASA highlight media example" fill className="object-cover" /></div>
-              <div><p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Artemis</p><h3 className="mt-2 text-xl font-bold text-slate-900">Public highlight media</h3><time dateTime="2026-08-14T20:01:26.000Z" className="mt-3 block text-sm text-slate-500">Aug 14, 2026</time></div>
+              <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-slate-100"><Image src={HIGHLIGHTS_EXAMPLE.expanded.src} alt={`Public media from @${HIGHLIGHTS_EXAMPLE.username}'s ${HIGHLIGHTS_EXAMPLE.expanded.title} highlight`} fill className="object-cover" /></div>
+              <div><p className="text-xs font-semibold text-indigo-600">{HIGHLIGHTS_EXAMPLE.expanded.title}</p><h3 className="mt-2 text-xl font-bold text-slate-900">Public highlight media</h3><time dateTime={HIGHLIGHTS_EXAMPLE.expanded.publishedAt} className="mt-3 block text-sm text-slate-500">{HIGHLIGHTS_EXAMPLE.expanded.publishedLabel}</time></div>
             </div>
           </article>
           <p className="mt-4 text-center text-sm text-slate-500">Example output for a public account.</p>

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,6 +8,7 @@ vi.mock("@/components/HighlightsViewerTool", () => ({
 
 import HighlightsViewerPage, { metadata } from "./page";
 import {
+  HIGHLIGHTS_EXAMPLE,
   HIGHLIGHTS_VIEWER_DESCRIPTION,
   HIGHLIGHTS_VIEWER_FAQ,
   HIGHLIGHTS_VIEWER_TITLE,
@@ -33,6 +35,33 @@ describe("Highlights Viewer page", () => {
       "visible-fields", "how-highlights-work", "related-lookups", "use-cases",
       "viewer-comparison", "app-comparison", "pricing", "faq", "bottom-cta",
     ]);
+  });
+
+  it("uses four distinct local static images for the verified example", () => {
+    const coverSources = HIGHLIGHTS_EXAMPLE.covers.map((cover) => cover.src);
+    const allSources = [...coverSources, HIGHLIGHTS_EXAMPLE.expanded.src];
+    expect(new Set(coverSources).size).toBe(3);
+    expect(new Set(allSources).size).toBe(4);
+    expect(HIGHLIGHTS_EXAMPLE.username).toBe("instagram");
+    expect(HIGHLIGHTS_EXAMPLE.covers.map((cover) => cover.title)).toEqual([
+      "close friends", "🎤🎶🎸", "what’s new",
+    ]);
+    expect(HIGHLIGHTS_EXAMPLE.expanded.title).toBe("what’s new");
+    const snapshots = allSources.map((source) => {
+      expect(source).toMatch(/^\/highlights-viewer-instagram-.+\.jpg$/);
+      const file = new URL(`../../public${source}`, import.meta.url);
+      expect(existsSync(file)).toBe(true);
+      return readFileSync(file).toString("base64");
+    });
+    expect(new Set(snapshots).size).toBe(4);
+    const html = renderToStaticMarkup(<HighlightsViewerPage />);
+    expect(html).not.toContain("post-viewer-nasa-example.jpg");
+  });
+
+  it("keeps the list and detail lookup rules explicit", () => {
+    const html = renderToStaticMarkup(<HighlightsViewerPage />);
+    expect(html).toContain("Viewing an account&#x27;s highlights list uses one lookup.");
+    expect(html).toContain("Opening a highlight to see the media inside uses another lookup.");
   });
 
   it("uses one FAQ source for all eight visible and structured answers", () => {

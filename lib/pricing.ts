@@ -81,7 +81,7 @@ export const PLANS: PricingPlan[] = [
     yearlyPrice: 0,
     cta: "Start free",
     features: [`${PLAN_LIMITS.free.dailyLookups} lookups a day`, `${PLAN_LIMITS.free.batchSize} username per lookup`, "No signup, no card"],
-    quota: `${PLAN_LIMITS.free.dailyLookups} profile lookups per day`,
+    quota: `${PLAN_LIMITS.free.dailyLookups} lookups per day`,
   },
 ];
 
@@ -170,12 +170,12 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "The free plan includes 3 profile lookups per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "The free plan includes 3 lookups per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. The free plan gives you 3 profile lookups per day — no login required and no credit card required.",
+      "Yes. The free plan gives you 3 lookups per day, shared across Profile Viewer, Post Viewer and Highlights Viewer — no login required and no credit card required.",
   },
   {
     question: "Do I need an account to pay?",
