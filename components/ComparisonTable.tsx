@@ -75,15 +75,19 @@ export default function ComparisonTable({
                       aria-hidden="true"
                     />
                     <span>
-                      {row.browser}
                       {row.feature === "Price" && showPricingLink ? (
-                        <Link
-                          href="/pricing"
-                          className="ml-2 font-semibold text-indigo-600 hover:text-indigo-700"
-                        >
-                          See plans
-                        </Link>
-                      ) : null}
+                        <span className="inline-flex items-center gap-2">
+                          <span>{row.browser}</span>
+                          <Link
+                            href="/pricing"
+                            className="font-semibold text-indigo-600 hover:text-indigo-700"
+                          >
+                            See plans
+                          </Link>
+                        </span>
+                      ) : (
+                        row.browser
+                      )}
                     </span>
                   </span>
                 </td>

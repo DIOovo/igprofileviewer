@@ -103,16 +103,20 @@ export default async function HomePage() {
             <TrustBar />
           </div>
 
-          <p className="mt-5 text-center text-sm text-slate-600">
-            Looking up one post?{" "}
-            <a href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
-              Instagram Post Viewer →
-            </a>
-            <span className="mx-2 text-slate-300">·</span>
-            Exploring saved Stories?{" "}
-            <a href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
-              Instagram Highlights Viewer →
-            </a>
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 text-sm text-slate-600">
+            <span className="inline-flex items-center gap-2">
+              Looking up one post?
+              <a href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
+                Instagram Post Viewer →
+              </a>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="text-slate-300">·</span>
+              Exploring saved Stories?
+              <a href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
+                Instagram Highlights Viewer →
+              </a>
+            </span>
           </p>
 
           {adsEnabled ? (
