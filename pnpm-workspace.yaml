@@ -1,5 +1,5 @@
 allowBuilds:
-  core-js: set this to true or false
-  sharp: set this to true or false
+  core-js: false
+  sharp: true
 overrides:
   postcss: 8.5.28
