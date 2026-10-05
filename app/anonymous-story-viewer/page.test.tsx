@@ -29,10 +29,10 @@ describe("Anonymous Story Viewer page", () => {
     expect(metadata.description).toBe(STORY_VIEWER_DESCRIPTION);
   });
 
-  it("self-references the canonical URL and stays out of indexes until P0 passes", () => {
+  it("self-references the canonical URL and is indexable after P0", () => {
     expect(metadata.alternates).toEqual({ canonical: STORY_VIEWER_URL });
     expect(metadata.alternates?.canonical).toBe("https://scaninsta.com/anonymous-story-viewer");
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 
   it("renders the required H1 and subtitle", () => {
@@ -62,25 +62,20 @@ describe("Anonymous Story Viewer page", () => {
     ]);
   });
 
-  it("keeps the tool as a UI-only skeleton that cannot issue a request", () => {
+  it("renders the enabled Story tool and real captured example", () => {
     const html = renderPage();
     expect(html).toContain('id="story-username"');
-    expect(html).toContain('placeholder="Enter a username"');
+    expect(html).toContain('placeholder="Enter a public username"');
     expect(html).toContain(">View Stories</button>");
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>\s*View Stories/);
-    expect(html).toContain("Story lookup is currently being verified.");
-    expect(html).toContain("Example output will be added after live Story data is verified.");
+    expect(html).toContain("Works with currently active Stories from public accounts only.");
+    expect(html).toContain("anonymous-story-viewer-example.jpg");
+    expect(html).toContain("Captured example");
 
-    const sources = [
-      readFileSync(new URL("./page.tsx", import.meta.url), "utf8"),
-      readFileSync(new URL("../../components/AnonymousStoryViewerTool.tsx", import.meta.url), "utf8"),
-      readFileSync(new URL("../../lib/stories/content.ts", import.meta.url), "utf8"),
-    ];
-    for (const source of sources) {
-      expect(source).not.toMatch(/\bfetch\s*\(/);
-      expect(source).not.toMatch(/\/api\//);
-      expect(source).not.toMatch(/Turnstile/i);
-    }
+    const tool = readFileSync(new URL("../../components/AnonymousStoryViewerTool.tsx", import.meta.url), "utf8");
+    expect(tool).toContain('fetch("/api/stories"');
+    expect(tool).toContain("TURNSTILE_ANONYMOUS_STORY_ACTION");
+    expect(tool).toContain("Previous Story");
+    expect(tool).toContain("Next Story");
   });
 
   it("shows the three trust bar items", () => {
@@ -140,26 +135,27 @@ describe("Anonymous Story Viewer page", () => {
 
   it("avoids download features and absolute or private-account promises", () => {
     const visible = visibleHtml(renderPage());
-    expect(visible).not.toMatch(/download|export/i);
+    expect(visible).not.toMatch(/Download Story|Save Story|Export Story/i);
+    expect(visible).not.toMatch(/\sdownload(?:=|\s|>)/i);
     expect(visible).not.toMatch(/view private/i);
-    expect(visible).not.toMatch(/never know|100%|invisible|undetectable|no trace|completely anonymous/i);
+    expect(visible).not.toMatch(/never know|100% invisible|undetectable|no trace|completely anonymous/i);
   });
 
   it("keeps internal implementation wording off the page", () => {
     const visible = visibleHtml(renderPage());
-    expect(visible).not.toMatch(/SocialCrawl|provider|endpoint|credits?|API cost|Redis|quota/i);
+    expect(visible).not.toMatch(/SocialCrawl|provider|endpoint|API cost|Redis|upstream/i);
   });
 
-  it("stays out of the Header, Footer, Homepage, and sitemap until P0 passes", () => {
+  it("is linked from the Header, Footer, Homepage, Highlights Viewer, and sitemap", () => {
     const header = readFileSync(new URL("../../components/Header.tsx", import.meta.url), "utf8");
     const footer = readFileSync(new URL("../../components/Footer.tsx", import.meta.url), "utf8");
     const homepage = readFileSync(new URL("../page.tsx", import.meta.url), "utf8");
-    for (const source of [header, footer, homepage]) {
-      expect(source).not.toContain("anonymous-story-viewer");
-      expect(source).not.toContain("Anonymous Story Viewer");
+    const highlights = readFileSync(new URL("../highlights-viewer/page.tsx", import.meta.url), "utf8");
+    for (const source of [header, footer, homepage, highlights]) {
+      expect(source).toContain("anonymous-story-viewer");
     }
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).not.toContain("/anonymous-story-viewer");
+    expect(paths).toContain("/anonymous-story-viewer");
   });
 
   it("uses flex gap layout so adjacent inline elements cannot stick on mobile", () => {
@@ -168,5 +164,20 @@ describe("Anonymous Story Viewer page", () => {
     expect(html).toContain("flex flex-wrap items-center justify-center gap-4");
     expect(html).toContain("gap-x-5 gap-y-2");
     expect(html).toContain("inline-flex");
+  });
+
+  it("publishes the verified fields and omits expiry claims and broken Story routes", () => {
+    const visible = visibleHtml(renderPage());
+    expect(visible).toContain("Posted time");
+    expect(visible).toContain("images and videos");
+    expect(visible).not.toMatch(/expires in|remaining \d|expires at/i);
+    expect(visible).not.toContain('href="/story-viewer"');
+  });
+
+  it("describes the separate free Story lookup and paid active result charge", () => {
+    const visible = visibleHtml(renderPage());
+    expect(visible).toContain("1 free Story lookup per day");
+    expect(visible).toContain("active Stories use 5 credits");
+    expect(visible).toContain("paid accounts are not charged");
   });
 });

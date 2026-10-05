@@ -14,19 +14,24 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe("Header account navigation", () => {
-  it("links to Profile Viewer, Post Viewer, and Highlights Viewer before Pricing", () => {
+  it("links to every Viewer in order before Pricing in desktop and mobile navigation", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    const profile = screen.getByRole("link", { name: "Profile Viewer" });
-    const post = screen.getByRole("link", { name: "Post Viewer" });
-    const highlights = screen.getByRole("link", { name: "Highlights Viewer" });
-    const pricing = screen.getByRole("link", { name: "Pricing" });
+    const [profile] = screen.getAllByRole("link", { name: "Profile Viewer" });
+    const [post] = screen.getAllByRole("link", { name: "Post Viewer" });
+    const [highlights] = screen.getAllByRole("link", { name: "Highlights Viewer" });
+    const stories = screen.getAllByRole("link", { name: "Anonymous Story Viewer" });
+    const [pricing] = screen.getAllByRole("link", { name: "Pricing" });
     expect(profile.getAttribute("href")).toBe("/");
     expect(post.getAttribute("href")).toBe("/post-viewer");
     expect(highlights.getAttribute("href")).toBe("/highlights-viewer");
+    expect(stories).toHaveLength(2);
+    expect(stories.every((link) => link.getAttribute("href") === "/anonymous-story-viewer")).toBe(true);
     expect(profile.compareDocumentPosition(post) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(post.compareDocumentPosition(highlights) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(highlights.compareDocumentPosition(pricing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(highlights.compareDocumentPosition(stories[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(stories[0].compareDocumentPosition(pricing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Menu")).toBeTruthy();
   });
   it("uses My Account as the signed-out entry to the account sign-in flow", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });

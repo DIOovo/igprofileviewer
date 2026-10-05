@@ -8,6 +8,7 @@ import type {
   ReserveResult,
   UsageEntry,
 } from "@/lib/entitlements/types";
+import { isUsageOperation } from "@/lib/entitlements/types";
 import type { DatabaseClient } from "./index";
 
 const PAID_PLANS = new Set<PlanId>(["plus", "pro", "team"]);
@@ -76,6 +77,9 @@ export async function releasePaidReservation(db: DatabaseClient, reservation: Re
 }
 
 export async function insertUsage(db: DatabaseClient, entry: UsageEntry) {
+  if (!isUsageOperation(entry.operation)) {
+    throw new Error("INVALID_USAGE_OPERATION");
+  }
   await db.query(
     `insert into public.usage_ledger (
       request_id, account_id, anonymous_identity_hash, username_hash, credits,

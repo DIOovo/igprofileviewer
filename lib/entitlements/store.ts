@@ -101,7 +101,47 @@ export class RedisEntitlementStore implements EntitlementStore {
     };
   }
 
+  async reserveStory(
+    identity: BillingIdentity,
+    requestId: string,
+    credits: number,
+  ): Promise<ReserveResult> {
+    if (identity.kind === "account") {
+      return reservePaidCredits(this.db, identity.accountId, requestId, credits);
+    }
+
+    const now = this.now();
+    const day = now.toISOString().slice(0, 10);
+    const tomorrow = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + 1,
+    );
+    const ttl = Math.max(1, Math.ceil((tomorrow - now.getTime()) / 1_000));
+    const counterKey = `free-story-daily:${identity.identityHash}:${day}`;
+    const reservationKey = `free-story-reservation:${requestId}`;
+    const script =
+      'local current = tonumber(redis.call("get", KEYS[1]) or "0"); if current >= 1 then return 0 end; current = redis.call("incr", KEYS[1]); if current == 1 then redis.call("expire", KEYS[1], ARGV[1]) end; redis.call("set", KEYS[2], KEYS[1], "EX", ARGV[1]); return current';
+    const count = await this.redis<number>([
+      "EVAL",
+      script,
+      2,
+      counterKey,
+      reservationKey,
+      ttl,
+    ]);
+    if (!count) return { ok: false, reason: "limit_reached" };
+    return {
+      ok: true,
+      reservation: { id: `free-story:${requestId}`, credits, allocations: [] },
+    };
+  }
+
   async commit(reservation: Reservation): Promise<void> {
+    if (reservation.id.startsWith("free-story:")) {
+      await this.redis(["DEL", `free-story-reservation:${reservation.id.slice(11)}`]);
+      return;
+    }
     if (reservation.id.startsWith("free:")) {
       await this.redis(["DEL", `free-reservation:${reservation.id.slice(5)}`]);
       return;
@@ -110,6 +150,13 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 
   async release(reservation: Reservation): Promise<void> {
+    if (reservation.id.startsWith("free-story:")) {
+      const key = `free-story-reservation:${reservation.id.slice(11)}`;
+      const script =
+        'local counter = redis.call("get", KEYS[1]); if not counter then return 0 end; redis.call("del", KEYS[1]); local current = tonumber(redis.call("get", counter) or "0"); if current > 0 then redis.call("decr", counter) end; return 1';
+      await this.redis(["EVAL", script, 1, key]);
+      return;
+    }
     if (reservation.id.startsWith("free:")) {
       const key = `free-reservation:${reservation.id.slice(5)}`;
       const script =

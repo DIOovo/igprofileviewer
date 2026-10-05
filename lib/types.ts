@@ -142,3 +142,54 @@ export type HighlightsListResponse =
 export type HighlightDetailResponse =
   | { ok: true; highlightId: string; items: InstagramHighlightItem[] }
   | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string } };
+
+export interface InstagramStoryAuthor {
+  username: string;
+  displayName: string | null;
+  verified: boolean | null;
+}
+
+export interface InstagramStoryItem {
+  id: string;
+  mediaType: "image" | "video";
+  mediaUrl: string;
+  thumbnailUrl: string | null;
+  durationSeconds: number | null;
+  publishedAt: string | null;
+  caption: string | null;
+  author: InstagramStoryAuthor | null;
+}
+
+export type StoryLookupErrorCode =
+  | "STORY_LOOKUP_DISABLED"
+  | "INVALID_USERNAME"
+  | "ACCOUNT_NOT_FOUND"
+  | "PRIVATE_OR_UNAVAILABLE"
+  | "BOT_VERIFICATION_REQUIRED"
+  | "BOT_VERIFICATION_UNAVAILABLE"
+  | "FREE_STORY_DAILY_LIMIT_REACHED"
+  | "MONTHLY_CREDIT_LIMIT_REACHED"
+  | "UPSTREAM_TIMEOUT"
+  | "PROVIDER_ERROR"
+  | "UPSTREAM_UNAVAILABLE"
+  | "INSUFFICIENT_CREDITS"
+  | "CONFIGURATION_ERROR"
+  | "RATE_LIMITED"
+  | "NETWORK_ERROR"
+  | "INTERNAL";
+
+export type StoryLookupResponse =
+  | {
+      ok: true;
+      status: "ACTIVE_STORIES" | "NO_ACTIVE_STORIES";
+      account: { username: string };
+      stories: InstagramStoryItem[];
+    }
+  | {
+      ok: false;
+      error: {
+        code: StoryLookupErrorCode;
+        message: string;
+        pricingUrl?: string;
+      };
+    };

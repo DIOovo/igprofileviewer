@@ -45,7 +45,7 @@ describe("homepage freemium copy", () => {
 
   it("places a crawlable Pricing link in the header", () => {
     render(createElement(Header));
-    expect(screen.getByRole("link", { name: "Pricing" }).getAttribute("href"))
-      .toBe("/pricing");
+    expect(screen.getAllByRole("link", { name: "Pricing" }).every((link) => link.getAttribute("href") === "/pricing"))
+      .toBe(true);
   });
 });

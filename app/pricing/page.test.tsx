@@ -42,10 +42,10 @@ describe("Pricing page", () => {
     expect(screen.getByRole("heading", { level: 2, name: "All plans include" })).toBeTruthy();
   });
 
-  it("renders all six pricing FAQ questions from the single source", () => {
+  it("renders all pricing FAQ questions from the single source", () => {
     render(createElement(PricingPage));
     const schema = buildPricingFaqPageSchema();
-    expect(PRICING_FAQ_ITEMS).toHaveLength(6);
+    expect(PRICING_FAQ_ITEMS).toHaveLength(7);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(screen.getByText(item.question)).toBeTruthy();
       expect(screen.getByText(item.answer)).toBeTruthy();

@@ -1,0 +1,207 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { resolveBillingIdentity } from "@/lib/entitlements/identity";
+import { paidCreditLimit } from "@/lib/entitlements/plans";
+import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
+import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import { normalizeInstagramUsername } from "@/lib/profile/username";
+import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
+import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
+import { verifyTurnstileToken } from "@/lib/security/turnstile";
+import { createStoryCacheFromEnv } from "@/lib/stories/cache";
+import { getStoriesWithCache } from "@/lib/stories/service";
+import { fetchSocialCrawlStories } from "@/lib/stories/socialcrawl";
+import type { StoryLookupErrorCode, StoryLookupResponse } from "@/lib/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MAX_REQUEST_BYTES = 4_096;
+const PAID_STORY_CREDITS = 5;
+const PROVIDER_FAILURES = new Set<StoryLookupErrorCode>([
+  "UPSTREAM_TIMEOUT",
+  "PROVIDER_ERROR",
+  "UPSTREAM_UNAVAILABLE",
+  "INSUFFICIENT_CREDITS",
+  "CONFIGURATION_ERROR",
+  "RATE_LIMITED",
+  "NETWORK_ERROR",
+  "INTERNAL",
+]);
+
+const STATUS: Record<StoryLookupErrorCode, number> = {
+  STORY_LOOKUP_DISABLED: 503,
+  INVALID_USERNAME: 400,
+  ACCOUNT_NOT_FOUND: 404,
+  PRIVATE_OR_UNAVAILABLE: 403,
+  BOT_VERIFICATION_REQUIRED: 403,
+  BOT_VERIFICATION_UNAVAILABLE: 503,
+  FREE_STORY_DAILY_LIMIT_REACHED: 429,
+  MONTHLY_CREDIT_LIMIT_REACHED: 402,
+  UPSTREAM_TIMEOUT: 504,
+  PROVIDER_ERROR: 502,
+  UPSTREAM_UNAVAILABLE: 503,
+  INSUFFICIENT_CREDITS: 503,
+  CONFIGURATION_ERROR: 503,
+  RATE_LIMITED: 429,
+  NETWORK_ERROR: 502,
+  INTERNAL: 500,
+};
+
+function error(code: StoryLookupErrorCode, message: string, pricingUrl?: string): StoryLookupResponse {
+  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}) } };
+}
+
+function respond(payload: StoryLookupResponse, requestId?: string, status?: number) {
+  return NextResponse.json(payload, {
+    status: status ?? (payload.ok ? 200 : STATUS[payload.error.code]),
+    headers: { ...NO_STORE_HEADERS, ...(requestId ? { "X-Request-Id": requestId } : {}) },
+  });
+}
+
+function requestIp(request: Request) {
+  return request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-real-ip") || "unknown";
+}
+
+function hash(value: string, secret: string) {
+  return createHmac("sha256", secret).update(value).digest("hex");
+}
+
+function quotaError(identity: BillingIdentity): StoryLookupResponse {
+  if (identity.kind === "anonymous") {
+    return error(
+      "FREE_STORY_DAILY_LIMIT_REACHED",
+      "You've used today's free Story lookup. See pricing for more capacity.",
+      "/pricing",
+    );
+  }
+  return error(
+    "MONTHLY_CREDIT_LIMIT_REACHED",
+    `You need ${PAID_STORY_CREDITS} credits for a Story lookup with active Stories. Your plan includes ${paidCreditLimit(identity.plan).toLocaleString("en-US")} monthly credits.`,
+    "/pricing",
+  );
+}
+
+export async function POST(request: Request) {
+  // Fail closed before parsing, verification, Redis, reservations, or provider work.
+  if (process.env.STORY_LOOKUP_ENABLED !== "true") {
+    return respond(error("STORY_LOOKUP_DISABLED", "Story lookup is temporarily unavailable."));
+  }
+
+  const requestId = randomUUID();
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
+    return respond(error("INVALID_USERNAME", "Enter a valid Instagram username."), requestId);
+  }
+
+  const body = await request.json().catch(() => null) as { username?: unknown; turnstileToken?: unknown } | null;
+  const username = normalizeInstagramUsername(body?.username);
+  if (!username) return respond(error("INVALID_USERNAME", "Enter a valid Instagram username."), requestId);
+
+  const cache = createStoryCacheFromEnv();
+  const store = createEntitlementStoreFromEnv();
+  if (!cache || !store || !process.env.SOCIALCRAWL_API_KEY?.trim()
+    || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || !process.env.TURNSTILE_SECRET_KEY?.trim()) {
+    return respond(error("CONFIGURATION_ERROR", "Story lookup is not configured."), requestId);
+  }
+
+  const ip = requestIp(request);
+  const secret = process.env.ENTITLEMENT_HASH_SECRET?.trim() || process.env.TURNSTILE_SECRET_KEY;
+  const identityHash = hash(ip, secret);
+  const startedAt = Date.now();
+
+  try {
+    const verification = await verifyTurnstileToken(body?.turnstileToken, process.env.TURNSTILE_SECRET_KEY, {
+      expectedAction: TURNSTILE_ANONYMOUS_STORY_ACTION,
+      remoteIp: ip,
+    });
+    if (!verification.ok) return respond(verification as StoryLookupResponse, requestId, verification.status);
+
+    const tokenHash = hash(String(body?.turnstileToken).trim(), secret);
+    if (!(await store.claimTurnstileToken(tokenHash))) {
+      return respond(error("BOT_VERIFICATION_REQUIRED", "Please complete a fresh verification and try again."), requestId);
+    }
+    if ((await store.incrementBaseRate(identityHash)) > 60) {
+      return respond(error("RATE_LIMITED", "Too many requests."), requestId);
+    }
+
+    const identity = await resolveBillingIdentity(identityHash);
+    const creditsToReserve = identity.kind === "account" ? PAID_STORY_CREDITS : 1;
+    const reserved = await store.reserveStory(identity, requestId, creditsToReserve);
+    if (!reserved.ok) {
+      await store.recordUsage({
+        requestId,
+        accountId: identity.kind === "account" ? identity.accountId : null,
+        anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
+        usernameHash: hash(username, secret),
+        credits: 0,
+        operation: "story_lookup",
+        cacheHit: false,
+        plan: identity.plan,
+        allocations: [],
+        providerCallPerformed: false,
+        providerCreditsUsed: 0,
+        outcome: "limit_reached",
+      });
+      return respond(quotaError(identity), requestId);
+    }
+
+    const reservation: Reservation = reserved.reservation;
+    let providerCallPerformed = false;
+    let lookup: Awaited<ReturnType<typeof getStoriesWithCache>>;
+    try {
+      lookup = await getStoriesWithCache(username, {
+        cache,
+        fetchStories: () => {
+          providerCallPerformed = true;
+          return fetchSocialCrawlStories(username, requestId);
+        },
+      });
+    } catch (cause) {
+      await store.release(reservation);
+      console.error("Story lookup service error", { requestId, cause });
+      return respond(error("INTERNAL", "We couldn't load the stories right now. Please try again."), requestId);
+    }
+
+    const active = lookup.response.ok && lookup.response.status === "ACTIVE_STORIES";
+    const empty = lookup.response.ok && lookup.response.status === "NO_ACTIVE_STORIES";
+    const providerFailure = !lookup.response.ok && PROVIDER_FAILURES.has(lookup.response.error.code);
+    const shouldCommit = identity.kind === "account" ? active : active || empty;
+    if (shouldCommit) await store.commit(reservation);
+    else await store.release(reservation);
+
+    const chargedCredits = identity.kind === "account"
+      ? active ? PAID_STORY_CREDITS : 0
+      : active || empty ? 1 : 0;
+    await store.recordUsage({
+      requestId,
+      accountId: identity.kind === "account" ? identity.accountId : null,
+      anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
+      usernameHash: hash(username, secret),
+      credits: chargedCredits,
+      operation: "story_lookup",
+      cacheHit: lookup.cacheHit,
+      plan: identity.plan,
+      allocations: reservation.allocations,
+      providerCallPerformed,
+      providerCreditsUsed: providerCallPerformed ? lookup.providerCreditsUsed : 0,
+      outcome: lookup.response.ok ? "success" : providerFailure ? "provider_error" : "business_error",
+    });
+
+    console.info("Story lookup completed", {
+      requestId,
+      status: lookup.response.ok ? lookup.response.status : lookup.response.error.code,
+      cacheHit: lookup.cacheHit,
+      storyCount: lookup.response.ok ? lookup.response.stories.length : 0,
+      dropped: lookup.diagnostics.dropped,
+      hasMore: lookup.diagnostics.hasMore,
+      latencyMs: Date.now() - startedAt,
+    });
+    return respond(lookup.response, requestId);
+  } catch (cause) {
+    console.error("Story API internal error", { requestId, cause });
+    return respond(error("INTERNAL", "We couldn't load the stories right now. Please try again."), requestId);
+  }
+}

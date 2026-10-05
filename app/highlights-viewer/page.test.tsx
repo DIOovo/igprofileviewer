@@ -96,7 +96,7 @@ describe("Highlights Viewer page", () => {
     expect(html).toContain('href="/guides"');
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
     expect(visible).not.toMatch(/SocialCrawl|endpoint|provider cost|one-credit request|API cost/i);
-    expect(visible).not.toMatch(/\bunlimited\b|\breal-time\b|\banonymous\b|view private|\bhack\b|\bbypass\b|\bexport\b/i);
+    expect(visible).not.toMatch(/\bunlimited\b|\breal-time\b|completely anonymous|100% anonymous|view private|\bhack\b|\bbypass\b|\bexport\b/i);
     expect((visible.match(/download/gi) ?? [])).toHaveLength(2);
   });
 });

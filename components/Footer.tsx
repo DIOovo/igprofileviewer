@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 const FOOTER_LINKS = [
   { href: "/post-viewer", label: "Post Viewer" },
   { href: "/highlights-viewer", label: "Highlights Viewer" },
+  { href: "/anonymous-story-viewer", label: "Anonymous Story Viewer" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

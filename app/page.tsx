@@ -117,6 +117,13 @@ export default async function HomePage() {
                 Instagram Highlights Viewer →
               </a>
             </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="text-slate-300">·</span>
+              Looking for Stories that are still live?
+              <a href="/anonymous-story-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
+                Anonymous Instagram Story Viewer →
+              </a>
+            </span>
           </p>
 
           {adsEnabled ? (

@@ -158,6 +158,8 @@ export default function HighlightsViewerPage() {
 
       <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">Free — 3 lookups a day</h2><p className="mt-3 text-slate-600">Viewing an account&apos;s highlights list uses one lookup. Opening a highlight to see the media inside uses another lookup.</p><Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link></div></section>
 
+      <section className="container-page pb-6 text-center"><p className="text-sm text-slate-600">Looking for Stories that are still live? <Link href="/anonymous-story-viewer" className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">Watch Instagram stories anonymously →</Link></p></section>
+
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Frequently asked questions</h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">{HIGHLIGHTS_VIEWER_FAQ.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>

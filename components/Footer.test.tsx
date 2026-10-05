@@ -26,6 +26,7 @@ describe("Footer", () => {
       ["Guides", "/guides"],
       ["Post Viewer", "/post-viewer"],
       ["Highlights Viewer", "/highlights-viewer"],
+      ["Anonymous Story Viewer", "/anonymous-story-viewer"],
     ]) {
       expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
     }

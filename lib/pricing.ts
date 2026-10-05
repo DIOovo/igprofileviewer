@@ -7,7 +7,7 @@ import {
 export type BillingPeriod = "monthly" | "yearly";
 
 export const PRICING_DESCRIPTION =
-  "Free to start with 3 lookups a day. Paid plans add unlimited lookups, batch checks, CSV export and profile tracking — from $9/month.";
+  "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
 
 export interface PricingPlan {
   id: "plus" | "pro" | "team" | "free";
@@ -80,8 +80,8 @@ export const PLANS: PricingPlan[] = [
     monthlyPrice: 0,
     yearlyPrice: 0,
     cta: "Start free",
-    features: [`${PLAN_LIMITS.free.dailyLookups} lookups a day`, `${PLAN_LIMITS.free.batchSize} username per lookup`, "No signup, no card"],
-    quota: `${PLAN_LIMITS.free.dailyLookups} lookups per day`,
+    features: [`${PLAN_LIMITS.free.dailyLookups} standard viewer lookups a day`, "1 separate Story lookup a day", "No signup, no card"],
+    quota: `${PLAN_LIMITS.free.dailyLookups} standard lookups + 1 Story lookup per day`,
   },
 ];
 
@@ -170,12 +170,17 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "The free plan includes 3 lookups per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. The free plan gives you 3 lookups per day, shared across Profile Viewer, Post Viewer and Highlights Viewer — no login required and no credit card required.",
+      "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day. Anonymous Story Viewer has 1 separate free Story lookup per day. No login or credit card is required.",
+  },
+  {
+    question: "How are Anonymous Story Viewer lookups charged?",
+    answer:
+      "A Story lookup checks one public account's currently active Stories. Browsing all Stories returned by that lookup does not use additional lookups. Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that Story lookup.",
   },
   {
     question: "Do I need an account to pay?",

@@ -31,7 +31,7 @@ describe("pricing plans", () => {
     expect(byId.plus.quota).toBe("1,000 credits per month");
     expect(byId.pro.quota).toBe("3,000 credits per month");
     expect(byId.team.quota).toBe("8,000 credits per month");
-    expect(byId.free.quota).toBe("3 lookups per day");
+    expect(byId.free.quota).toBe("3 standard lookups + 1 Story lookup per day");
   });
 
   it("uses the required CTA copy", () => {
@@ -46,10 +46,10 @@ describe("pricing plans", () => {
 
   it("keeps the free tier honest about its daily limit and no-signup offer", () => {
     const free = PLANS.find((p) => p.id === "free");
-    expect(free?.quota).toBe("3 lookups per day");
+    expect(free?.quota).toBe("3 standard lookups + 1 Story lookup per day");
     expect(free?.features).toEqual([
-      "3 lookups a day",
-      "1 username per lookup",
+      "3 standard viewer lookups a day",
+      "1 separate Story lookup a day",
       "No signup, no card",
     ]);
   });
@@ -131,10 +131,11 @@ describe("pricing credit packs", () => {
 });
 
 describe("pricing FAQ single source", () => {
-  it("defines exactly the six required questions in order", () => {
+  it("defines the live pricing questions in order", () => {
     expect(PRICING_FAQ_ITEMS.map((i) => i.question)).toEqual([
       "How much does ScanInsta cost?",
       "Is there a free plan?",
+      "How are Anonymous Story Viewer lookups charged?",
       "Do I need an account to pay?",
       "Can I cancel anytime?",
       "Do you offer refunds?",
@@ -144,10 +145,17 @@ describe("pricing FAQ single source", () => {
 
   it("explains the free plan without login or card", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
-    expect(freeFaq?.answer).toContain("3 lookups per day");
-    expect(freeFaq?.answer).toContain("shared across Profile Viewer, Post Viewer and Highlights Viewer");
-    expect(freeFaq?.answer).toContain("no login required");
-    expect(freeFaq?.answer).toContain("no credit card required");
+    expect(freeFaq?.answer).toContain("3 standard free lookups per day");
+    expect(freeFaq?.answer).toContain("Profile Viewer, Post Viewer and Highlights Viewer share");
+    expect(freeFaq?.answer).toContain("1 separate free Story lookup per day");
+    expect(freeFaq?.answer).toContain("No login or credit card is required");
+  });
+
+  it("documents active and empty Story accounting without provider language", () => {
+    const storyFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "How are Anonymous Story Viewer lookups charged?");
+    expect(storyFaq?.answer).toContain("active Stories use 5 credits");
+    expect(storyFaq?.answer).toContain("not charged");
+    expect(storyFaq?.answer).not.toMatch(/SocialCrawl|provider|upstream/i);
   });
 
   it("lists the live plan and credit-pack prices and allowances", () => {
@@ -188,9 +196,9 @@ describe("pricing FAQ single source", () => {
     );
   });
 
-  it("keeps all six visible FAQ entries identical to FAQPage JSON-LD", () => {
+  it("keeps all visible FAQ entries identical to FAQPage JSON-LD", () => {
     const schema = buildPricingFaqPageSchema();
-    expect(schema.mainEntity).toHaveLength(6);
+    expect(schema.mainEntity).toHaveLength(7);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);

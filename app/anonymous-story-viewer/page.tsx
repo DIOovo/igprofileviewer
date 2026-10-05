@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CirclePlay, Clock, Images, CircleUserRound } from "lucide-react";
 import AnonymousStoryViewerTool from "@/components/AnonymousStoryViewerTool";
@@ -27,9 +28,7 @@ export const metadata: Metadata = {
   title: STORY_VIEWER_TITLE,
   description: STORY_VIEWER_DESCRIPTION,
   alternates: { canonical: STORY_VIEWER_URL },
-  // Tool functionality is not verified yet (P0 pending) — keep the page out
-  // of indexes until the real Story lookup ships.
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   openGraph: {
     title: STORY_VIEWER_TITLE,
     description: STORY_VIEWER_DESCRIPTION,
@@ -67,25 +66,24 @@ export default function AnonymousStoryViewerPage() {
       <section data-section="example-output" className="container-page py-14" aria-labelledby="story-example-heading">
         <div className="mx-auto max-w-3xl">
           <h2 id="story-example-heading" className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">See what you get</h2>
-          {/* TODO: replace with verified real public Story example after P0. */}
-          <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200" aria-hidden="true" />
-              <div className="flex-1 space-y-2" aria-hidden="true">
-                <div className="h-3 w-28 rounded bg-slate-200" />
-                <div className="h-3 w-20 rounded bg-slate-100" />
+          <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="grid gap-6 sm:grid-cols-[220px_1fr] sm:items-center">
+              <div className="relative mx-auto aspect-[9/16] w-full max-w-[220px] overflow-hidden rounded-xl bg-slate-100">
+                <Image
+                  src="/anonymous-story-viewer/anonymous-story-viewer-example.jpg"
+                  alt="Captured public Instagram Story example"
+                  fill
+                  className="object-cover"
+                  sizes="220px"
+                />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Captured example</p>
+                <h3 className="mt-2 text-xl font-bold text-slate-900">Example output for a public account</h3>
+                <p className="mt-3 text-sm leading-7 text-slate-600">A Story lookup returns the currently available public images and videos together. Use Previous and Next to browse the returned Story tray without another lookup.</p>
               </div>
             </div>
-            <div className="mt-5 flex gap-3 overflow-x-auto pb-2" aria-hidden="true">
-              {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="w-24 shrink-0">
-                  <div className="aspect-[9/16] rounded-xl bg-slate-200" />
-                  <div className="mt-2 h-3 w-16 rounded bg-slate-100" />
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 text-center text-sm text-slate-500">Example output will be added after live Story data is verified.</p>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -162,7 +160,8 @@ export default function AnonymousStoryViewerPage() {
       <section data-section="free-to-start" className="container-page py-14">
         <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">Free to start</h2>
-          <p className="mt-3 text-slate-600">ScanInsta offers free access to some viewer tools, with additional usage available through paid plans.</p>
+          <p className="mt-3 text-slate-600">Anonymous Story Viewer includes 1 free Story lookup per day. One lookup checks a public account&apos;s active Stories, and browsing every Story returned does not use another lookup.</p>
+          <p className="mt-3 text-sm text-slate-500">Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.</p>
           <Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link>
         </div>
       </section>
@@ -191,7 +190,7 @@ export default function AnonymousStoryViewerPage() {
           <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">View public Instagram Stories</h2>
           <p className="mt-3 text-sm text-indigo-100">No Instagram login required</p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-            <button type="button" disabled aria-disabled="true" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500">View Stories</button>
+            <a href="#story-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">View Stories</a>
             <Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">See pricing →</Link>
           </div>
         </div>

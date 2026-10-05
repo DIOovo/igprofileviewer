@@ -6,7 +6,7 @@ export const STORY_VIEWER_H1 = "Watch Instagram Stories Anonymously";
 export const STORY_VIEWER_SUBTITLE =
   "Enter a public username and view current stories in your browser — no login, no password, nothing installed, and nothing is tied to your Instagram account.";
 
-export const STORY_LOOKUP_NOTICE = "Story lookup is currently being verified.";
+export const STORY_LOOKUP_NOTICE = "Works with currently active Stories from public accounts only.";
 
 export const STORY_VIEWER_HOW_IT_WORKS = [
   "Enter a username",
@@ -16,7 +16,7 @@ export const STORY_VIEWER_HOW_IT_WORKS = [
 
 export const STORY_VIEWER_WHAT_YOU_CAN_SEE = [
   { title: "Current stories", text: "See the public stories an account currently has available." },
-  { title: "Story media", text: "View the public image and video media attached to those stories." },
+  { title: "Story media", text: "View the public images and videos attached to those stories." },
   { title: "Posted time", text: "Check when each available story was posted, when that field is available." },
   { title: "No login required", text: "Look up public stories without signing in to Instagram or connecting an account." },
 ] as const;
@@ -74,7 +74,7 @@ export const STORY_VIEWER_FAQ = [
   {
     question: "Is ScanInsta free?",
     answer:
-      "ScanInsta offers free access to some viewer tools, with additional usage available through paid plans. Story Viewer limits will be confirmed before this tool is enabled.",
+      "Yes. Anonymous Story Viewer includes 1 free Story lookup per day. A lookup checks one public account's active Stories, and browsing every Story returned by that lookup does not use additional lookups. Paid lookups with active Stories use 5 credits; paid accounts are not charged when no active Stories are found.",
   },
   {
     question: "What's the difference between stories and highlights?",

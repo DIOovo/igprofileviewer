@@ -45,6 +45,28 @@ describe("server-side anonymous enforcement", () => {
     expect(commands[0]).toContain(3);
   });
 
+  it("keeps the one-per-day Story quota separate from the standard three-per-day quota", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+    }));
+    const store = new RedisEntitlementStore(
+      "https://redis.test",
+      "token",
+      {} as DatabaseClient,
+      () => new Date("2026-10-05T12:00:00.000Z"),
+    );
+
+    await store.reserve({ kind: "anonymous", identityHash: "same", plan: "free" }, "00000000-0000-4000-8000-000000000001", 1);
+    await store.reserveStory({ kind: "anonymous", identityHash: "same", plan: "free" }, "00000000-0000-4000-8000-000000000002", 1);
+
+    expect(commands[0]).toContain("free-daily:same:2026-10-05");
+    expect(commands[0]).toContain(3);
+    expect(commands[1]).toContain("free-story-daily:same:2026-10-05");
+    expect(commands[1]).not.toContain(3);
+  });
+
   it("stores only a hash for one-time Turnstile replay prevention", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       new Response(JSON.stringify({ result: "OK" }), { status: 200 }),

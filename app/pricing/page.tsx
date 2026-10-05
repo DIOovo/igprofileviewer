@@ -263,7 +263,7 @@ export default function PricingPage() {
             Start with the free plan
           </h2>
           <p className="mt-3 text-sm text-indigo-100">
-            3 lookups a day, free — no signup.
+            3 standard lookups plus 1 Story lookup a day — no signup.
           </p>
           <Link
             href="/#search"
