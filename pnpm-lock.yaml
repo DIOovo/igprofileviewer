@@ -11,6 +11,9 @@ importers:
 
   .:
     dependencies:
+      '@feedlog/widget':
+        specifier: ^0.1.1
+        version: 0.1.1
       '@neondatabase/auth':
         specifier: 0.5.0-beta
         version: 0.5.0-beta(984efe91841c13526d85e66051bf4b5a)
@@ -351,6 +354,10 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@feedlog/widget@0.1.1':
+    resolution: {integrity: sha512-0o/EmPUn8cVyM01fY5W7d+RVzg62VxQl6Uz4AgB/fSiCUbOQWNDiy+tHcvfAN0qo6HVZ3OIA5IE4LAu7sMYIjQ==}
+    engines: {node: '>=18'}
 
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
@@ -4147,6 +4154,8 @@ snapshots:
   '@exodus/bytes@1.15.1(@noble/hashes@2.4.0)':
     optionalDependencies:
       '@noble/hashes': 2.4.0
+
+  '@feedlog/widget@0.1.1': {}
 
   '@floating-ui/core@1.8.0':
     dependencies:

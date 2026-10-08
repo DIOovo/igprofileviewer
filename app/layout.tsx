@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import FeedLogWidget from "@/components/FeedLogWidget";
 import { ogImage, site } from "@/lib/site";
 
 const GA_MEASUREMENT_ID = "G-QMNV0DGB8R";
@@ -49,6 +50,8 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         <Footer />
+
+        <FeedLogWidget />
 
         {/* Plausible Analytics */}
         <Script

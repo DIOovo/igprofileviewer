@@ -22,3 +22,10 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
 }
+
+/* Keep the FeedLog overlay above the sticky site header without changing
+   either component's internal layering. */
+#feedlog-widget {
+  position: relative;
+  z-index: 60;
+}

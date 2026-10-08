@@ -12,6 +12,7 @@
     "test:entitlements:postgres": "bash scripts/verify-entitlements-postgres.sh"
   },
   "dependencies": {
+    "@feedlog/widget": "^0.1.1",
     "@neondatabase/auth": "0.5.0-beta",
     "@neondatabase/serverless": "1.1.0",
     "@waffo/pancake-ts": "^0.25.0",
