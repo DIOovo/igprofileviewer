@@ -89,6 +89,17 @@ export default function Footer() {
               height="54"
             />
           </a>
+          <a
+            href="https://submitaitools.org"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="https://submitaitools.org/static_submitaitools/images/submitaitools.png"
+              alt="Submit AI Tools"
+              style={{ borderRadius: "10px", width: "200px", height: "60px" }}
+            />
+          </a>
         </div>
       </div>
     </footer>
