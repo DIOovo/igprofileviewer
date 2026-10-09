@@ -1,0 +1,233 @@
+{
+  "workspace": "https://gaoheyang.feedlog.ai",
+  "dashboard": "https://gaoheyang.feedlog.ai/dashboard/help",
+  "generatedAt": "2026-10-08",
+  "notes": [
+    "All 15 articles published in FeedLog on 2026-10-08 with Allow AI usage enabled (verified via dashboard).",
+    "Article #1 pre-existed; body updated on 2026-10-08 to add the Anonymous Story Viewer bullet; everything else preserved verbatim.",
+    "All 21 cross-article placeholder links (#) replaced with real FeedLog /help/ URLs in both remote bodies and local files.",
+    "Public reader portal /help/ returns 404: the Help Center module in FeedLog Portal settings is switched OFF (pre-existing configuration, intentionally left untouched). Articles are reachable in the dashboard and via AI; flip the portal switch to expose them publicly.",
+    "Getting Started collection remains Hidden from readers (pre-existing state, left untouched). Troubleshooting, Instagram Tools, and Privacy & Support were created Visible to readers.",
+    "Never delete existing FeedLog collections or articles."
+  ],
+  "collections": {
+    "existing": [
+      {
+        "name": "Getting Started",
+        "status": "existing_remote",
+        "action": "reuse"
+      },
+      {
+        "name": "Troubleshooting",
+        "status": "created_2026-10-08",
+        "feedlogId": "01a11ba3-4064-7e9e-9477-5809719b649d"
+      },
+      {
+        "name": "Instagram Tools",
+        "status": "created_2026-10-08",
+        "feedlogId": "01a11baa-49f1-7e14-90f5-e419a5ed2b24"
+      },
+      {
+        "name": "Privacy & Support",
+        "status": "created_2026-10-08",
+        "feedlogId": "01a11baa-94db-7098-bc0a-738533ad236f"
+      }
+    ],
+    "toCreate": []
+  },
+  "articles": [
+    {
+      "id": 1,
+      "title": "What is ScanInsta and how does it work?",
+      "collection": "Getting Started",
+      "file": null,
+      "source": "existing_remote",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/xn0307-what-is-scaninsta-and-how-does-it-work",
+      "aiUsage": "enabled (pre-existing)",
+      "action": "audit only — check accuracy, update if stale; never delete",
+      "dashboardId": "01a11b87-e38e-7899-b9d8-2710b981c6c6"
+    },
+    {
+      "id": 2,
+      "title": "How to use ScanInsta Instagram Profile Viewer",
+      "description": "A step-by-step guide to looking up any public Instagram profile with ScanInsta — no login, no app, and no payment for your first lookups.",
+      "collection": "Getting Started",
+      "file": "docs/feedlog-help-center/how-to-use-scaninsta-instagram-profile-viewer.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/i11599-how-to-use-scaninsta-instagram-profile-viewer",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11ba2-d2e5-73f0-830d-de5502bb65bf"
+    },
+    {
+      "id": 3,
+      "title": "How to view public Instagram profiles without logging in",
+      "description": "ScanInsta shows public Instagram profile information right in your browser — no Instagram account, password, or app required. Here's how.",
+      "collection": "Getting Started",
+      "file": "docs/feedlog-help-center/how-to-view-public-instagram-profiles-without-logging-in.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/0t9ga7-how-to-view-public-instagram-profiles-without-logging-in",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-2b35-7a7d-9483-d9414d923e37"
+    },
+    {
+      "id": 4,
+      "title": "What Instagram content can ScanInsta access?",
+      "description": "A plain-English overview of what ScanInsta can and cannot show: public profiles, posts, highlights, and stories — and what stays out of reach.",
+      "collection": "Getting Started",
+      "file": "docs/feedlog-help-center/what-instagram-content-can-scaninsta-access.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/d86gf0-what-instagram-content-can-scaninsta-access",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-4216-7e44-9800-7db6e77fe8c2"
+    },
+    {
+      "id": 5,
+      "title": "How to use ScanInsta Instagram Post Viewer",
+      "description": "Paste an Instagram post or Reel link to see its photo or video, caption, and public like and comment counts — no Instagram login needed.",
+      "collection": "Instagram Tools",
+      "file": "docs/feedlog-help-center/how-to-use-instagram-post-viewer.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/afi01y-how-to-use-scaninsta-instagram-post-viewer",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-59dd-74ed-98e0-e3c058bc335f"
+    },
+    {
+      "id": 6,
+      "title": "How to use ScanInsta Instagram Highlights Viewer",
+      "description": "View the public story highlights on any public Instagram account, and open a highlight to browse its media — free to start, no login.",
+      "collection": "Instagram Tools",
+      "file": "docs/feedlog-help-center/how-to-use-instagram-highlights-viewer.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/6q29j0-how-to-use-scaninsta-instagram-highlights-viewer",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-70f3-74b8-bb49-2e6687122c44"
+    },
+    {
+      "id": 7,
+      "title": "How to view Instagram photos and videos with ScanInsta",
+      "description": "Three ways to view public Instagram photos and videos in your browser with ScanInsta: profiles, posts and Reels, and story highlights.",
+      "collection": "Instagram Tools",
+      "file": "docs/feedlog-help-center/how-to-view-instagram-photos-and-videos-with-scaninsta.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/sx3hne-how-to-view-instagram-photos-and-videos-with-scaninsta",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-88de-7aff-97f1-f0bde6e2eec4"
+    },
+    {
+      "id": 8,
+      "title": "Does ScanInsta support private Instagram accounts?",
+      "description": "No. ScanInsta only shows publicly available Instagram content. Learn what that means and what you'll see if a profile is private.",
+      "collection": "Instagram Tools",
+      "file": "docs/feedlog-help-center/does-scaninsta-support-private-instagram-accounts.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/8b9m8m-does-scaninsta-support-private-instagram-accounts",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-a36f-71aa-a642-171bc39802b8"
+    },
+    {
+      "id": 9,
+      "title": "Why is an Instagram profile not loading?",
+      "description": "Common reasons a ScanInsta profile lookup fails — username mistakes, privacy settings, verification, daily limits — and how to fix each one.",
+      "collection": "Troubleshooting",
+      "file": "docs/feedlog-help-center/why-is-an-instagram-profile-not-loading.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/8baz83-why-is-an-instagram-profile-not-loading",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11ba5-d3eb-7f07-b041-df2b13dd7d57"
+    },
+    {
+      "id": 10,
+      "title": "Why can't ScanInsta find an Instagram post?",
+      "description": "If a post link doesn't load in ScanInsta, check the URL format, the post's privacy, or whether it was deleted. Fixes for each case.",
+      "collection": "Troubleshooting",
+      "file": "docs/feedlog-help-center/why-cant-scaninsta-find-an-instagram-post.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/4nvfpu-why-cant-scaninsta-find-an-instagram-post",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-babf-704d-974b-13cb795aeca5"
+    },
+    {
+      "id": 11,
+      "title": "What to do when ScanInsta shows an error",
+      "description": "A guide to ScanInsta error messages — verification, daily limits, private content, and temporary failures — with what to try next.",
+      "collection": "Troubleshooting",
+      "file": "docs/feedlog-help-center/what-to-do-when-scaninsta-shows-an-error.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/f436kc-what-to-do-when-scaninsta-shows-an-error",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-d1ed-79eb-aac3-1295fda7cc79"
+    },
+    {
+      "id": 12,
+      "title": "Why is some Instagram content unavailable in ScanInsta?",
+      "description": "Some Instagram content can never appear in ScanInsta: private accounts, deleted posts, expired stories, and Close Friends content. Here's why.",
+      "collection": "Troubleshooting",
+      "file": "docs/feedlog-help-center/why-is-instagram-content-unavailable.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/rgj6n9-why-is-some-instagram-content-unavailable-in-scaninsta",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bab-e9f8-77f3-bb49-5362e349cd1c"
+    },
+    {
+      "id": 13,
+      "title": "Is ScanInsta safe to use?",
+      "description": "ScanInsta never asks for your Instagram password and only reads public data. Review its safety practices, privacy policy, and limits.",
+      "collection": "Privacy & Support",
+      "file": "docs/feedlog-help-center/is-scaninsta-safe-to-use.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/s88j0s-is-scaninsta-safe-to-use",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bac-f8a9-78cf-b993-8ed1e2f800d9"
+    },
+    {
+      "id": 14,
+      "title": "Does ScanInsta require an Instagram login?",
+      "description": "No Instagram login is needed for any ScanInsta viewer. A ScanInsta account (email code) is only needed for paid plans and credits.",
+      "collection": "Privacy & Support",
+      "file": "docs/feedlog-help-center/does-scaninsta-require-an-instagram-login.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/0jxkft-does-scaninsta-require-an-instagram-login",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bac-31fb-7553-9db4-1342971d238d"
+    },
+    {
+      "id": 15,
+      "title": "How to report a problem or request a feature",
+      "description": "Use the Feedback Widget to contact ScanInsta about bugs, billing, or features. ScanInsta does not currently publish a support email address.",
+      "collection": "Privacy & Support",
+      "file": "docs/feedlog-help-center/how-to-report-a-problem-or-request-a-feature.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/ixf8tz-how-to-report-a-problem-or-request-a-feature",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bac-4d50-7df8-b40d-590e573ca77f"
+    },
+    {
+      "id": 16,
+      "title": "How to use ScanInsta Anonymous Instagram Story Viewer",
+      "description": "Use ScanInsta to view current public Instagram Stories anonymously, with one free daily lookup and clear rules for credits, errors, and unavailable content.",
+      "collection": "Instagram Tools",
+      "file": "docs/feedlog-help-center/how-to-use-scaninsta-anonymous-instagram-story-viewer.md",
+      "source": "local",
+      "publishStatus": "published",
+      "feedlogUrl": "/help/bq4c8k-how-to-use-scaninsta-anonymous-instagram-story-viewer",
+      "aiUsage": "enabled",
+      "dashboardId": "01a11bc9-8cb4-7f99-8511-2231992d4e8a",
+      "action": "created and verified on 2026-10-08"
+    }
+  ]
+}

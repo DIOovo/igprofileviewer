@@ -48,6 +48,22 @@ export default function Footer() {
             endorsed by, or sponsored by Instagram or Meta.
           </p>
         </div>
+        <div className="container-page flex justify-center pb-6">
+          <a
+            href="https://findly.tools/scaninsta?utm_source=scaninsta"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="https://findly.tools/badges/findly-tools-badge-light.svg"
+              alt="Featured on Findly.tools"
+              width="175"
+              height="55"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        </div>
       </div>
     </footer>
   );
