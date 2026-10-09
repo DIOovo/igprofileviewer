@@ -48,7 +48,7 @@ export default function Footer() {
             endorsed by, or sponsored by Instagram or Meta.
           </p>
         </div>
-        <div className="container-page flex justify-center pb-6">
+        <div className="container-page flex flex-wrap items-center justify-center gap-4 pb-6">
           <a
             href="https://findly.tools/scaninsta?utm_source=scaninsta"
             target="_blank"
@@ -59,6 +59,20 @@ export default function Footer() {
               alt="Featured on Findly.tools"
               width="175"
               height="55"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <a
+            href="https://www.toolpilot.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="/badges/toolpilot-badge.png"
+              alt="Featured on ToolPilot.ai"
+              width="175"
+              className="h-auto"
               loading="lazy"
               decoding="async"
             />
