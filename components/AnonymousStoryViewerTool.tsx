@@ -188,7 +188,7 @@ export default function AnonymousStoryViewerTool() {
           key={`stories:${widgetGeneration}`}
           siteKey={siteKey}
           action={TURNSTILE_ANONYMOUS_STORY_ACTION}
-          subject="Stories"
+          readyMessage="Complete the verification to view stories."
           onTokenChange={setToken}
           onUnavailable={() => setVerificationUnavailable(true)}
         />

@@ -97,7 +97,10 @@ export interface ComparisonRow {
  * Feature comparison table. Column order is Plus, Pro, Team, Free.
  * A "—" means the plan does not include the feature. Team's single-lookup
  * allowance follows its 8,000 monthly credits (1 lookup = 1 credit); Plus and
- * Pro have no daily cap.
+ * Pro have no daily cap. The "Monthly credits" row covers paid-plan monthly
+ * credits only; the Free plan has no monthly credits, so that cell reads
+ * "No monthly credits" and its separate daily allowance is shown in the
+ * "Daily / monthly lookup allowance" row.
  */
 export const COMPARISON_ROWS: ComparisonRow[] = [
   { feature: "Daily / monthly lookup allowance", plus: "Unlimited", pro: "Unlimited", team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: `${PLAN_LIMITS.free.dailyLookups} / day` },
@@ -107,7 +110,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   { feature: "History", plus: "—", pro: "—", team: "—", free: "—" },
   { feature: "API", plus: "—", pro: "—", team: PLAN_LIMITS.team.apiAccess ? "✓" : "—", free: "—" },
   { feature: "Seats", plus: "—", pro: "—", team: String(PLAN_LIMITS.team.seats), free: "—" },
-  { feature: "Monthly credits", plus: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} / month`, pro: `${PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US")} / month`, team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: `${PLAN_LIMITS.free.dailyLookups} / day` },
+  { feature: "Monthly credits", plus: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} / month`, pro: `${PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US")} / month`, team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: "No monthly credits" },
   { feature: "Price", plus: "$9 / month", pro: "$29 / month", team: "$79 / month", free: "$0" },
 ];
 

@@ -8,6 +8,7 @@ import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 export const metadata: Metadata = {
   title: "My Account — ScanInsta",
   description: "View your ScanInsta plan and available credits.",
+  alternates: { canonical: "/account" },
   robots: { index: false, follow: false },
 };
 

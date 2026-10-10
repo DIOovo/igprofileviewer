@@ -37,12 +37,14 @@ export default function TurnstileWidget({
   onUnavailable,
   action = TURNSTILE_PROFILE_VIEWER_ACTION,
   subject = "profile",
+  readyMessage,
 }: {
   siteKey: string;
   onTokenChange: (token: string | null) => void;
   onUnavailable: () => void;
   action?: string;
   subject?: string;
+  readyMessage?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -124,7 +126,7 @@ export default function TurnstileWidget({
 
   const copy = {
     loading: "Loading verification...",
-    ready: `Complete the verification to view a ${subject}.`,
+    ready: readyMessage ?? `Complete the verification to view a ${subject}.`,
     verified: "Verification complete.",
     expired: "Verification expired. Complete the refreshed challenge.",
     error: "Verification could not load. Refresh the page and try again.",

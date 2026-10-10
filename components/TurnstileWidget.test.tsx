@@ -67,4 +67,37 @@ describe("TurnstileWidget", () => {
     fireEvent.click(screen.getByRole("button", { name: "Initialize widget" }));
     expect(onUnavailable).toHaveBeenCalledTimes(1);
   });
+
+  it("builds the ready message from subject by default", () => {
+    Object.assign(window, {
+      turnstile: { render: vi.fn(() => "widget-1"), remove: vi.fn() },
+    });
+    render(createElement(TurnstileWidget, {
+      siteKey: "site-key",
+      subject: "post",
+      onTokenChange: vi.fn(),
+      onUnavailable: vi.fn(),
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Initialize widget" }));
+    expect(screen.getByRole("status").textContent).toBe(
+      "Complete the verification to view a post.",
+    );
+  });
+
+  it("prefers readyMessage over the subject-based copy", () => {
+    Object.assign(window, {
+      turnstile: { render: vi.fn(() => "widget-1"), remove: vi.fn() },
+    });
+    render(createElement(TurnstileWidget, {
+      siteKey: "site-key",
+      subject: "Stories",
+      readyMessage: "Complete the verification to view stories.",
+      onTokenChange: vi.fn(),
+      onUnavailable: vi.fn(),
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Initialize widget" }));
+    expect(screen.getByRole("status").textContent).toBe(
+      "Complete the verification to view stories.",
+    );
+  });
 });

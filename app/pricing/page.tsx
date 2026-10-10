@@ -43,10 +43,20 @@ const TRUST_ITEMS = ["No signup for free tier", "Public data only"];
 
 function Cell({ value }: { value: string }) {
   if (value === "✓") {
-    return <Check className="mx-auto h-4 w-4 text-emerald-600" aria-hidden="true" />;
+    return (
+      <>
+        <Check className="mx-auto h-4 w-4 text-emerald-600" aria-hidden="true" />
+        <span className="sr-only">Included</span>
+      </>
+    );
   }
   if (value === "—") {
-    return <Minus className="mx-auto h-4 w-4 text-slate-300" aria-hidden="true" />;
+    return (
+      <>
+        <Minus className="mx-auto h-4 w-4 text-slate-300" aria-hidden="true" />
+        <span className="sr-only">Not included</span>
+      </>
+    );
   }
   return <span className="text-sm text-slate-700">{value}</span>;
 }

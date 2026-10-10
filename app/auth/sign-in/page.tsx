@@ -4,6 +4,7 @@ import EmailOtpSignIn from "@/components/auth/EmailOtpSignIn";
 export const metadata: Metadata = {
   title: "Sign in — ScanInsta",
   description: "Sign in to ScanInsta with an email verification code.",
+  alternates: { canonical: "/auth/sign-in" },
   robots: { index: false, follow: false },
 };
 

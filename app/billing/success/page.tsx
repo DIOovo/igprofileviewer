@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Payment received — ScanInsta",
   description: "Your payment is being confirmed. Access will be applied once payment is verified.",
+  alternates: { canonical: "/billing/success" },
   robots: { index: false, follow: false },
 };
 

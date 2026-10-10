@@ -26,7 +26,7 @@ export default function Header() {
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Logo />
         <div className="flex items-center gap-4 sm:gap-6">
-          <nav className="hidden items-center gap-3 2xl:flex">
+          <nav className="hidden items-center gap-3 xl:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -37,7 +37,7 @@ export default function Header() {
               </a>
             ))}
           </nav>
-          <details className="relative 2xl:hidden">
+          <details className="relative xl:hidden">
             <summary className="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               Menu
             </summary>

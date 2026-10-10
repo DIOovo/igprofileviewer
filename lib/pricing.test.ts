@@ -96,7 +96,7 @@ describe("pricing comparison table", () => {
       plus: "1,000 / month",
       pro: "3,000 / month",
       team: "8,000 / month",
-      free: "3 / day",
+      free: "No monthly credits",
     });
 
     const price = COMPARISON_ROWS.find((r) => r.feature === "Price");
@@ -106,6 +106,14 @@ describe("pricing comparison table", () => {
       team: "$79 / month",
       free: "$0",
     });
+  });
+
+  it("keeps the free daily allowance out of the monthly credits row", () => {
+    const daily = COMPARISON_ROWS.find((r) => r.feature === "Daily / monthly lookup allowance");
+    const credits = COMPARISON_ROWS.find((r) => r.feature === "Monthly credits");
+    expect(daily?.free).toBe("3 / day");
+    expect(credits?.free).toBe("No monthly credits");
+    expect(credits?.free).not.toMatch(/\d/);
   });
 });
 

@@ -120,4 +120,18 @@ describe("Pricing page", () => {
     expect(metadata.alternates?.canonical).toBe("/pricing");
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
+
+  it("gives icon-only comparison cells screen-reader text", () => {
+    render(createElement(PricingPage));
+    // CSV export (Plus/Pro/Team) and API (Team) are the only check-mark cells.
+    expect(screen.getAllByText("Included")).toHaveLength(4);
+    expect(screen.getAllByText("Not included")).toHaveLength(14);
+  });
+
+  it("shows the Free monthly-credits cell as text, not a dash icon", () => {
+    render(createElement(PricingPage));
+    expect(screen.getByText("No monthly credits")).toBeTruthy();
+    // The daily free allowance stays in the daily allowance row.
+    expect(screen.getByText("3 / day")).toBeTruthy();
+  });
 });
