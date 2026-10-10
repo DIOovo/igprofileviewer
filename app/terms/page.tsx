@@ -87,7 +87,96 @@ export default function TermsPage() {
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            6. Changes
+            6. Billing &amp; Refunds
+          </h2>
+          <p>
+            {site.name} offers recurring paid subscriptions and one-time credit
+            packages. Subscription charges recur according to the selected
+            billing cycle until canceled. Credit packages are charged once at
+            purchase.
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-900">
+              Subscription Refunds:
+            </strong>{" "}
+            Refund requests should normally be submitted within 7 days of the
+            relevant charge. Refunds may be approved for duplicate charges, paid
+            benefits that were not delivered, or verified significant service
+            failures. Other subscription charges are generally non-refundable,
+            except where required by law.
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-900">
+              Credit Package Refunds:
+            </strong>{" "}
+            Refunds may be requested within 7 days of purchase if the purchased
+            credits remain unused. Used credits are generally non-refundable.
+            Verified duplicate charges or undelivered credits may qualify for a
+            refund regardless of ordinary eligibility limits, subject to
+            applicable law.
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-900">
+              Free Usage:
+            </strong>{" "}
+            Free daily allowances are provided at no charge and are not eligible
+            for monetary refunds because no payment was collected.
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-900">
+              Refund Requests:
+            </strong>{" "}
+            Email{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>{" "}
+            with your account email, transaction reference, purchase date, and
+            reason for the request. We aim to review requests within 7 business
+            days. Approved refunds are processed through the original payment
+            method where supported. Bank or payment-provider processing times
+            may vary.
+          </p>
+          <p>
+            Nothing in this policy limits non-waivable consumer rights under
+            applicable law.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            7. Violations &amp; Termination
+          </h2>
+          <p>
+            Users must comply with these Terms and applicable laws. Prohibited
+            conduct includes fraudulent activity, unauthorized access, abuse of
+            the Service, attempts to bypass usage limits, and violations of
+            third-party rights.
+          </p>
+          <p>
+            If a user violates these Terms, {site.name} may issue a warning,
+            restrict access, suspend an account, or terminate the Service,
+            depending on the severity of the violation. We may remove related
+            content or data where necessary and legally permitted.
+          </p>
+          <p>
+            Users may request a review or restoration of access by contacting{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>
+            . We will assess the circumstances and may restore access after the
+            issue has been resolved.
+          </p>
+          <p>
+            Termination does not remove any refund, data protection, or other
+            rights that cannot lawfully be waived.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            8. Changes
           </h2>
           <p>
             We may update these Terms from time to time. Continued use of the
@@ -95,7 +184,7 @@ export default function TermsPage() {
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
-            7. Contact
+            9. Contact
           </h2>
           <p>
             Questions about these Terms? Email us at{" "}

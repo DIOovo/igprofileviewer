@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-slate-500">
-          Last updated: September 21, 2026
+          Last updated: October 10, 2026
         </p>
 
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
@@ -119,6 +119,43 @@ export default function PrivacyPage() {
             homepage example. A username and its public profile data may be
             cached for up to 24 hours after a successful lookup to reduce
             repeated requests.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Your Data Rights
+          </h2>
+          <p>
+            Depending on applicable law, you may have the right to access,
+            correct, delete, or obtain a copy of your personal information;
+            request restrictions on certain processing; object to certain uses;
+            and withdraw consent where processing relies on consent.
+          </p>
+          <p>
+            To exercise these rights or request deletion of your {site.name}{" "}
+            account, email{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>{" "}
+            from your registered email address and describe your request.
+          </p>
+          <p>
+            We may verify your identity before processing a request. We aim to
+            respond within 30 calendar days, or within any shorter period
+            required by applicable law. If additional time is legally permitted
+            and necessary, we will inform you.
+          </p>
+          <p>
+            Some information, including transaction records, may need to be
+            retained to meet legal, accounting, security, or dispute-resolution
+            obligations. Account deletion does not necessarily erase records
+            that we are legally required to keep.
+          </p>
+          <p>
+            Where applicable, you may also contact your local data protection
+            authority.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
