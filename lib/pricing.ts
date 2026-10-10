@@ -189,18 +189,15 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   },
   {
     question: "Can I cancel anytime?",
-    answer:
-      "ScanInsta does not currently provide self-service subscription cancellation. Confirm the cancellation process and timing with ScanInsta before subscribing.",
+    answer: `ScanInsta does not currently provide self-service subscription cancellation. To ask about cancelling, email ${site.email}. Confirm the cancellation process and timing with ScanInsta before subscribing.`,
   },
   {
     question: "Do you offer refunds?",
-    answer:
-      "A formal refund policy is not currently published, and ScanInsta does not provide an in-app refund request flow. Confirm refund eligibility with ScanInsta before purchasing.",
+    answer: `A formal refund policy is not currently published, and ScanInsta does not provide an in-app refund request flow. To ask about a refund, email ${site.email}. Confirm refund eligibility with ScanInsta before purchasing.`,
   },
   {
     question: "What payment methods do you accept?",
-    answer:
-      "Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility.",
+    answer: `Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility. For payment questions, email ${site.email}.`,
   },
 ];
 

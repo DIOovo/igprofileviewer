@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/link", async () => {
   const { createElement } = await import("react");
@@ -14,6 +14,8 @@ vi.mock("next/link", async () => {
 });
 
 import Footer from "./Footer";
+
+afterEach(cleanup);
 
 describe("Footer", () => {
   it("links to the core pages including Guides", () => {
@@ -30,5 +32,12 @@ describe("Footer", () => {
     ]) {
       expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
     }
+  });
+
+  it("shows the official support email as a mailto link", () => {
+    render(createElement(Footer));
+    expect(
+      screen.getByRole("link", { name: "support@scaninsta.com" }).getAttribute("href"),
+    ).toBe("mailto:support@scaninsta.com");
   });
 });

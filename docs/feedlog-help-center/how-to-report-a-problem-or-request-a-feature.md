@@ -4,11 +4,11 @@ ScanInsta has a feedback widget on every page — the button at the bottom-right
 
 ## How to contact ScanInsta support
 
-Use the feedback button at the bottom-right of any ScanInsta page. ScanInsta does not currently publish a support email address, so do not rely on an email address suggested elsewhere. Sending a report puts it on the team's board, but it does not guarantee a reply or a particular resolution time.
+Use the feedback button at the bottom-right of any ScanInsta page, or email support@scaninsta.com. Sending a report puts it on the team's board, but it does not guarantee a reply or a particular resolution time.
 
 ## I paid but did not receive my credits
 
-Use the Feedback Widget; there is no published support email for this request. State that the credits are missing, include the email address used for the purchase, and describe when the payment was made. Do not include card details. The report will be added to the team's board for review, but a reply, refund, or resolution time is not guaranteed.
+Use the Feedback Widget or email support@scaninsta.com. State that the credits are missing, include the email address used for the purchase, and describe when the payment was made. Do not include card details. The report will be added to the team's board for review, but a reply, refund, or resolution time is not guaranteed.
 
 ## How to send feedback
 

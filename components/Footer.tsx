@@ -23,6 +23,12 @@ export default function Footer() {
             A browser tool for viewing publicly available Instagram profile
             information.
           </p>
+          <a
+            href={`mailto:${site.email}`}
+            className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+          >
+            {site.email}
+          </a>
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end">

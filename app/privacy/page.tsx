@@ -154,8 +154,14 @@ export default function PrivacyPage() {
             Contact
           </h2>
           <p>
-            If you have questions about this policy, contact us through the
-            website.
+            If you have questions about this policy, email us at{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>
+            .
           </p>
         </div>
       </div>

@@ -28,8 +28,18 @@ export default function ContactPage() {
         </h1>
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
           <p>
-            Contact details for feedback, support, and data concerns will be
-            published here before the public launch.
+            For support, billing questions, or data concerns, email us at{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>
+            .
+          </p>
+          <p>
+            You can also use the Feedback Widget — it is available on every
+            page of {site.name}.
           </p>
           <p>
             Please do not send Instagram passwords or other sensitive account

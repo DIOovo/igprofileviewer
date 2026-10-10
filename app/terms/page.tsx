@@ -90,6 +90,20 @@ export default function TermsPage() {
             We may update these Terms from time to time. Continued use of the
             Service after changes constitutes acceptance of the updated Terms.
           </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            7. Contact
+          </h2>
+          <p>
+            Questions about these Terms? Email us at{" "}
+            <a
+              href={`mailto:${site.email}`}
+              className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"
+            >
+              {site.email}
+            </a>
+            .
+          </p>
         </div>
       </div>
     </section>
