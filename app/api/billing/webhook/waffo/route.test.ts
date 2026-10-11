@@ -28,11 +28,12 @@ function request(signature?: string, body = '{"eventType":"subscription.activate
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("WAFFO_STORE_ID", "STO_1VAinMVJBFguL9QFnuxfBL");
   mocks.createDatabaseFromEnv.mockReturnValue(db);
   mocks.verifyWebhook.mockReturnValue({
     id: "delivery-uuid",
     eventType: "subscription.activated",
-    storeId: "STO_test",
+    storeId: "STO_1VAinMVJBFguL9QFnuxfBL",
     data: { orderId: "order-id", orderMetadata: { sku: "plus_monthly" } },
   });
   mocks.processWaffoWebhookEvent.mockResolvedValue({ outcome: "fulfilled" });
@@ -71,9 +72,30 @@ describe("POST /api/billing/webhook/waffo", () => {
     expect(mocks.processWaffoWebhookEvent).toHaveBeenCalledWith(db, {
       id: "delivery-uuid",
       eventType: "subscription.activated",
-      storeId: "STO_test",
+      storeId: "STO_1VAinMVJBFguL9QFnuxfBL",
       data: { orderId: "order-id", orderMetadata: { sku: "plus_monthly" } },
     });
+  });
+
+  it("fails closed when the expected store is not configured", async () => {
+    vi.stubEnv("WAFFO_STORE_ID", "");
+    const response = await POST(request("t=1,v1=ok"));
+    expect(response.status).toBe(500);
+    expect(mocks.createDatabaseFromEnv).not.toHaveBeenCalled();
+    expect(mocks.processWaffoWebhookEvent).not.toHaveBeenCalled();
+  });
+
+  it("rejects a signed event from another store before touching the database", async () => {
+    mocks.verifyWebhook.mockReturnValue({
+      id: "delivery-uuid",
+      eventType: "subscription.activated",
+      storeId: "STO_old_shared_store",
+      data: { orderId: "order-id", orderMetadata: { sku: "plus_monthly" } },
+    });
+    const response = await POST(request("t=1,v1=ok"));
+    expect(response.status).toBe(401);
+    expect(mocks.createDatabaseFromEnv).not.toHaveBeenCalled();
+    expect(mocks.processWaffoWebhookEvent).not.toHaveBeenCalled();
   });
 
   it("returns 500 when the database is not configured", async () => {
@@ -89,4 +111,14 @@ describe("POST /api/billing/webhook/waffo", () => {
     expect(response.status).toBe(500);
     expect(await response.text()).toBe("Processing failed");
   });
+
+  it.each(["missing_identity", "unknown_sku"])(
+    "returns 500 for retryable %s outcomes",
+    async (outcome) => {
+      mocks.processWaffoWebhookEvent.mockResolvedValue({ outcome });
+      const response = await POST(request("t=1,v1=ok"));
+      expect(response.status).toBe(500);
+      expect(await response.text()).toBe("Processing failed");
+    },
+  );
 });

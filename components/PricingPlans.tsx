@@ -49,10 +49,9 @@ export default function PricingPlans() {
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => {
           const { amount, unit } = getPrice(plan, period);
+          const checkoutSku = plan.id === "free" ? null : skuForPlan(plan.id, period);
           const showSave =
             period === "yearly" && plan.yearlyPrice !== null && plan.id !== "free";
-          const showMonthlyOnly =
-            period === "yearly" && plan.id === "team" && plan.yearlyPrice === null;
 
           return (
             <div
@@ -87,12 +86,6 @@ export default function PricingPlans() {
                 </p>
               ) : null}
 
-              {showMonthlyOnly ? (
-                <p className="mt-1 text-sm font-medium text-slate-500">
-                  Monthly billing only
-                </p>
-              ) : null}
-
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-600">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
@@ -117,12 +110,20 @@ export default function PricingPlans() {
                   >
                     {plan.cta}
                   </Link>
-                ) : (
+                ) : checkoutSku ? (
                   <BillingCheckoutButton
-                    sku={skuForPlan(plan.id, period)}
+                    sku={checkoutSku}
                     label={plan.cta}
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                   />
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="block w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-500"
+                  >
+                    Yearly checkout coming soon
+                  </button>
                 )}
               </div>
             </div>

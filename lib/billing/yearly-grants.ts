@@ -19,7 +19,7 @@ type YearlyEntitlementRow = {
 };
 
 /**
- * Ensures every active PLUS/PRO yearly entitlement has exactly one monthly grant
+ * Ensures every active PLUS/PRO/TEAM yearly entitlement has exactly one monthly grant
  * for its *current* month-long slice. Reuses `create_monthly_credit_grant`, so a
  * re-run on an already-granted slice is a no-op via the grant table's
  * `(account_id, source, external_reference)` unique key.
@@ -36,7 +36,7 @@ export async function runYearlyGrantScheduler(
     `select account_id, plan, billing_period_start, billing_period_end, external_subscription_ref
        from public.account_entitlements
       where status = 'active'
-        and plan in ('plus', 'pro')
+        and plan in ('plus', 'pro', 'team')
         and billing_period_start <= $1::timestamptz
         and billing_period_end > $1::timestamptz
         and billing_period_end > billing_period_start + interval '11 months'`,

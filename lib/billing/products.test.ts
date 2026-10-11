@@ -9,25 +9,27 @@ import {
 } from "./products";
 
 describe("billing product SKU config", () => {
-  it("defines exactly the seven supported SKUs with real product IDs", () => {
+  it("defines exactly the eight supported SKUs with the new-store product IDs", () => {
     expect(BILLING_SKUS).toEqual([
       "plus_monthly",
       "plus_yearly",
       "pro_monthly",
       "pro_yearly",
       "team_monthly",
+      "team_yearly",
       "credits_1000",
       "credits_2500",
     ]);
 
     const expected = {
-      plus_monthly: "PROD_29DlZHUBMAyzuVH1IB1Gsl",
-      plus_yearly: "PROD_7jEZKUMIw15oAH6IeZonJA",
-      pro_monthly: "PROD_1qiczLWtXdZC0RPAOHGuOW",
-      pro_yearly: "PROD_2T8TRvvCOmHtQ2irz7iLN7",
-      team_monthly: "PROD_2b9qNRCQBctKV0PU2JraPM",
-      credits_1000: "PROD_0k3v0OQ5XsemyS2Ba5EsSZ",
-      credits_2500: "PROD_3rxnXp7KeXkTQwUrawchXD",
+      plus_monthly: "PROD_3O6gXglAzDRwyyh1SXv2xF",
+      plus_yearly: "PROD_05Rc1F63o4TpLo3HDypd47",
+      pro_monthly: "PROD_2JOvadxJBTw0EqD2CGjg6B",
+      pro_yearly: "PROD_2cyVMZFgqQ3WLscEym6oDc",
+      team_monthly: "PROD_3SdM6WBC6U7uR52YuMdIAQ",
+      team_yearly: "PROD_1pKkcRvL7RoR7jYfTxHNC1",
+      credits_1000: "PROD_4iP85k6BcPJmBttdIOrlY8",
+      credits_2500: "PROD_5rA3yEIYNYas5O3z60HYcl",
     };
     for (const [sku, productId] of Object.entries(expected)) {
       expect(getBillingProduct(sku as keyof typeof expected).productId).toBe(productId);
@@ -48,8 +50,7 @@ describe("billing product SKU config", () => {
     expect(skuForPlan("pro", "monthly")).toBe("pro_monthly");
     expect(skuForPlan("pro", "yearly")).toBe("pro_yearly");
     expect(skuForPlan("team", "monthly")).toBe("team_monthly");
-    // Team has no annual plan, so a yearly selection still resolves to monthly.
-    expect(skuForPlan("team", "yearly")).toBe("team_monthly");
+    expect(skuForPlan("team", "yearly")).toBe("team_yearly");
   });
 
   it("maps credit pack sizes to their SKUs", () => {

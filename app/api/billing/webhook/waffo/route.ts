@@ -21,6 +21,14 @@ export async function POST(request: Request) {
     return new Response("Invalid signature", { status: 401 });
   }
 
+  const expectedStoreId = process.env.WAFFO_STORE_ID?.trim();
+  if (!expectedStoreId) {
+    return new Response("Webhook store not configured", { status: 500 });
+  }
+  if (event.storeId !== expectedStoreId) {
+    return new Response("Invalid store", { status: 401 });
+  }
+
   const db = createDatabaseFromEnv();
   if (!db) {
     return new Response("Webhook database not configured", { status: 500 });
@@ -37,6 +45,10 @@ export async function POST(request: Request) {
       eventId: event?.id,
       error: message,
     });
+    return new Response("Processing failed", { status: 500 });
+  }
+
+  if (result.outcome === "missing_identity" || result.outcome === "unknown_sku") {
     return new Response("Processing failed", { status: 500 });
   }
 

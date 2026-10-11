@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { BillingSku } from "@/lib/billing/products";
 
 interface BillingCheckoutButtonProps {
@@ -21,15 +21,17 @@ export default function BillingCheckoutButton({
 }: BillingCheckoutButtonProps) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const intentId = useRef<string | null>(null);
 
   async function startCheckout() {
     setPending(true);
     setFailed(false);
+    intentId.current ??= crypto.randomUUID();
     try {
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sku }),
+        body: JSON.stringify({ sku, intentId: intentId.current }),
       });
 
       if (response.status === 401) {

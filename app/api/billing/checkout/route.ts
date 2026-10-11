@@ -1,6 +1,5 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { createWaffoClient } from "@/lib/billing/waffo";
@@ -12,6 +11,8 @@ function error(code: string, status: number) {
   return NextResponse.json({ error: { code } }, { status });
 }
 
+const INTENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -20,10 +21,17 @@ export async function POST(request: Request) {
     return error("INVALID_SKU", 400);
   }
 
-  const sku = body && typeof body === "object" ? (body as { sku?: unknown }).sku : undefined;
+  const requestBody = body && typeof body === "object"
+    ? body as { sku?: unknown; intentId?: unknown }
+    : {};
+  const sku = requestBody.sku;
   if (!isBillingSku(sku)) {
     return error("INVALID_SKU", 400);
   }
+  if (typeof requestBody.intentId !== "string" || !INTENT_ID_RE.test(requestBody.intentId)) {
+    return error("INVALID_INTENT", 400);
+  }
+  const intentId = requestBody.intentId;
 
   const user = await getCurrentUser();
   if (!user) {
@@ -51,20 +59,24 @@ export async function POST(request: Request) {
   const product = getBillingProduct(sku);
   const appUrl = process.env.APP_URL?.trim();
   const successUrl = appUrl ? `${appUrl.replace(/\/+$/, "")}/billing/success` : undefined;
-  const orderMerchantExternalId = randomUUID();
+  const orderMerchantExternalId = `${buyerIdentity}:${intentId}`;
+  const idempotencyKey = `scaninsta_checkout_${buyerIdentity}_${sku}_${intentId}`;
 
   try {
-    const result = await client.checkout.authenticated.create({
-      productId: product.productId,
-      currency: "USD",
-      buyerIdentity,
-      buyerEmail: user.email ?? undefined,
-      successUrl,
-      orderMerchantExternalId,
-      // The webhook carries no productId; the SKU is the server-side key the
-      // fulfillment handler maps back through lib/billing/products.
-      metadata: { sku },
-    });
+    const result = await client.checkout.authenticated.create(
+      {
+        productId: product.productId,
+        currency: "USD",
+        buyerIdentity,
+        buyerEmail: user.email ?? undefined,
+        successUrl,
+        orderMerchantExternalId,
+        // The webhook carries no productId; the SKU is the server-side key the
+        // fulfillment handler maps back through lib/billing/products.
+        metadata: { sku },
+      },
+      { idempotencyKey },
+    );
     return NextResponse.json({ checkoutUrl: result.checkoutUrl });
   } catch (cause) {
     const status =

@@ -7,12 +7,11 @@ import {
   SUBSCRIPTION_CANCELED,
   SUBSCRIPTION_PAST_DUE,
   SUBSCRIPTION_PAYMENT_SUCCEEDED,
-  SUBSCRIPTION_RENEWED,
   processWaffoWebhookEvent,
   type WaffoWebhookEvent,
 } from "./webhook";
 
-const ACCOUNT_ID = "11111111-2222-3333-4444-555555555555";
+const ACCOUNT_ID = "11111111-2222-4333-8444-555555555555";
 
 function database(): DatabaseClient & { query: ReturnType<typeof vi.fn> } {
   return { query: vi.fn() } as unknown as DatabaseClient & { query: ReturnType<typeof vi.fn> };
@@ -28,275 +27,189 @@ function event(overrides: Partial<WaffoWebhookEvent> = {}): WaffoWebhookEvent {
       orderId: "order-id",
       merchantProvidedBuyerIdentity: ACCOUNT_ID,
       orderMetadata: { sku: "plus_monthly" },
-      currentPeriodStart: "2026-09-01",
-      currentPeriodEnd: "2026-10-01",
+      currentPeriodStart: "2026-09-01T12:00:00.000Z",
+      currentPeriodEnd: "2026-10-01T12:00:00.000Z",
       ...dataOverrides,
     },
     ...eventOverrides,
   };
 }
 
-/** Claim succeeds (call 0), then the account resolves (call 1). Later calls return []. */
-function linkAccount(db: ReturnType<typeof database>) {
-  db.query.mockResolvedValueOnce([{ id: 1 }]).mockResolvedValueOnce([{ id: ACCOUNT_ID }]);
+function fulfill(db: ReturnType<typeof database>, outcome = "fulfilled") {
+  db.query.mockResolvedValue([{ outcome }]);
 }
 
-describe("processWaffoWebhookEvent — idempotency", () => {
-  it("treats a redelivered event as a duplicate and performs no fulfillment", async () => {
+function atomicParams(db: ReturnType<typeof database>) {
+  expect(String(db.query.mock.calls[0][0])).toContain("process_waffo_webhook_event");
+  return db.query.mock.calls[0][1] as unknown[];
+}
+
+describe("processWaffoWebhookEvent — atomic reliability", () => {
+  it("retries successfully after the first atomic fulfillment fails", async () => {
     const db = database();
-    db.query.mockResolvedValue([]); // claim returns no row
-    const result = await processWaffoWebhookEvent(db, event());
-    expect(result.outcome).toBe("duplicate");
-    expect(db.query).toHaveBeenCalledTimes(1);
-    expect(db.query.mock.calls[0][0]).toContain("billing_webhook_events");
-    expect(db.query.mock.calls[0][0]).toContain("on conflict (provider, external_event_id)");
+    db.query
+      .mockRejectedValueOnce(new Error("grant write failed"))
+      .mockResolvedValueOnce([{ outcome: "fulfilled" }]);
+    const delivery = event();
+
+    await expect(processWaffoWebhookEvent(db, delivery)).rejects.toThrow("grant write failed");
+    await expect(processWaffoWebhookEvent(db, delivery)).resolves.toEqual({ outcome: "fulfilled" });
+
+    expect(db.query).toHaveBeenCalledTimes(2);
+    expect(db.query.mock.calls[0][1]).toEqual(db.query.mock.calls[1][1]);
   });
 
-  it("claims the delivery keyed by provider and event id", async () => {
+  it("returns duplicate for an event already committed as processed", async () => {
     const db = database();
-    linkAccount(db);
+    fulfill(db, "duplicate");
+    await expect(processWaffoWebhookEvent(db, event())).resolves.toEqual({ outcome: "duplicate" });
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+
+  it("relies on the atomic database processor to serialize concurrent duplicates", async () => {
+    const db = database();
+    db.query
+      .mockResolvedValueOnce([{ outcome: "fulfilled" }])
+      .mockResolvedValueOnce([{ outcome: "duplicate" }]);
+    const delivery = event();
+
+    const outcomes = await Promise.all([
+      processWaffoWebhookEvent(db, delivery),
+      processWaffoWebhookEvent(db, delivery),
+    ]);
+
+    expect(outcomes).toEqual([{ outcome: "fulfilled" }, { outcome: "duplicate" }]);
+  });
+});
+
+describe("processWaffoWebhookEvent — fulfillment mapping", () => {
+  it("opens a monthly Plus subscription and grants its billing period", async () => {
+    const db = database();
+    fulfill(db);
     await processWaffoWebhookEvent(db, event());
-    expect(db.query.mock.calls[0][1]).toEqual([
-      "delivery-uuid",
-      SUBSCRIPTION_ACTIVATED,
-      "order-id",
-      "order-id",
+
+    expect(atomicParams(db)).toEqual([
+      "delivery-uuid", SUBSCRIPTION_ACTIVATED, "order-id", ACCOUNT_ID, "plus_monthly",
+      "subscription", "plus", "monthly",
+      "2026-09-01T12:00:00.000Z", "2026-10-01T12:00:00.000Z",
+      "order-id:2026-09-01T12:00:00.000Z", null, null,
     ]);
   });
 
-  it("does not grant when buyer identity cannot be resolved to an app user", async () => {
+  it("grants only the first monthly slice for a yearly subscription", async () => {
     const db = database();
-    db.query.mockResolvedValueOnce([{ id: 1 }]).mockResolvedValueOnce([]);
-    const result = await processWaffoWebhookEvent(db, event());
-    expect(result.outcome).toBe("missing_identity");
-    expect(db.query).toHaveBeenCalledTimes(2);
-    expect(db.query.mock.calls[1][0]).toContain("from public.app_users");
+    fulfill(db);
+    await processWaffoWebhookEvent(db, event({ data: {
+      orderMetadata: { sku: "plus_yearly" },
+      currentPeriodStart: "2026-01-31T12:58:55.224Z",
+      currentPeriodEnd: "2027-01-31T12:58:55.224Z",
+    } }));
+
+    const params = atomicParams(db);
+    expect(params[7]).toBe("yearly");
+    expect(params[10]).toBe("order-id:2026-01-31");
   });
 
-  it("rejects a non-UUID buyer identity without querying users", async () => {
+  it("maps Team Yearly to monthly 8,000-credit grants", async () => {
     const db = database();
-    db.query.mockResolvedValueOnce([{ id: 1 }]);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ data: { merchantProvidedBuyerIdentity: "not-a-uuid" } }),
-    );
-    expect(result.outcome).toBe("missing_identity");
-    expect(db.query).toHaveBeenCalledTimes(1);
+    fulfill(db);
+    await processWaffoWebhookEvent(db, event({ data: {
+      orderMetadata: { sku: "team_yearly" },
+      currentPeriodStart: "2026-01-17T12:00:00.000Z",
+      currentPeriodEnd: "2027-01-17T12:00:00.000Z",
+    } }));
+
+    const params = atomicParams(db);
+    expect(params[6]).toBe("team");
+    expect(params[7]).toBe("yearly");
+    expect(params[10]).toBe("order-id:2026-01-17");
+  });
+
+  it.each([
+    ["credits_1000", "pack_1000"],
+    ["credits_2500", "pack_2500"],
+  ] as const)("grants %s from a completed order", async (sku, source) => {
+    const db = database();
+    fulfill(db);
+    await processWaffoWebhookEvent(db, event({
+      eventType: ORDER_COMPLETED,
+      data: { orderMetadata: { sku } },
+    }));
+    const params = atomicParams(db);
+    expect(params[5]).toBe("credit_pack");
+    expect(params[11]).toBe(source);
+  });
+
+  it.each([
+    [SUBSCRIPTION_CANCELED, "canceled"],
+    [SUBSCRIPTION_PAST_DUE, "paused"],
+  ] as const)("maps %s to an atomic status update", async (eventType, status) => {
+    const db = database();
+    fulfill(db);
+    await processWaffoWebhookEvent(db, event({ eventType }));
+    const params = atomicParams(db);
+    expect(params[5]).toBe("status");
+    expect(params[12]).toBe(status);
+  });
+
+  it("atomically records payment receipts as ignored without granting", async () => {
+    const db = database();
+    fulfill(db, "ignored");
+    await expect(processWaffoWebhookEvent(db, event({
+      eventType: SUBSCRIPTION_PAYMENT_SUCCEEDED,
+    }))).resolves.toEqual({ outcome: "ignored" });
+    expect(atomicParams(db)[5]).toBe("ignored");
+  });
+
+  it("returns unknown_sku without touching the database", async () => {
+    const db = database();
+    const result = await processWaffoWebhookEvent(db, event({
+      data: { orderMetadata: { sku: "unknown" } },
+    }));
+    expect(result).toEqual({ outcome: "unknown_sku", detail: "unknown" });
+    expect(db.query).not.toHaveBeenCalled();
   });
 });
 
-describe("processWaffoWebhookEvent — subscription fulfilment", () => {
-  it("upserts an active plus entitlement and grants monthly credits", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(db, event());
-
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[2][0]).toContain("upsert_account_entitlement");
-    expect(db.query.mock.calls[2][1]).toEqual([
-      ACCOUNT_ID,
-      "plus",
-      "2026-09-01",
-      "2026-10-01",
-      "order-id",
-    ]);
-    expect(db.query.mock.calls[3][0]).toContain("create_monthly_credit_grant");
-    expect(db.query.mock.calls[3][1]).toEqual([
-      ACCOUNT_ID,
-      "plus",
-      "2026-09-01",
-      "2026-10-01",
-      "order-id:2026-09-01",
-    ]);
-  });
-
-  it("maps pro to a pro entitlement and monthly grant", async () => {
-    const db = database();
-    linkAccount(db);
-    await processWaffoWebhookEvent(
-      db,
-      event({ data: { orderMetadata: { sku: "pro_monthly" } } }),
-    );
-    expect(db.query.mock.calls[2][1][1]).toBe("pro");
-    expect(db.query.mock.calls[3][1][1]).toBe("pro");
-  });
-
-  it("maps team to a team entitlement and monthly grant", async () => {
-    const db = database();
-    linkAccount(db);
-    await processWaffoWebhookEvent(
-      db,
-      event({ data: { orderMetadata: { sku: "team_monthly" } } }),
-    );
-    expect(db.query.mock.calls[2][1][1]).toBe("team");
-    expect(db.query.mock.calls[3][1][1]).toBe("team");
-  });
-
-  it("grants only a one-month slice for a yearly plan", async () => {
-    const db = database();
-    linkAccount(db);
-    await processWaffoWebhookEvent(
-      db,
-      event({
-        data: {
-          orderMetadata: { sku: "plus_yearly" },
-          currentPeriodStart: "2026-01-01",
-          currentPeriodEnd: "2027-01-01",
-        },
-      }),
-    );
-    // Entitlement covers the full year.
-    expect(db.query.mock.calls[2][1]).toEqual([
-      ACCOUNT_ID,
-      "plus",
-      "2026-01-01",
-      "2027-01-01",
-      "order-id",
-    ]);
-    // Monthly grant is a single month slice driven by `interval '1 month'`.
-    expect(db.query.mock.calls[3][0]).toContain("interval '1 month'");
-    expect(db.query.mock.calls[3][1]).toEqual([
-      ACCOUNT_ID,
-      "plus",
-      "2026-01-01",
-      "order-id:2026-01-01",
-    ]);
-  });
-
-  it("treats renewal like the first cycle, granting once for that period", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: SUBSCRIPTION_RENEWED }),
-    );
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[3][0]).toContain("create_monthly_credit_grant");
-  });
-
-  it("ignores unknown subscription SKUs without granting", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ data: { orderMetadata: { sku: "pro_weekly" } } }),
-    );
-    expect(result.outcome).toBe("unknown_sku");
-    expect(db.query).toHaveBeenCalledTimes(2);
-  });
-
-  it("acknowledges payment_succeeded without a second grant", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: SUBSCRIPTION_PAYMENT_SUCCEEDED }),
-    );
-    expect(result.outcome).toBe("ignored");
-    expect(db.query).toHaveBeenCalledTimes(2);
-  });
-
-  it("cancels the entitlement without deleting historical grants", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: SUBSCRIPTION_CANCELED }),
-    );
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[2][0]).toContain("update_entitlement_status");
-    expect(db.query.mock.calls[2][1]).toEqual([ACCOUNT_ID, "order-id", "canceled"]);
-    expect(db.query).toHaveBeenCalledTimes(3);
-  });
-
-  it("pauses on past_due without issuing a new grant", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: SUBSCRIPTION_PAST_DUE }),
-    );
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[2][0]).toContain("update_entitlement_status");
-    expect(db.query.mock.calls[2][1]).toEqual([ACCOUNT_ID, "order-id", "paused"]);
-    // No monthly grant query is issued for past_due.
-    expect(db.query.mock.calls.every(([, sql]) => !String(sql).includes("create_monthly_credit_grant"))).toBe(true);
-  });
-});
-
-describe("processWaffoWebhookEvent — one-time credit packs", () => {
-  it("grants credits_1000 on a completed order", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({
-        eventType: ORDER_COMPLETED,
-        data: { orderMetadata: { sku: "credits_1000" } },
-      }),
-    );
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[2][0]).toContain("create_credit_pack_grant");
-    expect(db.query.mock.calls[2][1]).toEqual([ACCOUNT_ID, "pack_1000", "order-id"]);
-  });
-
-  it("grants credits_2500 on a completed order", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({
-        eventType: ORDER_COMPLETED,
-        data: { orderMetadata: { sku: "credits_2500" } },
-      }),
-    );
-    expect(result.outcome).toBe("fulfilled");
-    expect(db.query.mock.calls[2][1]).toEqual([ACCOUNT_ID, "pack_2500", "order-id"]);
-  });
-
-  it("does not treat a subscription SKU as a one-time pack", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: ORDER_COMPLETED, data: { orderMetadata: { sku: "plus_monthly" } } }),
-    );
-    expect(result.outcome).toBe("ignored");
-    expect(db.query).toHaveBeenCalledTimes(2);
-  });
-
-  it("rejects an unknown product SKU on a completed order", async () => {
-    const db = database();
-    linkAccount(db);
-    const result = await processWaffoWebhookEvent(
-      db,
-      event({ eventType: ORDER_COMPLETED, data: { orderMetadata: { sku: "credits_9999" } } }),
-    );
-    expect(result.outcome).toBe("unknown_sku");
-    expect(db.query).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe("Waffo webhook migration", () => {
-  const migration = readFileSync(
-    new URL("../../db/migrations/20260926000000_waffo_webhook.sql", import.meta.url),
-    "utf8",
+describe("Waffo webhook migrations", () => {
+  const baseMigration = readFileSync(
+    new URL("../../db/migrations/20260926000000_waffo_webhook.sql", import.meta.url), "utf8",
+  );
+  const atomicMigration = readFileSync(
+    new URL("../../db/migrations/20261011160000_atomic_waffo_webhook.sql", import.meta.url), "utf8",
   );
 
-  it("creates the idempotency ledger keyed on provider + external event id", () => {
-    expect(migration).toContain("create table public.billing_webhook_events");
-    expect(migration).toContain("provider text not null check (provider = 'waffo')");
-    expect(migration).toContain("unique (provider, external_event_id)");
+  it("retains the unique provider + event ID ledger", () => {
+    expect(baseMigration).toContain("unique (provider, external_event_id)");
+    expect(baseMigration).toContain("status in ('received', 'processed', 'failed')");
   });
 
-  it("adds entitlement upsert and status-transition functions", () => {
-    expect(migration).toContain("create or replace function public.upsert_account_entitlement");
-    expect(migration).toContain("on conflict (account_id) do update");
-    expect(migration).toContain("create or replace function public.update_entitlement_status");
+  it("locks retryable claims and treats only processed events as terminal", () => {
+    expect(atomicMigration).toContain("for update");
+    expect(atomicMigration).toContain("v_delivery_status = 'processed'");
+    expect(atomicMigration).toContain("set status = 'received', processed_at = null");
   });
 
-  it("is additive and does not touch credit grants or the auth schema", () => {
-    expect(migration).not.toMatch(/^\s*(drop|truncate)\s/im);
-    expect(migration).not.toMatch(/create table public\.credit_grants|neon_auth|auth\.users/i);
+  it("fulfills and marks processed inside one PostgreSQL function call", () => {
+    expect(atomicMigration).toContain("perform public.upsert_account_entitlement");
+    expect(atomicMigration).toContain("perform public.create_monthly_credit_grant");
+    expect(atomicMigration).toContain("perform public.create_credit_pack_grant");
+    expect(atomicMigration).toContain("set status = 'processed', processed_at = now()");
+  });
+
+  it("binds grant inputs to the authoritative SKU mapping in PostgreSQL", () => {
+    expect(atomicMigration).toContain("p_sku = 'credits_1000' and p_pack_source = 'pack_1000'");
+    expect(atomicMigration).toContain("p_sku = 'credits_2500' and p_pack_source = 'pack_2500'");
+    expect(atomicMigration).toContain(
+      "p_sku = 'team_yearly' and p_plan = 'team' and p_billing_interval = 'yearly'",
+    );
+  });
+
+  it("keeps Team at 8,000 credits and is additive", () => {
+    const grantsMigration = readFileSync(
+      new URL("../../db/migrations/20260925000000_freemium_entitlements_neon.sql", import.meta.url), "utf8",
+    );
+    expect(grantsMigration).toContain("when 'team' then 8000");
+    expect(atomicMigration).not.toMatch(/^\s*(drop|truncate|delete)\s/im);
   });
 });

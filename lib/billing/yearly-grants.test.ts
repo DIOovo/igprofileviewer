@@ -54,6 +54,21 @@ describe("runYearlyGrantScheduler", () => {
     expect(grantCalls(db)[0][1][1]).toBe("pro");
   });
 
+  it("grants the current monthly slice for a Team yearly entitlement", async () => {
+    const db = database();
+    db.query.mockResolvedValue([yearlyRow({ plan: "team" })]);
+
+    await runYearlyGrantScheduler(db, new Date("2026-11-20T00:00:00Z"));
+
+    expect(grantCalls(db)[0][1]).toEqual([
+      "account-id",
+      "team",
+      "2026-11-17T00:00:00.000Z",
+      "2026-12-17T00:00:00.000Z",
+      "order-id:2026-11-17",
+    ]);
+  });
+
   it("produces a stable reference so a second run is an idempotent no-op", async () => {
     const db = database();
     db.query.mockResolvedValue([yearlyRow()]);
@@ -94,14 +109,14 @@ describe("runYearlyGrantScheduler", () => {
   });
 
   describe("scoping the query to eligible entitlements", () => {
-    it("only selects active plus/pro yearly entitlements within their period", async () => {
+    it("only selects active paid yearly entitlements within their period", async () => {
       const db = database();
       db.query.mockResolvedValue([]);
       await runYearlyGrantScheduler(db, new Date("2026-11-20T00:00:00Z"));
 
       const sql = String(db.query.mock.calls[0][0]);
       expect(sql).toContain("status = 'active'"); // excludes canceled/paused/past_due/expired
-      expect(sql).toContain("plan in ('plus', 'pro')"); // excludes team and any monthly-plus/pro ambiguity
+      expect(sql).toContain("plan in ('plus', 'pro', 'team')");
       expect(sql).toContain("interval '11 months'"); // yearly (span ~12mo) vs monthly (span ~1mo)
       expect(sql).toContain("billing_period_start <= $1::timestamptz"); // started
       expect(sql).toContain("billing_period_end > $1::timestamptz"); // not yet ended

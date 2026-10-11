@@ -13,6 +13,7 @@ export type BillingSku =
   | "pro_monthly"
   | "pro_yearly"
   | "team_monthly"
+  | "team_yearly"
   | "credits_1000"
   | "credits_2500";
 
@@ -30,7 +31,7 @@ export interface BillingProduct {
 export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   plus_monthly: {
     sku: "plus_monthly",
-    productId: "PROD_29DlZHUBMAyzuVH1IB1Gsl",
+    productId: "PROD_3O6gXglAzDRwyyh1SXv2xF",
     kind: "subscription",
     plan: "plus",
     billingInterval: "monthly",
@@ -38,7 +39,7 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   },
   plus_yearly: {
     sku: "plus_yearly",
-    productId: "PROD_7jEZKUMIw15oAH6IeZonJA",
+    productId: "PROD_05Rc1F63o4TpLo3HDypd47",
     kind: "subscription",
     plan: "plus",
     billingInterval: "yearly",
@@ -46,7 +47,7 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   },
   pro_monthly: {
     sku: "pro_monthly",
-    productId: "PROD_1qiczLWtXdZC0RPAOHGuOW",
+    productId: "PROD_2JOvadxJBTw0EqD2CGjg6B",
     kind: "subscription",
     plan: "pro",
     billingInterval: "monthly",
@@ -54,7 +55,7 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   },
   pro_yearly: {
     sku: "pro_yearly",
-    productId: "PROD_2T8TRvvCOmHtQ2irz7iLN7",
+    productId: "PROD_2cyVMZFgqQ3WLscEym6oDc",
     kind: "subscription",
     plan: "pro",
     billingInterval: "yearly",
@@ -62,15 +63,23 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   },
   team_monthly: {
     sku: "team_monthly",
-    productId: "PROD_2b9qNRCQBctKV0PU2JraPM",
+    productId: "PROD_3SdM6WBC6U7uR52YuMdIAQ",
     kind: "subscription",
     plan: "team",
     billingInterval: "monthly",
     credits: null,
   },
+  team_yearly: {
+    sku: "team_yearly",
+    productId: "PROD_1pKkcRvL7RoR7jYfTxHNC1",
+    kind: "subscription",
+    plan: "team",
+    billingInterval: "yearly",
+    credits: null,
+  },
   credits_1000: {
     sku: "credits_1000",
-    productId: "PROD_0k3v0OQ5XsemyS2Ba5EsSZ",
+    productId: "PROD_4iP85k6BcPJmBttdIOrlY8",
     kind: "credits",
     plan: null,
     billingInterval: null,
@@ -78,7 +87,7 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
   },
   credits_2500: {
     sku: "credits_2500",
-    productId: "PROD_3rxnXp7KeXkTQwUrawchXD",
+    productId: "PROD_5rA3yEIYNYas5O3z60HYcl",
     kind: "credits",
     plan: null,
     billingInterval: null,
@@ -100,8 +109,7 @@ export function getBillingProduct(sku: BillingSku): BillingProduct {
 export function skuForPlan(
   plan: "plus" | "pro" | "team",
   period: BillingInterval,
-): BillingSku {
-  if (plan === "team") return "team_monthly";
+): BillingSku | null {
   return period === "yearly" ? `${plan}_yearly` : `${plan}_monthly`;
 }
 

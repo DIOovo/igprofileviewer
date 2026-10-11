@@ -66,23 +66,24 @@ describe("Pricing page", () => {
     ]);
   });
 
-  it("toggles yearly pricing while Team keeps its real monthly price", () => {
+  it("toggles every paid plan to its yearly price", () => {
     render(createElement(PricingPage));
     expect(screen.getAllByText("$9").length).toBeGreaterThan(0);
     expect(screen.getByText("$29")).toBeTruthy();
+    expect(screen.getByText("$79")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Get Team" }) as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Yearly" }));
 
     expect(screen.getByText("$90")).toBeTruthy();
     expect(screen.getByText("$290")).toBeTruthy();
-    // Team has no annual price, so it keeps $79/month rather than fabricating one.
-    expect(screen.getByText("$79")).toBeTruthy();
-    expect(screen.getByText("Monthly billing only")).toBeTruthy();
-    expect(screen.queryByText("$790")).toBeNull();
+    expect(screen.getByText("$790")).toBeTruthy();
+    expect(screen.getAllByText("Save 2 months")).toHaveLength(3);
+    expect((screen.getByRole("button", { name: "Get Team" }) as HTMLButtonElement).disabled).toBe(false);
     expect(screen.queryByText("$948")).toBeNull();
   });
 
-  it("keeps the toggle keyboard buttons stateful and paid CTAs active", () => {
+  it("keeps the toggle stateful with active yearly checkout buttons", () => {
     render(createElement(PricingPage));
     const monthly = screen.getByRole("button", { name: "Monthly" });
     const yearly = screen.getByRole("button", { name: "Yearly" });

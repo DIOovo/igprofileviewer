@@ -1,4 +1,4 @@
-// One-off Waffo catalog metadata update: rename ScanInsta's 7 products
+// One-off Waffo catalog metadata update: rename ScanInsta's 8 products
 // (display names only). Store is intentionally left unchanged. Run read-only
 // dry-run by default; pass `--apply` to perform update + publish. Never prints
 // the private key.
@@ -8,19 +8,18 @@
 
 import { WaffoPancake } from "@waffo/pancake-ts";
 
-// Actual store ID (retrieved from Waffo). The ID in the original task text had
-// a typo; this is the store whose name is "igfollowerexporter".
-const STORE_ID = "STO_6GGTmVzLrgYF2EgWFRdezt";
+const STORE_ID = process.env.WAFFO_STORE_ID ?? "";
 
 // Exact target names must match the confirmed production copy (em dash U+2014).
 const PRODUCTS = [
-  { id: "PROD_29DlZHUBMAyzuVH1IB1Gsl", kind: "subscription", nameTo: "ScanInsta Plus — Monthly" },
-  { id: "PROD_7jEZKUMIw15oAH6IeZonJA", kind: "subscription", nameTo: "ScanInsta Plus — Yearly" },
-  { id: "PROD_1qiczLWtXdZC0RPAOHGuOW", kind: "subscription", nameTo: "ScanInsta Pro — Monthly" },
-  { id: "PROD_2T8TRvvCOmHtQ2irz7iLN7", kind: "subscription", nameTo: "ScanInsta Pro — Yearly" },
-  { id: "PROD_2b9qNRCQBctKV0PU2JraPM", kind: "subscription", nameTo: "ScanInsta Team — Monthly" },
-  { id: "PROD_0k3v0OQ5XsemyS2Ba5EsSZ", kind: "onetime", nameTo: "ScanInsta 1,000 Credit Pack" },
-  { id: "PROD_3rxnXp7KeXkTQwUrawchXD", kind: "onetime", nameTo: "ScanInsta 2,500 Credit Pack" },
+  { id: "PROD_3O6gXglAzDRwyyh1SXv2xF", kind: "subscription", nameTo: "ScanInsta Plus — Monthly" },
+  { id: "PROD_05Rc1F63o4TpLo3HDypd47", kind: "subscription", nameTo: "ScanInsta Plus — Yearly" },
+  { id: "PROD_2JOvadxJBTw0EqD2CGjg6B", kind: "subscription", nameTo: "ScanInsta Pro — Monthly" },
+  { id: "PROD_2cyVMZFgqQ3WLscEym6oDc", kind: "subscription", nameTo: "ScanInsta Pro — Yearly" },
+  { id: "PROD_3SdM6WBC6U7uR52YuMdIAQ", kind: "subscription", nameTo: "ScanInsta Team — Monthly" },
+  { id: "PROD_1pKkcRvL7RoR7jYfTxHNC1", kind: "subscription", nameTo: "ScanInsta Team — Yearly" },
+  { id: "PROD_4iP85k6BcPJmBttdIOrlY8", kind: "onetime", nameTo: "ScanInsta 1,000 Credit Pack" },
+  { id: "PROD_5rA3yEIYNYas5O3z60HYcl", kind: "onetime", nameTo: "ScanInsta 2,500 Credit Pack" },
 ];
 
 const APPLY = process.argv.includes("--apply");
@@ -28,8 +27,11 @@ const APPLY = process.argv.includes("--apply");
 const merchantId = process.env.WAFFO_MERCHANT_ID ?? "";
 const privateKey = process.env.WAFFO_PRIVATE_KEY ?? "";
 
-if (!merchantId || !privateKey) {
-  console.error("Missing env var:", !merchantId ? "WAFFO_MERCHANT_ID" : "WAFFO_PRIVATE_KEY");
+if (!STORE_ID || !merchantId || !privateKey) {
+  console.error(
+    "Missing env var:",
+    !STORE_ID ? "WAFFO_STORE_ID" : !merchantId ? "WAFFO_MERCHANT_ID" : "WAFFO_PRIVATE_KEY",
+  );
   process.exit(1);
 }
 
@@ -126,7 +128,7 @@ async function main() {
     console.log(`   target : ${JSON.stringify(p.nameTo)}\n`);
   }
 
-  console.log("=== PLAN (7 products only; store untouched) ===");
+  console.log("=== PLAN (8 products only; store untouched) ===");
   for (const p of PRODUCTS) {
     console.log(`${p.id}\n  -> ${JSON.stringify(p.nameTo)}`);
   }

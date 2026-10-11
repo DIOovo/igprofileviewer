@@ -17,6 +17,8 @@ import { POST } from "./route";
 import { getBillingProduct } from "@/lib/billing/products";
 
 const db = { query: vi.fn() };
+const INTENT_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+const SECOND_INTENT_ID = "11111111-2222-4333-8444-555555555555";
 
 function authenticatedClient() {
   return { checkout: { authenticated: { create: mocks.createCheckout } } };
@@ -35,11 +37,11 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function post(sku: unknown) {
+function post(sku: unknown, intentId: unknown = INTENT_ID) {
   return POST(new Request("https://scaninsta.com/api/billing/checkout", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ sku }),
+    body: JSON.stringify({ sku, intentId }),
   }));
 }
 
@@ -72,6 +74,13 @@ describe("POST /api/billing/checkout", () => {
     expect(response.status).toBe(400);
   });
 
+  it("returns 400 for a missing or invalid checkout intent", async () => {
+    const response = await post("plus_monthly", "not-a-uuid");
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: { code: "INVALID_INTENT" } });
+    expect(mocks.createCheckout).not.toHaveBeenCalled();
+  });
+
   it("creates an authenticated checkout with the correct productId and app user identity", async () => {
     mocks.getCurrentUser.mockResolvedValue({
       providerUserId: "neon-user-id",
@@ -84,17 +93,56 @@ describe("POST /api/billing/checkout", () => {
       providerUserId: "neon-user-id",
       email: "member@example.com",
     });
-    expect(mocks.createCheckout).toHaveBeenCalledWith({
-      productId: product.productId,
-      currency: "USD",
-      buyerIdentity: "app-user-id",
-      buyerEmail: "member@example.com",
-      successUrl: "https://scaninsta.com/billing/success",
-      orderMerchantExternalId: expect.any(String),
-      metadata: { sku: "pro_yearly" },
-    });
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      {
+        productId: product.productId,
+        currency: "USD",
+        buyerIdentity: "app-user-id",
+        buyerEmail: "member@example.com",
+        successUrl: "https://scaninsta.com/billing/success",
+        orderMerchantExternalId: `app-user-id:${INTENT_ID}`,
+        metadata: { sku: "pro_yearly" },
+      },
+      { idempotencyKey: `scaninsta_checkout_app-user-id_pro_yearly_${INTENT_ID}` },
+    );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ checkoutUrl: "https://pay.waffo.ai/checkout/xyz" });
+  });
+
+  it("uses the independent Team Yearly product", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+
+    const response = await post("team_yearly");
+
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ productId: "PROD_1pKkcRvL7RoR7jYfTxHNC1" }),
+      expect.objectContaining({ idempotencyKey: expect.stringContaining("team_yearly") }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("reuses the same Waffo idempotency key for a network retry", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1", email: "member@example.com" });
+
+    await post("credits_1000", INTENT_ID);
+    await post("credits_1000", INTENT_ID);
+
+    expect(mocks.createCheckout).toHaveBeenCalledTimes(2);
+    expect(mocks.createCheckout.mock.calls[0]).toEqual(mocks.createCheckout.mock.calls[1]);
+  });
+
+  it("allows an intentional second credit-pack purchase with a new intent", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1", email: "member@example.com" });
+
+    await post("credits_1000", INTENT_ID);
+    await post("credits_1000", SECOND_INTENT_ID);
+
+    expect(mocks.createCheckout.mock.calls[0][1]).not.toEqual(mocks.createCheckout.mock.calls[1][1]);
+    expect(mocks.createCheckout.mock.calls[0][0].orderMerchantExternalId)
+      .not.toBe(mocks.createCheckout.mock.calls[1][0].orderMerchantExternalId);
   });
 
   it("returns 500 CHECKOUT_CREATE_FAILED without leaking the provider error", async () => {

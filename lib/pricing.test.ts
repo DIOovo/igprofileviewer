@@ -25,7 +25,7 @@ describe("pricing plans", () => {
     expect(byId.pro.yearlyPrice).toBe(290);
     expect(byId.pro.badge).toBe("Most Popular");
     expect(byId.team.monthlyPrice).toBe(79);
-    expect(byId.team.yearlyPrice).toBeNull();
+    expect(byId.team.yearlyPrice).toBe(790);
     expect(byId.free.monthlyPrice).toBe(0);
     expect(byId.free.cta).toBe("Start free");
     expect(byId.plus.quota).toBe("1,000 credits per month");
@@ -173,8 +173,8 @@ describe("pricing FAQ single source", () => {
     expect(costFaq?.answer).toContain("Pro costs $29 per month or $290 per year");
     expect(costFaq?.answer).toContain("3,000 credits per month");
     expect(costFaq?.answer).toContain("Team costs $79 per month");
+    expect(costFaq?.answer).toContain("or $790 per year");
     expect(costFaq?.answer).toContain("8,000 credits per month");
-    expect(costFaq?.answer).toContain("there is no yearly Team plan");
     expect(costFaq?.answer).toContain("$9 for 1,000 credits or $19 for 2,500 credits");
   });
 

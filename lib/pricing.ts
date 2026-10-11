@@ -63,7 +63,7 @@ export const PLANS: PricingPlan[] = [
     name: "Team",
     tagline: "For teams that plug profile data into their own stack.",
     monthlyPrice: 79,
-    yearlyPrice: null,
+    yearlyPrice: 790,
     cta: "Get Team",
     features: [
       `Batch up to ${PLAN_LIMITS.team.batchSize.toLocaleString("en-US")} usernames`,
@@ -173,7 +173,7 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month and includes 8,000 credits per month; there is no yearly Team plan. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",

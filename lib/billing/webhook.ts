@@ -8,11 +8,9 @@ import { slotKey } from "./subscription-slots";
  * Waffo webhook fulfillment. Runs after signature verification (see the route in
  * app/api/billing/webhook/waffo). Maps the event to an entitlement / credit grant
  * against the server-side SKU config only — never product names, amounts, or
- * emails. Every write is idempotent:
- *
- * - the delivery is claimed once via `billing_webhook_events`' unique key;
- * - entitlement upsert is keyed on `account_id`;
- * - grants are keyed on `(account_id, source, external_reference)`.
+ * emails. `process_waffo_webhook_event` performs the claim, fulfillment, and
+ * processed marker in one PostgreSQL transaction. A failure rolls back the
+ * claim, while a concurrent or later redelivery observes `processed` and exits.
  */
 
 export const ORDER_COMPLETED = "order.completed";
@@ -26,8 +24,6 @@ const PACK_SOURCE = {
   credits_1000: "pack_1000",
   credits_2500: "pack_2500",
 } as const;
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface WaffoWebhookEvent {
   id: string;
@@ -54,85 +50,46 @@ export interface FulfillmentResult {
   detail?: string;
 }
 
-function isSubscriptionEvent(eventType: string): boolean {
-  return eventType.startsWith("subscription.");
+type AtomicAction = "credit_pack" | "subscription" | "status" | "ignored";
+
+interface AtomicEventParams {
+  action: AtomicAction;
+  plan?: "plus" | "pro" | "team";
+  billingInterval?: "monthly" | "yearly";
+  grantReference?: string;
+  packSource?: "pack_1000" | "pack_2500";
+  entitlementStatus?: "canceled" | "paused";
 }
 
-/** Resolve the stable internal account from the merchant-provided buyer identity (app_users.id). */
-async function resolveAccount(
+async function processAtomically(
   db: DatabaseClient,
-  identity: string | undefined,
-): Promise<string | null> {
-  if (!identity || !UUID_RE.test(identity)) return null;
-  const rows = await db.query<{ id: string }>(
-    "select id from public.app_users where id = $1::uuid",
-    [identity],
+  event: WaffoWebhookEvent,
+  params: AtomicEventParams,
+): Promise<FulfillmentResult> {
+  const rows = await db.query<{ outcome: "fulfilled" | "duplicate" | "ignored" }>(
+    `select public.process_waffo_webhook_event(
+       $1, $2, $3, $4, $5, $6, $7, $8,
+       $9::timestamptz, $10::timestamptz, $11, $12, $13
+     ) as outcome`,
+    [
+      event.id,
+      event.eventType,
+      event.data.orderId ?? null,
+      event.data.merchantProvidedBuyerIdentity ?? null,
+      event.data.orderMetadata?.sku ?? null,
+      params.action,
+      params.plan ?? null,
+      params.billingInterval ?? null,
+      event.data.currentPeriodStart ?? null,
+      event.data.currentPeriodEnd ?? null,
+      params.grantReference ?? null,
+      params.packSource ?? null,
+      params.entitlementStatus ?? null,
+    ],
   );
-  return rows[0]?.id ?? null;
-}
-
-async function grantCreditPack(
-  db: DatabaseClient,
-  accountId: string,
-  sku: "credits_1000" | "credits_2500",
-  orderId: string,
-): Promise<void> {
-  await db.query("select public.create_credit_pack_grant($1::uuid, $2, now(), $3)", [
-    accountId,
-    PACK_SOURCE[sku],
-    orderId,
-  ]);
-}
-
-async function grantSubscriptionCycle(
-  db: DatabaseClient,
-  accountId: string,
-  plan: "plus" | "pro" | "team",
-  interval: "monthly" | "yearly",
-  data: WaffoWebhookEvent["data"],
-  orderId: string,
-): Promise<void> {
-  const periodStart = data.currentPeriodStart;
-  const periodEnd = data.currentPeriodEnd;
-  if (!periodStart || !periodEnd) throw new Error("Subscription event missing billing period");
-
-  // Entitlement covers the full subscription period (monthly = one month, yearly = one year).
-  await db.query(
-    "select public.upsert_account_entitlement($1::uuid, $2, 'active', $3::timestamptz, $4::timestamptz, $5)",
-    [accountId, plan, periodStart, periodEnd, orderId],
-  );
-
-  // Monthly grant covers one calendar month. Yearly plans still grant monthly
-  // allowances, so issue a single one-month slice here; months 2..N are the
-  // responsibility of the yearly grant scheduler, not this webhook.
-  if (interval === "yearly") {
-    // Slice 0 key uses the canonical UTC date of the annual start so the scheduler
-    // produces the identical reference and dedupes instead of double-granting.
-    const externalRef = `${orderId}:${slotKey(new Date(periodStart))}`;
-    await db.query(
-      "select public.create_monthly_credit_grant($1::uuid, $2, $3::timestamptz, $3::timestamptz + interval '1 month', $4)",
-      [accountId, plan, periodStart, externalRef],
-    );
-  } else {
-    const externalRef = `${orderId}:${periodStart}`;
-    await db.query(
-      "select public.create_monthly_credit_grant($1::uuid, $2, $3::timestamptz, $4::timestamptz, $5)",
-      [accountId, plan, periodStart, periodEnd, externalRef],
-    );
-  }
-}
-
-async function setEntitlementStatus(
-  db: DatabaseClient,
-  accountId: string,
-  orderId: string,
-  status: "canceled" | "paused",
-): Promise<void> {
-  await db.query("select public.update_entitlement_status($1::uuid, $2, $3)", [
-    accountId,
-    orderId,
-    status,
-  ]);
+  const outcome = rows[0]?.outcome;
+  if (!outcome) throw new Error("Atomic Waffo processor returned no outcome");
+  return { outcome };
 }
 
 /**
@@ -144,33 +101,21 @@ export async function processWaffoWebhookEvent(
   db: DatabaseClient,
   event: WaffoWebhookEvent,
 ): Promise<FulfillmentResult> {
-  const { id: deliveryId, eventType, data } = event;
-  const orderId = data.orderId ?? null;
+  const { eventType, data } = event;
+  const orderId = data.orderId ?? "";
 
-  // 1. Claim the delivery. A redelivery returns no row and is a no-op.
-  const claimed = await db.query<{ id: number }>(
-    `insert into public.billing_webhook_events
-       (provider, external_event_id, event_type, external_order_id, external_subscription_id)
-     values ('waffo', $1, $2, $3, $4)
-     on conflict (provider, external_event_id) do nothing
-     returning id`,
-    [deliveryId, eventType, orderId, isSubscriptionEvent(eventType) ? orderId : null],
-  );
-  if (!claimed[0]) return { outcome: "duplicate" };
-
-  // 2. Resolve the account. Never falls back to email.
-  const accountId = await resolveAccount(db, data.merchantProvidedBuyerIdentity);
-  if (!accountId) return { outcome: "missing_identity" };
-
-  // 3. Fulfill by event type.
   switch (eventType) {
     case ORDER_COMPLETED: {
       const sku = data.orderMetadata?.sku;
       if (sku !== "credits_1000" && sku !== "credits_2500") {
-        return { outcome: isBillingSku(sku) ? "ignored" : "unknown_sku", detail: sku };
+        return isBillingSku(sku)
+          ? processAtomically(db, event, { action: "ignored" })
+          : { outcome: "unknown_sku", detail: sku };
       }
-      await grantCreditPack(db, accountId, sku, orderId ?? "");
-      return { outcome: "fulfilled", detail: "credit pack granted" };
+      return processAtomically(db, event, {
+        action: "credit_pack",
+        packSource: PACK_SOURCE[sku],
+      });
     }
 
     case SUBSCRIPTION_ACTIVATED:
@@ -179,31 +124,37 @@ export async function processWaffoWebhookEvent(
       if (!isBillingSku(sku)) return { outcome: "unknown_sku", detail: sku };
       const product = getBillingProduct(sku);
       if (product.kind !== "subscription" || !product.plan || !product.billingInterval) {
-        return { outcome: "ignored", detail: sku };
+        return processAtomically(db, event, { action: "ignored" });
       }
-      await grantSubscriptionCycle(
-        db,
-        accountId,
-        product.plan,
-        product.billingInterval,
-        data,
-        orderId ?? "",
-      );
-      return { outcome: "fulfilled", detail: "subscription entitlement + monthly grant" };
+      const periodStart = data.currentPeriodStart;
+      if (!periodStart) throw new Error("Subscription event missing billing period");
+      const grantReference = product.billingInterval === "yearly"
+        ? `${orderId}:${slotKey(new Date(periodStart))}`
+        : `${orderId}:${periodStart}`;
+      return processAtomically(db, event, {
+        action: "subscription",
+        plan: product.plan,
+        billingInterval: product.billingInterval,
+        grantReference,
+      });
     }
 
     case SUBSCRIPTION_CANCELED:
-      await setEntitlementStatus(db, accountId, orderId ?? "", "canceled");
-      return { outcome: "fulfilled", detail: "entitlement canceled" };
+      return processAtomically(db, event, {
+        action: "status",
+        entitlementStatus: "canceled",
+      });
 
     case SUBSCRIPTION_PAST_DUE:
-      await setEntitlementStatus(db, accountId, orderId ?? "", "paused");
-      return { outcome: "fulfilled", detail: "entitlement paused" };
+      return processAtomically(db, event, {
+        action: "status",
+        entitlementStatus: "paused",
+      });
 
     case SUBSCRIPTION_PAYMENT_SUCCEEDED:
     default:
       // Pure receipt (payment_succeeded), refunds, and unhandled subscription
       // events: acknowledge without granting (no double-grant against activated/renewed).
-      return { outcome: "ignored", detail: eventType };
+      return processAtomically(db, event, { action: "ignored" });
   }
 }
