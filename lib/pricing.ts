@@ -157,11 +157,24 @@ export interface UseCaseCard {
   plan: string;
 }
 
-export const USE_CASE_CARDS: UseCaseCard[] = [
+const USE_CASE_CARDS_FREE_ON: UseCaseCard[] = [
   { scenario: "Check a single public account occasionally", plan: "Free" },
   { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
   { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
 ];
+
+const USE_CASE_CARDS_FREE_OFF: UseCaseCard[] = [
+  { scenario: "Check a single public account occasionally", plan: "Plus" },
+  { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
+  { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
+];
+
+export function getUseCaseCards(freeTierEnabled: boolean): UseCaseCard[] {
+  return freeTierEnabled ? USE_CASE_CARDS_FREE_ON : USE_CASE_CARDS_FREE_OFF;
+}
+
+/** @deprecated Use getUseCaseCards(freeTierEnabled) for gated rendering. */
+export const USE_CASE_CARDS: UseCaseCard[] = USE_CASE_CARDS_FREE_ON;
 
 export interface PricingFaqItem {
   question: string;
@@ -211,10 +224,25 @@ const PRICING_FREE_TIER_QUESTIONS = new Set([
   "Is there a free plan?",
 ]);
 
+const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
+  "How much does ScanInsta cost?":
+    "Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+  "Do I need an account to pay?":
+    "You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
+};
+
+export function getPricingFaqItems(freeTierEnabled: boolean): PricingFaqItem[] {
+  if (freeTierEnabled) return PRICING_FAQ_ITEMS;
+  return PRICING_FAQ_ITEMS
+    .filter((item) => !PRICING_FREE_TIER_QUESTIONS.has(item.question))
+    .map((item) => {
+      const paidAnswer = PRICING_FAQ_PAID_ANSWERS[item.question];
+      return paidAnswer ? { ...item, answer: paidAnswer } : item;
+    });
+}
+
 export function buildPricingFaqPageSchema(freeTierEnabled = true) {
-  const items = freeTierEnabled
-    ? PRICING_FAQ_ITEMS
-    : PRICING_FAQ_ITEMS.filter((item) => !PRICING_FREE_TIER_QUESTIONS.has(item.question));
+  const items = getPricingFaqItems(freeTierEnabled);
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",

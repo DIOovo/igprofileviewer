@@ -162,7 +162,7 @@ export default async function AnonymousStoryViewerPage() {
           { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
           { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
           { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: freeTierEnabled ? "See pricing" : "See pricing", app: "Free or paid" },
+          { feature: "Price", browser: freeTierEnabled ? "Free" : "See pricing", app: "Free or paid" },
         ]}
       />
 

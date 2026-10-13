@@ -28,6 +28,7 @@ import {
   buildPricingFaqPageSchema,
   PRICING_DESCRIPTION,
   PRICING_FAQ_ITEMS,
+  getPricingFaqItems,
 } from "@/lib/pricing";
 
 async function renderPage() {
@@ -203,5 +204,32 @@ describe("Pricing page (free tier disabled)", () => {
     expect(screen.getByText("Upgrade when you need to check profiles in bulk.")).toBeTruthy();
     expect(screen.getByText("Choose a plan")).toBeTruthy();
     expect(screen.getByText("Plans start at $9/month. No signup needed to browse.")).toBeTruthy();
+  });
+
+  it("replaces 'Recommended: Free' with 'Recommended: Plus' in use-case cards", async () => {
+    await renderPage();
+    expect(screen.queryByText("Recommended: Free")).toBeNull();
+    expect(screen.getAllByText("Recommended: Plus").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("rewrites FAQ answers to remove free-plan references", async () => {
+    await renderPage();
+    const items = getPricingFaqItems(false);
+    const costItem = items.find((i) => i.question === "How much does ScanInsta cost?");
+    expect(costItem?.answer).not.toContain("free plan");
+    expect(screen.getByText(costItem!.answer)).toBeTruthy();
+
+    const accountItem = items.find((i) => i.question === "Do I need an account to pay?");
+    expect(accountItem?.answer).not.toContain("free plan does not require");
+    expect(screen.getByText(accountItem!.answer)).toBeTruthy();
+  });
+
+  it("keeps FAQPage JSON-LD in sync with visible FAQ items", async () => {
+    const { container } = await renderPage();
+    const script = container.querySelector('script[type="application/ld+json"]');
+    const schemas = JSON.parse(script!.textContent ?? "") as Array<{ "@type": string; mainEntity?: Array<{ name: string }> }>;
+    const faqSchema = schemas.find((s) => s["@type"] === "FAQPage");
+    const visibleQuestions = getPricingFaqItems(false).map((i) => i.question);
+    expect(faqSchema?.mainEntity?.map((e) => e.name)).toEqual(visibleQuestions);
   });
 });

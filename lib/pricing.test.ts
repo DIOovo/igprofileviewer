@@ -12,6 +12,8 @@ import {
   PRICING_DESCRIPTION_PAID,
   PRICING_FAQ_ITEMS,
   buildPricingSoftwareApplicationSchema,
+  getPricingFaqItems,
+  getUseCaseCards,
   USE_CASE_CARDS,
 } from "./pricing";
 
@@ -268,5 +270,64 @@ describe("static pricing content", () => {
       "Plus / Pro",
       "Team",
     ]);
+  });
+});
+
+describe("getUseCaseCards", () => {
+  it("returns Free recommendation when free tier is enabled", () => {
+    const cards = getUseCaseCards(true);
+    expect(cards).toHaveLength(3);
+    expect(cards[0].plan).toBe("Free");
+    expect(cards[0].scenario).toContain("single public account");
+  });
+
+  it("replaces Free with Plus when free tier is disabled", () => {
+    const cards = getUseCaseCards(false);
+    expect(cards).toHaveLength(3);
+    expect(cards[0].plan).toBe("Plus");
+    expect(cards[0].scenario).toContain("single public account");
+    expect(cards[1].plan).toBe("Plus / Pro");
+    expect(cards[2].plan).toBe("Team");
+  });
+});
+
+describe("getPricingFaqItems", () => {
+  it("returns all 7 items when free tier is enabled", () => {
+    const items = getPricingFaqItems(true);
+    expect(items).toHaveLength(7);
+    expect(items).toEqual(PRICING_FAQ_ITEMS);
+  });
+
+  it("filters out 'Is there a free plan?' and rewrites free-referencing answers when disabled", () => {
+    const items = getPricingFaqItems(false);
+    expect(items).toHaveLength(6);
+    expect(items.every((i) => i.question !== "Is there a free plan?")).toBe(true);
+
+    const costItem = items.find((i) => i.question === "How much does ScanInsta cost?");
+    expect(costItem?.answer).not.toContain("free plan");
+    expect(costItem?.answer).toContain("Plus costs $9");
+    expect(costItem?.answer).toContain("Team costs $79");
+
+    const accountItem = items.find((i) => i.question === "Do I need an account to pay?");
+    expect(accountItem?.answer).not.toContain("free plan does not require");
+    expect(accountItem?.answer).toContain("must sign in");
+    expect(accountItem?.answer).toContain("paid plan or credit pack");
+  });
+
+  it("keeps non-free FAQ answers unchanged when disabled", () => {
+    const items = getPricingFaqItems(false);
+    const storyItem = items.find((i) => i.question === "How are Anonymous Story Viewer lookups charged?");
+    const original = PRICING_FAQ_ITEMS.find((i) => i.question === "How are Anonymous Story Viewer lookups charged?");
+    expect(storyItem?.answer).toBe(original?.answer);
+  });
+
+  it("produces JSON-LD that matches the visible FAQ items", () => {
+    const items = getPricingFaqItems(false);
+    const schema = buildPricingFaqPageSchema(false);
+    expect(schema.mainEntity).toHaveLength(items.length);
+    items.forEach((item, index) => {
+      expect(schema.mainEntity[index].name).toBe(item.question);
+      expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
+    });
   });
 });

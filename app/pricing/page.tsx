@@ -17,8 +17,8 @@ import {
   PRICING_BREADCRUMB_SCHEMA,
   PRICING_DESCRIPTION,
   PRICING_DESCRIPTION_PAID,
-  PRICING_FAQ_ITEMS,
-  USE_CASE_CARDS,
+  getPricingFaqItems,
+  getUseCaseCards,
 } from "@/lib/pricing";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 
@@ -243,7 +243,7 @@ export default async function PricingPage() {
           Which plan fits you?
         </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {USE_CASE_CARDS.map(({ scenario, plan }) => (
+          {getUseCaseCards(freeTierEnabled).map(({ scenario, plan }) => (
             <div
               key={scenario}
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -263,10 +263,7 @@ export default async function PricingPage() {
           Pricing FAQ
         </h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">
-          {(freeTierEnabled
-            ? PRICING_FAQ_ITEMS
-            : PRICING_FAQ_ITEMS.filter((item) => item.question !== "Is there a free plan?")
-          ).map((item) => (
+          {getPricingFaqItems(freeTierEnabled).map((item) => (
             <details
               key={item.question}
               className="group rounded-xl border border-slate-200 bg-white shadow-sm"
