@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Logo from "./Logo";
+import CreditBalance from "./CreditBalance";
 import { authClient } from "@/lib/auth/client";
 
 const NAV_LINKS = [
@@ -53,6 +54,7 @@ export default function Header() {
               ))}
             </nav>
           </details>
+          <CreditBalance />
           <a
             href={accountHref}
             className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
