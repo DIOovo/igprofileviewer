@@ -3,7 +3,6 @@ import "server-only";
 import { verifyWebhook } from "@waffo/pancake-ts";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { processWaffoWebhookEvent, type WaffoWebhookEvent } from "@/lib/billing/webhook";
-import { processTestWebhookEvent } from "@/lib/billing/test-webhook";
 
 export async function POST(request: Request) {
   // Signature is computed over the raw body, so read it unparsed and verify
@@ -33,29 +32,6 @@ export async function POST(request: Request) {
   const db = createDatabaseFromEnv();
   if (!db) {
     return new Response("Webhook database not configured", { status: 500 });
-  }
-
-  // Test-only events (metadata.test = "true") are recorded in an isolated
-  // table and never trigger formal entitlement fulfillment.
-  if (event.data?.orderMetadata?.test === "true") {
-    try {
-      const testResult = await processTestWebhookEvent(db, event);
-      console.info("[billing:webhook] test event recorded", {
-        eventType: event.eventType,
-        eventId: event.id,
-        outcome: testResult.outcome,
-        detail: testResult.detail,
-      });
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      console.error("[billing:webhook] test event recording failed", {
-        eventType: event.eventType,
-        eventId: event.id,
-        error: message,
-      });
-      return new Response("Test processing failed", { status: 500 });
-    }
-    return new Response("OK", { status: 200 });
   }
 
   let result;
