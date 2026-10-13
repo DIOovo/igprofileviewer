@@ -30,13 +30,20 @@ export default function ComparisonTable({
   rows = DEFAULT_ROWS,
   dataSection,
   showPricingLink = true,
+  freeTierEnabled = true,
 }: {
   title?: string;
   description?: string | null;
   rows?: ReadonlyArray<{ feature: string; browser: string; app: string }>;
   dataSection?: string;
   showPricingLink?: boolean;
+  freeTierEnabled?: boolean;
 } = {}) {
+  const resolvedRows = freeTierEnabled
+    ? rows
+    : rows.map((r) =>
+        r.feature === "Price" ? { ...r, browser: "See plans" } : r,
+      );
   return (
     <section data-section={dataSection} className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -60,7 +67,7 @@ export default function ComparisonTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {resolvedRows.map((row) => (
               <tr
                 key={row.feature}
                 className="border-b border-slate-100 last:border-0"

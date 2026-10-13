@@ -62,15 +62,26 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
 ];
 
+const FREE_TIER_QUESTIONS = new Set([
+  "Is ScanInsta free?",
+  "Can I use this Instagram profile viewer online for free?",
+]);
+
+function filterFaqItems(freeTierEnabled: boolean): FaqItem[] {
+  if (freeTierEnabled) return FAQ_ITEMS;
+  return FAQ_ITEMS.filter((item) => !FREE_TIER_QUESTIONS.has(item.question));
+}
+
 /**
  * Builds the FAQPage JSON-LD from the same FAQ_ITEMS source, so the
  * structured data always matches the visible FAQ word for word.
  */
-export function buildFaqPageSchema() {
+export function buildFaqPageSchema(freeTierEnabled = true) {
+  const items = filterFaqItems(freeTierEnabled);
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ_ITEMS.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {

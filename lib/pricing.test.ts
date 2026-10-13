@@ -205,12 +205,18 @@ describe("pricing FAQ single source", () => {
   });
 
   it("keeps all visible FAQ entries identical to FAQPage JSON-LD", () => {
-    const schema = buildPricingFaqPageSchema();
+    const schema = buildPricingFaqPageSchema(true);
     expect(schema.mainEntity).toHaveLength(7);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
     });
+  });
+
+  it("filters out the free-plan FAQ from JSON-LD when free tier is disabled", () => {
+    const schema = buildPricingFaqPageSchema(false);
+    expect(schema.mainEntity).toHaveLength(6);
+    expect(schema.mainEntity.every((item: { name: string }) => item.name !== "Is there a free plan?")).toBe(true);
   });
 });
 

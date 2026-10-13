@@ -4,6 +4,7 @@ import {
   commitPaidReservation,
   ensureAppUser,
   getAccountOverview,
+  hasAvailableCreditPacks,
   insertUsage,
   releasePaidReservation,
   reservePaidCredits,
@@ -164,5 +165,37 @@ describe("Neon entitlement database adapter", () => {
     });
     expect(db.query.mock.calls[0][0]).toContain("insert into public.usage_ledger");
     expect(db.query.mock.calls[0][1]).toEqual(expect.arrayContaining([true, false, 0]));
+  });
+
+  it("detects available credits using the same eligibility rule as reserve_profile_credits", async () => {
+    const db = database();
+    db.query
+      .mockResolvedValueOnce([{ id: "app-user-id" }])
+      .mockResolvedValueOnce([{ total: 500 }]);
+
+    await expect(hasAvailableCreditPacks(
+      db,
+      { providerUserId: "neon-auth-user-id", email: "member@example.com" },
+      new Date("2026-09-26T00:00:00Z"),
+    )).resolves.toBe(true);
+
+    const sql = String(db.query.mock.calls[1][0]);
+    expect(sql).toContain("credits_remaining > 0");
+    expect(sql).toContain("expires_at > $2::timestamptz");
+    expect(sql).toContain("credit_grants");
+    expect(sql).not.toContain("source");
+    expect(db.query.mock.calls[1][1]).toEqual(["app-user-id", "2026-09-26T00:00:00.000Z"]);
+  });
+
+  it("returns false when no credits remain", async () => {
+    const db = database();
+    db.query
+      .mockResolvedValueOnce([{ id: "app-user-id" }])
+      .mockResolvedValueOnce([{ total: 0 }]);
+
+    await expect(hasAvailableCreditPacks(
+      db,
+      { providerUserId: "neon-auth-user-id", email: null },
+    )).resolves.toBe(false);
   });
 });

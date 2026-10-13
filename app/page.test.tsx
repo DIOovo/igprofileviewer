@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/ads", () => ({ isAdEnabled: mocks.isAdEnabled }));
+vi.mock("@/lib/feature-flags", () => ({ isFreeTierEnabled: () => Promise.resolve(true) }));
 vi.mock("@/components/ProfileExample", () => ({
   default: mocks.profileExample,
 }));

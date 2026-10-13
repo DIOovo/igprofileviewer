@@ -19,36 +19,43 @@ import {
   STORY_VIEWER_TITLE,
   STORY_VIEWER_URL,
   STORY_VIEWER_USE_CASES,
-  STORY_VIEWER_WEB_APPLICATION_SCHEMA,
   STORY_VIEWER_WHAT_YOU_CAN_SEE,
   buildStoryViewerFaqSchema,
+  buildStoryViewerWebApplicationSchema,
 } from "@/lib/stories/content";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
-export const metadata: Metadata = {
-  title: STORY_VIEWER_TITLE,
-  description: STORY_VIEWER_DESCRIPTION,
-  alternates: { canonical: STORY_VIEWER_URL },
-  robots: { index: true, follow: true },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  return {
     title: STORY_VIEWER_TITLE,
     description: STORY_VIEWER_DESCRIPTION,
-    url: STORY_VIEWER_URL,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: STORY_VIEWER_TITLE,
-    description: STORY_VIEWER_DESCRIPTION,
-  },
-};
+    alternates: { canonical: STORY_VIEWER_URL },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: STORY_VIEWER_TITLE,
+      description: STORY_VIEWER_DESCRIPTION,
+      url: STORY_VIEWER_URL,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: STORY_VIEWER_TITLE,
+      description: STORY_VIEWER_DESCRIPTION,
+    },
+  };
+}
 
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
-export default function AnonymousStoryViewerPage() {
+export default async function AnonymousStoryViewerPage() {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const faqItems = freeTierEnabled
+    ? STORY_VIEWER_FAQ
+    : STORY_VIEWER_FAQ.filter((item) => item.question !== "Is ScanInsta free?");
   return (
     <>
-      <JsonLd data={STORY_VIEWER_WEB_APPLICATION_SCHEMA} />
-      <JsonLd data={buildStoryViewerFaqSchema()} />
+      <JsonLd data={buildStoryViewerWebApplicationSchema(freeTierEnabled)} />
+      <JsonLd data={buildStoryViewerFaqSchema(freeTierEnabled)} />
       <JsonLd data={STORY_VIEWER_BREADCRUMB_SCHEMA} />
 
       <section data-section="hero-tool" className="relative overflow-hidden border-b border-slate-200 bg-white">
@@ -153,15 +160,21 @@ export default function AnonymousStoryViewerPage() {
           { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
           { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
           { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: "See pricing", app: "Free or paid" },
+          { feature: "Price", browser: freeTierEnabled ? "See pricing" : "See pricing", app: "Free or paid" },
         ]}
       />
 
       <section data-section="free-to-start" className="container-page py-14">
         <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Free to start</h2>
-          <p className="mt-3 text-slate-600">Anonymous Story Viewer includes 1 free Story lookup per day. One lookup checks a public account&apos;s active Stories, and browsing every Story returned does not use another lookup.</p>
-          <p className="mt-3 text-sm text-slate-500">Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? "Free to start" : "Plans start at $9/month"}</h2>
+          {freeTierEnabled ? (
+            <>
+              <p className="mt-3 text-slate-600">Anonymous Story Viewer includes 1 free Story lookup per day. One lookup checks a public account&apos;s active Stories, and browsing every Story returned does not use another lookup.</p>
+              <p className="mt-3 text-sm text-slate-500">Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.</p>
+            </>
+          ) : (
+            <p className="mt-3 text-slate-600">Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.</p>
+          )}
           <Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link>
         </div>
       </section>
@@ -169,7 +182,7 @@ export default function AnonymousStoryViewerPage() {
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Frequently asked questions</h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">
-          {STORY_VIEWER_FAQ.map((item) => (
+          {faqItems.map((item) => (
             <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm">
               <summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary>
               <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p>

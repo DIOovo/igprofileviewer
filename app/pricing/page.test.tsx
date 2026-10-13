@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 afterEach(cleanup);
 
@@ -15,16 +15,33 @@ vi.mock("next/link", async () => {
   };
 });
 
-import PricingPage, { metadata } from "./page";
+const { mockIsFreeTierEnabled } = vi.hoisted(() => ({
+  mockIsFreeTierEnabled: vi.fn(() => Promise.resolve(true)),
+}));
+
+vi.mock("@/lib/feature-flags", () => ({
+  isFreeTierEnabled: mockIsFreeTierEnabled,
+}));
+
+import PricingPage, { generateMetadata } from "./page";
 import {
   buildPricingFaqPageSchema,
   PRICING_DESCRIPTION,
   PRICING_FAQ_ITEMS,
 } from "@/lib/pricing";
 
-describe("Pricing page", () => {
-  it("renders the H1, four plans in order, and the Most Popular badge", () => {
-    render(createElement(PricingPage));
+async function renderPage() {
+  const element = await PricingPage();
+  return render(element);
+}
+
+describe("Pricing page (free tier enabled)", () => {
+  beforeEach(() => {
+    mockIsFreeTierEnabled.mockResolvedValue(true);
+  });
+
+  it("renders the H1, four plans in order, and the Most Popular badge", async () => {
+    await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Pricing" })).toBeTruthy();
     expect(
       screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
@@ -32,8 +49,8 @@ describe("Pricing page", () => {
     expect(screen.getByText("Most Popular")).toBeTruthy();
   });
 
-  it("shows the trust bar and the all-plans-include section", () => {
-    render(createElement(PricingPage));
+  it("shows the trust bar and the all-plans-include section", async () => {
+    await renderPage();
     for (const text of ["No signup for free tier", "Public data only"]) {
       expect(screen.getAllByText(text).length).toBeGreaterThan(0);
     }
@@ -42,9 +59,9 @@ describe("Pricing page", () => {
     expect(screen.getByRole("heading", { level: 2, name: "All plans include" })).toBeTruthy();
   });
 
-  it("renders all pricing FAQ questions from the single source", () => {
-    render(createElement(PricingPage));
-    const schema = buildPricingFaqPageSchema();
+  it("renders all pricing FAQ questions from the single source", async () => {
+    await renderPage();
+    const schema = buildPricingFaqPageSchema(true);
     expect(PRICING_FAQ_ITEMS).toHaveLength(7);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(screen.getByText(item.question)).toBeTruthy();
@@ -54,8 +71,8 @@ describe("Pricing page", () => {
     });
   });
 
-  it("renders parseable FAQPage, SoftwareApplication, and BreadcrumbList JSON-LD", () => {
-    const { container } = render(createElement(PricingPage));
+  it("renders parseable FAQPage, SoftwareApplication, and BreadcrumbList JSON-LD", async () => {
+    const { container } = await renderPage();
     const script = container.querySelector('script[type="application/ld+json"]');
     expect(script).toBeTruthy();
     const schemas = JSON.parse(script!.textContent ?? "") as Array<{ "@type": string }>;
@@ -66,8 +83,8 @@ describe("Pricing page", () => {
     ]);
   });
 
-  it("toggles every paid plan to its yearly price", () => {
-    render(createElement(PricingPage));
+  it("toggles every paid plan to its yearly price", async () => {
+    await renderPage();
     expect(screen.getAllByText("$9").length).toBeGreaterThan(0);
     expect(screen.getByText("$29")).toBeTruthy();
     expect(screen.getByText("$79")).toBeTruthy();
@@ -83,8 +100,8 @@ describe("Pricing page", () => {
     expect(screen.queryByText("$948")).toBeNull();
   });
 
-  it("keeps the toggle stateful with active yearly checkout buttons", () => {
-    render(createElement(PricingPage));
+  it("keeps the toggle stateful with active yearly checkout buttons", async () => {
+    await renderPage();
     const monthly = screen.getByRole("button", { name: "Monthly" });
     const yearly = screen.getByRole("button", { name: "Yearly" });
     expect(monthly.getAttribute("aria-pressed")).toBe("true");
@@ -97,14 +114,14 @@ describe("Pricing page", () => {
     expect((screen.getByRole("button", { name: "Get Team" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("links the free plan and the bottom CTA back to the profile viewer", () => {
-    render(createElement(PricingPage));
+  it("links the free plan and the bottom CTA back to the profile viewer", async () => {
+    await renderPage();
     expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/#search");
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
 
-  it("renders the extra credit packs with 12-month validity notes", () => {
-    render(createElement(PricingPage));
+  it("renders the extra credit packs with 12-month validity notes", async () => {
+    await renderPage();
     expect(screen.getByRole("heading", { level: 2, name: "Extra credit packs" })).toBeTruthy();
     expect(screen.getByText("Pack A")).toBeTruthy();
     expect(screen.getByText("Pack B")).toBeTruthy();
@@ -115,24 +132,76 @@ describe("Pricing page", () => {
     expect(screen.getByText("Does not refresh monthly")).toBeTruthy();
   });
 
-  it("sets pricing metadata title, canonical, and robots", () => {
+  it("sets pricing metadata title, canonical, and robots", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("Pricing — Instagram Profile Viewer Plans | ScanInsta");
     expect(metadata.description).toBe(PRICING_DESCRIPTION);
     expect(metadata.alternates?.canonical).toBe("/pricing");
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 
-  it("gives icon-only comparison cells screen-reader text", () => {
-    render(createElement(PricingPage));
-    // CSV export (Plus/Pro/Team) and API (Team) are the only check-mark cells.
+  it("gives icon-only comparison cells screen-reader text", async () => {
+    await renderPage();
     expect(screen.getAllByText("Included")).toHaveLength(4);
     expect(screen.getAllByText("Not included")).toHaveLength(14);
   });
 
-  it("shows the Free monthly-credits cell as text, not a dash icon", () => {
-    render(createElement(PricingPage));
+  it("shows the Free monthly-credits cell as text, not a dash icon", async () => {
+    await renderPage();
     expect(screen.getByText("No monthly credits")).toBeTruthy();
-    // The daily free allowance stays in the daily allowance row.
     expect(screen.getByText("3 / day")).toBeTruthy();
+  });
+});
+
+describe("Pricing page (free tier disabled)", () => {
+  beforeEach(() => {
+    mockIsFreeTierEnabled.mockResolvedValue(false);
+  });
+
+  it("does not render the Free plan card or Start free button", async () => {
+    await renderPage();
+    const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(planHeadings).toEqual(["Plus", "Pro", "Team"]);
+    expect(planHeadings).not.toContain("Free");
+    expect(screen.queryByText("Start free")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Start free" })).toBeNull();
+  });
+
+  it("omits the Free comparison column, free trust item, and free-tier FAQ", async () => {
+    await renderPage();
+    expect(screen.queryByText("No signup for free tier")).toBeNull();
+    expect(screen.queryByText("Is there a free plan?")).toBeNull();
+    expect(screen.queryByText("3 / day")).toBeNull();
+  });
+
+  it("omits SoftwareApplication JSON-LD but keeps FAQPage and BreadcrumbList", async () => {
+    const { container } = await renderPage();
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).toBeTruthy();
+    const schemas = JSON.parse(script!.textContent ?? "") as Array<{ "@type": string }>;
+    expect(schemas.map((schema) => schema["@type"])).toEqual([
+      "FAQPage",
+      "BreadcrumbList",
+    ]);
+  });
+
+  it("strips the free-tier sentence from metadata description", async () => {
+    const metadata = await generateMetadata();
+    expect(metadata.description).not.toContain("Free to start");
+    expect(metadata.description).toContain("Paid plans");
+  });
+
+  it("renders 6 FAQ items (Is there a free plan? removed)", async () => {
+    await renderPage();
+    const schema = buildPricingFaqPageSchema(false);
+    expect(schema.mainEntity).toHaveLength(6);
+    expect(schema.mainEntity.every((item: { name: string }) => item.name !== "Is there a free plan?")).toBe(true);
+  });
+
+  it("shows paid-only subtitle and bottom CTA", async () => {
+    await renderPage();
+    expect(screen.getByText("Upgrade when you need to check profiles in bulk.")).toBeTruthy();
+    expect(screen.getByText("Choose a plan")).toBeTruthy();
+    expect(screen.getByText("Plans start at $9/month. No signup needed to browse.")).toBeTruthy();
   });
 });

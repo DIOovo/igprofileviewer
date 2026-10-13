@@ -1,7 +1,15 @@
 import { ChevronDown } from "lucide-react";
 import { FAQ_ITEMS } from "@/lib/faq";
 
-export default function FAQ() {
+const FREE_TIER_QUESTIONS = new Set([
+  "Is ScanInsta free?",
+  "Can I use this Instagram profile viewer online for free?",
+]);
+
+export default function FAQ({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+  const items = freeTierEnabled
+    ? FAQ_ITEMS
+    : FAQ_ITEMS.filter((item) => !FREE_TIER_QUESTIONS.has(item.question));
   return (
     <section id="faq" className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -13,7 +21,7 @@ export default function FAQ() {
       </p>
 
       <div className="mx-auto mt-10 max-w-3xl space-y-3">
-        {FAQ_ITEMS.map((item) => (
+        {items.map((item) => (
           <details
             key={item.question}
             className="group rounded-xl border border-slate-200 bg-white shadow-sm"

@@ -221,3 +221,20 @@ export async function resolvePaidAccount(
   if (startsAt > now.getTime() || endsAt <= now.getTime()) return null;
   return { accountId, plan: row.plan as "plus" | "pro" | "team" };
 }
+
+export async function hasAvailableCreditPacks(
+  db: DatabaseClient,
+  user: AuthUser,
+  now = new Date(),
+): Promise<boolean> {
+  const accountId = await ensureAppUser(db, user);
+  const [row] = await db.query<{ total: number }>(
+    `select coalesce(sum(credits_remaining), 0)::integer as total
+       from public.credit_grants
+      where account_id = $1::uuid
+        and credits_remaining > 0
+        and expires_at > $2::timestamptz`,
+    [accountId, now.toISOString()],
+  );
+  return Number(row?.total ?? 0) > 0;
+}

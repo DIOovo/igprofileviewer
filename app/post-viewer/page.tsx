@@ -7,33 +7,40 @@ import PostViewerTool from "@/components/PostViewerTool";
 import TrustBar from "@/components/TrustBar";
 import {
   buildPostViewerFaqSchema,
+  buildPostViewerWebApplicationSchema,
   POST_VIEWER_DESCRIPTION,
   POST_VIEWER_FAQ,
   POST_VIEWER_TITLE,
-  POST_VIEWER_WEB_APPLICATION_SCHEMA,
 } from "@/lib/post/content";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
-export const metadata: Metadata = {
-  title: POST_VIEWER_TITLE,
-  description: POST_VIEWER_DESCRIPTION,
-  alternates: { canonical: "https://scaninsta.com/post-viewer" },
-  robots: { index: true, follow: true },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  return {
     title: POST_VIEWER_TITLE,
     description: POST_VIEWER_DESCRIPTION,
-    url: "https://scaninsta.com/post-viewer",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image", title: POST_VIEWER_TITLE, description: POST_VIEWER_DESCRIPTION },
-};
+    alternates: { canonical: "https://scaninsta.com/post-viewer" },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: POST_VIEWER_TITLE,
+      description: POST_VIEWER_DESCRIPTION,
+      url: "https://scaninsta.com/post-viewer",
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title: POST_VIEWER_TITLE, description: POST_VIEWER_DESCRIPTION },
+  };
+}
 
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
-export default function PostViewerPage() {
+export default async function PostViewerPage() {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const faqItems = freeTierEnabled
+    ? POST_VIEWER_FAQ
+    : POST_VIEWER_FAQ.filter((item) => item.question !== "Is ScanInsta free?");
   return (
     <>
-      <JsonLd data={POST_VIEWER_WEB_APPLICATION_SCHEMA} />
-      <JsonLd data={buildPostViewerFaqSchema()} />
+      <JsonLd data={buildPostViewerWebApplicationSchema(freeTierEnabled)} />
+      <JsonLd data={buildPostViewerFaqSchema(freeTierEnabled)} />
 
       <section data-section="hero-tool" className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-indigo-50/70 to-transparent" />
@@ -119,19 +126,19 @@ export default function PostViewerPage() {
       <section data-section="app-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Instagram post viewer vs. app-based viewers</h2>
         <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full min-w-[560px] text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Feature</th><th className="bg-indigo-50/60 p-4 text-sm font-semibold text-slate-900">ScanInsta</th><th className="p-4 text-sm font-semibold text-slate-500">App-based viewers</th></tr></thead><tbody>{[
-          ["Install", "Nothing — runs in your browser", "Typically requires an app"], ["Login required", "No Instagram login", "Often asks you to sign in"], ["Private accounts", "Not supported", "Not reliably supported"], ["Price", "Free tier", "Free or paid"],
+          ["Install", "Nothing — runs in your browser", "Typically requires an app"], ["Login required", "No Instagram login", "Often asks you to sign in"], ["Private accounts", "Not supported", "Not reliably supported"], ["Price", freeTierEnabled ? "Free tier" : "See plans", "Free or paid"],
         ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 text-sm font-medium text-slate-700">{row[0]}</td><td className="bg-indigo-50/60 p-4 text-sm text-slate-900">{row[1]}</td><td className="p-4 text-sm text-slate-500">{row[2]}</td></tr>)}</tbody></table></div>
       </section>
 
-      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">Free — 3 lookups a day</h2><p className="mt-3 text-slate-600">Paid plans start at $9/month</p><Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link></div></section>
+      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? "Free — 3 lookups a day" : "Plans start at $9/month"}</h2><p className="mt-3 text-slate-600">Paid plans start at $9/month</p><Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link></div></section>
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Frequently asked questions</h2>
-        <div className="mx-auto mt-10 max-w-3xl space-y-3">{POST_VIEWER_FAQ.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
+        <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
         <p className="mt-8 text-center text-sm text-slate-600">Learn more about public-data research in the <Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">ScanInsta guides →</Link></p>
       </section>
 
-      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Start free — no signup</h2><p className="mt-3 text-sm text-indigo-100">3 lookups a day, free · no card required</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">Start now</a><Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">See pricing →</Link></div><Link href="/" className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">View a full profile →</Link></div></section>
+      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? "Start free — no signup" : "Get started — no signup"}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? "3 lookups a day, free · no card required" : "Paid plans start at $9/month"}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">Start now</a><Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">See pricing →</Link></div><Link href="/" className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">View a full profile →</Link></div></section>
     </>
   );
 }

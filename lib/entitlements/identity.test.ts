@@ -4,10 +4,16 @@ const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   createDatabase: vi.fn(),
   resolvePaidAccount: vi.fn(),
+  hasAvailableCreditPacks: vi.fn(),
+  ensureAppUser: vi.fn(),
 }));
 vi.mock("@/lib/auth/server", () => ({ getCurrentUser: mocks.getCurrentUser }));
 vi.mock("@/lib/db", () => ({ createDatabaseFromEnv: mocks.createDatabase }));
-vi.mock("@/lib/db/entitlements", () => ({ resolvePaidAccount: mocks.resolvePaidAccount }));
+vi.mock("@/lib/db/entitlements", () => ({
+  resolvePaidAccount: mocks.resolvePaidAccount,
+  hasAvailableCreditPacks: mocks.hasAvailableCreditPacks,
+  ensureAppUser: mocks.ensureAppUser,
+}));
 import { resolveBillingIdentity } from "./identity";
 
 const db = { query: vi.fn() };
@@ -19,6 +25,8 @@ beforeEach(() => {
     email: "member@example.com",
   });
   mocks.createDatabase.mockReturnValue(db);
+  mocks.hasAvailableCreditPacks.mockResolvedValue(false);
+  mocks.ensureAppUser.mockResolvedValue("app-user-uuid");
 });
 
 describe("paid billing identity", () => {
@@ -31,8 +39,9 @@ describe("paid billing identity", () => {
     expect(mocks.resolvePaidAccount).not.toHaveBeenCalled();
   });
 
-  it("keeps a valid login without a paid entitlement on Free", async () => {
+  it("keeps a valid login without a paid entitlement or credit packs on Free", async () => {
     mocks.resolvePaidAccount.mockResolvedValue(null);
+    mocks.hasAvailableCreditPacks.mockResolvedValue(false);
     await expect(resolveBillingIdentity("anonymous-hash")).resolves.toEqual({
       kind: "anonymous", identityHash: "anonymous-hash", plan: "free",
     });
@@ -40,6 +49,30 @@ describe("paid billing identity", () => {
       providerUserId: "neon-auth-user-id",
       email: "member@example.com",
     });
+    expect(mocks.hasAvailableCreditPacks).toHaveBeenCalledWith(db, {
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+  });
+
+  it("routes a logged-in user with credit packs but no subscription to paid path", async () => {
+    mocks.resolvePaidAccount.mockResolvedValue(null);
+    mocks.hasAvailableCreditPacks.mockResolvedValue(true);
+    await expect(resolveBillingIdentity("anonymous-hash")).resolves.toEqual({
+      kind: "account", accountId: "app-user-uuid", plan: "free",
+    });
+    expect(mocks.ensureAppUser).toHaveBeenCalledWith(db, {
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+  });
+
+  it("does not check credit packs when an active subscription exists", async () => {
+    mocks.resolvePaidAccount.mockResolvedValue({ accountId: "app-user-uuid", plan: "plus" });
+    await expect(resolveBillingIdentity("anonymous-hash")).resolves.toEqual({
+      kind: "account", accountId: "app-user-uuid", plan: "plus",
+    });
+    expect(mocks.hasAvailableCreditPacks).not.toHaveBeenCalled();
   });
 
   it.each(["plus", "pro", "team"] as const)(

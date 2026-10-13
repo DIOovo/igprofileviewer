@@ -23,7 +23,8 @@ const POINTS = [
   },
 ];
 
-export default function WhyChooseUs() {
+export default function WhyChooseUs({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+  const points = freeTierEnabled ? POINTS : POINTS.filter((p) => p.title !== "Free to Start");
   return (
     <section className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -34,7 +35,7 @@ export default function WhyChooseUs() {
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {POINTS.map((point) => {
+        {points.map((point) => {
           const Icon = point.icon;
           return (
             <div

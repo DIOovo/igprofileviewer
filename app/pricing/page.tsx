@@ -19,25 +19,31 @@ import {
   PRICING_SOFTWARE_APPLICATION_SCHEMA,
   USE_CASE_CARDS,
 } from "@/lib/pricing";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
 const title = "Pricing — Instagram Profile Viewer Plans | ScanInsta";
-const description = PRICING_DESCRIPTION;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/pricing" },
-  robots: { index: true, follow: true },
-  openGraph: {
-    type: "website",
-    url: `${site.url}/pricing`,
+export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const description = freeTierEnabled
+    ? PRICING_DESCRIPTION
+    : PRICING_DESCRIPTION.replace("Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. ", "");
+  return {
     title,
     description,
-    siteName: site.name,
-    images: [ogImage],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
-};
+    alternates: { canonical: "/pricing" },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      url: `${site.url}/pricing`,
+      title,
+      description,
+      siteName: site.name,
+      images: [ogImage],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
+  };
+}
 
 const TRUST_ITEMS = ["No signup for free tier", "Public data only"];
 
@@ -61,15 +67,19 @@ function Cell({ value }: { value: string }) {
   return <span className="text-sm text-slate-700">{value}</span>;
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const trustItems = freeTierEnabled
+    ? TRUST_ITEMS
+    : TRUST_ITEMS.filter((t) => !t.toLowerCase().includes("free"));
   return (
     <>
       <JsonLd
         data={[
-          buildPricingFaqPageSchema(),
-          PRICING_SOFTWARE_APPLICATION_SCHEMA,
+          buildPricingFaqPageSchema(freeTierEnabled),
+          freeTierEnabled ? PRICING_SOFTWARE_APPLICATION_SCHEMA : null,
           PRICING_BREADCRUMB_SCHEMA,
-        ]}
+        ].filter(Boolean)}
       />
       {/* 1. H1 + subtitle + trust bar */}
       <section className="border-b border-slate-200 bg-white">
@@ -79,10 +89,12 @@ export default function PricingPage() {
               Pricing
             </h1>
             <p className="mt-4 text-base text-slate-600 sm:text-lg">
-              Start free. Upgrade when you need to check profiles in bulk.
+              {freeTierEnabled
+                ? "Start free. Upgrade when you need to check profiles in bulk."
+                : "Upgrade when you need to check profiles in bulk."}
             </p>
             <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
-              {TRUST_ITEMS.map((item) => (
+              {trustItems.map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
                   <span>{item}</span>
@@ -93,9 +105,9 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 2. Monthly / Yearly toggle + four plan cards */}
+      {/* 2. Monthly / Yearly toggle + plan cards */}
       <section className="container-page py-14">
-        <PricingPlans />
+        <PricingPlans freeTierEnabled={freeTierEnabled} />
       </section>
 
       {/* 3. Full feature comparison table */}
@@ -119,9 +131,11 @@ export default function PricingPage() {
                 <th className="px-5 py-4 text-sm font-semibold text-slate-900">
                   Team
                 </th>
-                <th className="px-5 py-4 text-sm font-semibold text-slate-900">
-                  Free
-                </th>
+                {freeTierEnabled ? (
+                  <th className="px-5 py-4 text-sm font-semibold text-slate-900">
+                    Free
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -142,9 +156,11 @@ export default function PricingPage() {
                   <td className="px-5 py-4 text-center">
                     <Cell value={row.team} />
                   </td>
-                  <td className="px-5 py-4 text-center">
-                    <Cell value={row.free} />
-                  </td>
+                  {freeTierEnabled ? (
+                    <td className="px-5 py-4 text-center">
+                      <Cell value={row.free} />
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
@@ -246,7 +262,10 @@ export default function PricingPage() {
           Pricing FAQ
         </h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">
-          {PRICING_FAQ_ITEMS.map((item) => (
+          {(freeTierEnabled
+            ? PRICING_FAQ_ITEMS
+            : PRICING_FAQ_ITEMS.filter((item) => item.question !== "Is there a free plan?")
+          ).map((item) => (
             <details
               key={item.question}
               className="group rounded-xl border border-slate-200 bg-white shadow-sm"
@@ -270,10 +289,12 @@ export default function PricingPage() {
       <section className="container-page py-14">
         <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Start with the free plan
+            {freeTierEnabled ? "Start with the free plan" : "Choose a plan"}
           </h2>
           <p className="mt-3 text-sm text-indigo-100">
-            3 standard lookups plus 1 Story lookup a day — no signup.
+            {freeTierEnabled
+              ? "3 standard lookups plus 1 Story lookup a day — no signup."
+              : "Plans start at $9/month. No signup needed to browse."}
           </p>
           <Link
             href="/#search"

@@ -204,11 +204,18 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   },
 ];
 
-export function buildPricingFaqPageSchema() {
+const PRICING_FREE_TIER_QUESTIONS = new Set([
+  "Is there a free plan?",
+]);
+
+export function buildPricingFaqPageSchema(freeTierEnabled = true) {
+  const items = freeTierEnabled
+    ? PRICING_FAQ_ITEMS
+    : PRICING_FAQ_ITEMS.filter((item) => !PRICING_FREE_TIER_QUESTIONS.has(item.question));
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: PRICING_FAQ_ITEMS.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {

@@ -4,6 +4,7 @@ import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit } from "@/lib/entitlements/plans";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
@@ -31,6 +32,7 @@ const PROVIDER_FAILURES = new Set<StoryLookupErrorCode>([
 
 const STATUS: Record<StoryLookupErrorCode, number> = {
   STORY_LOOKUP_DISABLED: 503,
+  FREE_TIER_DISABLED: 403,
   INVALID_USERNAME: 400,
   ACCOUNT_NOT_FOUND: 404,
   PRIVATE_OR_UNAVAILABLE: 403,
@@ -74,6 +76,13 @@ function quotaError(identity: BillingIdentity): StoryLookupResponse {
     return error(
       "FREE_STORY_DAILY_LIMIT_REACHED",
       "You've used today's free Story lookup. See pricing for more capacity.",
+      "/pricing",
+    );
+  }
+  if (identity.plan === "free") {
+    return error(
+      "MONTHLY_CREDIT_LIMIT_REACHED",
+      "You've used all your credits. See pricing for more.",
       "/pricing",
     );
   }
@@ -128,6 +137,9 @@ export async function POST(request: Request) {
     }
 
     const identity = await resolveBillingIdentity(identityHash);
+    if (await isFreeTierBlocked(identity)) {
+      return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
+    }
     const creditsToReserve = identity.kind === "account" ? PAID_STORY_CREDITS : 1;
     const reserved = await store.reserveStory(identity, requestId, creditsToReserve);
     if (!reserved.ok) {

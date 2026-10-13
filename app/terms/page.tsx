@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { ogImage, site } from "@/lib/site";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
 const title = "Terms of Service — ScanInsta";
-const description =
-  "The terms for using ScanInsta, a free-to-start tool for viewing public Instagram profiles.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/terms" },
-  openGraph: {
-    type: "website",
-    url: `${site.url}/terms`,
+export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const description = freeTierEnabled
+    ? "The terms for using ScanInsta, a free-to-start tool for viewing public Instagram profiles."
+    : "The terms for using ScanInsta, a tool for viewing public Instagram profiles.";
+  return {
     title,
     description,
-    siteName: site.name,
-    images: [ogImage],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
-};
+    alternates: { canonical: "/terms" },
+    openGraph: {
+      type: "website",
+      url: `${site.url}/terms`,
+      title,
+      description,
+      siteName: site.name,
+      images: [ogImage],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
+  };
+}
 
 export default function TermsPage() {
   return (

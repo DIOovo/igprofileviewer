@@ -12,6 +12,11 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
     description: "We're making improvements and will be back soon.",
     retryable: false,
   },
+  FREE_TIER_DISABLED: {
+    title: "Free tier is temporarily unavailable",
+    description: "Free lookups are currently disabled. Please try again later or view our pricing plans.",
+    retryable: false,
+  },
   PRIVATE: {
     title: "This profile is private",
     description:

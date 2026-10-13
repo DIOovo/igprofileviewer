@@ -51,11 +51,16 @@ export const HIGHLIGHTS_VIEWER_FAQ = [
   },
 ] as const;
 
-export function buildHighlightsViewerFaqSchema() {
+const HIGHLIGHTS_FREE_TIER_QUESTIONS = new Set(["Is ScanInsta free?"]);
+
+export function buildHighlightsViewerFaqSchema(freeTierEnabled = true) {
+  const items = freeTierEnabled
+    ? HIGHLIGHTS_VIEWER_FAQ
+    : HIGHLIGHTS_VIEWER_FAQ.filter((item) => !HIGHLIGHTS_FREE_TIER_QUESTIONS.has(item.question));
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: HIGHLIGHTS_VIEWER_FAQ.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -63,18 +68,20 @@ export function buildHighlightsViewerFaqSchema() {
   };
 }
 
-export const HIGHLIGHTS_VIEWER_WEB_APPLICATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "ScanInsta Highlights Viewer",
-  url: HIGHLIGHTS_VIEWER_URL,
-  applicationCategory: "UtilitiesApplication",
-  operatingSystem: "Any",
-  offers: {
-    "@type": "AggregateOffer",
-    lowPrice: "0",
-    highPrice: "79",
-    offerCount: "4",
-    priceCurrency: "USD",
-  },
-};
+export function buildHighlightsViewerWebApplicationSchema(freeTierEnabled = true) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "ScanInsta Highlights Viewer",
+    url: HIGHLIGHTS_VIEWER_URL,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    offers: {
+      "@type": "AggregateOffer",
+      lowPrice: freeTierEnabled ? "0" : "9",
+      highPrice: "79",
+      offerCount: freeTierEnabled ? "4" : "3",
+      priceCurrency: "USD",
+    },
+  };
+}

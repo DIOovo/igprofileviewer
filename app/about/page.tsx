@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { ogImage, site } from "@/lib/site";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
 const title = "About — ScanInsta";
-const description =
-  "ScanInsta is a free-to-start browser tool for viewing publicly available Instagram profile information.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/about" },
-  openGraph: {
-    type: "website",
-    url: `${site.url}/about`,
+export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const description = freeTierEnabled
+    ? "ScanInsta is a free-to-start browser tool for viewing publicly available Instagram profile information."
+    : "ScanInsta is a browser tool for viewing publicly available Instagram profile information.";
+  return {
     title,
     description,
-    siteName: site.name,
-    images: [ogImage],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
-};
+    alternates: { canonical: "/about" },
+    openGraph: {
+      type: "website",
+      url: `${site.url}/about`,
+      title,
+      description,
+      siteName: site.name,
+      images: [ogImage],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
+  };
+}
 
 export default function AboutPage() {
   return (

@@ -4,6 +4,7 @@ import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
 import type { BillingIdentity, UsageEntry } from "@/lib/entitlements/types";
+import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import type {
@@ -32,6 +33,7 @@ const STATUS: Record<HighlightsErrorCode, number> = {
   PRIVATE_OR_UNAVAILABLE: 403,
   NO_HIGHLIGHTS: 404,
   HIGHLIGHT_UNAVAILABLE: 404,
+  FREE_TIER_DISABLED: 403,
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
@@ -72,6 +74,13 @@ function quotaError(identity: BillingIdentity): HighlightsResponse {
     return highlightsError(
       "FREE_DAILY_LIMIT_REACHED",
       `You've used today's ${PLAN_LIMITS.free.dailyLookups} free lookups. See pricing for more capacity.`,
+      "/pricing",
+    );
+  }
+  if (identity.plan === "free") {
+    return highlightsError(
+      "MONTHLY_CREDIT_LIMIT_REACHED",
+      "You've used all your credits. See pricing for more.",
       "/pricing",
     );
   }
@@ -116,6 +125,9 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
     }
 
     const identity = await resolveBillingIdentity(identityHash);
+    if (await isFreeTierBlocked(identity)) {
+      return highlightsResponse(highlightsError("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
+    }
     const reserved = await store.reserve(identity, requestId, 1);
     if (!reserved.ok) {
       await store.recordUsage({

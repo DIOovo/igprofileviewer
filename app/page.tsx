@@ -15,11 +15,15 @@ import ProfileExample from "@/components/ProfileExample";
 import { site } from "@/lib/site";
 import { buildFaqPageSchema } from "@/lib/faq";
 import { isAdEnabled } from "@/lib/ads";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
-export const metadata: Metadata = {
-  title: site.title,
-  description: site.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  return {
+    title: site.title,
+    description: freeTierEnabled ? site.description : site.description.replace("Free to start.", "").trim(),
+  };
+}
 
 export const revalidate = 86_400;
 
@@ -39,37 +43,51 @@ const websiteSchema = {
   description: site.description,
 };
 
-const webApplicationSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: site.name,
-  url: site.url,
-  applicationCategory: "UtilitiesApplication",
-  operatingSystem: "Any",
-  browserRequirements: "Requires a modern web browser",
-  description: site.description,
-  offers: {
-    "@type": "AggregateOffer",
-    lowPrice: "0",
-    highPrice: "79",
-    priceCurrency: "USD",
-    offerCount: "4",
-  },
-  featureList: [
-    "View public Instagram profile photo and bio",
-    "View public follower, following, and post counts",
-    "View recent public posts",
-    "View public Instagram posts",
-    "View public Instagram story highlights",
-    "No login or password required",
-  ],
-};
-
-const faqSchema = buildFaqPageSchema();
+function buildWebApplicationSchema(freeTierEnabled: boolean) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: site.name,
+    url: site.url,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires a modern web browser",
+    description: site.description,
+    offers: freeTierEnabled
+      ? {
+          "@type": "AggregateOffer",
+          lowPrice: "0",
+          highPrice: "79",
+          priceCurrency: "USD",
+          offerCount: "4",
+        }
+      : {
+          "@type": "AggregateOffer",
+          lowPrice: "9",
+          highPrice: "79",
+          priceCurrency: "USD",
+          offerCount: "3",
+        },
+    featureList: [
+      "View public Instagram profile photo and bio",
+      "View public follower, following, and post counts",
+      "View recent public posts",
+      "View public Instagram posts",
+      "View public Instagram story highlights",
+      "No login or password required",
+    ],
+  };
+}
 
 export default async function HomePage() {
-  const example = await ProfileExample();
-  const adsEnabled = isAdEnabled();
+  const [example, adsEnabled, freeTierEnabled] = await Promise.all([
+    ProfileExample(),
+    Promise.resolve(isAdEnabled()),
+    isFreeTierEnabled(),
+  ]);
+
+  const webApplicationSchema = buildWebApplicationSchema(freeTierEnabled);
+  const faqSchema = buildFaqPageSchema(freeTierEnabled);
 
   return (
     <>
@@ -144,9 +162,9 @@ export default async function HomePage() {
       </section>
 
       <HowItWorks />
-      <FeatureCards />
+      <FeatureCards freeTierEnabled={freeTierEnabled} />
       <UseCases />
-      <ComparisonTable />
+      <ComparisonTable freeTierEnabled={freeTierEnabled} />
 
       {adsEnabled ? (
         <section className="container-page py-14">
@@ -154,10 +172,10 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <WhyChooseUs />
+      <WhyChooseUs freeTierEnabled={freeTierEnabled} />
       <ContentSections />
-      <FAQ />
-      <BottomCTA />
+      <FAQ freeTierEnabled={freeTierEnabled} />
+      <BottomCTA freeTierEnabled={freeTierEnabled} />
     </>
   );
 }

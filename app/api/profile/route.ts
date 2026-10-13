@@ -10,6 +10,7 @@ import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { nextUpgradePlan, paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
 import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import { TURNSTILE_PROFILE_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
@@ -25,6 +26,7 @@ const PROVIDER_FAILURE_CODES = new Set<ProfileErrorCode>([
 
 const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
   PROFILE_LOOKUP_DISABLED: 503,
+  FREE_TIER_DISABLED: 403,
   INVALID_USERNAME: 400,
   NOT_FOUND: 404,
   PRIVATE: 403,
@@ -74,6 +76,13 @@ function quotaError(identity: BillingIdentity): ProfileResponse {
       "FREE_DAILY_LIMIT_REACHED",
       `You've used today's ${PLAN_LIMITS.free.dailyLookups} free lookups. Upgrade for unlimited lookups — plans from $9/month.`,
       { pricingUrl: "/pricing" },
+    );
+  }
+  if (identity.plan === "free") {
+    return error(
+      "MONTHLY_CREDIT_LIMIT_REACHED",
+      "You've used all your credits. See pricing for more.",
+      { upgradeUrl: "/pricing", extraCreditsAvailable: true },
     );
   }
   const limit = paidCreditLimit(identity.plan);
@@ -144,6 +153,9 @@ export async function POST(request: Request) {
     }
 
     const identity = await resolveBillingIdentity(anonymousIdentityHash);
+    if (await isFreeTierBlocked(identity)) {
+      return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
+    }
     const reserved = await entitlementStore.reserve(identity, requestId, 1);
     if (!reserved.ok) {
       await entitlementStore.recordUsage({

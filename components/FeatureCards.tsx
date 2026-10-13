@@ -28,15 +28,15 @@ const FEATURES = [
   },
 ];
 
-export default function FeatureCards() {
+export default function FeatureCards({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
   return (
     <section id="features" className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
         Everything you need from an ig profile viewer
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        A focused set of tools for viewing public Instagram profiles — free to
-        start, right in your browser.
+        A focused set of tools for viewing public Instagram profiles
+        {freeTierEnabled ? " — free to start, right in your browser." : ", right in your browser."}
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2">

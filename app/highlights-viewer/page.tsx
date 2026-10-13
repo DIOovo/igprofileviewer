@@ -8,39 +8,46 @@ import TrustBar from "@/components/TrustBar";
 import ComparisonTable from "@/components/ComparisonTable";
 import {
   buildHighlightsViewerFaqSchema,
+  buildHighlightsViewerWebApplicationSchema,
   HIGHLIGHTS_EXAMPLE,
   HIGHLIGHTS_VIEWER_DESCRIPTION,
   HIGHLIGHTS_VIEWER_FAQ,
   HIGHLIGHTS_VIEWER_TITLE,
   HIGHLIGHTS_VIEWER_URL,
-  HIGHLIGHTS_VIEWER_WEB_APPLICATION_SCHEMA,
 } from "@/lib/highlights/content";
+import { isFreeTierEnabled } from "@/lib/feature-flags";
 
-export const metadata: Metadata = {
-  title: HIGHLIGHTS_VIEWER_TITLE,
-  description: HIGHLIGHTS_VIEWER_DESCRIPTION,
-  alternates: { canonical: HIGHLIGHTS_VIEWER_URL },
-  robots: { index: true, follow: true },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  return {
     title: HIGHLIGHTS_VIEWER_TITLE,
     description: HIGHLIGHTS_VIEWER_DESCRIPTION,
-    url: HIGHLIGHTS_VIEWER_URL,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: HIGHLIGHTS_VIEWER_TITLE,
-    description: HIGHLIGHTS_VIEWER_DESCRIPTION,
-  },
-};
+    alternates: { canonical: HIGHLIGHTS_VIEWER_URL },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: HIGHLIGHTS_VIEWER_TITLE,
+      description: HIGHLIGHTS_VIEWER_DESCRIPTION,
+      url: HIGHLIGHTS_VIEWER_URL,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: HIGHLIGHTS_VIEWER_TITLE,
+      description: HIGHLIGHTS_VIEWER_DESCRIPTION,
+    },
+  };
+}
 
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
-export default function HighlightsViewerPage() {
+export default async function HighlightsViewerPage() {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const faqItems = freeTierEnabled
+    ? HIGHLIGHTS_VIEWER_FAQ
+    : HIGHLIGHTS_VIEWER_FAQ.filter((item) => item.question !== "Is ScanInsta free?");
   return (
     <>
-      <JsonLd data={HIGHLIGHTS_VIEWER_WEB_APPLICATION_SCHEMA} />
-      <JsonLd data={buildHighlightsViewerFaqSchema()} />
+      <JsonLd data={buildHighlightsViewerWebApplicationSchema(freeTierEnabled)} />
+      <JsonLd data={buildHighlightsViewerFaqSchema(freeTierEnabled)} />
 
       <section data-section="hero-tool" className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-indigo-50/70 to-transparent" />
@@ -152,21 +159,21 @@ export default function HighlightsViewerPage() {
           { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
           { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
           { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: "Free tier", app: "Free or paid" },
+          { feature: "Price", browser: freeTierEnabled ? "Free tier" : "See plans", app: "Free or paid" },
         ]}
       />
 
-      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">Free — 3 lookups a day</h2><p className="mt-3 text-slate-600">Viewing an account&apos;s highlights list uses one lookup. Opening a highlight to see the media inside uses another lookup.</p><Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link></div></section>
+      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? "Free — 3 lookups a day" : "Plans start at $9/month"}</h2><p className="mt-3 text-slate-600">Viewing an account&apos;s highlights list uses one lookup. Opening a highlight to see the media inside uses another lookup.</p><Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">See pricing →</Link></div></section>
 
       <section className="container-page pb-6 text-center"><p className="text-sm text-slate-600">Looking for Stories that are still live? <Link href="/anonymous-story-viewer" className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">Watch Instagram stories anonymously →</Link></p></section>
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Frequently asked questions</h2>
-        <div className="mx-auto mt-10 max-w-3xl space-y-3">{HIGHLIGHTS_VIEWER_FAQ.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
+        <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
         <p className="mt-8 text-center text-sm text-slate-600">Learn more about public-data research in the <Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">ScanInsta guides →</Link></p>
       </section>
 
-      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Start free — no signup</h2><p className="mt-3 text-sm text-indigo-100">3 lookups a day, free · no card required</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#highlights-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">Start now</a><Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">See pricing →</Link></div></div></section>
+      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? "Start free — no signup" : "Get started — no signup"}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? "3 lookups a day, free · no card required" : "Paid plans start at $9/month"}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#highlights-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">Start now</a><Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">See pricing →</Link></div></div></section>
     </>
   );
 }

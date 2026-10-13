@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-export default function BottomCTA() {
+export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
   function scrollToSearch() {
     document
       .getElementById("search-input")
@@ -16,10 +16,10 @@ export default function BottomCTA() {
     <section className="container-page py-14">
       <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center">
         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Start free — no signup
+          {freeTierEnabled ? "Start free — no signup" : "Get started — no signup"}
         </h2>
         <p className="mt-3 text-sm text-indigo-100">
-          3 lookups a day, free · no card required
+          {freeTierEnabled ? "3 lookups a day, free · no card required" : "View public profiles instantly · no card required"}
         </p>
         <button
           type="button"

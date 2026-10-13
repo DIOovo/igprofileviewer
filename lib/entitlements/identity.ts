@@ -2,7 +2,11 @@ import "server-only";
 
 import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
-import { resolvePaidAccount } from "@/lib/db/entitlements";
+import {
+  ensureAppUser,
+  hasAvailableCreditPacks,
+  resolvePaidAccount,
+} from "@/lib/db/entitlements";
 import type { BillingIdentity } from "./types";
 
 export async function resolveBillingIdentity(
@@ -16,12 +20,18 @@ export async function resolveBillingIdentity(
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Paid entitlement database is not configured");
   const paidAccount = await resolvePaidAccount(db, authUser);
-  if (!paidAccount) {
-    return { kind: "anonymous", identityHash: anonymousIdentityHash, plan: "free" };
+  if (paidAccount) {
+    return {
+      kind: "account",
+      accountId: paidAccount.accountId,
+      plan: paidAccount.plan,
+    };
   }
-  return {
-    kind: "account",
-    accountId: paidAccount.accountId,
-    plan: paidAccount.plan,
-  };
+
+  if (await hasAvailableCreditPacks(db, authUser)) {
+    const accountId = await ensureAppUser(db, authUser);
+    return { kind: "account", accountId, plan: "free" };
+  }
+
+  return { kind: "anonymous", identityHash: anonymousIdentityHash, plan: "free" };
 }

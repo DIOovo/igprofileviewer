@@ -17,8 +17,10 @@ function getPrice(plan: PricingPlan, period: BillingPeriod) {
   return { amount: plan.monthlyPrice, unit: "month" };
 }
 
-export default function PricingPlans() {
+export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
+
+  const visiblePlans = freeTierEnabled ? PLANS : PLANS.filter((plan) => plan.id !== "free");
 
   return (
     <div>
@@ -47,7 +49,7 @@ export default function PricingPlans() {
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {PLANS.map((plan) => {
+        {visiblePlans.map((plan) => {
           const { amount, unit } = getPrice(plan, period);
           const checkoutSku = plan.id === "free" ? null : skuForPlan(plan.id, period);
           const showSave =

@@ -22,6 +22,7 @@ export interface InstagramProfile {
 
 export type ProfileErrorCode =
   | "PROFILE_LOOKUP_DISABLED"
+  | "FREE_TIER_DISABLED"
   | "NOT_FOUND"
   | "PRIVATE"
   | "BOT_VERIFICATION_REQUIRED"
@@ -71,6 +72,7 @@ export type PostLookupErrorCode =
   | "PRIVATE_OR_UNAVAILABLE"
   | "DELETED"
   | "NOT_FOUND"
+  | "FREE_TIER_DISABLED"
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
@@ -122,6 +124,7 @@ export type HighlightsErrorCode =
   | "PRIVATE_OR_UNAVAILABLE"
   | "NO_HIGHLIGHTS"
   | "HIGHLIGHT_UNAVAILABLE"
+  | "FREE_TIER_DISABLED"
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
@@ -162,6 +165,7 @@ export interface InstagramStoryItem {
 
 export type StoryLookupErrorCode =
   | "STORY_LOOKUP_DISABLED"
+  | "FREE_TIER_DISABLED"
   | "INVALID_USERNAME"
   | "ACCOUNT_NOT_FOUND"
   | "PRIVATE_OR_UNAVAILABLE"

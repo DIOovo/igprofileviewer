@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/profile/cache", () => ({ createProfileCacheFromEnv: mocks.createCache }));
 vi.mock("@/lib/entitlements/store", () => ({ createEntitlementStoreFromEnv: mocks.createEntitlements }));
 vi.mock("@/lib/entitlements/identity", () => ({ resolveBillingIdentity: mocks.resolveIdentity }));
+vi.mock("@/lib/feature-flags", () => ({ isFreeTierEnabled: () => Promise.resolve(true) }));
 vi.mock("@/lib/profile/service", () => ({ getProfileWithCache: mocks.lookup }));
 vi.mock("@/lib/security/turnstile", () => ({ verifyTurnstileToken: mocks.verify }));
 vi.mock("@/lib/profile/socialcrawl", () => ({ fetchSocialCrawlProfile: mocks.socialCrawl }));

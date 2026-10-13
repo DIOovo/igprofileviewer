@@ -2,7 +2,7 @@ import type { PlanId } from "./plans";
 
 export type BillingIdentity =
   | { kind: "anonymous"; identityHash: string; plan: "free" }
-  | { kind: "account"; accountId: string; plan: Exclude<PlanId, "free"> };
+  | { kind: "account"; accountId: string; plan: PlanId };
 
 export interface CreditAllocation {
   grantId: string;
