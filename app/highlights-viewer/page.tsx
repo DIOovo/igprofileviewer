@@ -11,28 +11,33 @@ import {
   buildHighlightsViewerWebApplicationSchema,
   HIGHLIGHTS_EXAMPLE,
   HIGHLIGHTS_VIEWER_DESCRIPTION,
+  HIGHLIGHTS_VIEWER_DESCRIPTION_PAID,
   HIGHLIGHTS_VIEWER_FAQ,
   HIGHLIGHTS_VIEWER_TITLE,
   HIGHLIGHTS_VIEWER_URL,
 } from "@/lib/highlights/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const description = freeTierEnabled ? HIGHLIGHTS_VIEWER_DESCRIPTION : HIGHLIGHTS_VIEWER_DESCRIPTION_PAID;
   return {
     title: HIGHLIGHTS_VIEWER_TITLE,
-    description: HIGHLIGHTS_VIEWER_DESCRIPTION,
+    description,
     alternates: { canonical: HIGHLIGHTS_VIEWER_URL },
     robots: { index: true, follow: true },
     openGraph: {
       title: HIGHLIGHTS_VIEWER_TITLE,
-      description: HIGHLIGHTS_VIEWER_DESCRIPTION,
+      description,
       url: HIGHLIGHTS_VIEWER_URL,
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: HIGHLIGHTS_VIEWER_TITLE,
-      description: HIGHLIGHTS_VIEWER_DESCRIPTION,
+      description,
     },
   };
 }

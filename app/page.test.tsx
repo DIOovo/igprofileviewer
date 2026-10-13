@@ -13,7 +13,7 @@ vi.mock("@/components/ProfileExample", () => ({
   default: mocks.profileExample,
 }));
 
-import HomePage, { revalidate } from "./page";
+import HomePage from "./page";
 import * as pageModule from "./page";
 import AboutPage from "./about/page";
 import PrivacyPage from "./privacy/page";
@@ -49,14 +49,13 @@ describe("home page ISR shell", () => {
     expect(JSON.stringify(webApplicationSchema)).not.toContain('"price":"0"');
   });
 
-  it("uses a 24-hour ISR window and renders the example into HTML", async () => {
+  it("renders dynamically and renders the example into HTML", async () => {
     mocks.isAdEnabled.mockReturnValue(false);
     mocks.profileExample.mockResolvedValue(createElement("div", null, "Provider example card"));
 
     const html = renderToStaticMarkup(await HomePage());
 
-    expect(revalidate).toBe(86_400);
-    expect("dynamic" in pageModule).toBe(false);
+    expect(pageModule.dynamic).toBe("force-dynamic");
     expect(html).toContain("See what you get");
     expect(html).toContain("Provider example card");
     expect(html).not.toContain("Loading example");

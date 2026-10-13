@@ -25,6 +25,8 @@ import {
 } from "@/lib/stories/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: STORY_VIEWER_TITLE,

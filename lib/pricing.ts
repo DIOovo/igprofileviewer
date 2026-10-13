@@ -9,6 +9,9 @@ export type BillingPeriod = "monthly" | "yearly";
 export const PRICING_DESCRIPTION =
   "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
 
+export const PRICING_DESCRIPTION_PAID =
+  "Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
+
 export interface PricingPlan {
   id: "plus" | "pro" | "team" | "free";
   name: string;
@@ -226,22 +229,24 @@ export function buildPricingFaqPageSchema(freeTierEnabled = true) {
   };
 }
 
-export const PRICING_SOFTWARE_APPLICATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: site.name,
-  url: `${site.url}/pricing`,
-  applicationCategory: "UtilitiesApplication",
-  operatingSystem: "Any",
-  description: PRICING_DESCRIPTION,
-  offers: {
-    "@type": "AggregateOffer",
-    lowPrice: "0",
-    highPrice: "79",
-    priceCurrency: "USD",
-    offerCount: "4",
-  },
-};
+export function buildPricingSoftwareApplicationSchema(freeTierEnabled: boolean) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: site.name,
+    url: `${site.url}/pricing`,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    description: freeTierEnabled ? PRICING_DESCRIPTION : PRICING_DESCRIPTION_PAID,
+    offers: {
+      "@type": "AggregateOffer",
+      lowPrice: freeTierEnabled ? "0" : "9",
+      highPrice: "79",
+      priceCurrency: "USD",
+      offerCount: freeTierEnabled ? "4" : "3",
+    },
+  };
+}
 
 export const PRICING_BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",

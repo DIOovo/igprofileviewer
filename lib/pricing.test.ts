@@ -9,8 +9,9 @@ import {
   PLUS_OVERAGE_PROMO,
   PRICING_BREADCRUMB_SCHEMA,
   PRICING_DESCRIPTION,
+  PRICING_DESCRIPTION_PAID,
   PRICING_FAQ_ITEMS,
-  PRICING_SOFTWARE_APPLICATION_SCHEMA,
+  buildPricingSoftwareApplicationSchema,
   USE_CASE_CARDS,
 } from "./pricing";
 
@@ -222,16 +223,29 @@ describe("pricing FAQ single source", () => {
 
 describe("pricing structured data", () => {
   it("uses the specified SoftwareApplication AggregateOffer", () => {
-    expect(PRICING_SOFTWARE_APPLICATION_SCHEMA.description).toBe(PRICING_DESCRIPTION);
-    expect(PRICING_SOFTWARE_APPLICATION_SCHEMA.offers).toEqual({
+    const schema = buildPricingSoftwareApplicationSchema(true);
+    expect(schema.description).toBe(PRICING_DESCRIPTION);
+    expect(schema.offers).toEqual({
       "@type": "AggregateOffer",
       lowPrice: "0",
       highPrice: "79",
       priceCurrency: "USD",
       offerCount: "4",
     });
-    expect(JSON.stringify(PRICING_SOFTWARE_APPLICATION_SCHEMA)).not.toContain('"@type":"Offer"');
-    expect(JSON.stringify(PRICING_SOFTWARE_APPLICATION_SCHEMA)).not.toContain('"price":"0"');
+    expect(JSON.stringify(schema)).not.toContain('"@type":"Offer"');
+    expect(JSON.stringify(schema)).not.toContain('"price":"0"');
+  });
+
+  it("switches SoftwareApplication description and offers when free tier is disabled", () => {
+    const schema = buildPricingSoftwareApplicationSchema(false);
+    expect(schema.description).toBe(PRICING_DESCRIPTION_PAID);
+    expect(schema.offers).toEqual({
+      "@type": "AggregateOffer",
+      lowPrice: "9",
+      highPrice: "79",
+      priceCurrency: "USD",
+      offerCount: "3",
+    });
   });
 
   it("uses only Home and Pricing in the breadcrumb", () => {

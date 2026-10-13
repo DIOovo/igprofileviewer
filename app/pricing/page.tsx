@@ -9,25 +9,26 @@ import { ogImage, site } from "@/lib/site";
 import {
   ALL_PLANS_INCLUDE,
   buildPricingFaqPageSchema,
+  buildPricingSoftwareApplicationSchema,
   COMPARISON_ROWS,
   CREDIT_PACK_NOTES,
   CREDIT_PACKS,
   CREDIT_PACK_TAGLINE,
   PRICING_BREADCRUMB_SCHEMA,
   PRICING_DESCRIPTION,
+  PRICING_DESCRIPTION_PAID,
   PRICING_FAQ_ITEMS,
-  PRICING_SOFTWARE_APPLICATION_SCHEMA,
   USE_CASE_CARDS,
 } from "@/lib/pricing";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 
 const title = "Pricing — Instagram Profile Viewer Plans | ScanInsta";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const freeTierEnabled = await isFreeTierEnabled();
-  const description = freeTierEnabled
-    ? PRICING_DESCRIPTION
-    : PRICING_DESCRIPTION.replace("Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. ", "");
+  const description = freeTierEnabled ? PRICING_DESCRIPTION : PRICING_DESCRIPTION_PAID;
   return {
     title,
     description,
@@ -77,7 +78,7 @@ export default async function PricingPage() {
       <JsonLd
         data={[
           buildPricingFaqPageSchema(freeTierEnabled),
-          freeTierEnabled ? PRICING_SOFTWARE_APPLICATION_SCHEMA : null,
+          freeTierEnabled ? buildPricingSoftwareApplicationSchema(true) : null,
           PRICING_BREADCRUMB_SCHEMA,
         ].filter(Boolean)}
       />

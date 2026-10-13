@@ -9,24 +9,29 @@ import {
   buildPostViewerFaqSchema,
   buildPostViewerWebApplicationSchema,
   POST_VIEWER_DESCRIPTION,
+  POST_VIEWER_DESCRIPTION_PAID,
   POST_VIEWER_FAQ,
   POST_VIEWER_TITLE,
 } from "@/lib/post/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
+  const freeTierEnabled = await isFreeTierEnabled();
+  const description = freeTierEnabled ? POST_VIEWER_DESCRIPTION : POST_VIEWER_DESCRIPTION_PAID;
   return {
     title: POST_VIEWER_TITLE,
-    description: POST_VIEWER_DESCRIPTION,
+    description,
     alternates: { canonical: "https://scaninsta.com/post-viewer" },
     robots: { index: true, follow: true },
     openGraph: {
       title: POST_VIEWER_TITLE,
-      description: POST_VIEWER_DESCRIPTION,
+      description,
       url: "https://scaninsta.com/post-viewer",
       type: "website",
     },
-    twitter: { card: "summary_large_image", title: POST_VIEWER_TITLE, description: POST_VIEWER_DESCRIPTION },
+    twitter: { card: "summary_large_image", title: POST_VIEWER_TITLE, description },
   };
 }
 

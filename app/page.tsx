@@ -21,27 +21,32 @@ export async function generateMetadata(): Promise<Metadata> {
   const freeTierEnabled = await isFreeTierEnabled();
   return {
     title: site.title,
-    description: freeTierEnabled ? site.description : site.description.replace("Free to start.", "").trim(),
+    description: freeTierEnabled ? site.description : site.descriptionPaid,
   };
 }
 
+export const dynamic = "force-dynamic";
 export const revalidate = 86_400;
 
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  url: site.url,
-  description: site.description,
-};
+function buildOrganizationSchema(freeTierEnabled: boolean) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.name,
+    url: site.url,
+    description: freeTierEnabled ? site.description : site.descriptionPaid,
+  };
+}
 
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: site.name,
-  url: site.url,
-  description: site.description,
-};
+function buildWebsiteSchema(freeTierEnabled: boolean) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: site.name,
+    url: site.url,
+    description: freeTierEnabled ? site.description : site.descriptionPaid,
+  };
+}
 
 function buildWebApplicationSchema(freeTierEnabled: boolean) {
   return {
@@ -52,7 +57,7 @@ function buildWebApplicationSchema(freeTierEnabled: boolean) {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires a modern web browser",
-    description: site.description,
+    description: freeTierEnabled ? site.description : site.descriptionPaid,
     offers: freeTierEnabled
       ? {
           "@type": "AggregateOffer",
@@ -93,8 +98,8 @@ export default async function HomePage() {
     <>
       <JsonLd
         data={[
-          organizationSchema,
-          websiteSchema,
+          buildOrganizationSchema(freeTierEnabled),
+          buildWebsiteSchema(freeTierEnabled),
           webApplicationSchema,
           faqSchema,
         ]}

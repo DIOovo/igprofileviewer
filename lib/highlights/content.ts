@@ -2,6 +2,7 @@ import { FREE_TIER_FAQ_ANSWER } from "@/lib/faq";
 
 export const HIGHLIGHTS_VIEWER_TITLE = "Instagram Highlights Viewer — View Public Story Highlights";
 export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View a public Instagram account's story highlights — the highlights list, their covers and the media inside. No login, no app, nothing to install. Free to start.";
+export const HIGHLIGHTS_VIEWER_DESCRIPTION_PAID = "View a public Instagram account's story highlights — the highlights list, their covers and the media inside. No login, no app, nothing to install.";
 export const HIGHLIGHTS_VIEWER_URL = "https://scaninsta.com/highlights-viewer";
 
 export const HIGHLIGHTS_EXAMPLE = {
