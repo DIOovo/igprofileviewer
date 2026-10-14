@@ -18,6 +18,18 @@ const NAV_LINK_KEYS = [
   { href: "/#faq", key: "faq" },
 ];
 
+function UserAvatarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" fill="currentColor" />
+      <path
+        d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
@@ -29,13 +41,13 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between overflow-hidden px-4 sm:px-6 lg:px-8">
         <Logo />
-        <div className="flex items-center gap-4 sm:gap-6">
-          <nav className="hidden items-center gap-3 xl:flex">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <nav className="hidden items-center gap-1.5 xl:flex">
             {NAV_LINK_KEYS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="whitespace-nowrap text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+                className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
               >
                 {t(link.key as any)}
               </Link>
@@ -57,13 +69,14 @@ export default function Header() {
               ))}
             </nav>
           </details>
-          <LanguageSwitcher />
           <CreditBalance />
+          <LanguageSwitcher />
           <Link
             href={accountHref}
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700"
+            aria-label={t("myAccount")}
           >
-            {t("myAccount")}
+            <UserAvatarIcon />
           </Link>
           <Link
             href="/#search"
