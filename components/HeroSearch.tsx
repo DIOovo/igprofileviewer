@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { InstagramProfile, ProfileErrorCode } from "@/lib/types";
 import { fetchProfile } from "@/lib/client";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
@@ -17,6 +18,7 @@ type Status =
   | { type: "error"; code: ProfileErrorCode; username: string };
 
 export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnabled: boolean }) {
+  const t = useTranslations("heroSearch");
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
@@ -119,12 +121,12 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
             type="text"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="Enter an Instagram username"
+            placeholder={t("placeholder")}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
             className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 text-base text-slate-900 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            aria-label="Enter an Instagram username"
+            aria-label={t("ariaLabel")}
           />
         </div>
         <button
@@ -137,13 +139,13 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
           }
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          View Profile
+          {t("viewProfile")}
         </button>
       </form>
 
       {!profileLookupEnabled ? (
         <p role="status" className="mt-3 text-center text-sm text-slate-600">
-          Profile lookup is temporarily unavailable. We&apos;re making improvements and will be back soon.
+          {t("lookupDisabled")}
         </p>
       ) : null}
 
@@ -159,15 +161,15 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
         />
       ) : profileLookupEnabled && verificationUnavailable ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
-          Verification is temporarily unavailable. Please try again shortly.
+          {t("verificationUnavailable")}
         </p>
       ) : profileLookupEnabled && !turnstileConfigLoaded ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
-          Loading verification...
+          {t("verificationLoading")}
         </p>
       ) : profileLookupEnabled ? (
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
-          Verification is temporarily unavailable. Please try again shortly.
+          {t("verificationUnavailable")}
         </p>
       ) : null}
 

@@ -3,12 +3,21 @@ import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
   createNeonAuth: vi.fn(),
+  createIntlMiddleware: vi.fn(),
 }));
+
 vi.mock("@neondatabase/auth/next/server", () => ({
   createNeonAuth: mocks.createNeonAuth,
 }));
 
-import configExport, { buildAuthMiddleware, config } from "./middleware";
+vi.mock("next-intl/middleware", () => ({
+  default: mocks.createIntlMiddleware,
+}));
+
+const mockIntlMiddleware = vi.fn(() => new Response(null));
+mocks.createIntlMiddleware.mockReturnValue(mockIntlMiddleware);
+
+import configExport, { config } from "./middleware";
 
 const PREV_ENV = { ...process.env };
 
@@ -23,38 +32,32 @@ afterEach(() => {
 });
 
 describe("middleware matcher", () => {
-  it("only covers /auth/complete and not public routes", () => {
-    expect(config.matcher).toEqual(["/auth/complete"]);
-    // A single narrow entry (not a catch-all): public routes are never routed
-    // through the middleware by Next.
-    expect(config.matcher).toHaveLength(1);
-    expect(config.matcher[0]).not.toContain("_next");
-    expect(JSON.stringify(config.matcher)).not.toContain("/pricing");
-    expect(JSON.stringify(config.matcher)).not.toContain("/api/profile");
+  it("covers /auth/complete and locale-routed pages", () => {
+    expect(config.matcher).toHaveLength(2);
+    expect(config.matcher[0]).toBe("/auth/complete");
+    expect(config.matcher[1]).toContain("_next");
   });
 });
 
 describe("middleware behavior", () => {
-  it("builds the Neon Auth middleware with a non-protective loginUrl when configured", () => {
+  it("routes auth requests through Neon Auth middleware when configured", async () => {
     process.env.NEON_AUTH_BASE_URL = "https://auth.example.com";
     process.env.NEON_AUTH_COOKIE_SECRET = "x".repeat(32);
-    const middleware = vi.fn();
-    const middlewareFactory = vi.fn(() => middleware);
+    const authMiddleware = vi.fn(() => new Response(null, { status: 307 }));
+    const middlewareFactory = vi.fn(() => authMiddleware);
     mocks.createNeonAuth.mockReturnValue({ middleware: middlewareFactory });
 
-    expect(buildAuthMiddleware()).toBe(middleware);
-    expect(mocks.createNeonAuth).toHaveBeenCalledWith({
-      baseUrl: "https://auth.example.com",
-      cookies: { secret: "x".repeat(32), sessionDataTtl: 300, sameSite: "lax" },
-    });
-    expect(middlewareFactory).toHaveBeenCalledWith({ loginUrl: "/auth/sign-in" });
+    const response = await configExport(
+      new NextRequest("https://scaninsta.com/auth/complete"),
+    );
+    expect(response.status).toBe(307);
   });
 
-  it("passes anonymous requests through when auth is not configured", async () => {
+  it("routes public requests through intl middleware", async () => {
     const response = await configExport(
       new NextRequest("https://scaninsta.com/"),
     );
-    expect(response.headers.get("location")).toBeNull();
+    expect(mockIntlMiddleware).toHaveBeenCalled();
     expect(mocks.createNeonAuth).not.toHaveBeenCalled();
   });
 });

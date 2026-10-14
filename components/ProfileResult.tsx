@@ -3,16 +3,22 @@ import type { InstagramProfile } from "@/lib/types";
 import ProfileStats from "./ProfileStats";
 import RecentPostsGrid from "./RecentPostsGrid";
 import ProfileAvatar from "./ProfileAvatar";
+import { getTranslations, getLocale } from "next-intl/server";
 
 interface ProfileResultProps {
   profile: InstagramProfile;
 }
 
-export default function ProfileResult({ profile }: ProfileResultProps) {
+export default async function ProfileResult({ profile }: ProfileResultProps) {
+  const [t, locale] = await Promise.all([
+    getTranslations("profileResult"),
+    getLocale(),
+  ]);
+
   const fetchedAt = new Date(profile.fetchedAt);
   const updatedLabel = Number.isNaN(fetchedAt.getTime())
     ? null
-      : new Intl.DateTimeFormat("en", {
+      : new Intl.DateTimeFormat(locale, {
         dateStyle: "medium",
         timeZone: "UTC",
       }).format(fetchedAt);
@@ -32,7 +38,7 @@ export default function ProfileResult({ profile }: ProfileResultProps) {
                 {profile.isVerified === true ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-600">
                     <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Verified
+                    {t("verified")}
                   </span>
                 ) : null}
               </div>
@@ -52,8 +58,8 @@ export default function ProfileResult({ profile }: ProfileResultProps) {
             <ProfileStats profile={profile} />
 
             <p className="text-xs text-slate-400">
-              Latest available public profile data
-              {updatedLabel ? ` · Updated ${updatedLabel}` : ""}
+              {t("latestData")}
+              {updatedLabel ? t("updated", { date: updatedLabel }) : ""}
             </p>
           </div>
         </div>

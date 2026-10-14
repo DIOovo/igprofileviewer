@@ -1,33 +1,18 @@
 import { Check, Minus } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-const DEFAULT_ROWS = [
-  {
-    feature: "Install",
-    browser: "Nothing — runs in your browser",
-    app: "Typically downloaded from an app store",
-  },
-  {
-    feature: "Login required",
-    browser: "Never",
-    app: "Often asks you to sign in",
-  },
-  {
-    feature: "Private accounts",
-    browser: "We don't pretend — public accounts only",
-    app: "Varies by app and often unclear",
-  },
-  {
-    feature: "Price",
-    browser: "Free tier",
-    app: "Free or paid",
-  },
-];
+const DEFAULT_ROW_KEYS = [
+  { featureKey: "installFeature", browserKey: "installBrowser", appKey: "installApp" },
+  { featureKey: "loginFeature", browserKey: "loginBrowser", appKey: "loginApp" },
+  { featureKey: "privateAccountsFeature", browserKey: "privateAccountsBrowser", appKey: "privateAccountsApp" },
+  { featureKey: "priceFeature", browserKey: "priceBrowserFree", appKey: "priceApp" },
+] as const;
 
-export default function ComparisonTable({
-  title = "No app to install — it runs in your browser",
-  description = "A browser-based viewer keeps things simple compared to app-style Instagram profile viewers.",
-  rows = DEFAULT_ROWS,
+export default async function ComparisonTable({
+  title,
+  description,
+  rows,
   dataSection,
   showPricingLink = true,
   freeTierEnabled = true,
@@ -39,30 +24,47 @@ export default function ComparisonTable({
   showPricingLink?: boolean;
   freeTierEnabled?: boolean;
 } = {}) {
-  const resolvedRows = freeTierEnabled
-    ? rows
-    : rows.map((r) =>
-        r.feature === "Price" ? { ...r, browser: "See plans" } : r,
-      );
+  const t = await getTranslations("comparisonTable");
+
+  const resolvedTitle = title ?? t("title");
+  const resolvedDescription = description !== undefined ? description : t("description");
+
+  let resolvedRows: ReadonlyArray<{ feature: string; browser: string; app: string }>;
+  if (rows) {
+    resolvedRows = freeTierEnabled
+      ? rows
+      : rows.map((r) =>
+          r.feature === "Price" ? { ...r, browser: t("seePlans") } : r,
+        );
+  } else {
+    resolvedRows = DEFAULT_ROW_KEYS.map((key) => ({
+      feature: t(key.featureKey),
+      browser: !freeTierEnabled && key.featureKey === "priceFeature"
+        ? t("seePlans")
+        : t(key.browserKey),
+      app: t(key.appKey),
+    }));
+  }
+
   return (
     <section data-section={dataSection} className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        {title}
+        {resolvedTitle}
       </h2>
-      {description ? <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">{description}</p> : null}
+      {resolvedDescription ? <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">{resolvedDescription}</p> : null}
 
       <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[560px] border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200">
               <th className="px-5 py-4 text-sm font-semibold text-slate-500">
-                Feature
+                {t("featureColumn")}
               </th>
               <th className="bg-indigo-50/60 px-5 py-4 text-sm font-semibold text-slate-900">
-                ScanInsta
+                {t("scanInstaColumn")}
               </th>
               <th className="px-5 py-4 text-sm font-semibold text-slate-500">
-                App viewers
+                {t("appViewersColumn")}
               </th>
             </tr>
           </thead>
@@ -84,12 +86,12 @@ export default function ComparisonTable({
                     <span>
                       {row.feature === "Price" && showPricingLink ? (
                         <span className="inline-flex items-center gap-2">
-                          <span>{row.browser}</span>
+                          {row.browser !== t("seePlans") && <span>{row.browser}</span>}
                           <Link
                             href="/pricing"
                             className="font-semibold text-indigo-600 hover:text-indigo-700"
                           >
-                            See plans
+                            {t("seePlans")}
                           </Link>
                         </span>
                       ) : (

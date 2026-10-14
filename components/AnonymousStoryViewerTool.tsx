@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
 import type { InstagramStoryItem, StoryLookupResponse } from "@/lib/types";
 import TurnstileWidget from "./TurnstileWidget";
@@ -9,10 +10,10 @@ function formatDuration(seconds: number) {
   return `${Math.round(seconds)}s`;
 }
 
-function formatPublishedAt(value: string) {
+function formatPublishedAt(value: string, locale: string) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
-  return date.toLocaleString("en-US", {
+  return date.toLocaleString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -21,7 +22,7 @@ function formatPublishedAt(value: string) {
   });
 }
 
-function StoryMedia({ story, username }: { story: InstagramStoryItem; username: string }) {
+function StoryMedia({ story, username, t }: { story: InstagramStoryItem; username: string; t: (key: string, params?: Record<string, string>) => string }) {
   if (story.mediaType === "video") {
     return (
       <video
@@ -33,7 +34,7 @@ function StoryMedia({ story, username }: { story: InstagramStoryItem; username: 
         playsInline
         preload="metadata"
         className="h-full w-full object-contain"
-        aria-label={`Public Instagram Story video from @${username}`}
+        aria-label={t("tool.storyVideoAriaLabel", { username })}
       />
     );
   }
@@ -43,14 +44,14 @@ function StoryMedia({ story, username }: { story: InstagramStoryItem; username: 
     <img
       key={story.id}
       src={story.mediaUrl}
-      alt={`Public Instagram Story image from @${username}`}
+      alt={t("tool.storyImageAlt", { username })}
       loading="eager"
       className="h-full w-full object-contain"
     />
   );
 }
 
-function StoryResult({ result }: { result: Extract<StoryLookupResponse, { ok: true }> }) {
+function StoryResult({ result, t, locale }: { result: Extract<StoryLookupResponse, { ok: true }>; t: (key: string, params?: Record<string, string | number>) => string; locale: string }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => setIndex(0), [result]);
@@ -59,31 +60,31 @@ function StoryResult({ result }: { result: Extract<StoryLookupResponse, { ok: tr
     return (
       <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
         <h2 className="text-xl font-bold text-slate-900">@{result.account.username}</h2>
-        <p className="mt-3 text-sm text-slate-600">No active public stories were found for this account.</p>
+        <p className="mt-3 text-sm text-slate-600">{t("tool.noStories")}</p>
       </div>
     );
   }
 
   const story = result.stories[index];
-  const publishedLabel = story.publishedAt ? formatPublishedAt(story.publishedAt) : null;
+  const publishedLabel = story.publishedAt ? formatPublishedAt(story.publishedAt, locale) : null;
   const author = story.author;
   return (
     <article className="mx-auto mt-8 max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-lg">
       <header className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate font-semibold text-slate-900">@{author?.username ?? result.account.username}</p>
-          {author?.displayName ? <p className="truncate text-xs text-slate-500">{author.displayName}{author.verified ? " · Verified" : ""}</p> : null}
+          {author?.displayName ? <p className="truncate text-xs text-slate-500">{author.displayName}{author.verified ? ` · ${t("tool.verified")}` : ""}</p> : null}
         </div>
-        <p className="shrink-0 text-sm font-medium text-slate-500">{index + 1} of {result.stories.length}</p>
+        <p className="shrink-0 text-sm font-medium text-slate-500">{t("tool.indexLabel", { current: index + 1, total: result.stories.length })}</p>
       </header>
 
       <div className="flex aspect-[9/16] max-h-[70vh] items-center justify-center bg-black">
-        <StoryMedia story={story} username={result.account.username} />
+        <StoryMedia story={story} username={result.account.username} t={t} />
       </div>
 
       <div className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          {publishedLabel && story.publishedAt ? <time dateTime={story.publishedAt}>Posted {publishedLabel}</time> : <span />}
+          {publishedLabel && story.publishedAt ? <time dateTime={story.publishedAt}>{t("tool.postedLabel", { date: publishedLabel })}</time> : <span />}
           {story.mediaType === "video" && story.durationSeconds !== null ? <span>{formatDuration(story.durationSeconds)}</span> : null}
         </div>
         {story.caption ? <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{story.caption}</p> : null}
@@ -92,19 +93,19 @@ function StoryResult({ result }: { result: Extract<StoryLookupResponse, { ok: tr
             type="button"
             onClick={() => setIndex((value) => Math.max(0, value - 1))}
             disabled={index === 0}
-            aria-label="Previous Story"
+            aria-label={t("tool.previousAriaLabel")}
             className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Previous
+            {t("tool.previous")}
           </button>
           <button
             type="button"
             onClick={() => setIndex((value) => Math.min(result.stories.length - 1, value + 1))}
             disabled={index === result.stories.length - 1}
-            aria-label="Next Story"
+            aria-label={t("tool.nextAriaLabel")}
             className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            Next
+            {t("tool.next")}
           </button>
         </div>
       </div>
@@ -113,6 +114,8 @@ function StoryResult({ result }: { result: Extract<StoryLookupResponse, { ok: tr
 }
 
 export default function AnonymousStoryViewerTool() {
+  const t = useTranslations("anonymousStoryViewer");
+  const locale = useLocale();
   const [username, setUsername] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -163,7 +166,7 @@ export default function AnonymousStoryViewerTool() {
   return (
     <div id="story-search" className="mx-auto max-w-3xl scroll-mt-24">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
-        <label htmlFor="story-username" className="sr-only">Enter a public username</label>
+        <label htmlFor="story-username" className="sr-only">{t("tool.label")}</label>
         <input
           id="story-username"
           name="username"
@@ -171,7 +174,7 @@ export default function AnonymousStoryViewerTool() {
           onChange={(event) => setUsername(event.target.value)}
           type="text"
           autoComplete="off"
-          placeholder="Enter a public username"
+          placeholder={t("tool.placeholder")}
           className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2"
         />
         <button
@@ -179,31 +182,31 @@ export default function AnonymousStoryViewerTool() {
           disabled={loading || !siteKey || !token || verificationUnavailable}
           className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40"
         >
-          {loading ? "Loading stories…" : "View Stories"}
+          {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <p className="mt-3 text-center text-sm text-slate-500">Works with currently active Stories from public accounts only.</p>
+      <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={`stories:${widgetGeneration}`}
           siteKey={siteKey}
           action={TURNSTILE_ANONYMOUS_STORY_ACTION}
-          readyMessage="Complete the verification to view stories."
+          readyMessage={t("tool.readyMessage")}
           onTokenChange={setToken}
           onUnavailable={() => setVerificationUnavailable(true)}
         />
       ) : null}
-      {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">Verification is temporarily unavailable. Please try again later.</p> : null}
+      {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
       <div aria-live="polite">
-        {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">Loading stories…</p> : null}
+        {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">{t("tool.buttonLoading")}</p> : null}
         {result && !result.ok ? (
           <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            <p className="font-semibold">Stories unavailable</p>
+            <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
-            {result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-flex font-semibold text-indigo-700">See pricing →</a> : null}
+            {result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
           </div>
         ) : null}
-        {result?.ok ? <StoryResult result={result} /> : null}
+        {result?.ok ? <StoryResult result={result} t={t} locale={locale} /> : null}
       </div>
     </div>
   );

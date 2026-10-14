@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { UserCircle } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 interface ProfileAvatarProps {
   username: string;
@@ -24,6 +25,7 @@ function canOptimizeAvatar(url: string): boolean {
 }
 
 export default function ProfileAvatar({ username, url }: ProfileAvatarProps) {
+  const t = useTranslations("profileAvatar");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => setFailed(false), [url]);
@@ -32,7 +34,7 @@ export default function ProfileAvatar({ username, url }: ProfileAvatarProps) {
     return (
       <div
         className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 ring-2 ring-slate-100"
-        aria-label={`${username} avatar unavailable`}
+        aria-label={t("unavailable", { username })}
       >
         <UserCircle className="h-16 w-16" aria-hidden="true" />
       </div>
@@ -43,7 +45,7 @@ export default function ProfileAvatar({ username, url }: ProfileAvatarProps) {
     return (
       <Image
         src={url}
-        alt={`${username} avatar`}
+        alt={t("alt", { username })}
         width={96}
         height={96}
         onError={() => setFailed(true)}
@@ -56,7 +58,7 @@ export default function ProfileAvatar({ username, url }: ProfileAvatarProps) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={url}
-      alt={`${username} avatar`}
+      alt={t("alt", { username })}
       width={96}
       height={96}
       onError={() => setFailed(true)}

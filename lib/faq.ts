@@ -3,6 +3,25 @@ export interface FaqItem {
   answer: string;
 }
 
+export const FAQ_KEYS = [
+  { q: "q1", a: "a1" },
+  { q: "q2", a: "a2" },
+  { q: "q3", a: "a3" },
+  { q: "q4", a: "a4" },
+  { q: "q5", a: "a5" },
+  { q: "q6", a: "a6" },
+  { q: "q7", a: "a7" },
+  { q: "q8", a: "a8" },
+  { q: "q9", a: "a9" },
+  { q: "q10", a: "a10" },
+] as const;
+
+const FREE_TIER_FAQ_KEYS = new Set(["q5", "q9"]);
+
+export function getFilteredFaqKeys(freeTierEnabled: boolean) {
+  return FAQ_KEYS.filter((key) => freeTierEnabled || !FREE_TIER_FAQ_KEYS.has(key.q));
+}
+
 export const FREE_TIER_FAQ_ANSWER =
   "Yes — you can run up to 3 lookups a day for free, with no signup. Paid plans start at $9/month.";
 

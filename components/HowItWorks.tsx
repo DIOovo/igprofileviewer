@@ -1,29 +1,21 @@
-export default function HowItWorks() {
+import { getTranslations } from "next-intl/server";
+
+export default async function HowItWorks() {
+  const t = await getTranslations("howItWorks");
+
   const steps = [
-    {
-      step: "1",
-      title: "Enter a username",
-      text: "Type an Instagram handle into the search box at the top of the page.",
-    },
-    {
-      step: "2",
-      title: "We read the public profile data",
-      text: "ScanInsta loads only what is publicly available on that profile.",
-    },
-    {
-      step: "3",
-      title: "See bio, follower counts and recent posts",
-      text: "Results appear right here on the page — no app, no redirects.",
-    },
+    { step: "1", title: t("step1Title"), text: t("step1Desc") },
+    { step: "2", title: t("step2Title"), text: t("step2Desc") },
+    { step: "3", title: t("step3Title"), text: t("step3Desc") },
   ];
 
   return (
     <section id="how-it-works" className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        How it works
+        {t("title")}
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        Three steps, done in seconds — right in your browser.
+        {t("subtitle")}
       </p>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">

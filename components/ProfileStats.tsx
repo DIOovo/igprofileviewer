@@ -1,15 +1,18 @@
 import type { InstagramProfile } from "@/lib/types";
 import { formatCount, formatFullCount } from "@/lib/format";
+import { getTranslations } from "next-intl/server";
 
 interface ProfileStatsProps {
   profile: InstagramProfile;
 }
 
-export default function ProfileStats({ profile }: ProfileStatsProps) {
+export default async function ProfileStats({ profile }: ProfileStatsProps) {
+  const t = await getTranslations("profileStats");
+
   const stats = [
-    { label: "Followers", value: profile.followers },
-    { label: "Following", value: profile.following },
-    { label: "Posts", value: profile.posts },
+    { label: t("followers"), value: profile.followers },
+    { label: t("following"), value: profile.following },
+    { label: t("posts"), value: profile.posts },
   ];
 
   return (
@@ -18,7 +21,7 @@ export default function ProfileStats({ profile }: ProfileStatsProps) {
         <div key={stat.label} className="px-3 py-3 text-center">
           <div
             className="text-xl font-bold text-slate-900"
-            title={stat.value === null ? "Unavailable" : formatFullCount(stat.value)}
+            title={stat.value === null ? t("unavailable") : formatFullCount(stat.value)}
           >
             {stat.value === null ? "—" : formatCount(stat.value)}
           </div>

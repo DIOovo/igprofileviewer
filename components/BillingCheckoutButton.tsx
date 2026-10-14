@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { BillingSku } from "@/lib/billing/products";
 
 interface BillingCheckoutButtonProps {
@@ -19,6 +20,7 @@ export default function BillingCheckoutButton({
   label,
   className,
 }: BillingCheckoutButtonProps) {
+  const t = useTranslations("pricing");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const intentId = useRef<string | null>(null);
@@ -64,11 +66,11 @@ export default function BillingCheckoutButton({
         disabled={pending}
         className={className}
       >
-        {pending ? "Starting…" : label}
+        {pending ? t("startingCheckout") : label}
       </button>
       {failed ? (
         <p className="mt-2 text-xs font-medium text-red-600" role="alert">
-          We couldn&apos;t start checkout. Please try again.
+          {t("checkoutError")}
         </p>
       ) : null}
     </div>

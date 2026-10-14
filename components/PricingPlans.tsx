@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { PLANS, type BillingPeriod, type PricingPlan } from "@/lib/pricing";
+import { useTranslations } from "next-intl";
+import { PLANS, type BillingPeriod } from "@/lib/pricing";
+import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { skuForPlan } from "@/lib/billing/products";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 
-function getPrice(plan: PricingPlan, period: BillingPeriod) {
+function getPrice(plan: (typeof PLANS)[number], period: BillingPeriod) {
   if (plan.id === "free") {
     return { amount: 0, unit: period === "yearly" ? "year" : "month" };
   }
@@ -18,6 +20,7 @@ function getPrice(plan: PricingPlan, period: BillingPeriod) {
 }
 
 export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+  const t = useTranslations("pricing");
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
   const visiblePlans = freeTierEnabled ? PLANS : PLANS.filter((plan) => plan.id !== "free");
@@ -27,7 +30,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
       <div className="flex justify-center">
         <div
           role="group"
-          aria-label="Billing period"
+          aria-label={t("billingPeriod")}
           className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
         >
           {(["monthly", "yearly"] as const).map((option) => (
@@ -42,7 +45,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {option === "monthly" ? "Monthly" : "Yearly"}
+              {option === "monthly" ? t("monthly") : t("yearly")}
             </button>
           ))}
         </div>
@@ -55,17 +58,24 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
           const showSave =
             period === "yearly" && plan.yearlyPrice !== null && plan.id !== "free";
 
+          const planKey = plan.id as "plus" | "pro" | "team" | "free";
+          const features = getPlanFeatures(planKey, t);
+          const quota = getPlanQuota(planKey, t);
+          const tagline = t(`plans.${planKey}.tagline`);
+          const cta = t(`plans.${planKey}.cta`);
+          const badge = plan.id === "pro" ? t("plans.pro.badge") : undefined;
+
           return (
             <div
               key={plan.id}
               className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm ${
-                plan.badge ? "border-indigo-500 ring-1 ring-indigo-500" : "border-slate-200"
+                badge ? "border-indigo-500 ring-1 ring-indigo-500" : "border-slate-200"
               }`}
             >
               <div className="flex h-6 items-center">
-                {plan.badge ? (
+                {badge ? (
                   <span className="inline-flex rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-                    {plan.badge}
+                    {badge}
                   </span>
                 ) : null}
               </div>
@@ -73,24 +83,26 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
               <h3 className="mt-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
                 {plan.name}
               </h3>
-              <p className="mt-1 text-xs text-slate-500">{plan.tagline}</p>
+              <p className="mt-1 text-xs text-slate-500">{tagline}</p>
 
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="text-4xl font-bold tracking-tight text-slate-900">
                   ${amount}
                 </span>
-                <span className="text-sm text-slate-500">/ {unit}</span>
+                <span className="text-sm text-slate-500">
+                  / {unit === "month" ? t("perMonth") : t("perYear")}
+                </span>
               </div>
 
               {showSave ? (
                 <p className="mt-1 text-sm font-semibold text-emerald-600">
-                  Save 2 months
+                  {t("saveMonths")}
                 </p>
               ) : null}
 
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-600">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2">
+                {features.map((feature, i) => (
+                  <li key={i} className="flex items-start gap-2">
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
                       aria-hidden="true"
@@ -101,7 +113,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
               </ul>
 
               <p className="mt-4 border-t border-slate-100 pt-4 text-xs font-semibold text-slate-700">
-                {plan.quota}
+                {quota}
               </p>
 
               <div className="mt-4">
@@ -110,12 +122,12 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
                     href="/#search"
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
                   >
-                    {plan.cta}
+                    {cta}
                   </Link>
                 ) : checkoutSku ? (
                   <BillingCheckoutButton
                     sku={checkoutSku}
-                    label={plan.cta}
+                    label={cta}
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 ) : (
@@ -124,7 +136,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
                     disabled
                     className="block w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-500"
                   >
-                    Yearly checkout coming soon
+                    {t("yearlyComingSoon")}
                   </button>
                 )}
               </div>
@@ -134,4 +146,53 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
       </div>
     </div>
   );
+}
+
+type PlanKey = "plus" | "pro" | "team" | "free";
+type TranslationFn = ReturnType<typeof useTranslations<"pricing">>;
+
+function getPlanFeatures(planKey: PlanKey, t: TranslationFn): string[] {
+  switch (planKey) {
+    case "plus":
+      return [
+        t("plans.plus.feature1"),
+        t("plans.plus.feature2", { count: PLAN_LIMITS.plus.batchSize }),
+        t("plans.plus.feature3"),
+      ];
+    case "pro":
+      return [
+        t("plans.pro.feature1"),
+        t("plans.pro.feature2", { count: PLAN_LIMITS.pro.batchSize }),
+        t("plans.pro.feature3", { count: PLAN_LIMITS.pro.trackingProfiles }),
+        t("plans.pro.feature4"),
+        t("plans.pro.feature5"),
+        t("plans.pro.feature6"),
+      ];
+    case "team":
+      return [
+        t("plans.team.feature1", { count: PLAN_LIMITS.team.batchSize.toLocaleString("en-US") }),
+        t("plans.team.feature2", { count: PLAN_LIMITS.team.trackingProfiles }),
+        t("plans.team.feature3"),
+        t("plans.team.feature4", { count: PLAN_LIMITS.team.seats }),
+      ];
+    case "free":
+      return [
+        t("plans.free.feature1", { count: PLAN_LIMITS.free.dailyLookups }),
+        t("plans.free.feature2"),
+        t("plans.free.feature3"),
+      ];
+  }
+}
+
+function getPlanQuota(planKey: PlanKey, t: TranslationFn): string {
+  switch (planKey) {
+    case "plus":
+      return t("plans.plus.quota", { count: PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US") });
+    case "pro":
+      return t("plans.pro.quota", { count: PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US") });
+    case "team":
+      return t("plans.team.quota", { count: PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US") });
+    case "free":
+      return t("plans.free.quota", { count: PLAN_LIMITS.free.dailyLookups });
+  }
 }

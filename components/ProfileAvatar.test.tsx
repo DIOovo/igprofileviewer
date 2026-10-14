@@ -2,7 +2,16 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
+
 import ProfileAvatar from "./ProfileAvatar";
 
 afterEach(cleanup);

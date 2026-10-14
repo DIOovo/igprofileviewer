@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
 
 function CoinIcon({ className }: { className?: string }) {
@@ -38,6 +39,7 @@ function CoinIcon({ className }: { className?: string }) {
 }
 
 export default function CreditBalance() {
+  const t = useTranslations("creditBalance");
   const { data: session, isPending } = authClient.useSession();
   const [credits, setCredits] = useState<number | null>(null);
   const [error, setError] = useState(false);
@@ -93,7 +95,7 @@ export default function CreditBalance() {
       <Link
         href="/account"
         className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1.5 text-sm font-medium text-amber-700 transition-colors hover:bg-amber-100"
-        aria-label="Credits"
+        aria-label={t("credits")}
       >
         <CoinIcon className="h-5 w-5 shrink-0" />
         <span className="inline-block h-3.5 w-8 animate-pulse rounded bg-amber-200" />
@@ -105,7 +107,7 @@ export default function CreditBalance() {
     <Link
       href="/account"
       className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
-      aria-label={`${credits.toLocaleString("en-US")} credits remaining`}
+      aria-label={t("remaining", { count: credits })}
     >
       <CoinIcon className="h-5 w-5 shrink-0" />
       <span>{credits.toLocaleString("en-US")}</span>

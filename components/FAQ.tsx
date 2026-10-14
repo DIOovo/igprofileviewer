@@ -1,23 +1,21 @@
 import { ChevronDown } from "lucide-react";
-import { FAQ_ITEMS } from "@/lib/faq";
+import { getTranslations } from "next-intl/server";
+import { getFilteredFaqKeys } from "@/lib/faq";
 
-const FREE_TIER_QUESTIONS = new Set([
-  "Is ScanInsta free?",
-  "Can I use this Instagram profile viewer online for free?",
-]);
+export default async function FAQ({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+  const t = await getTranslations("faq");
+  const items = getFilteredFaqKeys(freeTierEnabled).map((key) => ({
+    question: t(key.q),
+    answer: t(key.a),
+  }));
 
-export default function FAQ({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
-  const items = freeTierEnabled
-    ? FAQ_ITEMS
-    : FAQ_ITEMS.filter((item) => !FREE_TIER_QUESTIONS.has(item.question));
   return (
     <section id="faq" className="container-page py-14">
       <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        Frequently asked questions
+        {t("title")}
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        Everything you need to know about viewing public Instagram profiles
-        with ScanInsta.
+        {t("subtitle")}
       </p>
 
       <div className="mx-auto mt-10 max-w-3xl space-y-3">

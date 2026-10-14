@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import TurnstileWidget from "./TurnstileWidget";
 import {
   TURNSTILE_HIGHLIGHT_DETAIL_ACTION,
@@ -21,10 +22,14 @@ function HighlightDetail({
   highlight,
   siteKey,
   onClose,
+  t,
+  locale,
 }: {
   highlight: InstagramHighlightSummary;
   siteKey: string;
   onClose: () => void;
+  t: (key: string, params?: Record<string, string | number>) => string;
+  locale: string;
 }) {
   const [result, setResult] = useState<HighlightDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,32 +58,32 @@ function HighlightDetail({
     <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm" aria-live="polite">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">Selected highlight</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">{t("tool.detailLabel")}</p>
           <h3 className="mt-1 text-xl font-bold text-slate-900">{highlight.title}</h3>
         </div>
-        <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+        <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">{t("tool.detailClose")}</button>
       </div>
 
       {!result?.ok && !loading && !verificationUnavailable ? (
         <div className="mt-5 rounded-xl bg-slate-50 p-4">
-          <p className="text-center text-sm text-slate-600">Complete a fresh verification to open this highlight.</p>
+          <p className="text-center text-sm text-slate-600">{t("tool.detailVerification")}</p>
           <TurnstileWidget
             key={`${highlight.id}:${attempt}`}
             siteKey={siteKey}
             action={TURNSTILE_HIGHLIGHT_DETAIL_ACTION}
-            subject="highlight"
+            readyMessage={t("tool.readyMessage")}
             onTokenChange={load}
             onUnavailable={() => setVerificationUnavailable(true)}
           />
         </div>
       ) : null}
 
-      {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">Loading this highlight...</p> : null}
-      {verificationUnavailable ? <p role="alert" className="mt-5 text-center text-sm text-amber-700">Verification is temporarily unavailable. Please try again later.</p> : null}
+      {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">{t("tool.detailLoading")}</p> : null}
+      {verificationUnavailable ? <p role="alert" className="mt-5 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
       {result && !result.ok ? (
         <div className="mt-5 rounded-xl bg-amber-50 p-4 text-center">
           <p role="alert" className="text-sm text-amber-800">{messageFor(result)}</p>
-          <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">Try again</button>
+          <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("tool.detailTryAgain")}</button>
         </div>
       ) : null}
       {result?.ok ? (
@@ -93,13 +98,13 @@ function HighlightDetail({
                   ) : preview ? (
                     <Image src={preview} alt={`Public media in ${highlight.title}`} fill unoptimized className="object-cover" />
                   ) : (
-                    <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-500">Media preview unavailable</div>
+                    <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-500">{t("tool.mediaUnavailable")}</div>
                   )}
                 </div>
                 <div className="p-3">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span className="capitalize">{item.mediaType ?? "Media"}</span>
-                    {item.publishedAt ? <time dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</time> : null}
+                    {item.publishedAt ? <time dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })}</time> : null}
                   </div>
                   {item.caption ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{item.caption}</p> : null}
                 </div>
@@ -113,6 +118,8 @@ function HighlightDetail({
 }
 
 export default function HighlightsViewerTool() {
+  const t = useTranslations("highlightsViewer");
+  const locale = useLocale();
   const [input, setInput] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -160,23 +167,23 @@ export default function HighlightsViewerTool() {
   return (
     <div id="highlights-search" className="mx-auto max-w-3xl scroll-mt-24">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
-        <label htmlFor="highlights-username" className="sr-only">Enter an Instagram username</label>
-        <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder="Enter an Instagram username" className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
+        <label htmlFor="highlights-username" className="sr-only">{t("tool.label")}</label>
+        <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
         <button type="submit" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
-          {loading ? "Loading..." : "View Highlights"}
+          {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <p className="mt-3 text-center text-sm text-slate-500">Works with public accounts and public highlights only.</p>
+      <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
-        <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} subject="highlights list" onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
+        <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
       ) : null}
-      {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">Verification is temporarily unavailable. Please try again later.</p> : null}
+      {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
       {result && !result.ok ? <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p> : null}
       {result?.ok ? (
         <div className="mt-8">
           <div className="flex items-end justify-between gap-4 text-left">
-            <div><p className="text-sm text-slate-500">Public highlights for</p><h2 className="text-2xl font-bold text-slate-900">@{result.username}</h2></div>
-            <p className="text-sm text-slate-500">Opening each highlight uses another lookup.</p>
+            <div><p className="text-sm text-slate-500">{t("tool.resultHeader")}</p><h2 className="text-2xl font-bold text-slate-900">@{result.username}</h2></div>
+            <p className="text-sm text-slate-500">{t("tool.resultNote")}</p>
           </div>
           <div className="mt-5 flex gap-5 overflow-x-auto pb-3">
             {result.highlights.map((highlight) => (
@@ -187,11 +194,11 @@ export default function HighlightsViewerTool() {
                   </span>
                 </span>
                 <span className="mt-2 block truncate text-sm font-semibold text-slate-800">{highlight.title}</span>
-                {highlight.itemCount !== null ? <span className="block text-xs text-slate-500">{highlight.itemCount} items</span> : null}
+                {highlight.itemCount !== null ? <span className="block text-xs text-slate-500">{t("tool.itemCount", { count: highlight.itemCount })}</span> : null}
               </button>
             ))}
           </div>
-          {selected && siteKey ? <HighlightDetail key={selected.id} highlight={selected} siteKey={siteKey} onClose={() => setSelected(null)} /> : null}
+          {selected && siteKey ? <HighlightDetail key={selected.id} highlight={selected} siteKey={siteKey} onClose={() => setSelected(null)} t={t} locale={locale} /> : null}
         </div>
       ) : null}
     </div>

@@ -3,6 +3,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
+
 vi.mock("./TurnstileWidget", () => ({
   default: ({ onTokenChange, action }: { onTokenChange: (token: string) => void; action: string }) => (
     <button type="button" data-testid="verify" data-action={action} onClick={() => onTokenChange("fresh-token")}>Verify</button>

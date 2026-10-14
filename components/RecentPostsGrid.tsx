@@ -1,4 +1,5 @@
 import type { InstagramPost } from "@/lib/types";
+import { getTranslations } from "next-intl/server";
 
 interface RecentPostsGridProps {
   posts: InstagramPost[];
@@ -26,17 +27,19 @@ function postHref(post: InstagramPost): string {
   return `https://www.instagram.com/p/${encodeURIComponent(post.id)}/`;
 }
 
-export default function RecentPostsGrid({
+export default async function RecentPostsGrid({
   posts,
   status,
   username,
 }: RecentPostsGridProps) {
+  const t = await getTranslations("recentPosts");
+
   if (posts.length < 3) {
     return (
       <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">
         {status === "unavailable"
-          ? "Recent posts are temporarily unavailable."
-          : "Recent posts are not available for this profile right now."}
+          ? t("unavailable")
+          : t("notAvailable")}
       </p>
     );
   }
@@ -44,7 +47,7 @@ export default function RecentPostsGrid({
   return (
     <div>
       <h3 className="mb-4 text-base font-semibold text-slate-900">
-        Recent Posts
+        {t("title")}
       </h3>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -54,19 +57,19 @@ export default function RecentPostsGrid({
               href={postHref(post)}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Instagram post ${post.id} by ${username}`}
+              aria-label={t("postAriaLabel", { id: post.id, username })}
               className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.thumbnailUrl}
-                alt={`Post by ${username}`}
+                alt={t("postAlt", { username })}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
               {post.isVideo ? (
                 <span className="absolute bottom-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                  Video
+                  {t("video")}
                 </span>
               ) : null}
             </a>

@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+  const t = useTranslations("bottomCTA");
+
   function scrollToSearch() {
     document
       .getElementById("search-input")
@@ -16,24 +19,24 @@ export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?
     <section className="container-page py-14">
       <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center">
         <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          {freeTierEnabled ? "Start free — no signup" : "Get started — no signup"}
+          {freeTierEnabled ? t("titleFree") : t("titlePaid")}
         </h2>
         <p className="mt-3 text-sm text-indigo-100">
-          {freeTierEnabled ? "3 lookups a day, free · no card required" : "View public profiles instantly · no card required"}
+          {freeTierEnabled ? t("subtitleFree") : t("subtitlePaid")}
         </p>
         <button
           type="button"
           onClick={scrollToSearch}
           className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3 text-base font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
         >
-          View a profile
+          {t("viewProfile")}
         </button>
         <div className="mt-4">
           <Link
             href="/pricing"
             className="text-sm font-semibold text-indigo-100 underline-offset-4 hover:text-white hover:underline"
           >
-            See pricing →
+            {t("seePricing")}
           </Link>
         </div>
       </div>

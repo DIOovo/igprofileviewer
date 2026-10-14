@@ -1,17 +1,25 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { metadata as home } from "./layout";
-import { metadata as privacy } from "./privacy/page";
-import { metadata as contact } from "./contact/page";
-import { site } from "@/lib/site";
+
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    getTranslations: (ns: string) => Promise.resolve(getT(ns)),
+    getLocale: () => Promise.resolve("en"),
+  };
+});
 
 vi.mock("@/lib/feature-flags", () => ({
   isFreeTierEnabled: () => Promise.resolve(true),
 }));
 
-import { generateMetadata as aboutMetadata } from "./about/page";
-import { generateMetadata as termsMetadata } from "./terms/page";
+import { generateMetadata as homeGenerateMetadata } from "./[locale]/page";
+import { generateMetadata as privacyGenerateMetadata } from "./[locale]/privacy/page";
+import { generateMetadata as contactGenerateMetadata } from "./[locale]/contact/page";
+import { site } from "@/lib/site";
+import { generateMetadata as aboutMetadata } from "./[locale]/about/page";
+import { generateMetadata as termsMetadata } from "./[locale]/terms/page";
 
 const image = {
   url: "https://scaninsta.com/og.png",
@@ -21,7 +29,8 @@ const image = {
 };
 
 describe("social metadata", () => {
-  it("uses the same free-to-start description for homepage metadata", () => {
+  it("uses the same free-to-start description for homepage metadata", async () => {
+    const home = await homeGenerateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(site.description).toBe(
       "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
     );
@@ -29,7 +38,8 @@ describe("social metadata", () => {
     expect(home.openGraph?.description).toBe(site.description);
     expect(home.twitter?.description).toBe(site.description);
   });
-  it("includes the full OG image on the homepage", () => {
+  it("includes the full OG image on the homepage", async () => {
+    const home = await homeGenerateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(home.openGraph).toMatchObject({ images: [image] });
     expect(home.twitter).toMatchObject({
       card: "summary_large_image",
@@ -38,7 +48,7 @@ describe("social metadata", () => {
   });
 
   it("uses about-specific OG and Twitter metadata", async () => {
-    const metadata = await aboutMetadata();
+    const metadata = await aboutMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.openGraph).toMatchObject({
       url: "https://scaninsta.com/about",
       title: "About — ScanInsta",
@@ -54,7 +64,7 @@ describe("social metadata", () => {
   });
 
   it("uses terms-specific OG and Twitter metadata", async () => {
-    const metadata = await termsMetadata();
+    const metadata = await termsMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.openGraph).toMatchObject({
       url: "https://scaninsta.com/terms",
       title: "Terms of Service — ScanInsta",
@@ -70,9 +80,10 @@ describe("social metadata", () => {
   });
 
   it.each([
-    ["privacy", privacy, "Privacy Policy — ScanInsta"],
-    ["contact", contact, "Contact — ScanInsta"],
-  ])("uses %s-specific OG and Twitter metadata", (path, metadata, title) => {
+    ["privacy", privacyGenerateMetadata, "Privacy Policy — ScanInsta"],
+    ["contact", contactGenerateMetadata, "Contact — ScanInsta"],
+  ])("uses %s-specific OG and Twitter metadata", async (path, generateMetadata, title) => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.openGraph).toMatchObject({
       url: `https://scaninsta.com/${path}`,
       title,

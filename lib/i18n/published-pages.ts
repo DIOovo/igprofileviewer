@@ -1,0 +1,59 @@
+import { type Locale } from "@/i18n/config";
+
+export type PagePath =
+  | "/"
+  | "/about"
+  | "/privacy"
+  | "/terms"
+  | "/contact"
+  | "/pricing"
+  | "/post-viewer"
+  | "/highlights-viewer"
+  | "/anonymous-story-viewer"
+  | "/guides"
+  | "/guides/public-instagram-profile-data"
+  | "/guides/instagram-profile-research";
+
+export const allPagePaths: PagePath[] = [
+  "/",
+  "/about",
+  "/privacy",
+  "/terms",
+  "/contact",
+  "/pricing",
+  "/post-viewer",
+  "/highlights-viewer",
+  "/anonymous-story-viewer",
+  "/guides",
+  "/guides/public-instagram-profile-data",
+  "/guides/instagram-profile-research",
+];
+
+const publishedPages: Record<Locale, PagePath[]> = {
+  en: allPagePaths,
+  de: ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  fr: ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  "pt-br": ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+};
+
+export function isPagePublished(locale: Locale, path: PagePath): boolean {
+  return publishedPages[locale]?.includes(path) ?? false;
+}
+
+export function getPublishedPagesForLocale(locale: Locale): PagePath[] {
+  return publishedPages[locale] ?? [];
+}
+
+export function getPublishedLocalesForPage(path: PagePath): Locale[] {
+  return (Object.entries(publishedPages) as [Locale, PagePath[]][])
+    .filter(([, pages]) => pages.includes(path))
+    .map(([locale]) => locale);
+}
+
+export function extractPagePath(pathname: string): PagePath | null {
+  const normalized = pathname.replace(/\/$/, "") || "/";
+  if (allPagePaths.includes(normalized as PagePath)) {
+    return normalized as PagePath;
+  }
+  return null;
+}

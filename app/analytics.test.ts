@@ -20,9 +20,9 @@ describe("GA4 and profile lookup privacy", () => {
     const trackingSources = sources.filter((path) =>
       /\bgtag\s*\(|dataLayer\.push/.test(readFileSync(path, "utf8")),
     );
-    expect(trackingSources).toEqual([join(root, "app/layout.tsx")]);
+    expect(trackingSources).toEqual([join(root, "app/[locale]/layout.tsx")]);
 
-    const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
+    const layout = readFileSync(join(root, "app/[locale]/layout.tsx"), "utf8");
     expect(layout.match(/googletagmanager\.com\/gtag\/js/g)).toHaveLength(1);
     expect(layout.match(/gtag\('config',/g)).toHaveLength(1);
     expect(layout).toContain('G-QMNV0DGB8R');

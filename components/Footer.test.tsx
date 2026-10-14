@@ -5,11 +5,16 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/link", async () => {
-  const { createElement } = await import("react");
+vi.mock("@/i18n/navigation", () => ({
+  Link: (props: { href?: string; children?: ReactNode }) =>
+    createElement("a", { href: props.href }, props.children),
+}));
+
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
   return {
-    default: (props: { href?: string; children?: ReactNode }) =>
-      createElement("a", { href: props.href }, props.children),
+    getTranslations: (ns: string) => Promise.resolve(getT(ns)),
+    getLocale: () => Promise.resolve("en"),
   };
 });
 
@@ -18,8 +23,9 @@ import Footer from "./Footer";
 afterEach(cleanup);
 
 describe("Footer", () => {
-  it("links to the core pages including Guides", () => {
-    render(createElement(Footer));
+  it("links to the core pages including Guides", async () => {
+    const element = await Footer();
+    render(element as any);
     for (const [label, href] of [
       ["About", "/about"],
       ["Contact", "/contact"],
@@ -34,8 +40,9 @@ describe("Footer", () => {
     }
   });
 
-  it("shows the official support email as a mailto link", () => {
-    render(createElement(Footer));
+  it("shows the official support email as a mailto link", async () => {
+    const element = await Footer();
+    render(element as any);
     expect(
       screen.getByRole("link", { name: "support@scaninsta.com" }).getAttribute("href"),
     ).toBe("mailto:support@scaninsta.com");

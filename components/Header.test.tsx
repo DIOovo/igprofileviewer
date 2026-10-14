@@ -8,6 +8,20 @@ vi.mock("@/lib/auth/client", () => ({
   authClient: { useSession: mocks.useSession },
 }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ children, href, ...props }: any) => <a href={href} {...props}>{children}</a>,
+  usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn() }),
+}));
+
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
+
 import Header from "./Header";
 
 beforeEach(() => vi.clearAllMocks());

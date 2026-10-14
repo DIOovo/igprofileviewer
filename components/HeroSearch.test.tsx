@@ -19,6 +19,13 @@ vi.mock("./TurnstileWidget", async () => {
     ),
   };
 });
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
 
 beforeEach(() => vi.stubGlobal("requestAnimationFrame", vi.fn()));
 afterEach(() => {

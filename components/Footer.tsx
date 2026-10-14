@@ -1,27 +1,30 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Logo from "./Logo";
 import { site } from "@/lib/site";
+import { getTranslations } from "next-intl/server";
 
-const FOOTER_LINKS = [
-  { href: "/post-viewer", label: "Post Viewer" },
-  { href: "/highlights-viewer", label: "Highlights Viewer" },
-  { href: "/anonymous-story-viewer", label: "Anonymous Story Viewer" },
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/guides", label: "Guides" },
-  { href: "/contact", label: "Contact" },
+const FOOTER_LINK_KEYS = [
+  { href: "/post-viewer", key: "postViewer" },
+  { href: "/highlights-viewer", key: "highlightsViewer" },
+  { href: "/anonymous-story-viewer", key: "anonymousStoryViewer" },
+  { href: "/about", key: "about" },
+  { href: "/privacy", key: "privacy" },
+  { href: "/terms", key: "terms" },
+  { href: "/guides", key: "guides" },
+  { href: "/contact", key: "contact" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const t = await getTranslations("footer");
+  const tNav = await getTranslations("nav");
+
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="container-page flex flex-col items-center justify-between gap-6 py-10 sm:flex-row sm:items-start">
         <div className="flex flex-col items-center gap-2 sm:items-start">
           <Logo />
           <p className="max-w-xs text-center text-sm text-slate-500 sm:text-left">
-            A browser tool for viewing publicly available Instagram profile
-            information.
+            {t("siteDescription")}
           </p>
           <a
             href={`mailto:${site.email}`}
@@ -32,13 +35,15 @@ export default function Footer() {
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end">
-          {FOOTER_LINKS.map((link) => (
+          {FOOTER_LINK_KEYS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
             >
-              {link.label}
+              {link.key in { postViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
+                ? tNav(link.key as any)
+                : t(link.key as any)}
             </Link>
           ))}
         </nav>
@@ -47,11 +52,10 @@ export default function Footer() {
       <div className="border-t border-slate-100">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-slate-400">
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
+            {t("copyright", { year: new Date().getFullYear(), name: site.name })}
           </p>
           <p className="max-w-md text-xs text-slate-400">
-            {site.name} is an independent tool and is not affiliated with,
-            endorsed by, or sponsored by Instagram or Meta.
+            {t("independentTool", { name: site.name })}
           </p>
         </div>
         <div className="container-page flex flex-wrap items-center justify-center gap-4 pb-6">
@@ -62,7 +66,7 @@ export default function Footer() {
           >
             <img
               src="https://findly.tools/badges/findly-tools-badge-light.svg"
-              alt="Featured on Findly.tools"
+              alt={t("featuredFindly")}
               width="175"
               height="55"
               loading="lazy"
@@ -76,7 +80,7 @@ export default function Footer() {
           >
             <img
               src="/badges/toolpilot-badge.png"
-              alt="Featured on ToolPilot.ai"
+              alt={t("featuredToolPilot")}
               width="175"
               className="h-auto"
               loading="lazy"
@@ -90,7 +94,7 @@ export default function Footer() {
           >
             <img
               src="https://wired.business/badge0-white.svg"
-              alt="Featured on Wired Business"
+              alt={t("featuredWired")}
               width="200"
               height="54"
             />
@@ -102,7 +106,7 @@ export default function Footer() {
           >
             <img
               src="https://submitaitools.org/static_submitaitools/images/submitaitools.png"
-              alt="Submit AI Tools"
+              alt={t("featuredSubmitAITools")}
               style={{ borderRadius: "10px", width: "200px", height: "60px" }}
             />
           </a>

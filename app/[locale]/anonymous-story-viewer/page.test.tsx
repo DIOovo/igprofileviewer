@@ -1,0 +1,93 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    getTranslations: (ns: string) => Promise.resolve(getT(ns)),
+    getLocale: () => Promise.resolve("en"),
+  };
+});
+
+vi.mock("@/lib/feature-flags", () => ({
+  isFreeTierEnabled: () => Promise.resolve(true),
+}));
+
+import { generateMetadata } from "./page";
+import sitemap from "../../sitemap";
+import {
+  STORY_VIEWER_DESCRIPTION,
+  STORY_VIEWER_FAQ,
+  STORY_VIEWER_H1,
+  STORY_VIEWER_TITLE,
+  STORY_VIEWER_URL,
+  buildStoryViewerFaqSchema,
+  buildStoryViewerWebApplicationSchema,
+} from "@/lib/stories/content";
+
+describe("Anonymous Story Viewer page", () => {
+  it("renders the page with the required title and description", async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
+    expect(metadata.title).toBe(STORY_VIEWER_TITLE);
+    expect(metadata.title).toBe("Watch Instagram Stories Anonymously — Anonymous Story Viewer");
+    expect(metadata.description).toBe(STORY_VIEWER_DESCRIPTION);
+  });
+
+  it("self-references the canonical URL and is indexable after P0", async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
+    expect(metadata.alternates).toMatchObject({ canonical: "https://scaninsta.com/anonymous-story-viewer" });
+    expect(metadata.alternates?.canonical).toBe("https://scaninsta.com/anonymous-story-viewer");
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+  });
+
+  it("uses one FAQ source for all eight visible and structured answers", () => {
+    const faqSchema = buildStoryViewerFaqSchema(true);
+    expect(STORY_VIEWER_FAQ).toHaveLength(8);
+    expect(faqSchema.mainEntity).toHaveLength(8);
+    for (const item of STORY_VIEWER_FAQ) {
+      expect(faqSchema.mainEntity.some((entry: { name: string }) => entry.name === item.question)).toBe(true);
+    }
+  });
+
+  it("publishes parseable WebApplication, FAQPage, and BreadcrumbList JSON-LD", () => {
+    const webApp = buildStoryViewerWebApplicationSchema(true);
+    expect(webApp.name).toBe("ScanInsta Anonymous Story Viewer");
+    expect(webApp.url).toBe(STORY_VIEWER_URL);
+    expect(webApp.offers).toEqual({
+      "@type": "AggregateOffer", lowPrice: "0", highPrice: "79", offerCount: "4", priceCurrency: "USD",
+    });
+
+    const faq = buildStoryViewerFaqSchema(true);
+    expect(faq.mainEntity).toHaveLength(8);
+  });
+
+  it("hides free-tier FAQ and adjusts offers when free tier is disabled", () => {
+    const faq = buildStoryViewerFaqSchema(false);
+    expect(faq.mainEntity).toHaveLength(7);
+    expect(faq.mainEntity.every((item: { name: string }) => item.name !== "Is ScanInsta free?")).toBe(true);
+
+    const webApp = buildStoryViewerWebApplicationSchema(false);
+    expect(webApp.offers.lowPrice).toBe("9");
+    expect(webApp.offers.offerCount).toBe("3");
+  });
+
+  it("is linked from the Header, Footer, Homepage, Highlights Viewer, and sitemap", () => {
+    const header = readFileSync(new URL("../../../components/Header.tsx", import.meta.url), "utf8");
+    const footer = readFileSync(new URL("../../../components/Footer.tsx", import.meta.url), "utf8");
+    const homepage = readFileSync(new URL("../page.tsx", import.meta.url), "utf8");
+    const highlights = readFileSync(new URL("../highlights-viewer/page.tsx", import.meta.url), "utf8");
+    for (const source of [header, footer, homepage, highlights]) {
+      expect(source).toContain("anonymous-story-viewer");
+    }
+    const paths = sitemap().map((entry) => new URL(entry.url).pathname);
+    expect(paths).toContain("/anonymous-story-viewer");
+  });
+
+  it("renders the enabled Story tool source", () => {
+    const tool = readFileSync(new URL("../../../components/AnonymousStoryViewerTool.tsx", import.meta.url), "utf8");
+    expect(tool).toContain('fetch("/api/stories"');
+    expect(tool).toContain("TURNSTILE_ANONYMOUS_STORY_ACTION");
+    expect(tool).toContain("previousAriaLabel");
+    expect(tool).toContain("nextAriaLabel");
+  });
+});

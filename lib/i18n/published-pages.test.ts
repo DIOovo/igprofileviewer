@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import {
+  isPagePublished,
+  getPublishedPagesForLocale,
+  getPublishedLocalesForPage,
+  allPagePaths,
+} from "@/lib/i18n/published-pages";
+
+describe("published pages configuration", () => {
+  it("publishes all 12 pages for English", () => {
+    const enPages = getPublishedPagesForLocale("en");
+    expect(enPages).toHaveLength(12);
+    expect(enPages).toEqual(allPagePaths);
+  });
+
+  it("publishes homepage, three viewer tools, and pricing for German, French, and Portuguese", () => {
+    const publishedPages = ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"];
+    expect(getPublishedPagesForLocale("de")).toEqual(publishedPages);
+    expect(getPublishedPagesForLocale("fr")).toEqual(publishedPages);
+    expect(getPublishedPagesForLocale("pt-br")).toEqual(publishedPages);
+  });
+
+  it("correctly reports page publication status", () => {
+    expect(isPagePublished("en", "/")).toBe(true);
+    expect(isPagePublished("en", "/pricing")).toBe(true);
+    expect(isPagePublished("de", "/")).toBe(true);
+    expect(isPagePublished("fr", "/")).toBe(true);
+    expect(isPagePublished("pt-br", "/")).toBe(true);
+    expect(isPagePublished("de", "/pricing")).toBe(true);
+    expect(isPagePublished("fr", "/about")).toBe(false);
+    expect(isPagePublished("pt-br", "/post-viewer")).toBe(true);
+    expect(isPagePublished("de", "/highlights-viewer")).toBe(true);
+    expect(isPagePublished("fr", "/anonymous-story-viewer")).toBe(true);
+  });
+
+  it("returns all four locales for the homepage, viewer tools, and pricing, English only for other pages", () => {
+    expect(getPublishedLocalesForPage("/")).toEqual(["en", "de", "fr", "pt-br"]);
+    expect(getPublishedLocalesForPage("/pricing")).toEqual(["en", "de", "fr", "pt-br"]);
+    expect(getPublishedLocalesForPage("/post-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
+    expect(getPublishedLocalesForPage("/highlights-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
+    expect(getPublishedLocalesForPage("/anonymous-story-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
+  });
+});

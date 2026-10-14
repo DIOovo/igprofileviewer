@@ -2,7 +2,34 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/auth/client", () => ({
+  authClient: { useSession: () => ({ data: null, isPending: false }) },
+}));
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ children, href, ...props }: any) => createElement("a", { href, ...props }, children),
+  usePathname: () => "/",
+  useRouter: () => ({ replace: vi.fn() }),
+}));
+
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
+
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    getTranslations: (ns: string) => Promise.resolve(getT(ns)),
+    getLocale: () => Promise.resolve("en"),
+  };
+});
+
 import BottomCTA from "./BottomCTA";
 import ComparisonTable from "./ComparisonTable";
 import FeatureCards from "./FeatureCards";
@@ -12,22 +39,25 @@ import WhyChooseUs from "./WhyChooseUs";
 afterEach(cleanup);
 
 describe("homepage freemium copy", () => {
-  it("describes features as free to start", () => {
-    const { container } = render(createElement(FeatureCards));
+  it("describes features as free to start", async () => {
+    const element = await FeatureCards({});
+    const { container } = render(element as any);
     expect(container.textContent).toContain(
       "A focused set of tools for viewing public Instagram profiles — free to start, right in your browser.",
     );
     expect(container.textContent).not.toContain("free and in your browser");
   });
 
-  it("states the Why Choose free allowance", () => {
-    render(createElement(WhyChooseUs));
+  it("states the Why Choose free allowance", async () => {
+    const element = await WhyChooseUs({});
+    render(element as any);
     expect(screen.getByRole("heading", { name: "Free to Start" })).toBeTruthy();
     expect(screen.getByText(/Run up to 3 lookups a day/)).toBeTruthy();
   });
 
-  it("links the comparison price row to pricing", () => {
-    render(createElement(ComparisonTable));
+  it("links the comparison price row to pricing", async () => {
+    const element = await ComparisonTable({});
+    render(element as any);
     const row = screen.getByText("Price").closest("tr")!;
     expect(within(row).getByText("Free tier")).toBeTruthy();
     expect(within(row).getByRole("link", { name: "See plans" }).getAttribute("href"))

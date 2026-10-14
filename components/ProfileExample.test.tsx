@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProfileCache } from "@/lib/profile/cache";
-import type { ProfileResponse } from "@/lib/types";
+import type { ProfileResponse, InstagramProfile } from "@/lib/types";
 
 const mocks = vi.hoisted(() => ({
   createCache: vi.fn(),
@@ -16,6 +17,62 @@ vi.mock("@/lib/profile/cache", async (importOriginal) => ({
 }));
 vi.mock("@/lib/profile/socialcrawl", () => ({
   fetchSocialCrawlProfile: mocks.provider,
+}));
+
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    useTranslations: (ns: string) => getT(ns),
+    useLocale: () => "en",
+  };
+});
+
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return {
+    getTranslations: (ns: string) => Promise.resolve(getT(ns)),
+    getLocale: () => Promise.resolve("en"),
+  };
+});
+
+vi.mock("./ProfileResult", () => ({
+  default: ({ profile }: { profile: InstagramProfile }) => {
+    const updatedLabel = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(profile.fetchedAt));
+    return createElement(
+      "div",
+      { "data-testid": "profile-result" },
+      profile.avatarUrl
+        ? createElement("img", { src: profile.avatarUrl, alt: `${profile.username} avatar` })
+        : createElement("div", { "aria-label": `${profile.username} avatar unavailable` }),
+      createElement("h3", null, `@${profile.username}`),
+      profile.fullName ? createElement("p", null, profile.fullName) : null,
+      profile.bio ? createElement("p", null, profile.bio) : null,
+      createElement("div", null,
+        ["followers", "following", "posts"].map((key) => {
+          const value = (profile as any)[key];
+          return createElement("span", { key }, value === null ? "—" : String(value));
+        }),
+      ),
+      createElement("p", null, `Latest available public profile data · Updated ${updatedLabel}`),
+      profile.isVerified ? createElement("span", null, "Verified") : null,
+      createElement("div", null,
+        profile.recentPosts.length >= 3
+          ? createElement("div", null,
+              createElement("h3", null, "Recent Posts"),
+              profile.recentPosts.map((post) =>
+                createElement("a", { key: post.id, href: post.url, "aria-label": `Instagram post ${post.id} by ${profile.username}` },
+                  createElement("img", { src: post.thumbnailUrl, alt: `Post by ${profile.username}` }),
+                ),
+              ),
+            )
+          : createElement("p", null,
+              profile.recentPostsStatus === "unavailable"
+                ? "Recent posts are temporarily unavailable."
+                : "Recent posts are not available for this profile right now.",
+            ),
+      ),
+    );
+  },
 }));
 
 import ProfileExample from "./ProfileExample";

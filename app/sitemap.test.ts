@@ -2,29 +2,67 @@ import { describe, expect, it } from "vitest";
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
-  it("includes the guides URLs", () => {
+  it("includes English URLs and published localized pages", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toContain("/guides");
-    expect(paths).toContain("/guides/public-instagram-profile-data");
-    expect(paths).toContain("/guides/instagram-profile-research");
+    expect(paths).toContain("/");
+    expect(paths).toContain("/about");
+    expect(paths).toContain("/pricing");
+    expect(paths).toContain("/post-viewer");
+    expect(paths).toContain("/highlights-viewer");
+    expect(paths).toContain("/anonymous-story-viewer");
+    expect(paths).toContain("/de/");
+    expect(paths).toContain("/fr/");
+    expect(paths).toContain("/pt-br/");
+    expect(paths).toContain("/de/post-viewer");
+    expect(paths).toContain("/fr/post-viewer");
+    expect(paths).toContain("/pt-br/post-viewer");
+    expect(paths).toContain("/de/highlights-viewer");
+    expect(paths).toContain("/fr/highlights-viewer");
+    expect(paths).toContain("/pt-br/highlights-viewer");
+    expect(paths).toContain("/de/anonymous-story-viewer");
+    expect(paths).toContain("/fr/anonymous-story-viewer");
+    expect(paths).toContain("/pt-br/anonymous-story-viewer");
+    expect(paths).toContain("/de/pricing");
+    expect(paths).toContain("/fr/pricing");
+    expect(paths).toContain("/pt-br/pricing");
+    expect(paths).not.toContain("/de/about");
+    expect(paths).not.toContain("/fr/about");
+    expect(paths).not.toContain("/pt-br/about");
   });
 
-  it("still includes the core pages", () => {
+  it("includes exactly 27 URLs (12 English + 5 each for de, fr, pt-br)", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toEqual([
-        "/",
-        "/about",
-        "/privacy",
-        "/terms",
-        "/contact",
-        "/pricing",
-        "/post-viewer",
-        "/highlights-viewer",
-        "/anonymous-story-viewer",
-        "/guides",
-        "/guides/public-instagram-profile-data",
-        "/guides/instagram-profile-research",
-    ]);
+    expect(paths).toHaveLength(27);
+  });
+
+  it("includes all four locale alternates for viewer tools", () => {
+    const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
+    expect(entry?.alternates?.languages).toMatchObject({
+      en: "https://scaninsta.com/post-viewer",
+      de: "https://scaninsta.com/de/post-viewer",
+      fr: "https://scaninsta.com/fr/post-viewer",
+      "pt-br": "https://scaninsta.com/pt-br/post-viewer",
+    });
+  });
+
+  it("includes all four locale alternates for pricing", () => {
+    const entry = sitemap().find((item) => new URL(item.url).pathname === "/pricing");
+    expect(entry?.alternates?.languages).toMatchObject({
+      en: "https://scaninsta.com/pricing",
+      de: "https://scaninsta.com/de/pricing",
+      fr: "https://scaninsta.com/fr/pricing",
+      "pt-br": "https://scaninsta.com/pt-br/pricing",
+    });
+  });
+
+  it("includes all four locale alternates for the homepage", () => {
+    const entry = sitemap().find((item) => new URL(item.url).pathname === "/");
+    expect(entry?.alternates?.languages).toMatchObject({
+      en: "https://scaninsta.com/",
+      de: "https://scaninsta.com/de/",
+      fr: "https://scaninsta.com/fr/",
+      "pt-br": "https://scaninsta.com/pt-br/",
+    });
   });
 
   it("publishes the post viewer weekly with priority 0.8", () => {
