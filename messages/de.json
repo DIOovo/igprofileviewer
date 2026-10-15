@@ -578,8 +578,8 @@
   },
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
-    "description": "Kostenlos starten mit 3 Standard-Viewer-Abfragen pro Tag plus 1 separaten Story-Abfrage. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab $9/Monat.",
-    "descriptionPaid": "Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab $9/Monat.",
+    "description": "Kostenlos starten mit 3 Standard-Viewer-Abfragen pro Tag plus 1 separaten Story-Abfrage. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
+    "descriptionPaid": "Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
     "h1": "Preise",
     "subtitleFree": "Kostenlos starten. Upgraden, wenn Sie Profile in großen Mengen prüfen möchten.",
     "subtitlePaid": "Upgraden, wenn Sie Profile in großen Mengen prüfen möchten.",
@@ -606,7 +606,7 @@
     "bottomCtaFree": "Mit dem kostenlosen Plan starten",
     "bottomCtaPaid": "Plan auswählen",
     "bottomTextFree": "3 Standard-Abfragen plus 1 Story-Abfrage pro Tag — keine Registrierung.",
-    "bottomTextPaid": "Pläne ab $9/Monat. Keine Registrierung zum Stöbern nötig.",
+    "bottomTextPaid": "Pläne ab {startingPrice}/Monat. Keine Registrierung zum Stöbern nötig.",
     "viewProfile": "Profil ansehen",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
@@ -670,10 +670,10 @@
       "noMonthlyCredits": "Keine monatlichen Credits",
       "perMonth": "/ Monat",
       "perDay": "/ Tag",
-      "pricePlus": "$9 / Monat",
-      "pricePro": "$29 / Monat",
-      "priceTeam": "$79 / Monat",
-      "priceFree": "$0"
+      "pricePlus": "{price} / Monat",
+      "pricePro": "{price} / Monat",
+      "priceTeam": "{price} / Monat",
+      "priceFree": "{price}"
     },
     "useCases": {
       "scenario1": "Gelegentlich ein einzelnes öffentliches Konto prüfen",
@@ -686,8 +686,8 @@
     },
     "faq": {
       "q1": "Wie viel kostet ScanInsta?",
-      "a1": "Der kostenlose Plan umfasst 3 Standard-Viewer-Abfragen pro Tag plus 1 separate Anonyme Story-Viewer-Abfrage pro Tag. Plus kostet $9 pro Monat oder $90 pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet $29 pro Monat oder $290 pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet $79 pro Monat oder $790 pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten $9 für 1.000 Credits oder $19 für 2.500 Credits.",
-      "a1Paid": "Plus kostet $9 pro Monat oder $90 pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet $29 pro Monat oder $290 pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet $79 pro Monat oder $790 pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten $9 für 1.000 Credits oder $19 für 2.500 Credits.",
+      "a1": "Der kostenlose Plan umfasst 3 Standard-Viewer-Abfragen pro Tag plus 1 separate Anonyme Story-Viewer-Abfrage pro Tag. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
+      "a1Paid": "Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "q2": "Gibt es einen kostenlosen Plan?",
       "a2": "Ja. Profile Viewer, Post Viewer und Highlights Viewer teilen sich 3 kostenlose Standard-Abfragen pro Tag. Der Anonyme Story-Viewer hat 1 separate kostenlose Story-Abfrage pro Tag. Kein Login und keine Kreditkarte erforderlich.",
       "q3": "Wie werden Abfragen des Anonymen Story-Viewers abgerechnet?",

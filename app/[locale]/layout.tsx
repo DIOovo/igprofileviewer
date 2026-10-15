@@ -3,7 +3,7 @@ import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { locales, localeLangTags, type Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FeedLogWidget from "@/components/FeedLogWidget";
@@ -62,29 +62,26 @@ export default async function LocaleLayout({
   if (!locales.includes(locale as Locale)) notFound();
 
   const messages = await getMessages();
-  const lang = localeLangTags[locale as Locale];
-
   return (
-    <html lang={lang}>
-      <body className="flex min-h-screen flex-col">
-        <NextIntlClientProvider messages={messages}>
-          <Header />
+    <>
+      <NextIntlClientProvider messages={messages}>
+        <Header />
 
-          <main className="flex-1">{children}</main>
+        <main className="flex-1">{children}</main>
 
-          <Footer />
+        <Footer />
 
-          <FeedLogWidget />
-        </NextIntlClientProvider>
+        <FeedLogWidget />
+      </NextIntlClientProvider>
 
-        {/* Plausible Analytics */}
-        <Script
-          src="https://analytics.blurb.cam/js/pa-X_Lsx3MEAIrobHN4xDGzm.js"
-          strategy="afterInteractive"
-        />
+      {/* Plausible Analytics */}
+      <Script
+        src="https://analytics.blurb.cam/js/pa-X_Lsx3MEAIrobHN4xDGzm.js"
+        strategy="afterInteractive"
+      />
 
-        <Script id="plausible-init" strategy="afterInteractive">
-          {`
+      <Script id="plausible-init" strategy="afterInteractive">
+        {`
             window.plausible = window.plausible || function() {
               (plausible.q = plausible.q || []).push(arguments);
             };
@@ -93,23 +90,22 @@ export default async function LocaleLayout({
             };
             plausible.init();
           `}
-        </Script>
+      </Script>
 
-        {/* Google Analytics */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
-        />
+      {/* Google Analytics */}
+      <Script
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+        strategy="afterInteractive"
+      />
 
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
+      <Script id="google-analytics" strategy="afterInteractive">
+        {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
-        </Script>
-      </body>
-    </html>
+      </Script>
+    </>
   );
 }

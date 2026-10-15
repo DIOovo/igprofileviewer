@@ -578,8 +578,8 @@
   },
   "pricing": {
     "title": "Planos — Planos do Visualizador de Perfil do Instagram | ScanInsta",
-    "description": "Comece grátis com 3 consultas padrão por dia mais 1 consulta separada de Stories. Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de $9/mês.",
-    "descriptionPaid": "Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de $9/mês.",
+    "description": "Comece grátis com 3 consultas padrão por dia mais 1 consulta separada de Stories. Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
+    "descriptionPaid": "Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
     "h1": "Planos",
     "subtitleFree": "Comece grátis. Faça upgrade quando precisar verificar perfis em grande volume.",
     "subtitlePaid": "Faça upgrade quando precisar verificar perfis em grande volume.",
@@ -606,7 +606,7 @@
     "bottomCtaFree": "Comece com o plano gratuito",
     "bottomCtaPaid": "Escolha um plano",
     "bottomTextFree": "3 consultas padrão mais 1 consulta de Stories por dia — sem cadastro.",
-    "bottomTextPaid": "Planos a partir de $9/mês. Sem necessidade de cadastro para navegar.",
+    "bottomTextPaid": "Planos a partir de {startingPrice}/mês. Sem necessidade de cadastro para navegar.",
     "viewProfile": "Ver um perfil",
     "monthly": "Mensal",
     "yearly": "Anual",
@@ -670,10 +670,10 @@
       "noMonthlyCredits": "Sem créditos mensais",
       "perMonth": "/ mês",
       "perDay": "/ dia",
-      "pricePlus": "$9 / mês",
-      "pricePro": "$29 / mês",
-      "priceTeam": "$79 / mês",
-      "priceFree": "$0"
+      "pricePlus": "{price} / mês",
+      "pricePro": "{price} / mês",
+      "priceTeam": "{price} / mês",
+      "priceFree": "{price}"
     },
     "useCases": {
       "scenario1": "Verificar uma conta pública ocasionalmente",
@@ -686,8 +686,8 @@
     },
     "faq": {
       "q1": "Quanto custa o ScanInsta?",
-      "a1": "O plano gratuito inclui 3 consultas padrão por dia mais 1 consulta separada do Anonymous Story Viewer por dia. O Plus custa $9 por mês ou $90 por ano e inclui 1.000 créditos por mês. O Pro custa $29 por mês ou $290 por ano e inclui 3.000 créditos por mês. O Team custa $79 por mês ou $790 por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam $9 por 1.000 créditos ou $19 por 2.500 créditos.",
-      "a1Paid": "O Plus custa $9 por mês ou $90 por ano e inclui 1.000 créditos por mês. O Pro custa $29 por mês ou $290 por ano e inclui 3.000 créditos por mês. O Team custa $79 por mês ou $790 por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam $9 por 1.000 créditos ou $19 por 2.500 créditos.",
+      "a1": "O plano gratuito inclui 3 consultas padrão por dia mais 1 consulta separada do Anonymous Story Viewer por dia. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
+      "a1Paid": "O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "q2": "Existe um plano gratuito?",
       "a2": "Sim. O Profile Viewer, o Post Viewer e o Highlights Viewer compartilham 3 consultas gratuitas padrão por dia. O Anonymous Story Viewer tem 1 consulta gratuita separada de Stories por dia. Não é necessário login nem cartão de crédito.",
       "q3": "Como são cobradas as consultas do Anonymous Story Viewer?",

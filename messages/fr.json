@@ -578,8 +578,8 @@
   },
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
-    "description": "Commencez gratuitement avec 3 recherches standard par jour plus 1 recherche de stories séparée. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de 9 $/mois.",
-    "descriptionPaid": "Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de 9 $/mois.",
+    "description": "Commencez gratuitement avec 3 recherches standard par jour plus 1 recherche de stories séparée. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
+    "descriptionPaid": "Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
     "h1": "Tarifs",
     "subtitleFree": "Commencez gratuitement. Passez à un forfait supérieur pour vérifier des profils en masse.",
     "subtitlePaid": "Passez à un forfait supérieur pour vérifier des profils en masse.",
@@ -606,7 +606,7 @@
     "bottomCtaFree": "Commencer avec le forfait gratuit",
     "bottomCtaPaid": "Choisir un forfait",
     "bottomTextFree": "3 recherches standard plus 1 recherche de stories par jour — sans inscription.",
-    "bottomTextPaid": "Les forfaits commencent à 9 $/mois. Aucune inscription nécessaire pour parcourir le site.",
+    "bottomTextPaid": "Les forfaits commencent à {startingPrice}/mois. Aucune inscription nécessaire pour parcourir le site.",
     "viewProfile": "Consulter un profil",
     "monthly": "Mensuel",
     "yearly": "Annuel",
@@ -670,10 +670,10 @@
       "noMonthlyCredits": "Aucun crédit mensuel",
       "perMonth": "/ mois",
       "perDay": "/ jour",
-      "pricePlus": "9 $ / mois",
-      "pricePro": "29 $ / mois",
-      "priceTeam": "79 $ / mois",
-      "priceFree": "0 $"
+      "pricePlus": "{price} / mois",
+      "pricePro": "{price} / mois",
+      "priceTeam": "{price} / mois",
+      "priceFree": "{price}"
     },
     "useCases": {
       "scenario1": "Consulter occasionnellement un seul compte public",
@@ -686,8 +686,8 @@
     },
     "faq": {
       "q1": "Combien coûte ScanInsta ?",
-      "a1": "Le forfait gratuit inclut 3 recherches standard par jour plus 1 recherche de visionneuse de stories anonyme séparée par jour. Plus coûte 9 $ par mois ou 90 $ par an et inclut 1 000 crédits par mois. Pro coûte 29 $ par mois ou 290 $ par an et inclut 3 000 crédits par mois. Team coûte 79 $ par mois ou 790 $ par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent 9 $ pour 1 000 crédits ou 19 $ pour 2 500 crédits.",
-      "a1Paid": "Plus coûte 9 $ par mois ou 90 $ par an et inclut 1 000 crédits par mois. Pro coûte 29 $ par mois ou 290 $ par an et inclut 3 000 crédits par mois. Team coûte 79 $ par mois ou 790 $ par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent 9 $ pour 1 000 crédits ou 19 $ pour 2 500 crédits.",
+      "a1": "Le forfait gratuit inclut 3 recherches standard par jour plus 1 recherche de visionneuse de stories anonyme séparée par jour. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
+      "a1Paid": "Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "q2": "Existe-t-il un forfait gratuit ?",
       "a2": "Oui. La Visionneuse de profils, la Visionneuse de publications et la Visionneuse de highlights partagent 3 recherches gratuites standard par jour. La Visionneuse de stories anonyme dispose de 1 recherche de stories gratuite séparée par jour. Aucune connexion ni carte bancaire n'est requise.",
       "q3": "Comment les recherches de la Visionneuse de stories anonyme sont-elles facturées ?",

@@ -7,19 +7,29 @@ import { useTranslations } from "next-intl";
 import { PLANS, type BillingPeriod } from "@/lib/pricing";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { skuForPlan } from "@/lib/billing/products";
+import { formatPrice, getBillingPrice, type Currency } from "@/lib/currency";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 
-function getPrice(plan: (typeof PLANS)[number], period: BillingPeriod) {
+function getPrice(
+  plan: (typeof PLANS)[number],
+  period: BillingPeriod,
+  currency: Currency,
+) {
   if (plan.id === "free") {
     return { amount: 0, unit: period === "yearly" ? "year" : "month" };
   }
-  if (period === "yearly" && plan.yearlyPrice !== null) {
-    return { amount: plan.yearlyPrice, unit: "year" };
-  }
-  return { amount: plan.monthlyPrice, unit: "month" };
+  const sku = skuForPlan(plan.id, period);
+  if (!sku) throw new Error(`Missing billing SKU for ${plan.id} ${period}`);
+  return {
+    amount: getBillingPrice(sku, currency),
+    unit: period === "yearly" ? "year" : "month",
+  };
 }
 
-export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
+export default function PricingPlans({
+  freeTierEnabled = true,
+  currency = "USD",
+}: { freeTierEnabled?: boolean; currency?: Currency } = {}) {
   const t = useTranslations("pricing");
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
@@ -53,7 +63,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
 
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {visiblePlans.map((plan) => {
-          const { amount, unit } = getPrice(plan, period);
+          const { amount, unit } = getPrice(plan, period, currency);
           const checkoutSku = plan.id === "free" ? null : skuForPlan(plan.id, period);
           const showSave =
             period === "yearly" && plan.yearlyPrice !== null && plan.id !== "free";
@@ -87,7 +97,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
 
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="text-4xl font-bold tracking-tight text-slate-900">
-                  ${amount}
+                  {formatPrice(currency, amount)}
                 </span>
                 <span className="text-sm text-slate-500">
                   / {unit === "month" ? t("perMonth") : t("perYear")}
@@ -128,6 +138,7 @@ export default function PricingPlans({ freeTierEnabled = true }: { freeTierEnabl
                   <BillingCheckoutButton
                     sku={checkoutSku}
                     label={cta}
+                    currency={currency}
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 ) : (

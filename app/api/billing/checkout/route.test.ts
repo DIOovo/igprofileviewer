@@ -37,11 +37,15 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function post(sku: unknown, intentId: unknown = INTENT_ID) {
+function post(
+  sku: unknown,
+  intentId: unknown = INTENT_ID,
+  extra: Record<string, unknown> = {},
+) {
   return POST(new Request("https://scaninsta.com/api/billing/checkout", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ sku, intentId }),
+    body: JSON.stringify({ sku, intentId, ...extra }),
   }));
 }
 
@@ -143,6 +147,65 @@ describe("POST /api/billing/checkout", () => {
     expect(mocks.createCheckout.mock.calls[0][1]).not.toEqual(mocks.createCheckout.mock.calls[1][1]);
     expect(mocks.createCheckout.mock.calls[0][0].orderMerchantExternalId)
       .not.toBe(mocks.createCheckout.mock.calls[1][0].orderMerchantExternalId);
+  });
+
+  it("creates an EUR checkout when currency is EUR", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    const response = await post("plus_monthly", INTENT_ID, { currency: "EUR" });
+
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: "EUR", metadata: { sku: "plus_monthly" } }),
+      expect.objectContaining({ idempotencyKey: expect.stringContaining("plus_monthly") }),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("creates a USD checkout when currency is explicitly USD", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    const response = await post("plus_monthly", INTENT_ID, { currency: "USD" });
+
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: "USD" }),
+      expect.anything(),
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it.each(["GBP", "", null, 123, false, {}])(
+    "returns 400 INVALID_CURRENCY for an explicitly invalid currency: %p",
+    async (currency) => {
+      const response = await post("plus_monthly", INTENT_ID, { currency });
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: { code: "INVALID_CURRENCY" } });
+      expect(mocks.getCurrentUser).not.toHaveBeenCalled();
+      expect(mocks.createWaffoClient).not.toHaveBeenCalled();
+      expect(mocks.createCheckout).not.toHaveBeenCalled();
+    },
+  );
+
+  it("does not retry USD when an EUR checkout fails", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    mocks.createCheckout.mockRejectedValue(new Error("EUR checkout failed"));
+
+    const response = await post("plus_monthly", INTENT_ID, { currency: "EUR" });
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: { code: "CHECKOUT_CREATE_FAILED" } });
+    expect(mocks.createCheckout).toHaveBeenCalledTimes(1);
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: "EUR" }),
+      expect.anything(),
+    );
   });
 
   it("returns 500 CHECKOUT_CREATE_FAILED without leaking the provider error", async () => {

@@ -53,6 +53,20 @@ describe("middleware behavior", () => {
     expect(response.status).toBe(307);
   });
 
+  it("keeps locale-prefixed auth callbacks on the Neon Auth middleware", async () => {
+    process.env.NEON_AUTH_BASE_URL = "https://auth.example.com";
+    process.env.NEON_AUTH_COOKIE_SECRET = "x".repeat(32);
+    const authMiddleware = vi.fn(() => new Response(null, { status: 307 }));
+    mocks.createNeonAuth.mockReturnValue({ middleware: () => authMiddleware });
+
+    const response = await configExport(
+      new NextRequest("https://scaninsta.com/de/auth/complete"),
+    );
+    expect(response.status).toBe(307);
+    expect(authMiddleware).toHaveBeenCalledOnce();
+    expect(mockIntlMiddleware).not.toHaveBeenCalled();
+  });
+
   it("routes public requests through intl middleware", async () => {
     const response = await configExport(
       new NextRequest("https://scaninsta.com/"),

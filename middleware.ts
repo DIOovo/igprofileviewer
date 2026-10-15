@@ -22,7 +22,8 @@ function buildAuthMiddleware() {
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isAuthRoute = pathname === "/auth/complete";
+  const isAuthRoute = pathname === "/auth/complete"
+    || locales.some((locale) => pathname === `/${locale}/auth/complete`);
   if (isAuthRoute) {
     const authMiddleware = buildAuthMiddleware();
     if (authMiddleware) {

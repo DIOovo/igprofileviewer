@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { createWaffoClient } from "@/lib/billing/waffo";
 import { getBillingProduct, isBillingSku } from "@/lib/billing/products";
+import { normalizeCurrency, type Currency } from "@/lib/currency";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser } from "@/lib/db/entitlements";
 
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   const requestBody = body && typeof body === "object"
-    ? body as { sku?: unknown; intentId?: unknown }
+    ? body as { sku?: unknown; intentId?: unknown; currency?: unknown }
     : {};
   const sku = requestBody.sku;
   if (!isBillingSku(sku)) {
@@ -32,6 +33,14 @@ export async function POST(request: Request) {
     return error("INVALID_INTENT", 400);
   }
   const intentId = requestBody.intentId;
+  let currency: Currency = "USD";
+  if (Object.prototype.hasOwnProperty.call(requestBody, "currency")) {
+    const requestedCurrency = normalizeCurrency(requestBody.currency);
+    if (!requestedCurrency) {
+      return error("INVALID_CURRENCY", 400);
+    }
+    currency = requestedCurrency;
+  }
 
   const user = await getCurrentUser();
   if (!user) {
@@ -66,7 +75,7 @@ export async function POST(request: Request) {
     const result = await client.checkout.authenticated.create(
       {
         productId: product.productId,
-        currency: "USD",
+        currency,
         buyerIdentity,
         buyerEmail: user.email ?? undefined,
         successUrl,

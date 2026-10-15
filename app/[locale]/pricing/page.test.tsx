@@ -31,12 +31,28 @@ vi.mock("next-intl", async () => {
   };
 });
 
-const { mockIsFreeTierEnabled } = vi.hoisted(() => ({
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: () => new Map<string, { value: string }>(),
+  headers: () => new Map<string, string>(),
+}));
+
+const { mockIsFreeTierEnabled, mockResolveCurrency } = vi.hoisted(() => ({
   mockIsFreeTierEnabled: vi.fn(() => Promise.resolve(true)),
+  mockResolveCurrency: vi.fn<() => Promise<"USD" | "EUR">>(
+    () => Promise.resolve("USD"),
+  ),
 }));
 
 vi.mock("@/lib/feature-flags", () => ({
   isFreeTierEnabled: mockIsFreeTierEnabled,
+}));
+
+vi.mock("@/lib/currency-server", () => ({
+  resolveCurrency: mockResolveCurrency,
 }));
 
 import PricingPage, { generateMetadata } from "./page";
@@ -55,6 +71,7 @@ async function renderPage() {
 describe("Pricing page (free tier enabled)", () => {
   beforeEach(() => {
     mockIsFreeTierEnabled.mockResolvedValue(true);
+    mockResolveCurrency.mockResolvedValue("USD");
   });
 
   it("renders the H1, four plans in order, and the Most Popular badge", async () => {
@@ -117,6 +134,34 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.queryByText("$948")).toBeNull();
   });
 
+  it("renders fixed EUR plan, pack, comparison, FAQ, and JSON-LD prices", async () => {
+    mockResolveCurrency.mockResolvedValue("EUR");
+    const { container } = await renderPage();
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "en" }),
+    });
+
+    for (const price of ["€8.05", "€25.95", "€70.70", "€17.00"]) {
+      expect(screen.getAllByText(price).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText(/Plus costs €8\.05 per month or €80\.55 per year/)).toBeTruthy();
+    expect(screen.getByText(/Extra credit packs cost €8\.05 for 1,000 credits or €17\.00 for 2,500 credits/)).toBeTruthy();
+    expect(metadata.description).toContain("from €8.05/month");
+
+    fireEvent.click(screen.getByRole("button", { name: "Yearly" }));
+    for (const price of ["€80.55", "€259.54", "€707.02"]) {
+      expect(screen.getByText(price)).toBeTruthy();
+    }
+
+    const schemas = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')?.textContent ?? "[]",
+    ) as Array<{ "@type": string; highPrice?: string; offers?: { highPrice: string; priceCurrency: string }; mainEntity?: Array<{ acceptedAnswer: { text: string } }> }>;
+    const software = schemas.find((schema) => schema["@type"] === "SoftwareApplication");
+    const faq = schemas.find((schema) => schema["@type"] === "FAQPage");
+    expect(software?.offers).toMatchObject({ highPrice: "70.70", priceCurrency: "EUR" });
+    expect(faq?.mainEntity?.[0].acceptedAnswer.text).toContain("€707.02 per year");
+  });
+
   it("keeps the toggle stateful with active yearly checkout buttons", async () => {
     await renderPage();
     const monthly = screen.getByRole("button", { name: "Monthly" });
@@ -173,6 +218,7 @@ describe("Pricing page (free tier enabled)", () => {
 describe("Pricing page (free tier disabled)", () => {
   beforeEach(() => {
     mockIsFreeTierEnabled.mockResolvedValue(false);
+    mockResolveCurrency.mockResolvedValue("USD");
   });
 
   it("does not render the Free plan card or Start free button", async () => {

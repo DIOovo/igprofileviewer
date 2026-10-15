@@ -3,11 +3,13 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { BillingSku } from "@/lib/billing/products";
+import type { Currency } from "@/lib/currency";
 
 interface BillingCheckoutButtonProps {
   sku: BillingSku;
   label: string;
   className?: string;
+  currency?: Currency;
 }
 
 /**
@@ -19,6 +21,7 @@ export default function BillingCheckoutButton({
   sku,
   label,
   className,
+  currency,
 }: BillingCheckoutButtonProps) {
   const t = useTranslations("pricing");
   const [pending, setPending] = useState(false);
@@ -33,7 +36,11 @@ export default function BillingCheckoutButton({
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sku, intentId: intentId.current }),
+        body: JSON.stringify({
+          sku,
+          intentId: intentId.current,
+          ...(currency ? { currency } : {}),
+        }),
       });
 
       if (response.status === 401) {

@@ -578,8 +578,8 @@
   },
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
-    "description": "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.",
-    "descriptionPaid": "Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.",
+    "description": "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
+    "descriptionPaid": "Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
     "h1": "Pricing",
     "subtitleFree": "Start free. Upgrade when you need to check profiles in bulk.",
     "subtitlePaid": "Upgrade when you need to check profiles in bulk.",
@@ -606,7 +606,7 @@
     "bottomCtaFree": "Start with the free plan",
     "bottomCtaPaid": "Choose a plan",
     "bottomTextFree": "3 standard lookups plus 1 Story lookup a day — no signup.",
-    "bottomTextPaid": "Plans start at $9/month. No signup needed to browse.",
+    "bottomTextPaid": "Plans start at {startingPrice}/month. No signup needed to browse.",
     "viewProfile": "View a profile",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -670,10 +670,10 @@
       "noMonthlyCredits": "No monthly credits",
       "perMonth": "/ month",
       "perDay": "/ day",
-      "pricePlus": "$9 / month",
-      "pricePro": "$29 / month",
-      "priceTeam": "$79 / month",
-      "priceFree": "$0"
+      "pricePlus": "{price} / month",
+      "pricePro": "{price} / month",
+      "priceTeam": "{price} / month",
+      "priceFree": "{price}"
     },
     "useCases": {
       "scenario1": "Check a single public account occasionally",
@@ -686,8 +686,8 @@
     },
     "faq": {
       "q1": "How much does ScanInsta cost?",
-      "a1": "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
-      "a1Paid": "Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "a1": "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
+      "a1Paid": "Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "q2": "Is there a free plan?",
       "a2": "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day. Anonymous Story Viewer has 1 separate free Story lookup per day. No login or credit card is required.",
       "q3": "How are Anonymous Story Viewer lookups charged?",

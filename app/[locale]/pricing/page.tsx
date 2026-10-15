@@ -3,9 +3,17 @@ import Link from "next/link";
 import { Check, ChevronDown, Minus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import PricingPlans from "@/components/PricingPlans";
+import CurrencySwitcher from "@/components/CurrencySwitcher";
 import JsonLd from "@/components/JsonLd";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 import { skuForCreditPack } from "@/lib/billing/products";
+import {
+  formatBillingPrice,
+  formatPrice,
+  getBillingPrice,
+  type Currency,
+} from "@/lib/currency";
+import { resolveCurrency } from "@/lib/currency-server";
 import { PLAN_LIMITS, CREDIT_PACKS as ENTITLEMENT_CREDIT_PACKS } from "@/lib/entitlements/plans";
 import { ogImage, site } from "@/lib/site";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
@@ -21,7 +29,11 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations("pricing");
   const freeTierEnabled = await isFreeTierEnabled();
-  const description = freeTierEnabled ? t("description") : t("descriptionPaid");
+  const currency = await resolveCurrency();
+  const description = t(
+    freeTierEnabled ? "description" : "descriptionPaid",
+    { startingPrice: formatBillingPrice("plus_monthly", currency) },
+  );
 
   return buildPageMetadata({
     locale: locale as any,
@@ -61,27 +73,28 @@ function Cell({ value, includedLabel, notIncludedLabel }: { value: string; inclu
 export default async function PricingPage() {
   const t = await getTranslations("pricing");
   const freeTierEnabled = await isFreeTierEnabled();
+  const currency = await resolveCurrency();
 
   const trustItems = freeTierEnabled
     ? [t("trustNoSignup"), t("trustPublicData")]
     : [t("trustPublicData")];
 
-  const comparisonRows = buildComparisonRows(t);
+  const comparisonRows = buildComparisonRows(t, currency);
   const allPlansItems = [t("allPlansItem1"), t("allPlansItem2"), t("allPlansItem3")];
   const creditPacks = [
-    { name: "Pack A", price: ENTITLEMENT_CREDIT_PACKS.pack_1000.priceUsd, credits: ENTITLEMENT_CREDIT_PACKS.pack_1000.credits },
-    { name: "Pack B", price: ENTITLEMENT_CREDIT_PACKS.pack_2500.priceUsd, credits: ENTITLEMENT_CREDIT_PACKS.pack_2500.credits },
+    { name: "Pack A", sku: "credits_1000" as const, credits: ENTITLEMENT_CREDIT_PACKS.pack_1000.credits },
+    { name: "Pack B", sku: "credits_2500" as const, credits: ENTITLEMENT_CREDIT_PACKS.pack_2500.credits },
   ];
   const creditPackNotes = [t("creditPackNote1"), t("creditPackNote2"), t("creditPackNote3")];
   const useCaseCards = buildUseCaseCards(t, freeTierEnabled);
-  const faqItems = buildFaqItems(t, freeTierEnabled);
+  const faqItems = buildFaqItems(t, freeTierEnabled, currency);
 
   return (
     <>
       <JsonLd
         data={[
           buildFaqPageSchema(faqItems),
-          freeTierEnabled ? buildSoftwareApplicationSchema(t) : null,
+          freeTierEnabled ? buildSoftwareApplicationSchema(t, currency) : null,
           buildBreadcrumbSchema(t),
         ].filter(Boolean)}
       />
@@ -109,7 +122,10 @@ export default async function PricingPage() {
 
       {/* 2. Monthly / Yearly toggle + plan cards */}
       <section className="container-page py-14">
-        <PricingPlans freeTierEnabled={freeTierEnabled} />
+        <div className="mb-6 flex justify-center">
+          <CurrencySwitcher initialCurrency={currency} />
+        </div>
+        <PricingPlans freeTierEnabled={freeTierEnabled} currency={currency} />
       </section>
 
       {/* 3. Full feature comparison table */}
@@ -209,7 +225,7 @@ export default async function PricingPage() {
                 </p>
                 <div className="mt-3 flex items-baseline justify-center gap-1">
                   <span className="text-4xl font-bold tracking-tight text-slate-900">
-                    ${pack.price}
+                    {formatBillingPrice(pack.sku, currency)}
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-slate-600">
@@ -220,6 +236,7 @@ export default async function PricingPage() {
                     <BillingCheckoutButton
                       sku={sku}
                       label={t("buy")}
+                      currency={currency}
                       className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                   </div>
@@ -291,7 +308,11 @@ export default async function PricingPage() {
             {freeTierEnabled ? t("bottomCtaFree") : t("bottomCtaPaid")}
           </h2>
           <p className="mt-3 text-sm text-indigo-100">
-            {freeTierEnabled ? t("bottomTextFree") : t("bottomTextPaid")}
+            {freeTierEnabled
+              ? t("bottomTextFree")
+              : t("bottomTextPaid", {
+                  startingPrice: formatBillingPrice("plus_monthly", currency),
+                })}
           </p>
           <Link
             href="/#search"
@@ -307,7 +328,7 @@ export default async function PricingPage() {
 
 type TranslationFn = Awaited<ReturnType<typeof getTranslations<"pricing">>>;
 
-function buildComparisonRows(t: TranslationFn) {
+function buildComparisonRows(t: TranslationFn, currency: Currency) {
   const teamMonthlyCredits = PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US");
   const plusMonthlyCredits = PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US");
   const proMonthlyCredits = PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US");
@@ -321,7 +342,7 @@ function buildComparisonRows(t: TranslationFn) {
     { feature: t("comparison.api"), plus: "—", pro: "—", team: PLAN_LIMITS.team.apiAccess ? "✓" : "—", free: "—" },
     { feature: t("comparison.seats"), plus: "—", pro: "—", team: String(PLAN_LIMITS.team.seats), free: "—" },
     { feature: t("comparison.monthlyCredits"), plus: `${plusMonthlyCredits} ${t("comparison.perMonth")}`, pro: `${proMonthlyCredits} ${t("comparison.perMonth")}`, team: `${teamMonthlyCredits} ${t("comparison.perMonth")}`, free: t("comparison.noMonthlyCredits") },
-    { feature: t("comparison.price"), plus: t("comparison.pricePlus"), pro: t("comparison.pricePro"), team: t("comparison.priceTeam"), free: t("comparison.priceFree") },
+    { feature: t("comparison.price"), plus: t("comparison.pricePlus", { price: formatBillingPrice("plus_monthly", currency) }), pro: t("comparison.pricePro", { price: formatBillingPrice("pro_monthly", currency) }), team: t("comparison.priceTeam", { price: formatBillingPrice("team_monthly", currency) }), free: t("comparison.priceFree", { price: formatPrice(currency, 0) }) },
   ];
 }
 
@@ -345,7 +366,7 @@ interface FaqItem {
 const PRICING_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as const;
 const PRICING_FREE_TIER_FAQ_KEYS = new Set(["q2"]);
 
-function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean): FaqItem[] {
+function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Currency): FaqItem[] {
   const keys = freeTierEnabled
     ? PRICING_FAQ_KEYS
     : PRICING_FAQ_KEYS.filter((k) => !PRICING_FREE_TIER_FAQ_KEYS.has(k));
@@ -355,9 +376,11 @@ function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean): FaqItem[] {
     const answerKey = `faq.a${key.slice(1)}` as any;
     let answer: string;
     if (!freeTierEnabled && key === "q1") {
-      answer = t("faq.a1Paid");
+      answer = t("faq.a1Paid", pricingValues(currency));
     } else if (!freeTierEnabled && key === "q4") {
       answer = t("faq.a4Paid");
+    } else if (key === "q1") {
+      answer = t("faq.a1", pricingValues(currency));
     } else {
       answer = t(answerKey);
     }
@@ -383,7 +406,21 @@ function buildFaqPageSchema(items: FaqItem[]) {
   };
 }
 
-function buildSoftwareApplicationSchema(t: TranslationFn) {
+function pricingValues(currency: Currency) {
+  return {
+    startingPrice: formatBillingPrice("plus_monthly", currency),
+    plusMonthly: formatBillingPrice("plus_monthly", currency),
+    plusYearly: formatBillingPrice("plus_yearly", currency),
+    proMonthly: formatBillingPrice("pro_monthly", currency),
+    proYearly: formatBillingPrice("pro_yearly", currency),
+    teamMonthly: formatBillingPrice("team_monthly", currency),
+    teamYearly: formatBillingPrice("team_yearly", currency),
+    credits1000: formatBillingPrice("credits_1000", currency),
+    credits2500: formatBillingPrice("credits_2500", currency),
+  };
+}
+
+function buildSoftwareApplicationSchema(t: TranslationFn, currency: Currency) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -391,12 +428,14 @@ function buildSoftwareApplicationSchema(t: TranslationFn) {
     url: `${site.url}/pricing`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
-    description: t("description"),
+    description: t("description", pricingValues(currency)),
     offers: {
       "@type": "AggregateOffer",
       lowPrice: "0",
-      highPrice: "79",
-      priceCurrency: "USD",
+      highPrice: currency === "EUR"
+        ? getBillingPrice("team_monthly", currency).toFixed(2)
+        : String(getBillingPrice("team_monthly", currency)),
+      priceCurrency: currency,
       offerCount: "4",
     },
   };
