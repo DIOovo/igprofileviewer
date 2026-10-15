@@ -16,4 +16,13 @@ describe("POST /auth/logout", () => {
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://scaninsta.com/");
   });
+
+  it("preserves a supported locale after sign-out", async () => {
+    const response = await POST(new Request(
+      "https://scaninsta.com/de/auth/logout",
+      { method: "POST" },
+    ));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/de");
+  });
 });

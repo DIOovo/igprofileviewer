@@ -2,12 +2,13 @@
 
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { authClient } from "@/lib/auth/client";
+import type { AuthReturnTo } from "@/lib/auth/paths";
 
 const SEND_ERROR = "We couldn't send the verification code. Please try again.";
 const VERIFY_ERROR = "That verification code is invalid or expired.";
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: "/" | "/account" }) {
+export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: AuthReturnTo }) {
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [phase, setPhase] = useState<"email" | "otp">("email");
@@ -70,9 +71,9 @@ export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: "/" | "/
       }
       // Session cookie has been written by the authClient response. Navigate
       // to /auth/complete so the server maps the user into app_users.
-      const completionUrl = returnTo === "/account"
-        ? "/auth/complete?returnTo=%2Faccount"
-        : "/auth/complete";
+      const completionUrl = returnTo === "/"
+        ? "/auth/complete"
+        : `/auth/complete?returnTo=${encodeURIComponent(returnTo)}`;
       window.location.assign(completionUrl);
     } catch {
       setStatus("error");

@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 import AccountPage from "./page";
 
 const db = { query: vi.fn() };
+const englishPageProps = { params: Promise.resolve({ locale: "en" }) };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -42,7 +43,7 @@ beforeEach(() => {
 
 describe("My Account page", () => {
   it("shows the plan, subscription status, unified balance, and empty pack state", async () => {
-    const html = renderToStaticMarkup(await AccountPage());
+    const html = renderToStaticMarkup(await AccountPage(englishPageProps));
     expect(html).toContain("Plus");
     expect(html).toContain("Active");
     expect(html).toContain("1,325");
@@ -64,14 +65,14 @@ describe("My Account page", () => {
         expiresAt: new Date("2027-09-26T12:00:00.000Z"),
       }],
     });
-    const html = renderToStaticMarkup(await AccountPage());
+    const html = renderToStaticMarkup(await AccountPage(englishPageProps));
     expect(html).toContain("2,500-credit pack");
     expect(html).toContain("2,400 credits remaining");
     expect(html).toContain("Expires Sep 26, 2027");
   });
 
   it("does not expose internal identity, billing, or grant identifiers", async () => {
-    const html = renderToStaticMarkup(await AccountPage());
+    const html = renderToStaticMarkup(await AccountPage(englishPageProps));
     expect(html).not.toContain("provider-user-secret");
     expect(html).not.toContain("internal-app-user-id");
     expect(html).not.toContain("external_subscription_ref");
@@ -80,9 +81,26 @@ describe("My Account page", () => {
 
   it("redirects a signed-out visitor to the existing sign-in flow", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
-    await expect(AccountPage()).rejects.toThrow("NEXT_REDIRECT");
+    await expect(AccountPage(englishPageProps)).rejects.toThrow("NEXT_REDIRECT");
     expect(mocks.redirect).toHaveBeenCalledWith("/auth/sign-in?returnTo=/account");
     expect(mocks.ensureAppUser).not.toHaveBeenCalled();
     expect(mocks.getAccountOverview).not.toHaveBeenCalled();
+  });
+
+  it("preserves the locale when a signed-out visitor opens the account page", async () => {
+    mocks.getCurrentUser.mockResolvedValue(null);
+    await expect(AccountPage({
+      params: Promise.resolve({ locale: "de" }),
+    })).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/de/auth/sign-in?returnTo=/de/account",
+    );
+  });
+
+  it("posts sign-out to the localized logout route", async () => {
+    const html = renderToStaticMarkup(await AccountPage({
+      params: Promise.resolve({ locale: "de" }),
+    }));
+    expect(html).toContain('action="/de/auth/logout"');
   });
 });

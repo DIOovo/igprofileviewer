@@ -5,7 +5,8 @@ import Logo from "./Logo";
 import CreditBalance from "./CreditBalance";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { authClient } from "@/lib/auth/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { accountPathForLocale } from "@/lib/auth/paths";
 
 const NAV_LINK_KEYS = [
   { href: "/", key: "profileViewer" },
@@ -33,9 +34,11 @@ function UserAvatarIcon() {
 export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
+  const locale = useLocale();
+  const accountReturnTo = accountPathForLocale(locale);
   const accountHref = session?.user
     ? "/account"
-    : "/auth/sign-in?returnTo=/account";
+    : `/auth/sign-in?returnTo=${accountReturnTo}`;
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur">

@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ useSession: vi.fn() }));
+const mocks = vi.hoisted(() => ({ useSession: vi.fn(), useLocale: vi.fn() }));
 vi.mock("@/lib/auth/client", () => ({
   authClient: { useSession: mocks.useSession },
 }));
@@ -18,13 +18,16 @@ vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     useTranslations: (ns: string) => getT(ns),
-    useLocale: () => "en",
+    useLocale: mocks.useLocale,
   };
 });
 
 import Header from "./Header";
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.useLocale.mockReturnValue("en");
+});
 afterEach(cleanup);
 
 describe("Header account navigation", () => {
@@ -53,6 +56,14 @@ describe("Header account navigation", () => {
     expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
       .toBe("/auth/sign-in?returnTo=/account");
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
+  it("keeps the current locale in the signed-out account return target", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    mocks.useLocale.mockReturnValue("de");
+    render(<Header />);
+    expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
+      .toBe("/auth/sign-in?returnTo=/de/account");
   });
 
   it("links My Account directly to the account page for a signed-in user", () => {

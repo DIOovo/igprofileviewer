@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser } from "@/lib/db/entitlements";
+import { normalizeAuthReturnTo } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +13,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const returnTo = requestUrl.searchParams.get("returnTo") === "/account"
-    ? "/account"
-    : "/";
+  const returnTo = normalizeAuthReturnTo(requestUrl.searchParams.get("returnTo"));
   const destination = new URL(returnTo, request.url);
   if (process.env.NODE_ENV === "development") {
     // Diagnostic only: booleans, never token/verifier/cookie values.

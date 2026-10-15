@@ -89,6 +89,24 @@ describe("EmailOtpSignIn", () => {
     );
   });
 
+  it("preserves a localized account target through auth completion", async () => {
+    mocks.sendVerificationOtp.mockResolvedValue({ error: null });
+    mocks.signInEmailOtp.mockResolvedValue({ error: null });
+
+    render(<EmailOtpSignIn returnTo="/de/account" />);
+    await sendCode("member@example.com");
+    fireEvent.change(screen.getByLabelText("Verification code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify & sign in" }));
+
+    await waitFor(() =>
+      expect(window.location.assign).toHaveBeenCalledWith(
+        "/auth/complete?returnTo=%2Fde%2Faccount",
+      ),
+    );
+  });
+
   it("shows a validation error when the code is rejected", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: { message: "invalid" } });

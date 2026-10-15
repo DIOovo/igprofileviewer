@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import EmailOtpSignIn from "@/components/auth/EmailOtpSignIn";
+import { normalizeAuthReturnTo } from "@/lib/auth/paths";
 
 export const metadata: Metadata = {
   title: "Sign in — ScanInsta",
@@ -14,7 +15,7 @@ interface SignInPageProps {
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {
   const requestedReturnTo = (await searchParams)?.returnTo;
-  const returnTo = requestedReturnTo === "/account" ? "/account" : "/";
+  const returnTo = normalizeAuthReturnTo(requestedReturnTo);
 
   return (
     <section className="container-page py-16">

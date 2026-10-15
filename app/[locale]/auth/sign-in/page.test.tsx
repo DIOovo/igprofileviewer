@@ -26,6 +26,13 @@ describe("Sign in account recovery guidance", () => {
     expect(html).toContain("Sign in to your account");
   });
 
+  it("passes a supported localized account target into the OTP flow", async () => {
+    const html = renderToStaticMarkup(await SignInPage({
+      searchParams: Promise.resolve({ returnTo: "/de/account" }),
+    }));
+    expect(html).toContain("Email OTP form: /de/account");
+  });
+
   it("does not forward an external return target", async () => {
     const html = renderToStaticMarkup(await SignInPage({
       searchParams: Promise.resolve({ returnTo: "https://evil.example" }),

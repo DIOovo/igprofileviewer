@@ -65,6 +65,18 @@ describe("GET /auth/complete", () => {
     expect(response.headers.get("location")).toBe("https://scaninsta.com/account");
   });
 
+  it("preserves a supported locale in the account return target", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+    const response = await GET(new Request(
+      "https://scaninsta.com/auth/complete?returnTo=%2Fde%2Faccount",
+    ));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/de/account");
+  });
+
   it("does not redirect to an external return target", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
     const response = await GET(new Request(

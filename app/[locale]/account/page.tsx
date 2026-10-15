@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser, getAccountOverview } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
+import { localizedPath, signInPathForLocale } from "@/lib/auth/paths";
 
 export const metadata: Metadata = {
   title: "My Account — ScanInsta",
@@ -25,9 +26,14 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/sign-in?returnTo=/account");
+  if (!user) redirect(signInPathForLocale(locale));
 
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Account database is not configured");
@@ -48,7 +54,7 @@ export default async function AccountPage() {
             </h1>
             {user.email ? <p className="mt-2 text-sm text-slate-600">{user.email}</p> : null}
           </div>
-          <form action="/auth/logout" method="post">
+          <form action={localizedPath(locale, "/auth/logout")} method="post">
             <button
               type="submit"
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
