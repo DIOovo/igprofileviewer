@@ -1,6 +1,14 @@
 import "server-only";
 
 import type { DatabaseClient } from "@/lib/db";
+import {
+  getPassTestProductId,
+  PASS_TEST_PURPOSE,
+} from "./pass-test";
+import {
+  findTrustedPassTestOrder,
+  markPassTestWebhookProcessed,
+} from "@/lib/db/pass-test";
 import { getBillingProduct, isBillingSku } from "./products";
 import { slotKey } from "./subscription-slots";
 
@@ -31,7 +39,12 @@ export interface WaffoWebhookEvent {
   storeId: string;
   data: {
     orderId?: string;
+    orderStatus?: string;
     merchantProvidedBuyerIdentity?: string;
+    orderMerchantExternalId?: string;
+    currency?: string;
+    chargedAmount?: string;
+    amount?: string;
     orderMetadata?: Record<string, string>;
     currentPeriodStart?: string;
     currentPeriodEnd?: string;
@@ -107,6 +120,47 @@ export async function processWaffoWebhookEvent(
   switch (eventType) {
     case ORDER_COMPLETED: {
       const sku = data.orderMetadata?.sku;
+      if (data.orderMetadata?.billingPurpose === PASS_TEST_PURPOSE) {
+        const productId = getPassTestProductId();
+        const intentId = data.orderMetadata.testIntentId;
+        const identity = data.merchantProvidedBuyerIdentity;
+        const externalId = data.orderMerchantExternalId;
+        const currency = data.currency?.trim().toUpperCase();
+        const rawAmount = data.chargedAmount ?? data.amount;
+        const numericAmount = rawAmount && /^\d+(?:\.\d{1,2})?$/.test(rawAmount)
+          ? Number(rawAmount)
+          : Number.NaN;
+        const amount = Number.isFinite(numericAmount) ? numericAmount.toFixed(2) : null;
+        if (
+          sku !== "pass_1"
+          || !productId
+          || !intentId
+          || !identity
+          || !externalId
+          || !currency
+          || !amount
+          || (data.orderStatus && data.orderStatus !== "completed")
+        ) throw new Error("WAFFO_PASS_TEST_EVENT_INVALID");
+
+        const testOrderId = await findTrustedPassTestOrder(db, {
+          intentId,
+          externalId,
+          buyerIdentity: identity,
+          productId,
+          amount,
+          currency,
+        });
+        if (!testOrderId) throw new Error("WAFFO_PASS_TEST_ORDER_NOT_TRUSTED");
+
+        const result = await processAtomically(db, event, { action: "one_time_pass" });
+        await markPassTestWebhookProcessed(db, {
+          rowId: testOrderId,
+          orderId,
+          eventId: event.id,
+          eventType,
+        });
+        return result;
+      }
       if (sku === "pass_1") {
         return processAtomically(db, event, { action: "one_time_pass" });
       }

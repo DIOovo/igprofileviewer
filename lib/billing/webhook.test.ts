@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DatabaseClient } from "@/lib/db";
 import {
   ORDER_COMPLETED,
@@ -12,6 +12,8 @@ import {
 } from "./webhook";
 
 const ACCOUNT_ID = "11111111-2222-4333-8444-555555555555";
+
+afterEach(() => vi.unstubAllEnvs());
 
 function database(): DatabaseClient & { query: ReturnType<typeof vi.fn> } {
   return { query: vi.fn() } as unknown as DatabaseClient & { query: ReturnType<typeof vi.fn> };
@@ -151,6 +153,79 @@ describe("processWaffoWebhookEvent — fulfillment mapping", () => {
     expect(params[4]).toBe("pass_1");
     expect(params[5]).toBe("one_time_pass");
     expect(params[2]).toBe("order-id");
+  });
+
+  it("maps a trusted completed test order to pass_1 after server-side order validation", async () => {
+    vi.stubEnv("WAFFO_TEST_PASS_PRODUCT_ID", "PROD_test");
+    const db = database();
+    db.query
+      .mockResolvedValueOnce([{ id: 7 }])
+      .mockResolvedValueOnce([{ outcome: "fulfilled" }])
+      .mockResolvedValueOnce([]);
+    const result = await processWaffoWebhookEvent(db, event({
+      eventType: ORDER_COMPLETED,
+      data: {
+        orderStatus: "completed",
+        orderMerchantExternalId: `pass-test:${ACCOUNT_ID}:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee`,
+        currency: "CNY",
+        chargedAmount: "1.00",
+        orderMetadata: {
+          sku: "pass_1",
+          billingPurpose: "pass_test",
+          testIntentId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        },
+      },
+    }));
+    expect(result).toEqual({ outcome: "fulfilled" });
+    expect(String(db.query.mock.calls[0][0])).toContain("waffo_test_orders");
+    expect(db.query.mock.calls[0][1]).toEqual([
+      "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      `pass-test:${ACCOUNT_ID}:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee`,
+      ACCOUNT_ID, "PROD_test", "1.00", "CNY",
+    ]);
+    expect(String(db.query.mock.calls[1][0])).toContain("process_waffo_webhook_event");
+    expect((db.query.mock.calls[1][1] as unknown[])[5]).toBe("one_time_pass");
+    expect(String(db.query.mock.calls[2][0])).toContain("status = 'processed'");
+  });
+
+  it("does not grant when test metadata has no matching trusted server order", async () => {
+    vi.stubEnv("WAFFO_TEST_PASS_PRODUCT_ID", "PROD_test");
+    const db = database();
+    db.query.mockResolvedValueOnce([]);
+    await expect(processWaffoWebhookEvent(db, event({
+      eventType: ORDER_COMPLETED,
+      data: {
+        orderMerchantExternalId: "pass-test:forged",
+        currency: "CNY",
+        amount: "1.00",
+        orderMetadata: {
+          sku: "pass_1",
+          billingPurpose: "pass_test",
+          testIntentId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        },
+      },
+    }))).rejects.toThrow("WAFFO_PASS_TEST_ORDER_NOT_TRUSTED");
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not grant an unfinished test order", async () => {
+    vi.stubEnv("WAFFO_TEST_PASS_PRODUCT_ID", "PROD_test");
+    const db = database();
+    await expect(processWaffoWebhookEvent(db, event({
+      eventType: ORDER_COMPLETED,
+      data: {
+        orderStatus: "pending",
+        orderMerchantExternalId: `pass-test:${ACCOUNT_ID}:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee`,
+        currency: "CNY",
+        chargedAmount: "1.00",
+        orderMetadata: {
+          sku: "pass_1",
+          billingPurpose: "pass_test",
+          testIntentId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        },
+      },
+    }))).rejects.toThrow("WAFFO_PASS_TEST_EVENT_INVALID");
+    expect(db.query).not.toHaveBeenCalled();
   });
 
   it.each([
