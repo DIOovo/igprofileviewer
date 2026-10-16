@@ -1,10 +1,16 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
 import type { InstagramStoryItem, StoryLookupResponse } from "@/lib/types";
 import TurnstileWidget from "./TurnstileWidget";
+import PaymentMethodChoice, {
+  createPassOperationId,
+  notifyEntitlementsChanged,
+} from "./PaymentMethodChoice";
+import type { Currency } from "@/lib/currency";
+import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 
 function formatDuration(seconds: number) {
   return `${Math.round(seconds)}s`;
@@ -113,7 +119,7 @@ function StoryResult({ result, t, locale }: { result: Extract<StoryLookupRespons
   );
 }
 
-export default function AnonymousStoryViewerTool() {
+export default function AnonymousStoryViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
   const t = useTranslations("anonymousStoryViewer");
   const locale = useLocale();
   const [username, setUsername] = useState("");
@@ -123,6 +129,9 @@ export default function AnonymousStoryViewerTool() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<StoryLookupResponse | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
+  const operationIdRef = useRef<string | undefined>(undefined);
+  const operationTargetRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -147,13 +156,37 @@ export default function AnonymousStoryViewerTool() {
     }
 
     setLoading(true);
+    const target = username.trim().toLowerCase();
+    if (paymentMethod === "pass") {
+      if (!operationIdRef.current || operationTargetRef.current !== target) {
+        operationIdRef.current = createPassOperationId(paymentMethod);
+        operationTargetRef.current = target;
+      }
+    } else {
+      operationIdRef.current = undefined;
+      operationTargetRef.current = undefined;
+    }
+    const operationId = operationIdRef.current;
     try {
       const response = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, turnstileToken: token }),
+        body: JSON.stringify({ username, turnstileToken: token, paymentMethod, operationId }),
       });
-      setResult(await response.json() as StoryLookupResponse);
+      const next = await response.json() as StoryLookupResponse;
+      setResult(next);
+      if (
+        next.ok
+        && next.status === "ACTIVE_STORIES"
+        && paymentMethod === "pass"
+      ) {
+        operationIdRef.current = undefined;
+        operationTargetRef.current = undefined;
+        notifyEntitlementsChanged();
+      } else if (next.ok) {
+        operationIdRef.current = undefined;
+        operationTargetRef.current = undefined;
+      }
     } catch {
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load the stories right now. Please try again." } });
     } finally {
@@ -185,6 +218,7 @@ export default function AnonymousStoryViewerTool() {
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
+      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget

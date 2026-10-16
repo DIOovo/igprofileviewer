@@ -10,6 +10,12 @@ import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { nextUpgradePlan, paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
 import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import {
+  isPassReservationFailure,
+  normalizePassOperationId,
+  normalizePaymentMethod,
+  reservePayment,
+} from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
@@ -34,6 +40,10 @@ const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
+  AUTH_REQUIRED: 401,
+  ONE_TIME_PASS_REQUIRED: 402,
+  PASS_OPERATION_CONFLICT: 409,
+  INVALID_PAYMENT_METHOD: 400,
   RATE_LIMITED: 429,
   UPSTREAM_ERROR: 502,
   UPSTREAM_UNAVAILABLE: 503,
@@ -115,6 +125,16 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const input = isRecord(body) ? body.input : undefined;
   const turnstileToken = isRecord(body) ? body.turnstileToken : undefined;
+  const paymentMethod = normalizePaymentMethod(isRecord(body) ? body.paymentMethod : undefined);
+  if (!paymentMethod) {
+    return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
+  }
+  const passOperationId = paymentMethod === "pass"
+    ? normalizePassOperationId(isRecord(body) ? body.operationId : undefined)
+    : null;
+  if (paymentMethod === "pass" && !passOperationId) {
+    return respond(error("INVALID_PAYMENT_METHOD", "This Pass request is invalid."), requestId);
+  }
   const username = normalizeInstagramUsername(input);
   if (!username) return respond(error("INVALID_USERNAME", "Enter a valid username."), requestId);
 
@@ -152,17 +172,40 @@ export async function POST(request: Request) {
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(anonymousIdentityHash);
+    const identity = await resolveBillingIdentity(anonymousIdentityHash, paymentMethod);
+    if (paymentMethod === "pass" && identity.kind !== "account") {
+      return respond(error("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", { pricingUrl: "/pricing#one-time-pass" }), requestId);
+    }
     if (await isFreeTierBlocked(identity)) {
       return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const reserved = await entitlementStore.reserve(identity, requestId, 1);
+    const usernameHash = hashValue(username, hashSecret);
+    const reserved = await reservePayment({
+      store: entitlementStore,
+      identity,
+      paymentMethod,
+      requestId,
+      operationId: passOperationId,
+      operation: "profile_lookup",
+      requestFingerprint: usernameHash,
+      credits: 1,
+    });
     if (!reserved.ok) {
+      if (isPassReservationFailure(reserved)) {
+        const conflict = reserved.reason !== "no_pass";
+        return respond(error(
+          conflict ? "PASS_OPERATION_CONFLICT" : "ONE_TIME_PASS_REQUIRED",
+          conflict
+            ? "This Pass task is already in progress or completed."
+            : "You don't have an available One-Time Pass.",
+          { pricingUrl: "/pricing#one-time-pass" },
+        ), requestId);
+      }
       await entitlementStore.recordUsage({
         requestId,
         accountId: identity.kind === "account" ? identity.accountId : null,
         anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-        usernameHash: hashValue(username, hashSecret),
+        usernameHash,
         credits: 0,
         operation: "profile_lookup",
         cacheHit: false,
@@ -214,15 +257,16 @@ export async function POST(request: Request) {
     }
 
     const providerFailure = !result.ok && PROVIDER_FAILURE_CODES.has(result.error.code);
-    if (providerFailure) await entitlementStore.release(reservation);
-    else await entitlementStore.commit(reservation);
+    const shouldCommit = paymentMethod === "pass" ? result.ok : !providerFailure;
+    if (shouldCommit) await entitlementStore.commit(reservation);
+    else await entitlementStore.release(reservation);
 
     await entitlementStore.recordUsage({
       requestId,
       accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-      usernameHash: hashValue(username, hashSecret),
-      credits: providerFailure ? 0 : 1,
+      usernameHash,
+      credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
       operation: "profile_lookup",
       cacheHit,
       plan: identity.plan,

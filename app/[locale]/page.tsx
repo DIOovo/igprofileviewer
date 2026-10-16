@@ -18,6 +18,7 @@ import { isAdEnabled } from "@/lib/ads";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { getFilteredFaqKeys } from "@/lib/faq";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
+import { resolveCurrency } from "@/lib/currency-server";
 import { getTranslations, getLocale } from "next-intl/server";
 
 export async function generateMetadata({
@@ -121,12 +122,13 @@ function buildFaqPageSchema(items: ReadonlyArray<{ question: string; answer: str
 }
 
 export default async function HomePage() {
-  const [adsEnabled, freeTierEnabled, tHome, tFaq, locale] = await Promise.all([
+  const [adsEnabled, freeTierEnabled, tHome, tFaq, locale, currency] = await Promise.all([
     Promise.resolve(isAdEnabled()),
     isFreeTierEnabled(),
     getTranslations("home"),
     getTranslations("faq"),
     getLocale(),
+    resolveCurrency(),
   ]);
 
   const description = freeTierEnabled ? tHome("description") : tHome("descriptionPaid");
@@ -163,7 +165,10 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8">
-            <HeroSearch profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"} />
+            <HeroSearch
+              profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"}
+              currency={currency}
+            />
           </div>
 
           <div className="mt-5">

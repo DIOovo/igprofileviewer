@@ -4,6 +4,12 @@ import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { nextUpgradePlan, paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
 import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import {
+  isPassReservationFailure,
+  normalizePassOperationId,
+  normalizePaymentMethod,
+  reservePayment,
+} from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { createPostCacheFromEnv } from "@/lib/post/cache";
 import { getPostWithCache } from "@/lib/post/service";
@@ -32,6 +38,10 @@ const STATUS: Record<PostLookupErrorCode, number> = {
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
+  AUTH_REQUIRED: 401,
+  ONE_TIME_PASS_REQUIRED: 402,
+  PASS_OPERATION_CONFLICT: 409,
+  INVALID_PAYMENT_METHOD: 400,
   UPSTREAM_TIMEOUT: 504,
   UPSTREAM_ERROR: 502,
   UPSTREAM_UNAVAILABLE: 503,
@@ -92,7 +102,18 @@ export async function POST(request: Request) {
     return respond(error("INVALID_POST_URL", "Enter a valid Instagram post or Reel URL."), requestId);
   }
 
-  const body = await request.json().catch(() => null) as { input?: unknown; turnstileToken?: unknown } | null;
+  const body = await request.json().catch(() => null) as {
+    input?: unknown;
+    turnstileToken?: unknown;
+    paymentMethod?: unknown;
+    operationId?: unknown;
+  } | null;
+  const paymentMethod = normalizePaymentMethod(body?.paymentMethod);
+  if (!paymentMethod) return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
+  const passOperationId = paymentMethod === "pass" ? normalizePassOperationId(body?.operationId) : null;
+  if (paymentMethod === "pass" && !passOperationId) {
+    return respond(error("INVALID_PAYMENT_METHOD", "This Pass request is invalid."), requestId);
+  }
   const normalized = normalizeInstagramPostUrl(body?.input);
   if (!normalized) return respond(error("INVALID_POST_URL", "Enter a valid Instagram post or Reel URL."), requestId);
 
@@ -121,16 +142,39 @@ export async function POST(request: Request) {
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(identityHash);
+    const identity = await resolveBillingIdentity(identityHash, paymentMethod);
+    if (paymentMethod === "pass" && identity.kind !== "account") {
+      return respond(error("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", "/pricing#one-time-pass"), requestId);
+    }
     if (await isFreeTierBlocked(identity)) {
       return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const reserved = await store.reserve(identity, requestId, 1);
+    const targetHash = hash(normalized.shortcode, secret);
+    const reserved = await reservePayment({
+      store,
+      identity,
+      paymentMethod,
+      requestId,
+      operationId: passOperationId,
+      operation: "post_lookup",
+      requestFingerprint: targetHash,
+      credits: 1,
+    });
     if (!reserved.ok) {
+      if (isPassReservationFailure(reserved)) {
+        const conflict = reserved.reason !== "no_pass";
+        return respond(error(
+          conflict ? "PASS_OPERATION_CONFLICT" : "ONE_TIME_PASS_REQUIRED",
+          conflict
+            ? "This Pass task is already in progress or completed."
+            : "You don't have an available One-Time Pass.",
+          "/pricing#one-time-pass",
+        ), requestId);
+      }
       await store.recordUsage({
         requestId, accountId: identity.kind === "account" ? identity.accountId : null,
         anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-        usernameHash: hash(normalized.shortcode, secret), credits: 0, operation: "post_lookup",
+        usernameHash: targetHash, credits: 0, operation: "post_lookup",
         cacheHit: false, plan: identity.plan, allocations: [], providerCallPerformed: false,
         providerCreditsUsed: 0, outcome: "limit_reached",
       });
@@ -155,12 +199,13 @@ export async function POST(request: Request) {
     }
 
     const providerFailure = !lookup.response.ok && PROVIDER_FAILURES.has(lookup.response.error.code);
-    if (providerFailure) await store.release(reservation);
-    else await store.commit(reservation);
+    const shouldCommit = paymentMethod === "pass" ? lookup.response.ok : !providerFailure;
+    if (shouldCommit) await store.commit(reservation);
+    else await store.release(reservation);
     await store.recordUsage({
       requestId, accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-      usernameHash: hash(normalized.shortcode, secret), credits: providerFailure ? 0 : 1,
+      usernameHash: targetHash, credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
       operation: "post_lookup", cacheHit: lookup.cacheHit, plan: identity.plan,
       allocations: reservation.allocations, providerCallPerformed: providerCalled,
       providerCreditsUsed: providerCalled ? null : 0,

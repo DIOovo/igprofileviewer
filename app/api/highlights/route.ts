@@ -14,7 +14,12 @@ export async function POST(request: Request) {
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
     return highlightsResponse(highlightsError("INVALID_USERNAME", "Enter a valid Instagram username."), randomUUID());
   }
-  const body = await request.json().catch(() => null) as { input?: unknown; turnstileToken?: unknown } | null;
+  const body = await request.json().catch(() => null) as {
+    input?: unknown;
+    turnstileToken?: unknown;
+    paymentMethod?: unknown;
+    operationId?: unknown;
+  } | null;
   const username = normalizeInstagramUsername(body?.input);
   if (!username) return highlightsResponse(highlightsError("INVALID_USERNAME", "Enter a valid Instagram username."), randomUUID());
   const cache = createHighlightsCacheFromEnv();
@@ -23,9 +28,12 @@ export async function POST(request: Request) {
   return runHighlightsLookup({
     request,
     turnstileToken: body?.turnstileToken,
+    paymentMethod: body?.paymentMethod,
+    operationId: body?.operationId,
     expectedAction: TURNSTILE_HIGHLIGHTS_LIST_ACTION,
     target: username,
     operation: "highlights_list_lookup",
+    passFlow: { kind: "list" },
     perform: (requestId, markProviderCalled) => getHighlightsListWithCache(username, {
       cache,
       fetchList: () => {

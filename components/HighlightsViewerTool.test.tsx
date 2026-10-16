@@ -20,6 +20,15 @@ vi.mock("./TurnstileWidget", () => ({
     <button type="button" onClick={() => onTokenChange(`${action}-fresh-token`)}>Verify {action}</button>
   ),
 }));
+vi.mock("./PaymentMethodChoice", () => ({
+  default: ({ onChange }: { onChange: (method: "pass") => void }) => (
+    <button type="button" onClick={() => onChange("pass")}>Use pass</button>
+  ),
+  createPassOperationId: (method: string) => method === "pass"
+    ? "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    : undefined,
+  notifyEntitlementsChanged: () => undefined,
+}));
 
 import HighlightsViewerTool from "./HighlightsViewerTool";
 
@@ -54,7 +63,38 @@ describe("HighlightsViewerTool", () => {
     await screen.findByAltText("Public media in Space");
 
     const detailCall = (fetch as ReturnType<typeof vi.fn>).mock.calls.find(([url]) => url === "/api/highlights/detail");
-    expect(JSON.parse(String((detailCall?.[1] as RequestInit).body))).toEqual({ highlightId: "123", turnstileToken: "highlight_detail-fresh-token" });
+    expect(JSON.parse(String((detailCall?.[1] as RequestInit).body))).toEqual({
+      highlightId: "123",
+      turnstileToken: "highlight_detail-fresh-token",
+      paymentMethod: "credits",
+    });
     await waitFor(() => expect(screen.getByRole("button", { name: "Verify highlights_viewer" })).toBeTruthy());
+  });
+
+  it("uses the list Pass operation for the first detail instead of creating a second charge", async () => {
+    render(<HighlightsViewerTool />);
+    fireEvent.click(screen.getByRole("button", { name: "Use pass" }));
+    fireEvent.change(screen.getByLabelText("Enter an Instagram username"), { target: { value: "@NASA" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Verify highlights_viewer" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Highlights" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Space/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Verify highlight_detail" }));
+    await screen.findByAltText("Public media in Space");
+
+    const calls = (fetch as ReturnType<typeof vi.fn>).mock.calls;
+    const listCall = calls.find(([url]) => url === "/api/highlights");
+    const detailCall = calls.find(([url]) => url === "/api/highlights/detail");
+    const listBody = JSON.parse(String((listCall?.[1] as RequestInit).body));
+    const detailBody = JSON.parse(String((detailCall?.[1] as RequestInit).body));
+    expect(listBody).toMatchObject({
+      paymentMethod: "pass",
+      operationId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    });
+    expect(detailBody).toMatchObject({
+      paymentMethod: "pass",
+      operationId: listBody.operationId,
+      username: "nasa",
+      highlightId: "123",
+    });
   });
 });

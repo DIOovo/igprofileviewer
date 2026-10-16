@@ -5,6 +5,10 @@ import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser, getAccountOverview } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { localizedPath, signInPathForLocale } from "@/lib/auth/paths";
+import BillingCheckoutButton from "@/components/BillingCheckoutButton";
+import { resolveCurrency } from "@/lib/currency-server";
+import { formatBillingPrice } from "@/lib/currency";
+import { getTranslations } from "next-intl/server";
 
 export const metadata: Metadata = {
   title: "My Account — ScanInsta",
@@ -38,7 +42,11 @@ export default async function AccountPage({
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Account database is not configured");
   const accountId = await ensureAppUser(db, user);
-  const account = await getAccountOverview(db, accountId);
+  const [account, currency, tPass] = await Promise.all([
+    getAccountOverview(db, accountId),
+    resolveCurrency(),
+    getTranslations("oneTimePass"),
+  ]);
   const allowance = account.plan === "free" || account.subscriptionStatus !== "active"
     ? null
     : PLAN_LIMITS[account.plan].monthlyCredits;
@@ -64,7 +72,7 @@ export default async function AccountPage({
           </form>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Current plan</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{titleCase(account.plan)}</p>
@@ -82,6 +90,20 @@ export default async function AccountPage({
             <p className="mt-2 text-2xl font-bold text-slate-900">
               {account.creditsRemaining.toLocaleString("en-US")}
             </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">{tPass("accountLabel")}</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900">
+              {account.passesRemaining.toLocaleString("en-US")}
+            </p>
+            <div className="mt-4">
+              <BillingCheckoutButton
+                sku="pass_1"
+                currency={currency}
+                label={tPass("buyFor", { price: formatBillingPrice("pass_1", currency) })}
+                className="inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              />
+            </div>
           </div>
         </div>
 

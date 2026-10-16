@@ -9,7 +9,7 @@ import {
 } from "./products";
 
 describe("billing product SKU config", () => {
-  it("defines exactly the eight supported SKUs with the new-store product IDs", () => {
+  it("defines the supported SKUs with the new-store product IDs", () => {
     expect(BILLING_SKUS).toEqual([
       "plus_monthly",
       "plus_yearly",
@@ -19,6 +19,7 @@ describe("billing product SKU config", () => {
       "team_yearly",
       "credits_1000",
       "credits_2500",
+      "pass_1",
     ]);
 
     const expected = {
@@ -30,6 +31,7 @@ describe("billing product SKU config", () => {
       team_yearly: "PROD_1pKkcRvL7RoR7jYfTxHNC1",
       credits_1000: "PROD_4iP85k6BcPJmBttdIOrlY8",
       credits_2500: "PROD_5rA3yEIYNYas5O3z60HYcl",
+      pass_1: "PROD_4tMz0rc6bRo5XF17sRCe0v",
     };
     for (const [sku, productId] of Object.entries(expected)) {
       expect(getBillingProduct(sku as keyof typeof expected).productId).toBe(productId);
@@ -64,5 +66,7 @@ describe("billing product SKU config", () => {
     expect(BILLING_PRODUCTS.plus_monthly.kind).toBe("subscription");
     expect(BILLING_PRODUCTS.plus_monthly.plan).toBe("plus");
     expect(BILLING_PRODUCTS.plus_monthly.credits).toBeNull();
+    expect(BILLING_PRODUCTS.pass_1.kind).toBe("pass");
+    expect(BILLING_PRODUCTS.pass_1.credits).toBeNull();
   });
 });

@@ -2,15 +2,22 @@ import "server-only";
 
 import { createDatabaseFromEnv, type DatabaseClient } from "@/lib/db";
 import {
+  commitOneTimePass,
   commitPaidReservation,
   insertUsage,
+  releaseOneTimePass,
+  prepareHighlightsPass,
+  claimHighlightDetailPass,
   releasePaidReservation,
+  reserveOneTimePass,
   reservePaidCredits,
 } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "./plans";
 import type {
   BillingIdentity,
   EntitlementStore,
+  PassReserveResult,
+  HighlightPassClaimResult,
   Reservation,
   ReserveResult,
   UsageEntry,
@@ -137,7 +144,48 @@ export class RedisEntitlementStore implements EntitlementStore {
     };
   }
 
+  reservePass(
+    accountId: string,
+    operationId: string,
+    operation: UsageEntry["operation"],
+    requestFingerprint: string,
+  ): Promise<PassReserveResult> {
+    return reserveOneTimePass(
+      this.db,
+      accountId,
+      operationId,
+      operation,
+      requestFingerprint,
+    );
+  }
+
+  prepareHighlightsPass(
+    reservation: Reservation,
+    allowedFingerprints: string[],
+  ): Promise<void> {
+    return prepareHighlightsPass(this.db, reservation, allowedFingerprints);
+  }
+
+  claimHighlightPass(
+    accountId: string,
+    operationId: string,
+    listFingerprint: string,
+    highlightFingerprint: string,
+  ): Promise<HighlightPassClaimResult> {
+    return claimHighlightDetailPass(
+      this.db,
+      accountId,
+      operationId,
+      listFingerprint,
+      highlightFingerprint,
+    );
+  }
+
   async commit(reservation: Reservation): Promise<void> {
+    if (reservation.paymentMethod === "pass") {
+      await commitOneTimePass(this.db, reservation);
+      return;
+    }
     if (reservation.id.startsWith("free-story:")) {
       await this.redis(["DEL", `free-story-reservation:${reservation.id.slice(11)}`]);
       return;
@@ -150,6 +198,10 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 
   async release(reservation: Reservation): Promise<void> {
+    if (reservation.paymentMethod === "pass") {
+      await releaseOneTimePass(this.db, reservation);
+      return;
+    }
     if (reservation.id.startsWith("free-story:")) {
       const key = `free-story-reservation:${reservation.id.slice(11)}`;
       const script =

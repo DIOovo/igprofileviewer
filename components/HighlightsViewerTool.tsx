@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import TurnstileWidget from "./TurnstileWidget";
 import {
@@ -13,6 +13,12 @@ import type {
   HighlightsListResponse,
   InstagramHighlightSummary,
 } from "@/lib/types";
+import PaymentMethodChoice, {
+  createPassOperationId,
+  notifyEntitlementsChanged,
+} from "./PaymentMethodChoice";
+import type { Currency } from "@/lib/currency";
+import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 
 function messageFor(response: HighlightsListResponse | HighlightDetailResponse) {
   return response.ok ? null : response.error.message;
@@ -24,18 +30,25 @@ function HighlightDetail({
   onClose,
   t,
   locale,
+  paymentMethod,
+  passOperationId,
+  listUsername,
+  onPassConsumed,
 }: {
   highlight: InstagramHighlightSummary;
   siteKey: string;
   onClose: () => void;
   t: (key: string, params?: Record<string, string | number>) => string;
   locale: string;
+  paymentMethod: PaymentMethod;
+  passOperationId?: string;
+  listUsername: string;
+  onPassConsumed: () => void;
 }) {
   const [result, setResult] = useState<HighlightDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);
-
   async function load(token: string | null) {
     if (!token || loading || result?.ok) return;
     setLoading(true);
@@ -44,9 +57,17 @@ function HighlightDetail({
       const response = await fetch("/api/highlights/detail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ highlightId: highlight.id, turnstileToken: token }),
+        body: JSON.stringify({
+          highlightId: highlight.id,
+          turnstileToken: token,
+          paymentMethod,
+          operationId: passOperationId,
+          username: paymentMethod === "pass" ? listUsername : undefined,
+        }),
       });
-      setResult(await response.json() as HighlightDetailResponse);
+      const next = await response.json() as HighlightDetailResponse;
+      setResult(next);
+      if (next.ok && paymentMethod === "pass") onPassConsumed();
     } catch {
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load this highlight right now." } });
     } finally {
@@ -117,7 +138,7 @@ function HighlightDetail({
   );
 }
 
-export default function HighlightsViewerTool() {
+export default function HighlightsViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
   const t = useTranslations("highlightsViewer");
   const locale = useLocale();
   const [input, setInput] = useState("");
@@ -128,6 +149,10 @@ export default function HighlightsViewerTool() {
   const [result, setResult] = useState<HighlightsListResponse | null>(null);
   const [selected, setSelected] = useState<InstagramHighlightSummary | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
+  const operationIdRef = useRef<string | undefined>(undefined);
+  const operationTargetRef = useRef<string | undefined>(undefined);
+  const operationConsumedRef = useRef(false);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -148,13 +173,31 @@ export default function HighlightsViewerTool() {
       return;
     }
     setLoading(true);
+    const target = input.trim().toLowerCase();
+    if (paymentMethod === "pass") {
+      if (
+        !operationIdRef.current
+        || operationTargetRef.current !== target
+        || operationConsumedRef.current
+      ) {
+        operationIdRef.current = createPassOperationId(paymentMethod);
+        operationTargetRef.current = target;
+        operationConsumedRef.current = false;
+      }
+    } else {
+      operationIdRef.current = undefined;
+      operationTargetRef.current = undefined;
+      operationConsumedRef.current = false;
+    }
+    const operationId = operationIdRef.current;
     try {
       const response = await fetch("/api/highlights", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, turnstileToken: token }),
+        body: JSON.stringify({ input, turnstileToken: token, paymentMethod, operationId }),
       });
-      setResult(await response.json() as HighlightsListResponse);
+      const next = await response.json() as HighlightsListResponse;
+      setResult(next);
     } catch {
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load highlights right now." } });
     } finally {
@@ -173,6 +216,7 @@ export default function HighlightsViewerTool() {
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
+      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
@@ -198,7 +242,23 @@ export default function HighlightsViewerTool() {
               </button>
             ))}
           </div>
-          {selected && siteKey ? <HighlightDetail key={selected.id} highlight={selected} siteKey={siteKey} onClose={() => setSelected(null)} t={t} locale={locale} /> : null}
+          {selected && siteKey ? (
+            <HighlightDetail
+              key={selected.id}
+              highlight={selected}
+              siteKey={siteKey}
+              onClose={() => setSelected(null)}
+              t={t}
+              locale={locale}
+              paymentMethod={paymentMethod}
+              passOperationId={operationIdRef.current}
+              listUsername={result.username}
+              onPassConsumed={() => {
+                operationConsumedRef.current = true;
+                notifyEntitlementsChanged();
+              }}
+            />
+          ) : null}
         </div>
       ) : null}
     </div>

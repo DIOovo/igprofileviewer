@@ -254,7 +254,15 @@
     "RATE_LIMITED_TITLE": "Não foi possível carregar este perfil no momento.",
     "RATE_LIMITED_DESC": "Aguarde um momento e tente novamente.",
     "INTERNAL_TITLE": "Não foi possível carregar este perfil no momento.",
-    "INTERNAL_DESC": "Verifique o nome de usuário ou tente novamente."
+    "INTERNAL_DESC": "Verifique o nome de usuário ou tente novamente.",
+    "AUTH_REQUIRED_TITLE": "Login necessário",
+    "AUTH_REQUIRED_DESC": "Entre na conta antes de usar um Passe de uso único.",
+    "ONE_TIME_PASS_REQUIRED_TITLE": "Nenhum Passe disponível",
+    "ONE_TIME_PASS_REQUIRED_DESC": "Compre um Passe de uso único ou escolha créditos para continuar.",
+    "PASS_OPERATION_CONFLICT_TITLE": "Esta tarefa com Passe já foi enviada",
+    "PASS_OPERATION_CONFLICT_DESC": "Aguarde a tarefa atual terminar ou inicie uma nova tarefa.",
+    "INVALID_PAYMENT_METHOD_TITLE": "Escolha uma forma de pagamento válida",
+    "INVALID_PAYMENT_METHOD_DESC": "Escolha créditos ou um Passe de uso único e tente novamente."
   },
   "creditBalance": {
     "credits": "Créditos",
@@ -704,5 +712,21 @@
     },
     "breadcrumbHome": "Início",
     "breadcrumbPricing": "Planos"
+  },
+  "oneTimePass": {
+    "title": "Passe de uso único",
+    "tagline": "Use uma vez qualquer ferramenta premium compatível.",
+    "feature1": "Uma tarefa premium concluída",
+    "feature2": "Funciona nas ferramentas compatíveis do ScanInsta",
+    "feature3": "Tarefas com falha não consomem seu Passe",
+    "feature4": "Sem assinatura",
+    "feature5": "Sem cobranças recorrentes",
+    "buy": "Comprar Passe de uso único",
+    "buyFor": "Comprar por {price}",
+    "accountLabel": "Passes de uso único restantes",
+    "paymentLegend": "Forma de pagamento",
+    "useCredits": "Usar créditos ou cota gratuita",
+    "usePass": "Usar 1 Passe ({count} restante(s))",
+    "tryOnce": "Experimentar uma vez — {price}"
   }
 }

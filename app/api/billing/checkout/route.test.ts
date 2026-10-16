@@ -128,6 +128,23 @@ describe("POST /api/billing/checkout", () => {
     expect(response.status).toBe(200);
   });
 
+  it.each(["USD", "EUR"] as const)("creates a %s One-Time Pass checkout", async (currency) => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    const response = await post("pass_1", INTENT_ID, { currency });
+    expect(response.status).toBe(200);
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        productId: "PROD_4tMz0rc6bRo5XF17sRCe0v",
+        currency,
+        metadata: { sku: "pass_1" },
+      }),
+      expect.objectContaining({ idempotencyKey: expect.stringContaining("pass_1") }),
+    );
+  });
+
   it("reuses the same Waffo idempotency key for a network retry", async () => {
     mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1", email: "member@example.com" });
 

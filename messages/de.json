@@ -254,7 +254,15 @@
     "RATE_LIMITED_TITLE": "Wir konnten dieses Profil gerade nicht laden.",
     "RATE_LIMITED_DESC": "Bitte warten Sie einen Moment und versuchen Sie es erneut.",
     "INTERNAL_TITLE": "Wir konnten dieses Profil gerade nicht laden.",
-    "INTERNAL_DESC": "Bitte überprüfen Sie den Benutzernamen oder versuchen Sie es erneut."
+    "INTERNAL_DESC": "Bitte überprüfen Sie den Benutzernamen oder versuchen Sie es erneut.",
+    "AUTH_REQUIRED_TITLE": "Anmeldung erforderlich",
+    "AUTH_REQUIRED_DESC": "Melde dich an, bevor du einen Einmal-Pass verwendest.",
+    "ONE_TIME_PASS_REQUIRED_TITLE": "Kein Einmal-Pass verfügbar",
+    "ONE_TIME_PASS_REQUIRED_DESC": "Kaufe einen Einmal-Pass oder wähle Credits, um fortzufahren.",
+    "PASS_OPERATION_CONFLICT_TITLE": "Diese Pass-Aufgabe wurde bereits gesendet",
+    "PASS_OPERATION_CONFLICT_DESC": "Warte auf den Abschluss oder starte eine neue Aufgabe.",
+    "INVALID_PAYMENT_METHOD_TITLE": "Gültige Zahlungsart wählen",
+    "INVALID_PAYMENT_METHOD_DESC": "Wähle Credits oder einen Einmal-Pass und versuche es erneut."
   },
   "creditBalance": {
     "credits": "Credits",
@@ -704,5 +712,21 @@
     },
     "breadcrumbHome": "Startseite",
     "breadcrumbPricing": "Preise"
+  },
+  "oneTimePass": {
+    "title": "Einmal-Pass",
+    "tagline": "Nutze ein unterstütztes Premium-Tool einmal.",
+    "feature1": "Eine erfolgreiche Premium-Aufgabe",
+    "feature2": "Funktioniert in unterstützten ScanInsta-Tools",
+    "feature3": "Fehlgeschlagene Aufgaben verbrauchen keinen Pass",
+    "feature4": "Kein Abonnement",
+    "feature5": "Keine wiederkehrenden Kosten",
+    "buy": "Einmal-Pass kaufen",
+    "buyFor": "Für {price} kaufen",
+    "accountLabel": "Verbleibende Einmal-Pässe",
+    "paymentLegend": "Zahlungsart",
+    "useCredits": "Credits oder Gratis-Kontingent nutzen",
+    "usePass": "1 Pass nutzen ({count} übrig)",
+    "tryOnce": "Einmal testen — {price}"
   }
 }

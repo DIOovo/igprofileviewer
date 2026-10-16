@@ -7,6 +7,11 @@ import {
   hasAvailableCreditPacks,
   insertUsage,
   releasePaidReservation,
+  reserveOneTimePass,
+  commitOneTimePass,
+  releaseOneTimePass,
+  prepareHighlightsPass,
+  claimHighlightDetailPass,
   reservePaidCredits,
   resolvePaidAccount,
 } from "./entitlements";
@@ -60,6 +65,7 @@ describe("Neon entitlement database adapter", () => {
     db.query
       .mockResolvedValueOnce([{ plan: "pro", status: "active" }])
       .mockResolvedValueOnce([{ credits_remaining: 2750 }])
+      .mockResolvedValueOnce([{ passes_remaining: 2 }])
       .mockResolvedValueOnce([{
         source: "pack_2500",
         credits_total: 2500,
@@ -75,6 +81,7 @@ describe("Neon entitlement database adapter", () => {
       plan: "pro",
       subscriptionStatus: "active",
       creditsRemaining: 2750,
+      passesRemaining: 2,
       activeCreditPacks: [{
         type: "pack_2500",
         amount: 2500,
@@ -84,12 +91,69 @@ describe("Neon entitlement database adapter", () => {
     });
 
     const balanceSql = String(db.query.mock.calls[1][0]);
-    const packsSql = String(db.query.mock.calls[2][0]);
+    const packsSql = String(db.query.mock.calls[3][0]);
     for (const sql of [balanceSql, packsSql]) {
       expect(sql).toContain("credits_remaining > 0");
       expect(sql).toContain("expires_at > $2::timestamptz");
     }
     expect(packsSql).not.toContain("external_reference");
+  });
+
+  it("uses lease-protected database functions for Pass reserve, commit, and release", async () => {
+    const db = database([{
+      reservation_id: "pass-reservation-id",
+      lease_token: "lease-token",
+      outcome: "reserved",
+    }]);
+    const result = await reserveOneTimePass(
+      db, "account-id", "operation-id", "post_lookup", "post:abc",
+    );
+    expect(result.ok).toBe(true);
+    expect(db.query.mock.calls[0][0]).toContain("reserve_one_time_pass");
+    if (!result.ok) throw new Error("expected Pass reservation");
+    db.query.mockResolvedValue([{ committed: true }]);
+    await commitOneTimePass(db, result.reservation);
+    db.query.mockResolvedValue([{ released: false }]);
+    await releaseOneTimePass(db, result.reservation);
+    expect(db.query.mock.calls[1][0]).toContain("commit_one_time_pass");
+    expect(db.query.mock.calls[1][1]).toEqual(["pass-reservation-id", "lease-token"]);
+    expect(db.query.mock.calls[2][0]).toContain("release_one_time_pass");
+  });
+
+  it("prepares and claims a Highlights continuation through database functions", async () => {
+    const reservation = {
+      id: "pass-reservation-id", credits: 0, allocations: [],
+      paymentMethod: "pass" as const, leaseToken: "lease-token",
+    };
+    const db = database([{ prepared: true }]);
+    await prepareHighlightsPass(db, reservation, ["highlight-hash"]);
+    expect(db.query.mock.calls[0][0]).toContain("prepare_highlights_pass");
+    expect(db.query.mock.calls[0][1]).toEqual([
+      "pass-reservation-id", "lease-token", ["highlight-hash"],
+    ]);
+
+    db.query.mockResolvedValue([{
+      reservation_id: "pass-reservation-id", lease_token: "lease-token", outcome: "reserved",
+    }]);
+    await expect(claimHighlightDetailPass(
+      db, "account-id", "operation-id", "list-hash", "highlight-hash",
+    )).resolves.toMatchObject({ ok: true, replay: false, reservation });
+    expect(db.query.mock.calls[1][0]).toContain("claim_highlight_detail_pass");
+  });
+
+  it("recognizes a committed same-detail replay without returning an active lease", async () => {
+    const db = database([{
+      reservation_id: "pass-reservation-id", lease_token: null, outcome: "already_committed",
+    }]);
+    await expect(claimHighlightDetailPass(
+      db, "account-id", "operation-id", "list-hash", "highlight-hash",
+    )).resolves.toEqual({
+      ok: true,
+      replay: true,
+      reservation: {
+        id: "pass-reservation-id", credits: 0, allocations: [], paymentMethod: "pass",
+      },
+    });
   });
 
   it("maps a provider user to a stable app user before resolving entitlement", async () => {

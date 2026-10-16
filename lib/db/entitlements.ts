@@ -4,6 +4,8 @@ import type { AuthUser } from "@/lib/auth/types";
 import type { PlanId } from "@/lib/entitlements/plans";
 import type {
   CreditAllocation,
+  HighlightPassClaimResult,
+  PassReserveResult,
   Reservation,
   ReserveResult,
   UsageEntry,
@@ -25,6 +27,7 @@ export interface AccountOverview {
   plan: PlanId;
   subscriptionStatus: "active" | "paused" | "canceled" | "expired" | null;
   creditsRemaining: number;
+  passesRemaining: number;
   activeCreditPacks: ActiveCreditPack[];
 }
 
@@ -74,6 +77,127 @@ export async function commitPaidReservation(db: DatabaseClient, reservation: Res
 
 export async function releasePaidReservation(db: DatabaseClient, reservation: Reservation) {
   await db.query("select public.release_credit_reservation($1::uuid)", [reservation.id]);
+}
+
+export async function reserveOneTimePass(
+  db: DatabaseClient,
+  accountId: string,
+  operationId: string,
+  operation: UsageEntry["operation"],
+  requestFingerprint: string,
+): Promise<PassReserveResult> {
+  const [row] = await db.query<{
+    reservation_id: string | null;
+    lease_token: string | null;
+    outcome: "reserved" | "no_pass" | "in_progress" | "already_committed";
+  }>(
+    `select reservation_id, lease_token, outcome
+       from public.reserve_one_time_pass($1::uuid, $2::uuid, $3, $4)`,
+    [accountId, operationId, operation, requestFingerprint],
+  );
+  if (row?.outcome === "reserved" && row.reservation_id && row.lease_token) {
+    return {
+      ok: true,
+      reservation: {
+        id: row.reservation_id,
+        credits: 0,
+        allocations: [],
+        paymentMethod: "pass",
+        leaseToken: row.lease_token,
+      },
+    };
+  }
+  if (row?.outcome === "in_progress") {
+    return { ok: false, reason: "operation_in_progress" };
+  }
+  if (row?.outcome === "already_committed") {
+    return { ok: false, reason: "already_committed" };
+  }
+  return { ok: false, reason: "no_pass" };
+}
+
+export async function commitOneTimePass(db: DatabaseClient, reservation: Reservation) {
+  if (!reservation.leaseToken) throw new Error("PASS_LEASE_MISSING");
+  const [row] = await db.query<{ committed: boolean }>(
+    "select public.commit_one_time_pass($1::uuid, $2::uuid) as committed",
+    [reservation.id, reservation.leaseToken],
+  );
+  if (row?.committed !== true) throw new Error("PASS_COMMIT_REJECTED");
+}
+
+export async function prepareHighlightsPass(
+  db: DatabaseClient,
+  reservation: Reservation,
+  allowedFingerprints: string[],
+) {
+  if (!reservation.leaseToken) throw new Error("PASS_LEASE_MISSING");
+  const [row] = await db.query<{ prepared: boolean }>(
+    "select public.prepare_highlights_pass($1::uuid, $2::uuid, $3::text[]) as prepared",
+    [reservation.id, reservation.leaseToken, allowedFingerprints],
+  );
+  if (row?.prepared !== true) throw new Error("HIGHLIGHTS_PASS_PREPARE_REJECTED");
+}
+
+export async function claimHighlightDetailPass(
+  db: DatabaseClient,
+  accountId: string,
+  operationId: string,
+  listFingerprint: string,
+  highlightFingerprint: string,
+): Promise<HighlightPassClaimResult> {
+  const [row] = await db.query<{
+    reservation_id: string | null;
+    lease_token: string | null;
+    outcome: "reserved" | "already_committed" | "in_progress" | "different_detail" | "expired" | "unauthorized";
+  }>(
+    `select reservation_id, lease_token, outcome
+       from public.claim_highlight_detail_pass($1::uuid, $2::uuid, $3, $4)`,
+    [accountId, operationId, listFingerprint, highlightFingerprint],
+  );
+  if (row?.outcome === "reserved" && row.reservation_id && row.lease_token) {
+    return {
+      ok: true,
+      replay: false,
+      reservation: {
+        id: row.reservation_id,
+        credits: 0,
+        allocations: [],
+        paymentMethod: "pass",
+        leaseToken: row.lease_token,
+      },
+    };
+  }
+  if (row?.outcome === "already_committed" && row.reservation_id) {
+    return {
+      ok: true,
+      replay: true,
+      reservation: {
+        id: row.reservation_id,
+        credits: 0,
+        allocations: [],
+        paymentMethod: "pass",
+      },
+    };
+  }
+  if (row?.outcome === "in_progress") {
+    return { ok: false, reason: "operation_in_progress" };
+  }
+  if (
+    row?.outcome === "different_detail"
+    || row?.outcome === "expired"
+    || row?.outcome === "unauthorized"
+  ) {
+    return { ok: false, reason: row.outcome };
+  }
+  return { ok: false, reason: "unauthorized" };
+}
+
+export async function releaseOneTimePass(db: DatabaseClient, reservation: Reservation) {
+  if (!reservation.leaseToken) throw new Error("PASS_LEASE_MISSING");
+  await db.query(
+    "select public.release_one_time_pass($1::uuid, $2::uuid)",
+    [reservation.id, reservation.leaseToken],
+  );
 }
 
 export async function insertUsage(db: DatabaseClient, entry: UsageEntry) {
@@ -138,7 +262,7 @@ export async function getAccountOverview(
   accountId: string,
   now = new Date(),
 ): Promise<AccountOverview> {
-  const [entitlements, balances, packs] = await Promise.all([
+  const [entitlements, balances, passes, packs] = await Promise.all([
     db.query<{ plan: string; status: string }>(
       `select plan, status
          from public.account_entitlements
@@ -153,6 +277,10 @@ export async function getAccountOverview(
           and credits_remaining > 0
           and expires_at > $2::timestamptz`,
       [accountId, now.toISOString()],
+    ),
+    db.query<{ passes_remaining: number }>(
+      "select public.one_time_pass_balance($1::uuid) as passes_remaining",
+      [accountId],
     ),
     db.query<{
       source: string;
@@ -184,6 +312,7 @@ export async function getAccountOverview(
     plan,
     subscriptionStatus,
     creditsRemaining: Number(balances[0]?.credits_remaining ?? 0),
+    passesRemaining: Number(passes[0]?.passes_remaining ?? 0),
     activeCreditPacks: packs.flatMap((pack) => {
       if (pack.source !== "pack_1000" && pack.source !== "pack_2500") return [];
       const expiresAt = new Date(pack.expires_at);

@@ -47,6 +47,7 @@ export const BILLING_PRICES = {
   team_yearly: { USD: 790, EUR: 707.02 },
   credits_1000: { USD: 9, EUR: 8.05 },
   credits_2500: { USD: 19, EUR: 17 },
+  pass_1: { USD: 2.99, EUR: 2.69 },
 } as const satisfies Readonly<Record<BillingSku, Readonly<Record<Currency, number>>>>;
 
 export function getBillingPrice(sku: BillingSku, currency: Currency): number {

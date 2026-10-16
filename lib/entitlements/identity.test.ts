@@ -67,6 +67,15 @@ describe("paid billing identity", () => {
     });
   });
 
+  it("resolves a logged-in free account when the user explicitly selects a Pass", async () => {
+    mocks.resolvePaidAccount.mockResolvedValue(null);
+    await expect(resolveBillingIdentity("anonymous-hash", "pass")).resolves.toEqual({
+      kind: "account", accountId: "app-user-uuid", plan: "free",
+    });
+    expect(mocks.ensureAppUser).toHaveBeenCalled();
+    expect(mocks.hasAvailableCreditPacks).not.toHaveBeenCalled();
+  });
+
   it("does not check credit packs when an active subscription exists", async () => {
     mocks.resolvePaidAccount.mockResolvedValue({ accountId: "app-user-uuid", plan: "plus" });
     await expect(resolveBillingIdentity("anonymous-hash")).resolves.toEqual({

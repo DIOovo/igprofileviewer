@@ -50,7 +50,7 @@ export interface FulfillmentResult {
   detail?: string;
 }
 
-type AtomicAction = "credit_pack" | "subscription" | "status" | "ignored";
+type AtomicAction = "credit_pack" | "one_time_pass" | "subscription" | "status" | "ignored";
 
 interface AtomicEventParams {
   action: AtomicAction;
@@ -107,6 +107,9 @@ export async function processWaffoWebhookEvent(
   switch (eventType) {
     case ORDER_COMPLETED: {
       const sku = data.orderMetadata?.sku;
+      if (sku === "pass_1") {
+        return processAtomically(db, event, { action: "one_time_pass" });
+      }
       if (sku !== "credits_1000" && sku !== "credits_2500") {
         return isBillingSku(sku)
           ? processAtomically(db, event, { action: "ignored" })

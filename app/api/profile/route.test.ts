@@ -30,10 +30,19 @@ const profile: ProfileResponse = {
 };
 const cache = {};
 const reservation = { id: "free:reservation", credits: 1, allocations: [] };
+const passReservation = {
+  id: "pass-reservation",
+  credits: 0,
+  allocations: [],
+  paymentMethod: "pass" as const,
+  leaseToken: "pass-lease",
+};
+const PASS_OPERATION_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const entitlements = {
   claimTurnstileToken: vi.fn().mockResolvedValue(true),
   incrementBaseRate: vi.fn().mockResolvedValue(1),
   reserve: vi.fn().mockResolvedValue({ ok: true, reservation }),
+  reservePass: vi.fn().mockResolvedValue({ ok: true, reservation: passReservation }),
   commit: vi.fn().mockResolvedValue(undefined),
   release: vi.fn().mockResolvedValue(undefined),
   recordUsage: vi.fn().mockResolvedValue(undefined),
@@ -61,6 +70,7 @@ beforeEach(() => {
   entitlements.claimTurnstileToken.mockResolvedValue(true);
   entitlements.incrementBaseRate.mockResolvedValue(1);
   entitlements.reserve.mockResolvedValue({ ok: true, reservation });
+  entitlements.reservePass.mockResolvedValue({ ok: true, reservation: passReservation });
 });
 
 afterEach(() => {
@@ -215,6 +225,59 @@ describe("POST /api/profile", () => {
       usernameHash: expect.stringMatching(/^[a-f0-9]{64}$/),
     }));
     expect(entitlements.recordUsage.mock.calls[0][0]).not.toHaveProperty("username");
+  });
+
+  it("uses exactly one Pass for a successful task without reserving credits", async () => {
+    mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
+    const response = await POST(request({
+      input: "nasa",
+      turnstileToken: "fresh",
+      paymentMethod: "pass",
+      operationId: PASS_OPERATION_ID,
+    }));
+    expect(response.status).toBe(200);
+    expect(entitlements.reservePass).toHaveBeenCalledWith(
+      "account", PASS_OPERATION_ID, "profile_lookup", expect.stringMatching(/^[a-f0-9]{64}$/),
+    );
+    expect(entitlements.reserve).not.toHaveBeenCalled();
+    expect(entitlements.commit).toHaveBeenCalledWith(passReservation);
+    expect(entitlements.recordUsage).toHaveBeenCalledWith(expect.objectContaining({ credits: 0 }));
+  });
+
+  it("releases a Pass when the task fails", async () => {
+    mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
+    mocks.lookup.mockResolvedValue({ ok: false, error: { code: "UPSTREAM_TIMEOUT", message: "failed" } });
+    const response = await POST(request({
+      input: "nasa", turnstileToken: "fresh", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
+    }));
+    expect(response.status).toBe(504);
+    expect(entitlements.release).toHaveBeenCalledWith(passReservation);
+    expect(entitlements.commit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no_pass", 402, "ONE_TIME_PASS_REQUIRED"],
+    ["operation_in_progress", 409, "PASS_OPERATION_CONFLICT"],
+    ["already_committed", 409, "PASS_OPERATION_CONFLICT"],
+  ] as const)("blocks Pass outcome %s before provider work", async (reason, status, code) => {
+    mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
+    entitlements.reservePass.mockResolvedValue({ ok: false, reason });
+    const response = await POST(request({
+      input: "nasa", turnstileToken: "fresh", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
+    }));
+    expect(response.status).toBe(status);
+    await expect(response.json()).resolves.toMatchObject({ error: { code } });
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it("rejects Pass use without a signed-in account", async () => {
+    const response = await POST(request({
+      input: "nasa", turnstileToken: "fresh", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
+    }));
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({ error: { code: "AUTH_REQUIRED" } });
+    expect(entitlements.reservePass).not.toHaveBeenCalled();
+    expect(mocks.lookup).not.toHaveBeenCalled();
   });
 
   it("releases a reservation on provider failure and records zero product credits", async () => {

@@ -254,7 +254,15 @@
     "RATE_LIMITED_TITLE": "We couldn't load this profile right now.",
     "RATE_LIMITED_DESC": "Please wait a moment and try again.",
     "INTERNAL_TITLE": "We couldn't load this profile right now.",
-    "INTERNAL_DESC": "Please check the username or try again."
+    "INTERNAL_DESC": "Please check the username or try again.",
+    "AUTH_REQUIRED_TITLE": "Sign in required",
+    "AUTH_REQUIRED_DESC": "Sign in before using a One-Time Pass.",
+    "ONE_TIME_PASS_REQUIRED_TITLE": "No One-Time Pass available",
+    "ONE_TIME_PASS_REQUIRED_DESC": "Buy a One-Time Pass or choose credits to continue.",
+    "PASS_OPERATION_CONFLICT_TITLE": "This Pass task was already submitted",
+    "PASS_OPERATION_CONFLICT_DESC": "Wait for the current task to finish or start a new task.",
+    "INVALID_PAYMENT_METHOD_TITLE": "Choose a valid payment method",
+    "INVALID_PAYMENT_METHOD_DESC": "Choose credits or a One-Time Pass and try again."
   },
   "creditBalance": {
     "credits": "Credits",
@@ -704,5 +712,21 @@
     },
     "breadcrumbHome": "Home",
     "breadcrumbPricing": "Pricing"
+  },
+  "oneTimePass": {
+    "title": "One-Time Pass",
+    "tagline": "Use any supported premium tool once.",
+    "feature1": "One successful premium task",
+    "feature2": "Works across supported ScanInsta tools",
+    "feature3": "Failed tasks don't consume your Pass",
+    "feature4": "No subscription",
+    "feature5": "No recurring charges",
+    "buy": "Buy One-Time Pass",
+    "buyFor": "Buy for {price}",
+    "accountLabel": "One-Time Passes",
+    "paymentLegend": "Payment method",
+    "useCredits": "Use credits or free allowance",
+    "usePass": "Use 1 Pass ({count} remaining)",
+    "tryOnce": "Try Once — {price}"
   }
 }

@@ -15,14 +15,15 @@ export type BillingSku =
   | "team_monthly"
   | "team_yearly"
   | "credits_1000"
-  | "credits_2500";
+  | "credits_2500"
+  | "pass_1";
 
 export type BillingInterval = "monthly" | "yearly";
 
 export interface BillingProduct {
   sku: BillingSku;
   productId: string;
-  kind: "subscription" | "credits";
+  kind: "subscription" | "credits" | "pass";
   plan: "plus" | "pro" | "team" | null;
   billingInterval: BillingInterval | null;
   credits: number | null;
@@ -92,6 +93,16 @@ export const BILLING_PRODUCTS: Record<BillingSku, BillingProduct> = {
     plan: null,
     billingInterval: null,
     credits: 2_500,
+  },
+  pass_1: {
+    sku: "pass_1",
+    productId:
+      process.env.WAFFO_PRODUCT_PASS_1?.trim()
+      || "PROD_4tMz0rc6bRo5XF17sRCe0v",
+    kind: "pass",
+    plan: null,
+    billingInterval: null,
+    credits: null,
   },
 };
 

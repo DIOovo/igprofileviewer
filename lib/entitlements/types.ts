@@ -14,11 +14,24 @@ export type Reservation = {
   id: string;
   credits: number;
   allocations: CreditAllocation[];
+  paymentMethod?: "credits" | "pass";
+  leaseToken?: string;
 };
 
 export type ReserveResult =
   | { ok: true; reservation: Reservation }
   | { ok: false; reason: "limit_reached" };
+
+export type PassReserveResult =
+  | { ok: true; reservation: Reservation }
+  | { ok: false; reason: "no_pass" | "operation_in_progress" | "already_committed" };
+
+export type HighlightPassClaimResult =
+  | { ok: true; reservation: Reservation; replay: boolean }
+  | {
+      ok: false;
+      reason: "operation_in_progress" | "different_detail" | "expired" | "unauthorized";
+    };
 
 export interface UsageEntry {
   requestId: string;
@@ -45,6 +58,22 @@ export interface EntitlementStore {
   incrementBaseRate(identityHash: string): Promise<number>;
   reserve(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reserveStory(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
+  reservePass(
+    accountId: string,
+    operationId: string,
+    operation: UsageEntry["operation"],
+    requestFingerprint: string,
+  ): Promise<PassReserveResult>;
+  prepareHighlightsPass(
+    reservation: Reservation,
+    allowedFingerprints: string[],
+  ): Promise<void>;
+  claimHighlightPass(
+    accountId: string,
+    operationId: string,
+    listFingerprint: string,
+    highlightFingerprint: string,
+  ): Promise<HighlightPassClaimResult>;
   commit(reservation: Reservation): Promise<void>;
   release(reservation: Reservation): Promise<void>;
   recordUsage(entry: UsageEntry): Promise<void>;

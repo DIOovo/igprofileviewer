@@ -55,6 +55,26 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
     description: "Your monthly lookup credits have been used. View plans or add extra credits to continue.",
     retryable: false,
   },
+  AUTH_REQUIRED: {
+    title: "Sign in required",
+    description: "Sign in before using a One-Time Pass.",
+    retryable: false,
+  },
+  ONE_TIME_PASS_REQUIRED: {
+    title: "No One-Time Pass available",
+    description: "Buy a One-Time Pass or choose credits to continue.",
+    retryable: false,
+  },
+  PASS_OPERATION_CONFLICT: {
+    title: "This Pass task was already submitted",
+    description: "Wait for the current task to finish or start a new task.",
+    retryable: false,
+  },
+  INVALID_PAYMENT_METHOD: {
+    title: "Choose a valid payment method",
+    description: "Choose credits or a One-Time Pass and try again.",
+    retryable: false,
+  },
   NETWORK: {
     title: "We couldn't load this profile right now.",
     description: "Please check the username or try again.",

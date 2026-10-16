@@ -10,6 +10,12 @@ import LoadingState from "./LoadingState";
 import ErrorState from "./ErrorState";
 import ProfileResult from "./ProfileResult";
 import TurnstileWidget from "./TurnstileWidget";
+import PaymentMethodChoice, {
+  createPassOperationId,
+  notifyEntitlementsChanged,
+} from "./PaymentMethodChoice";
+import type { Currency } from "@/lib/currency";
+import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 
 type Status =
   | { type: "idle" }
@@ -17,7 +23,13 @@ type Status =
   | { type: "success"; profile: InstagramProfile }
   | { type: "error"; code: ProfileErrorCode; username: string };
 
-export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnabled: boolean }) {
+export default function HeroSearch({
+  profileLookupEnabled,
+  currency = "USD",
+}: {
+  profileLookupEnabled: boolean;
+  currency?: Currency;
+}) {
   const t = useTranslations("heroSearch");
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
@@ -26,9 +38,12 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
   const [turnstileConfigLoaded, setTurnstileConfigLoaded] = useState(false);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [turnstileReset, setTurnstileReset] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestInFlightRef = useRef(false);
+  const operationIdRef = useRef<string | undefined>(undefined);
+  const operationTargetRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (!profileLookupEnabled) return;
@@ -51,7 +66,7 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
       .finally(() => setTurnstileConfigLoaded(true));
   }, [profileLookupEnabled]);
 
-  async function runLookup(raw: string) {
+  async function runLookup(raw: string, operationId = operationIdRef.current) {
     if (!profileLookupEnabled) return;
     if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
@@ -75,9 +90,14 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
     setTurnstileToken(null);
     setStatus({ type: "loading", username });
     try {
-      const data = await fetchProfile(raw, token);
+      const data = await fetchProfile(raw, token, paymentMethod, operationId);
       if (data.ok) {
         setStatus({ type: "success", profile: data.profile });
+        if (paymentMethod === "pass") {
+          operationIdRef.current = undefined;
+          operationTargetRef.current = undefined;
+          notifyEntitlementsChanged();
+        }
       } else {
         setStatus({ type: "error", code: data.error.code, username });
       }
@@ -96,7 +116,17 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profileLookupEnabled) return;
-    void runLookup(input);
+    const target = normalizeInstagramUsername(input);
+    if (paymentMethod === "pass" && target) {
+      if (!operationIdRef.current || operationTargetRef.current !== target) {
+        operationIdRef.current = createPassOperationId(paymentMethod);
+        operationTargetRef.current = target;
+      }
+    } else {
+      operationIdRef.current = undefined;
+      operationTargetRef.current = undefined;
+    }
+    void runLookup(input, operationIdRef.current);
   }
 
   const lastUsername =
@@ -142,6 +172,10 @@ export default function HeroSearch({ profileLookupEnabled }: { profileLookupEnab
           {t("viewProfile")}
         </button>
       </form>
+
+      <div className="mx-auto max-w-xl">
+        <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
+      </div>
 
       {!profileLookupEnabled ? (
         <p role="status" className="mt-3 text-center text-sm text-slate-600">

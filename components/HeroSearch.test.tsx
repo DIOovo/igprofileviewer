@@ -7,6 +7,13 @@ import HeroSearch from "./HeroSearch";
 
 const mocks = vi.hoisted(() => ({ fetchProfile: vi.fn() }));
 vi.mock("@/lib/client", () => ({ fetchProfile: mocks.fetchProfile }));
+vi.mock("./PaymentMethodChoice", () => ({
+  default: () => null,
+  createPassOperationId: (method: string) => method === "pass"
+    ? "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    : undefined,
+  notifyEntitlementsChanged: () => undefined,
+}));
 vi.mock("./TurnstileWidget", async () => {
   const React = await import("react");
   return {
@@ -81,7 +88,9 @@ describe("HeroSearch", () => {
     fireEvent.click(complete);
     expect((screen.getByRole("button", { name: "View Profile" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
-    await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith("nasa", "fresh-token"));
+    await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith(
+      "nasa", "fresh-token", "credits", undefined,
+    ));
     await waitFor(() => expect((screen.getByRole("button", { name: "View Profile" }) as HTMLButtonElement).disabled).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
     expect(mocks.fetchProfile).toHaveBeenCalledTimes(1);

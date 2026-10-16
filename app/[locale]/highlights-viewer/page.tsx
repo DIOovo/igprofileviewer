@@ -10,6 +10,7 @@ import { HIGHLIGHTS_EXAMPLE } from "@/lib/highlights/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getTranslations } from "next-intl/server";
+import { resolveCurrency } from "@/lib/currency-server";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +44,10 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function HighlightsViewerPage() {
-  const [freeTierEnabled, t] = await Promise.all([
+  const [freeTierEnabled, t, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("highlightsViewer"),
+    resolveCurrency(),
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
@@ -92,7 +94,7 @@ export default async function HighlightsViewerPage() {
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">{t("h1")}</h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{t("subtitle")}</p>
           </div>
-          <div className="mt-7"><HighlightsViewerTool /></div>
+          <div className="mt-7"><HighlightsViewerTool currency={currency} /></div>
         </div>
       </section>
 

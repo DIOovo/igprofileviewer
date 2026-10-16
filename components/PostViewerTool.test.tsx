@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const passMocks = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: (props: Record<string, unknown>) => <img {...props} alt={String(props.alt ?? "")} />,
+}));
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return { useTranslations: (ns: string) => getT(ns), useLocale: () => "en" };
+});
+vi.mock("./TurnstileWidget", () => ({
+  default: ({ onTokenChange }: { onTokenChange: (token: string) => void }) => (
+    <button type="button" onClick={() => onTokenChange("fresh-token")}>Verify</button>
+  ),
+}));
+vi.mock("./PaymentMethodChoice", () => ({
+  default: ({ onChange }: { onChange: (method: "pass") => void }) => (
+    <button type="button" onClick={() => onChange("pass")}>Use pass</button>
+  ),
+  createPassOperationId: (...args: unknown[]) => passMocks.create(...args),
+  notifyEntitlementsChanged: () => undefined,
+}));
+
+import PostViewerTool from "./PostViewerTool";
+
+describe("PostViewerTool Pass retry", () => {
+  beforeEach(() => {
+    passMocks.create.mockReset();
+    passMocks.create.mockReturnValue("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("reuses the same logical operation ID after a lost network response", async () => {
+    const success = {
+      ok: true,
+      post: {
+        id: "post", url: "https://instagram.com/p/abc/", caption: null,
+        thumbnailUrl: null, mediaUrl: null, mediaType: "image",
+        authorUsername: "nasa", authorDisplayName: "NASA", publishedAt: null,
+        likeCount: 1, commentCount: 2,
+      },
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockRejectedValueOnce(new Error("response lost"))
+      .mockResolvedValueOnce(new Response(JSON.stringify(success), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PostViewerTool />);
+
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.click(screen.getByRole("button", { name: "Use pass" }));
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post link"), {
+      target: { value: "https://www.instagram.com/p/abc/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Post" }));
+    await screen.findByText("The post provider is temporarily unavailable.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Post" }));
+    await waitFor(() => expect(screen.getByText("@nasa")).toBeTruthy());
+
+    const calls = fetchMock.mock.calls.filter(([url]) => url === "/api/post");
+    expect(calls).toHaveLength(2);
+    const bodies = calls.map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+    expect(bodies[0].operationId).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+    expect(bodies[1].operationId).toBe(bodies[0].operationId);
+    expect(passMocks.create).toHaveBeenCalledTimes(1);
+  });
+});

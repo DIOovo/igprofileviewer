@@ -8,6 +8,7 @@ import TrustBar from "@/components/TrustBar";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getTranslations } from "next-intl/server";
+import { resolveCurrency } from "@/lib/currency-server";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,10 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function PostViewerPage() {
-  const [freeTierEnabled, t] = await Promise.all([
+  const [freeTierEnabled, t, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("postViewer"),
+    resolveCurrency(),
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
@@ -91,7 +93,7 @@ export default async function PostViewerPage() {
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{t("subtitle")}</p>
             <Link href="/" className="mt-4 inline-flex text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link>
           </div>
-          <div className="mt-7"><PostViewerTool /></div>
+          <div className="mt-7"><PostViewerTool currency={currency} /></div>
         </div>
       </section>
 

@@ -17,7 +17,7 @@ export default function BillingSuccessPage() {
           Payment received
         </h1>
         <p className="mt-4 text-base text-slate-600">
-          We&apos;re confirming your payment with {site.name}. Your plan or credits will be
+          We&apos;re confirming your payment with {site.name}. Your plan, credits, or Pass will be
           applied to your account as soon as payment is verified.
         </p>
         <Link

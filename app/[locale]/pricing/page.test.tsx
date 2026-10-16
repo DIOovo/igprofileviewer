@@ -113,8 +113,17 @@ describe("Pricing page (free tier enabled)", () => {
     expect(schemas.map((schema) => schema["@type"])).toEqual([
       "FAQPage",
       "SoftwareApplication",
+      "Product",
       "BreadcrumbList",
     ]);
+  });
+
+  it("renders the One-Time Pass with the verified fixed price and purchase action", async () => {
+    await renderPage();
+    expect(screen.getByRole("heading", { level: 2, name: "One-Time Pass" })).toBeTruthy();
+    expect(screen.getByText("Use any supported premium tool once.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Buy One-Time Pass" })).toBeTruthy();
+    expect(screen.getAllByText("$2.99").length).toBeGreaterThan(0);
   });
 
   it("toggles every paid plan to its yearly price", async () => {
@@ -244,6 +253,7 @@ describe("Pricing page (free tier disabled)", () => {
     const schemas = JSON.parse(script!.textContent ?? "") as Array<{ "@type": string }>;
     expect(schemas.map((schema) => schema["@type"])).toEqual([
       "FAQPage",
+      "Product",
       "BreadcrumbList",
     ]);
   });

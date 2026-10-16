@@ -140,6 +140,19 @@ describe("processWaffoWebhookEvent — fulfillment mapping", () => {
     expect(params[11]).toBe(source);
   });
 
+  it("atomically grants one Pass for a completed Pass order", async () => {
+    const db = database();
+    fulfill(db);
+    await processWaffoWebhookEvent(db, event({
+      eventType: ORDER_COMPLETED,
+      data: { orderMetadata: { sku: "pass_1" } },
+    }));
+    const params = atomicParams(db);
+    expect(params[4]).toBe("pass_1");
+    expect(params[5]).toBe("one_time_pass");
+    expect(params[2]).toBe("order-id");
+  });
+
   it.each([
     [SUBSCRIPTION_CANCELED, "canceled"],
     [SUBSCRIPTION_PAST_DUE, "paused"],

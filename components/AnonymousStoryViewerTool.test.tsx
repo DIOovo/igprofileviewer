@@ -16,6 +16,13 @@ vi.mock("./TurnstileWidget", () => ({
     <button type="button" data-testid="verify" data-action={action} onClick={() => onTokenChange("fresh-token")}>Verify</button>
   ),
 }));
+vi.mock("./PaymentMethodChoice", () => ({
+  default: () => null,
+  createPassOperationId: (method: string) => method === "pass"
+    ? "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    : undefined,
+  notifyEntitlementsChanged: () => undefined,
+}));
 
 import AnonymousStoryViewerTool from "./AnonymousStoryViewerTool";
 
@@ -51,7 +58,9 @@ describe("AnonymousStoryViewerTool", () => {
     await screen.findByText("1 of 2");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[1][0]).toBe("/api/stories");
-    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({ username: "@NASA", turnstileToken: "fresh-token" });
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
+      username: "@NASA", turnstileToken: "fresh-token", paymentMethod: "credits",
+    });
     expect(screen.getByRole("img", { name: "Public Instagram Story image from @nasa" })).toBeTruthy();
   });
 

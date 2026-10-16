@@ -6,7 +6,7 @@ import {
 } from "./currency";
 
 describe("billing currency prices", () => {
-  it("keeps all eight USD prices unchanged", () => {
+  it("keeps the existing USD prices unchanged and adds the verified Pass price", () => {
     expect(Object.fromEntries(
       Object.entries(BILLING_PRICES).map(([sku, prices]) => [sku, prices.USD]),
     )).toEqual({
@@ -18,6 +18,7 @@ describe("billing currency prices", () => {
       team_yearly: 790,
       credits_1000: 9,
       credits_2500: 19,
+      pass_1: 2.99,
     });
   });
 
@@ -33,6 +34,7 @@ describe("billing currency prices", () => {
       team_yearly: 707.02,
       credits_1000: 8.05,
       credits_2500: 17,
+      pass_1: 2.69,
     });
   });
 
@@ -41,5 +43,7 @@ describe("billing currency prices", () => {
     expect(formatBillingPrice("team_monthly", "EUR")).toBe("€70.70");
     expect(formatBillingPrice("credits_2500", "USD")).toBe("$19");
     expect(getBillingPrice("plus_yearly", "EUR")).toBe(80.55);
+    expect(formatBillingPrice("pass_1", "USD")).toBe("$2.99");
+    expect(formatBillingPrice("pass_1", "EUR")).toBe("€2.69");
   });
 });

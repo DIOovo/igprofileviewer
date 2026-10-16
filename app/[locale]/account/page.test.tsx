@@ -16,6 +16,14 @@ vi.mock("@/lib/db/entitlements", () => ({
   getAccountOverview: mocks.getAccountOverview,
 }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next-intl/server", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return { getTranslations: (ns: string) => Promise.resolve(getT(ns)) };
+});
+vi.mock("@/lib/currency-server", () => ({ resolveCurrency: () => Promise.resolve("USD") }));
+vi.mock("@/components/BillingCheckoutButton", () => ({
+  default: ({ label }: { label: string }) => <button type="button">{label}</button>,
+}));
 
 import AccountPage from "./page";
 
@@ -34,6 +42,7 @@ beforeEach(() => {
     plan: "plus",
     subscriptionStatus: "active",
     creditsRemaining: 1325,
+    passesRemaining: 2,
     activeCreditPacks: [],
   });
   mocks.redirect.mockImplementation(() => {
@@ -47,6 +56,8 @@ describe("My Account page", () => {
     expect(html).toContain("Plus");
     expect(html).toContain("Active");
     expect(html).toContain("1,325");
+    expect(html).toContain("One-Time Passes");
+    expect(html).toContain(">2<");
     expect(html).toContain("1,000 credits per month");
     expect(html).toContain("No active credit packs.");
     expect(html).toContain("Using ScanInsta on another device?");
@@ -58,6 +69,7 @@ describe("My Account page", () => {
       plan: "pro",
       subscriptionStatus: "active",
       creditsRemaining: 2575,
+      passesRemaining: 1,
       activeCreditPacks: [{
         type: "pack_2500",
         amount: 2500,

@@ -71,7 +71,10 @@ function Cell({ value, includedLabel, notIncludedLabel }: { value: string; inclu
 }
 
 export default async function PricingPage() {
-  const t = await getTranslations("pricing");
+  const [t, tPass] = await Promise.all([
+    getTranslations("pricing"),
+    getTranslations("oneTimePass"),
+  ]);
   const freeTierEnabled = await isFreeTierEnabled();
   const currency = await resolveCurrency();
 
@@ -95,6 +98,7 @@ export default async function PricingPage() {
         data={[
           buildFaqPageSchema(faqItems),
           freeTierEnabled ? buildSoftwareApplicationSchema(t, currency) : null,
+          buildOneTimePassSchema(tPass, currency),
           buildBreadcrumbSchema(t),
         ].filter(Boolean)}
       />
@@ -204,7 +208,38 @@ export default async function PricingPage() {
         </ul>
       </section>
 
-      {/* 4b. Extra credit packs */}
+      {/* 4b. One-Time Pass */}
+      <section id="one-time-pass" className="container-page scroll-mt-24 py-14">
+        <div className="mx-auto max-w-xl rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-7 shadow-sm sm:p-9">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-indigo-600">
+            {tPass("title")}
+          </h2>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-4xl font-bold tracking-tight text-slate-900">
+              {formatBillingPrice("pass_1", currency)}
+            </span>
+          </div>
+          <p className="mt-3 text-slate-600">{tPass("tagline")}</p>
+          <ul className="mt-5 space-y-2 text-sm text-slate-700">
+            {["feature1", "feature2", "feature3", "feature4", "feature5"].map((key) => (
+              <li key={key} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span>{tPass(key as any)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <BillingCheckoutButton
+              sku="pass_1"
+              currency={currency}
+              label={tPass("buy")}
+              className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 4c. Extra credit packs */}
       <section className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("extraCreditPacks")}
@@ -437,6 +472,25 @@ function buildSoftwareApplicationSchema(t: TranslationFn, currency: Currency) {
         : String(getBillingPrice("team_monthly", currency)),
       priceCurrency: currency,
       offerCount: "4",
+    },
+  };
+}
+
+function buildOneTimePassSchema(
+  t: Awaited<ReturnType<typeof getTranslations<"oneTimePass">>>,
+  currency: Currency,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `ScanInsta ${t("title")}`,
+    description: t("tagline"),
+    offers: {
+      "@type": "Offer",
+      price: getBillingPrice("pass_1", currency).toFixed(2),
+      priceCurrency: currency,
+      availability: "https://schema.org/InStock",
+      url: `${site.url}/pricing#one-time-pass`,
     },
   };
 }

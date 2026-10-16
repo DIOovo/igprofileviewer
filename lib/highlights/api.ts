@@ -4,6 +4,12 @@ import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { resolveBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
 import type { BillingIdentity, UsageEntry } from "@/lib/entitlements/types";
+import {
+  isPassReservationFailure,
+  normalizePassOperationId,
+  normalizePaymentMethod,
+  reservePayment,
+} from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
@@ -38,6 +44,10 @@ const STATUS: Record<HighlightsErrorCode, number> = {
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
+  AUTH_REQUIRED: 401,
+  ONE_TIME_PASS_REQUIRED: 402,
+  PASS_OPERATION_CONFLICT: 409,
+  INVALID_PAYMENT_METHOD: 400,
   UPSTREAM_TIMEOUT: 504,
   PROVIDER_ERROR: 502,
   UPSTREAM_UNAVAILABLE: 503,
@@ -94,12 +104,27 @@ function quotaError(identity: BillingIdentity): HighlightsResponse {
 export async function runHighlightsLookup<T extends HighlightsResponse>(options: {
   request: Request;
   turnstileToken: unknown;
+  paymentMethod: unknown;
+  operationId: unknown;
+  passFlow:
+    | { kind: "list" }
+    | { kind: "detail"; listTarget: string };
   expectedAction: string;
   target: string;
   operation: HighlightsOperation;
   perform: (requestId: string, markProviderCalled: () => void) => Promise<{ response: T; cacheHit: boolean }>;
 }): Promise<Response> {
   const requestId = randomUUID();
+  const paymentMethod = normalizePaymentMethod(options.paymentMethod);
+  if (!paymentMethod) {
+    return highlightsResponse(highlightsError("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
+  }
+  const passOperationId = paymentMethod === "pass"
+    ? normalizePassOperationId(options.operationId)
+    : null;
+  if (paymentMethod === "pass" && !passOperationId) {
+    return highlightsResponse(highlightsError("INVALID_PAYMENT_METHOD", "This Pass request is invalid."), requestId);
+  }
   const store = createEntitlementStoreFromEnv();
   if (!store || !process.env.SOCIALCRAWL_API_KEY?.trim()
     || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || !process.env.TURNSTILE_SECRET_KEY?.trim()) {
@@ -124,17 +149,63 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       return highlightsResponse(highlightsError("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(identityHash);
+    const identity = await resolveBillingIdentity(identityHash, paymentMethod);
+    if (paymentMethod === "pass" && identity.kind !== "account") {
+      return highlightsResponse(highlightsError("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", "/pricing#one-time-pass"), requestId);
+    }
     if (await isFreeTierBlocked(identity)) {
       return highlightsResponse(highlightsError("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const reserved = await store.reserve(identity, requestId, 1);
+    const targetHash = hash(options.target, secret);
+    const passClaim = paymentMethod === "pass" && options.passFlow.kind === "detail"
+      ? await store.claimHighlightPass(
+          (identity as Extract<BillingIdentity, { kind: "account" }>).accountId,
+          passOperationId!,
+          hash(options.passFlow.listTarget, secret),
+          targetHash,
+        )
+      : null;
+    if (passClaim && !passClaim.ok) {
+      const messages = {
+        operation_in_progress: "This Highlight is already being opened. Wait for it to finish and try again.",
+        different_detail: "Viewing another Highlight requires a new Pass. View the Highlights list again to start a new task.",
+        expired: "This Pass reservation expired. View the Highlights list again to start a new task.",
+        unauthorized: "This Highlight is not part of the reserved Pass task. View the Highlights list again.",
+      } as const;
+      return highlightsResponse(highlightsError(
+        "PASS_OPERATION_CONFLICT",
+        messages[passClaim.reason],
+        "/pricing#one-time-pass",
+      ), requestId);
+    }
+    const reserved = passClaim?.ok
+      ? { ok: true as const, reservation: passClaim.reservation }
+      : await reservePayment({
+          store,
+          identity,
+          paymentMethod,
+          requestId,
+          operationId: passOperationId,
+          operation: options.operation,
+          requestFingerprint: targetHash,
+          credits: 1,
+        });
     if (!reserved.ok) {
+      if (isPassReservationFailure(reserved)) {
+        const conflict = reserved.reason !== "no_pass";
+        return highlightsResponse(highlightsError(
+          conflict ? "PASS_OPERATION_CONFLICT" : "ONE_TIME_PASS_REQUIRED",
+          conflict
+            ? "This Pass task is already in progress or completed."
+            : "You don't have an available One-Time Pass.",
+          "/pricing#one-time-pass",
+        ), requestId);
+      }
       await store.recordUsage({
         requestId,
         accountId: identity.kind === "account" ? identity.accountId : null,
         anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-        usernameHash: hash(options.target, secret),
+        usernameHash: targetHash,
         credits: 0,
         operation: options.operation,
         cacheHit: false,
@@ -158,14 +229,37 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
     }
 
     const providerFailure = !lookup.response.ok && PROVIDER_FAILURES.has(lookup.response.error.code);
-    if (providerFailure) await store.release(reserved.reservation);
-    else await store.commit(reserved.reservation);
+    if (paymentMethod === "pass" && options.passFlow.kind === "list") {
+      if (lookup.response.ok && "highlights" in lookup.response && lookup.response.highlights.length > 0) {
+        try {
+          await store.prepareHighlightsPass(
+            reserved.reservation,
+            lookup.response.highlights.map((highlight) => hash(highlight.id, secret)),
+          );
+        } catch (cause) {
+          await store.release(reserved.reservation);
+          throw cause;
+        }
+      } else {
+        await store.release(reserved.reservation);
+      }
+    } else if (paymentMethod === "pass") {
+      const replay = passClaim?.ok && passClaim.replay;
+      if (!replay) {
+        if (lookup.response.ok) await store.commit(reserved.reservation);
+        else await store.release(reserved.reservation);
+      }
+    } else if (providerFailure) {
+      await store.release(reserved.reservation);
+    } else {
+      await store.commit(reserved.reservation);
+    }
     await store.recordUsage({
       requestId,
       accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-      usernameHash: hash(options.target, secret),
-      credits: providerFailure ? 0 : 1,
+      usernameHash: targetHash,
+      credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
       operation: options.operation,
       cacheHit: lookup.cacheHit,
       plan: identity.plan,

@@ -11,6 +11,7 @@ import type { BillingIdentity } from "./types";
 
 export async function resolveBillingIdentity(
   anonymousIdentityHash: string,
+  paymentMethod: "credits" | "pass" = "credits",
 ): Promise<BillingIdentity> {
   const authUser = await getCurrentUser();
   if (!authUser) {
@@ -26,6 +27,11 @@ export async function resolveBillingIdentity(
       accountId: paidAccount.accountId,
       plan: paidAccount.plan,
     };
+  }
+
+  if (paymentMethod === "pass") {
+    const accountId = await ensureAppUser(db, authUser);
+    return { kind: "account", accountId, plan: "free" };
   }
 
   if (await hasAvailableCreditPacks(db, authUser)) {

@@ -1,4 +1,5 @@
 import type { ProfileResponse } from "./types";
+import type { PaymentMethod } from "./entitlements/payment-method";
 
 /**
  * Client-side helper that talks to our internal API route only.
@@ -8,11 +9,13 @@ import type { ProfileResponse } from "./types";
 export async function fetchProfile(
   input: string,
   turnstileToken: string,
+  paymentMethod: PaymentMethod = "credits",
+  operationId?: string,
 ): Promise<ProfileResponse> {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input, turnstileToken }),
+    body: JSON.stringify({ input, turnstileToken, paymentMethod, operationId }),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as ProfileResponse | null;

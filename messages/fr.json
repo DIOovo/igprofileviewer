@@ -254,7 +254,15 @@
     "RATE_LIMITED_TITLE": "Nous n'avons pas pu charger ce profil pour le moment.",
     "RATE_LIMITED_DESC": "Veuillez patienter un instant et réessayer.",
     "INTERNAL_TITLE": "Nous n'avons pas pu charger ce profil pour le moment.",
-    "INTERNAL_DESC": "Veuillez vérifier le nom d'utilisateur ou réessayer."
+    "INTERNAL_DESC": "Veuillez vérifier le nom d'utilisateur ou réessayer.",
+    "AUTH_REQUIRED_TITLE": "Connexion requise",
+    "AUTH_REQUIRED_DESC": "Connectez-vous avant d’utiliser un Pass à usage unique.",
+    "ONE_TIME_PASS_REQUIRED_TITLE": "Aucun Pass disponible",
+    "ONE_TIME_PASS_REQUIRED_DESC": "Achetez un Pass à usage unique ou choisissez les crédits.",
+    "PASS_OPERATION_CONFLICT_TITLE": "Cette tâche avec Pass a déjà été envoyée",
+    "PASS_OPERATION_CONFLICT_DESC": "Attendez la fin de la tâche actuelle ou lancez-en une nouvelle.",
+    "INVALID_PAYMENT_METHOD_TITLE": "Choisissez un mode de paiement valide",
+    "INVALID_PAYMENT_METHOD_DESC": "Choisissez les crédits ou un Pass à usage unique puis réessayez."
   },
   "creditBalance": {
     "credits": "Crédits",
@@ -704,5 +712,21 @@
     },
     "breadcrumbHome": "Accueil",
     "breadcrumbPricing": "Tarifs"
+  },
+  "oneTimePass": {
+    "title": "Pass à usage unique",
+    "tagline": "Utilisez une fois n’importe quel outil premium pris en charge.",
+    "feature1": "Une tâche premium réussie",
+    "feature2": "Valable sur les outils ScanInsta pris en charge",
+    "feature3": "Une tâche échouée ne consomme pas votre Pass",
+    "feature4": "Sans abonnement",
+    "feature5": "Aucun paiement récurrent",
+    "buy": "Acheter un Pass à usage unique",
+    "buyFor": "Acheter pour {price}",
+    "accountLabel": "Pass à usage unique restants",
+    "paymentLegend": "Mode de paiement",
+    "useCredits": "Utiliser les crédits ou le quota gratuit",
+    "usePass": "Utiliser 1 Pass ({count} restant(s))",
+    "tryOnce": "Essayer une fois — {price}"
   }
 }
