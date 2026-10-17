@@ -164,7 +164,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="mt-7">
+          <div className="mt-7 md:hidden">
             <ToolNavigation active="profile" />
           </div>
 
