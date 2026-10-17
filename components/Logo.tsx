@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-export default function Logo({ className = "" }: { className?: string }) {
+export default function Logo({
+  className = "",
+  compactOnMobile = false,
+}: {
+  className?: string;
+  compactOnMobile?: boolean;
+}) {
   return (
     <Link
       href="/"
@@ -23,7 +29,7 @@ export default function Logo({ className = "" }: { className?: string }) {
           <path d="m20 20-3.5-3.5" />
         </svg>
       </span>
-      <span className="text-lg">{site.name}</span>
+      <span className={`${compactOnMobile ? "hidden sm:inline" : ""} text-lg`}>{site.name}</span>
     </Link>
   );
 }

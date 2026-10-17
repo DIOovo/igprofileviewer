@@ -71,14 +71,19 @@ describe("Anonymous Story Viewer page", () => {
     expect(webApp.offers.offerCount).toBe("3");
   });
 
-  it("is linked from the Header, Footer, Homepage, Highlights Viewer, and sitemap", () => {
+  it("is linked from shared navigation, the Footer, Highlights Viewer, and sitemap", () => {
     const header = readFileSync(new URL("../../../components/Header.tsx", import.meta.url), "utf8");
     const footer = readFileSync(new URL("../../../components/Footer.tsx", import.meta.url), "utf8");
     const homepage = readFileSync(new URL("../page.tsx", import.meta.url), "utf8");
     const highlights = readFileSync(new URL("../highlights-viewer/page.tsx", import.meta.url), "utf8");
-    for (const source of [header, footer, homepage, highlights]) {
+    const toolNavigation = readFileSync(
+      new URL("../../../components/ToolNavigation.tsx", import.meta.url),
+      "utf8",
+    );
+    for (const source of [header, footer, highlights, toolNavigation]) {
       expect(source).toContain("anonymous-story-viewer");
     }
+    expect(homepage).toContain("ToolNavigation");
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
     expect(paths).toContain("/anonymous-story-viewer");
   });

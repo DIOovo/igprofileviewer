@@ -9,6 +9,7 @@ import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
+import ToolNavigation from "@/components/ToolNavigation";
 
 export const dynamic = "force-dynamic";
 
@@ -91,9 +92,9 @@ export default async function PostViewerPage() {
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">{t("h1")}</h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{t("subtitle")}</p>
-            <Link href="/" className="mt-4 inline-flex text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link>
           </div>
-          <div className="mt-7"><PostViewerTool currency={currency} /></div>
+          <div className="mt-7"><ToolNavigation active="post" /></div>
+          <div className="mt-6"><PostViewerTool currency={currency} /></div>
         </div>
       </section>
 

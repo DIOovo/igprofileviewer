@@ -10,6 +10,7 @@ import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
+import ToolNavigation from "@/components/ToolNavigation";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +111,8 @@ export default async function AnonymousStoryViewerPage() {
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">{t("h1")}</h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{t("subtitle")}</p>
           </div>
-          <div className="mt-7"><AnonymousStoryViewerTool currency={currency} /></div>
+          <div className="mt-7"><ToolNavigation active="story" /></div>
+          <div className="mt-6"><AnonymousStoryViewerTool currency={currency} /></div>
           <div className="mt-7"><TrustBar /></div>
         </div>
       </section>

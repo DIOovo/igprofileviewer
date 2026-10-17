@@ -34,27 +34,37 @@ describe("Header account navigation", () => {
   it("links to every Viewer in order before Pricing in desktop and mobile navigation", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    const [profile] = screen.getAllByRole("link", { name: "Profile Viewer" });
-    const [post] = screen.getAllByRole("link", { name: "Post Viewer" });
-    const [highlights] = screen.getAllByRole("link", { name: "Highlights Viewer" });
+    const profiles = screen.getAllByRole("link", { name: "Profile Viewer" });
+    const posts = screen.getAllByRole("link", { name: "Post Viewer" });
+    const highlights = screen.getAllByRole("link", { name: "Highlights Viewer" });
     const stories = screen.getAllByRole("link", { name: "Anonymous Story Viewer" });
-    const [pricing] = screen.getAllByRole("link", { name: "Pricing" });
-    expect(profile.getAttribute("href")).toBe("/");
-    expect(post.getAttribute("href")).toBe("/post-viewer");
-    expect(highlights.getAttribute("href")).toBe("/highlights-viewer");
-    expect(stories).toHaveLength(2);
+    const pricing = screen.getAllByRole("link", { name: "Pricing" });
+    expect(profiles.every((link) => link.getAttribute("href") === "/")).toBe(true);
+    expect(posts.every((link) => link.getAttribute("href") === "/post-viewer")).toBe(true);
+    expect(highlights.every((link) => link.getAttribute("href") === "/highlights-viewer")).toBe(true);
     expect(stories.every((link) => link.getAttribute("href") === "/anonymous-story-viewer")).toBe(true);
-    expect(profile.compareDocumentPosition(post) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(post.compareDocumentPosition(highlights) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(highlights.compareDocumentPosition(stories[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(stories[0].compareDocumentPosition(pricing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText("Menu")).toBeTruthy();
+    expect(pricing.every((link) => link.getAttribute("href") === "/pricing")).toBe(true);
+    expect(profiles[0].compareDocumentPosition(posts[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(posts[0].compareDocumentPosition(highlights[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(highlights[0].compareDocumentPosition(stories[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(stories[0].compareDocumentPosition(pricing[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByText("Menu")).toHaveLength(2);
+  });
+
+  it("keeps a branded Pricing link directly visible in the mobile header", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    render(<Header />);
+    const mobilePricing = screen.getAllByRole("link", { name: "Pricing" })
+      .find((link) => link.className.includes("sm:hidden"));
+    expect(mobilePricing).toBeTruthy();
+    expect(mobilePricing?.className).toContain("bg-indigo-600");
+    expect(mobilePricing?.className).toContain("text-white");
   });
   it("uses My Account as the signed-out entry to the account sign-in flow", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
-      .toBe("/auth/sign-in?returnTo=/account");
+    expect(screen.getAllByRole("link", { name: "My Account" })
+      .every((link) => link.getAttribute("href") === "/auth/sign-in?returnTo=/account")).toBe(true);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
@@ -62,8 +72,8 @@ describe("Header account navigation", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     mocks.useLocale.mockReturnValue("de");
     render(<Header />);
-    expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
-      .toBe("/auth/sign-in?returnTo=/de/account");
+    expect(screen.getAllByRole("link", { name: "My Account" })
+      .every((link) => link.getAttribute("href") === "/auth/sign-in?returnTo=/de/account")).toBe(true);
   });
 
   it("links My Account directly to the account page for a signed-in user", () => {
@@ -72,15 +82,15 @@ describe("Header account navigation", () => {
       isPending: false,
     });
     render(<Header />);
-    expect(screen.getByRole("link", { name: "My Account" }).getAttribute("href"))
-      .toBe("/account");
+    expect(screen.getAllByRole("link", { name: "My Account" })
+      .every((link) => link.getAttribute("href") === "/account")).toBe(true);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
   it("never renders separate Sign in and My Account navigation labels together", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: true });
     render(<Header />);
-    expect(screen.getAllByRole("link", { name: "My Account" })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: "My Account" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 });

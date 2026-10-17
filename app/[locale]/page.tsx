@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import HeroSearch from "@/components/HeroSearch";
 import TrustBar from "@/components/TrustBar";
@@ -13,6 +12,7 @@ import ContentSections from "@/components/ContentSections";
 import FAQ from "@/components/FAQ";
 import BottomCTA from "@/components/BottomCTA";
 import ProfileExample from "@/components/ProfileExample";
+import ToolNavigation from "@/components/ToolNavigation";
 import { site, ogImage } from "@/lib/site";
 import { isAdEnabled } from "@/lib/ads";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
@@ -164,7 +164,11 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-7">
+            <ToolNavigation active="profile" />
+          </div>
+
+          <div className="mt-6 sm:mt-8">
             <HeroSearch
               profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"}
               currency={currency}
@@ -174,29 +178,6 @@ export default async function HomePage() {
           <div className="mt-5">
             <TrustBar />
           </div>
-
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-2">
-              {tHome("lookingUpOnePost")}
-              <Link href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                {tHome("postViewerLink")}
-              </Link>
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="text-slate-300">·</span>
-              {tHome("exploringSavedStories")}
-              <Link href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                {tHome("highlightsViewerLink")}
-              </Link>
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="text-slate-300">·</span>
-              {tHome("lookingForLiveStories")}
-              <Link href="/anonymous-story-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                {tHome("anonymousStoryViewerLink")}
-              </Link>
-            </span>
-          </p>
 
           {adsEnabled ? (
             <div className="mt-10">
