@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl/server", async () => {
@@ -25,6 +26,7 @@ describe("post viewer page", () => {
   it("has self-referencing indexable metadata", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe(POST_VIEWER_TITLE);
+    expect(metadata.title).toBe("Instagram Post Viewer — View Public Instagram Posts & Reels");
     expect(metadata.description).toBe(POST_VIEWER_DESCRIPTION);
     expect(metadata.alternates).toMatchObject({ canonical: "https://scaninsta.com/post-viewer" });
     expect(metadata.robots).toEqual({ index: true, follow: true });
@@ -40,6 +42,12 @@ describe("post viewer page", () => {
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
     });
+  });
+
+  it("uses the localized Instagram highlights viewer body link", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
+    expect(source).toContain('t("comparisonLink2")');
   });
 
   it("publishes the required WebApplication offer", () => {

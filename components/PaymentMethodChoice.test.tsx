@@ -9,6 +9,7 @@ vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return { useTranslations: (ns: string) => getT(ns), useLocale: () => "en" };
 });
+vi.mock("next/navigation", () => ({ usePathname: () => "/post-viewer" }));
 
 import PaymentMethodChoice, { createPassOperationId } from "./PaymentMethodChoice";
 
@@ -39,7 +40,9 @@ describe("PaymentMethodChoice", () => {
     const onChange = vi.fn();
     render(<PaymentMethodChoice value="credits" onChange={onChange} currency="EUR" />);
     const link = await screen.findByRole("link", { name: "Try Once — €2.69" });
-    expect(link.getAttribute("href")).toBe("/pricing#one-time-pass");
+    expect(link.getAttribute("href")).toBe(
+      "/pricing?returnTo=%2Fpost-viewer#one-time-pass",
+    );
     expect(fetchMock).not.toHaveBeenCalled();
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("credits"));
   });

@@ -3,7 +3,21 @@ import { defaultLocale, locales, type Locale } from "@/i18n/config";
 export type AuthReturnTo =
   | "/"
   | "/account"
-  | `/${Exclude<Locale, "en">}/account`;
+  | `/${Exclude<Locale, "en">}/account`
+  | "/billing/checkout/resume"
+  | `/${Exclude<Locale, "en">}/billing/checkout/resume`;
+
+export type ToolReturnTo =
+  | "/"
+  | "/post-viewer"
+  | "/highlights-viewer"
+  | "/anonymous-story-viewer"
+  | `/${Exclude<Locale, "en">}`
+  | `/${Exclude<Locale, "en">}/post-viewer`
+  | `/${Exclude<Locale, "en">}/highlights-viewer`
+  | `/${Exclude<Locale, "en">}/anonymous-story-viewer`;
+
+const TOOL_PATHS = ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer"] as const;
 
 function supportedLocale(locale: string): Locale {
   return locales.includes(locale as Locale) ? locale as Locale : defaultLocale;
@@ -19,13 +33,39 @@ export function accountPathForLocale(locale: string): AuthReturnTo {
   return localizedPath(locale, "/account") as AuthReturnTo;
 }
 
+export function checkoutResumePathForLocale(locale: string): AuthReturnTo {
+  return localizedPath(locale, "/billing/checkout/resume") as AuthReturnTo;
+}
+
+export function normalizeToolReturnTo(value: unknown, fallbackLocale: string = defaultLocale): ToolReturnTo {
+  const fallback = localizedPath(fallbackLocale, "/") as ToolReturnTo;
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
+    return fallback;
+  }
+  for (const locale of locales) {
+    for (const path of TOOL_PATHS) {
+      if (value === localizedPath(locale, path)) return value as ToolReturnTo;
+    }
+  }
+  return fallback;
+}
+
+export function localeForPath(path: string): Locale {
+  const locale = locales.find(
+    (candidate) => candidate !== defaultLocale && (path === `/${candidate}` || path.startsWith(`/${candidate}/`)),
+  );
+  return locale ?? defaultLocale;
+}
+
 export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   if (value === "/account") return value;
+  if (value === "/billing/checkout/resume") return value;
   if (typeof value === "string") {
-    const locale = locales.find(
-      (candidate) => candidate !== defaultLocale && value === `/${candidate}/account`,
-    );
-    if (locale) return `/${locale}/account` as AuthReturnTo;
+    const locale = locales.find((candidate) => candidate !== defaultLocale && (
+      value === `/${candidate}/account`
+      || value === `/${candidate}/billing/checkout/resume`
+    ));
+    if (locale) return value as AuthReturnTo;
   }
   return "/";
 }

@@ -8,9 +8,10 @@ import JsonLd from "@/components/JsonLd";
 import TrustBar from "@/components/TrustBar";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
+import { localizedPath } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -44,10 +45,11 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function AnonymousStoryViewerPage() {
-  const [freeTierEnabled, t, currency] = await Promise.all([
+  const [freeTierEnabled, t, currency, locale] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("anonymousStoryViewer"),
     resolveCurrency(),
+    getLocale(),
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
@@ -177,7 +179,7 @@ export default async function AnonymousStoryViewerPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {[t("cannotSee1"), t("cannotSee2"), t("cannotSee3"), t("cannotSee4"), t("cannotSee5")].map((item) => <li key={item} className={cardClass}><h3 className="font-semibold text-slate-900">{item}</h3></li>)}
           </ul>
-          <p className="mt-6 text-center text-sm text-slate-600"><Link href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("cannotSeeLink")}</Link></p>
+          <p className="mt-6 text-center text-sm text-slate-600"><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("cannotSeeLink")}</Link></p>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import { FREE_TIER_FAQ_ANSWER } from "@/lib/faq";
 
-export const POST_VIEWER_TITLE = "Instagram Post Viewer — View Any Public Post";
+export const POST_VIEWER_TITLE = "Instagram Post Viewer — View Public Instagram Posts & Reels";
 export const POST_VIEWER_DESCRIPTION = "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.";
 export const POST_VIEWER_DESCRIPTION_PAID = "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install.";
 

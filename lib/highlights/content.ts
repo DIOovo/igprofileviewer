@@ -5,6 +5,14 @@ export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View a public Instagram account's 
 export const HIGHLIGHTS_VIEWER_DESCRIPTION_PAID = "View a public Instagram account's story highlights — the highlights list, their covers and the media inside. No login, no app, nothing to install.";
 export const HIGHLIGHTS_VIEWER_URL = "https://scaninsta.com/highlights-viewer";
 
+export const HIGHLIGHTS_SEO_SECTION_KEYS = [
+  "fullList",
+  "after48Hours",
+  "anonymous",
+  "fullSizeCover",
+  "savingMedia",
+] as const;
+
 export const HIGHLIGHTS_EXAMPLE = {
   username: "instagram",
   covers: [
@@ -54,10 +62,9 @@ export const HIGHLIGHTS_VIEWER_FAQ = [
 
 const HIGHLIGHTS_FREE_TIER_QUESTIONS = new Set(["Is ScanInsta free?"]);
 
-export function buildHighlightsViewerFaqSchema(freeTierEnabled = true) {
-  const items = freeTierEnabled
-    ? HIGHLIGHTS_VIEWER_FAQ
-    : HIGHLIGHTS_VIEWER_FAQ.filter((item) => !HIGHLIGHTS_FREE_TIER_QUESTIONS.has(item.question));
+export function buildHighlightsFaqSchema(
+  items: ReadonlyArray<{ question: string; answer: string }>,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -67,6 +74,13 @@ export function buildHighlightsViewerFaqSchema(freeTierEnabled = true) {
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
+}
+
+export function buildHighlightsViewerFaqSchema(freeTierEnabled = true) {
+  const items = freeTierEnabled
+    ? HIGHLIGHTS_VIEWER_FAQ
+    : HIGHLIGHTS_VIEWER_FAQ.filter((item) => !HIGHLIGHTS_FREE_TIER_QUESTIONS.has(item.question));
+  return buildHighlightsFaqSchema(items);
 }
 
 export function buildHighlightsViewerWebApplicationSchema(freeTierEnabled = true) {

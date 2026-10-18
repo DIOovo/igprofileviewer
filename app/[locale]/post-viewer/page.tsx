@@ -7,9 +7,10 @@ import PostViewerTool from "@/components/PostViewerTool";
 import TrustBar from "@/components/TrustBar";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
+import { localizedPath } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +44,11 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function PostViewerPage() {
-  const [freeTierEnabled, t, currency] = await Promise.all([
+  const [freeTierEnabled, t, currency, locale] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("postViewer"),
     resolveCurrency(),
+    getLocale(),
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
@@ -164,7 +166,7 @@ export default async function PostViewerPage() {
       <section data-section="viewer-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("comparisonHeading")}</h2>
         <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Tool</th><th className="p-4 text-sm font-semibold text-slate-500">Best for</th></tr></thead><tbody><tr className="border-b border-slate-100"><td className="p-4 font-semibold text-slate-900">{t("comparisonTool1")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest1")}</td></tr><tr><td className="p-4 font-semibold text-slate-900">{t("comparisonTool2")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest2")}</td></tr></tbody></table></div>
-        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href="/highlights-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
       </section>
 
       <section data-section="app-comparison" className="container-page py-14">

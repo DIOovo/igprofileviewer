@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import HeroSearch from "@/components/HeroSearch";
 import TrustBar from "@/components/TrustBar";
@@ -20,6 +21,7 @@ import { getFilteredFaqKeys } from "@/lib/faq";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { resolveCurrency } from "@/lib/currency-server";
 import { getTranslations, getLocale } from "next-intl/server";
+import { localizedPath } from "@/lib/auth/paths";
 
 export async function generateMetadata({
   params,
@@ -193,6 +195,15 @@ export default async function HomePage() {
             {tHome("seeWhatYouGet")}
           </h2>
           <ProfileExample />
+          <p className="mt-6 text-center text-sm text-slate-600">
+            {tHome("exploringSavedStories")} {" "}
+            <Link
+              href={localizedPath(locale, "/highlights-viewer")}
+              className="font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              {tHome("highlightsViewerLink")}
+            </Link>
+          </p>
         </div>
       </section>
 

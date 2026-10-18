@@ -95,4 +95,10 @@ describe("Anonymous Story Viewer page", () => {
     expect(tool).toContain("previousAriaLabel");
     expect(tool).toContain("nextAriaLabel");
   });
+
+  it("uses a localized Highlights Viewer link in the related body content", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
+    expect(source).toContain('t("cannotSeeLink")');
+  });
 });

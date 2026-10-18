@@ -77,6 +77,20 @@ describe("GET /auth/complete", () => {
     expect(response.headers.get("location")).toBe("https://scaninsta.com/de/account");
   });
 
+  it("returns a completed sign-in to the localized one-time checkout resume route", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-auth-user-id",
+      email: "member@example.com",
+    });
+    const response = await GET(new Request(
+      "https://scaninsta.com/auth/complete?returnTo=%2Ffr%2Fbilling%2Fcheckout%2Fresume",
+    ));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      "https://scaninsta.com/fr/billing/checkout/resume",
+    );
+  });
+
   it("does not redirect to an external return target", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
     const response = await GET(new Request(

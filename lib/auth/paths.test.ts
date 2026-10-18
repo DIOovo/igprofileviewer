@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   accountPathForLocale,
+  checkoutResumePathForLocale,
+  localeForPath,
   localizedPath,
   normalizeAuthReturnTo,
+  normalizeToolReturnTo,
   signInPathForLocale,
 } from "./paths";
 
@@ -25,5 +28,22 @@ describe("localized auth paths", () => {
     expect(normalizeAuthReturnTo("https://evil.example")).toBe("/");
     expect(normalizeAuthReturnTo("//evil.example")).toBe("/");
     expect(normalizeAuthReturnTo("/de/pricing")).toBe("/");
+  });
+
+  it("allows only the dedicated localized checkout resume route after sign-in", () => {
+    expect(checkoutResumePathForLocale("en")).toBe("/billing/checkout/resume");
+    expect(checkoutResumePathForLocale("de")).toBe("/de/billing/checkout/resume");
+    expect(normalizeAuthReturnTo("/billing/checkout/resume")).toBe("/billing/checkout/resume");
+    expect(normalizeAuthReturnTo("/fr/billing/checkout/resume")).toBe("/fr/billing/checkout/resume");
+    expect(normalizeAuthReturnTo("/billing/checkout/resume?next=https://evil.example")).toBe("/");
+  });
+
+  it("keeps tool return paths on-site and falls back within the current locale", () => {
+    expect(normalizeToolReturnTo("/de/post-viewer", "de")).toBe("/de/post-viewer");
+    expect(normalizeToolReturnTo("/highlights-viewer", "en")).toBe("/highlights-viewer");
+    expect(normalizeToolReturnTo("https://evil.example", "fr")).toBe("/fr");
+    expect(normalizeToolReturnTo("//evil.example", "pt-br")).toBe("/pt-br");
+    expect(normalizeToolReturnTo("/de/account", "de")).toBe("/de");
+    expect(localeForPath("/pt-br/anonymous-story-viewer")).toBe("pt-br");
   });
 });

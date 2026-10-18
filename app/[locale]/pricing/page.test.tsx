@@ -64,7 +64,7 @@ import {
 } from "@/lib/pricing";
 
 async function renderPage() {
-  const element = await PricingPage();
+  const element = await PricingPage({ searchParams: Promise.resolve({}) });
   return render(element);
 }
 

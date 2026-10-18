@@ -140,8 +140,37 @@ describe("POST /api/billing/checkout", () => {
         productId: "PROD_4tMz0rc6bRo5XF17sRCe0v",
         currency,
         metadata: { sku: "pass_1" },
+        successUrl: `https://scaninsta.com/billing/success?purchase=pass&intentId=${INTENT_ID}&returnTo=%2F`,
       }),
       expect.objectContaining({ idempotencyKey: expect.stringContaining("pass_1") }),
+    );
+  });
+
+  it("preserves a safe localized tool return path in the Pass success URL", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    await post("pass_1", INTENT_ID, { currency: "EUR", returnTo: "/de/post-viewer" });
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        successUrl: `https://scaninsta.com/de/billing/success?purchase=pass&intentId=${INTENT_ID}&returnTo=%2Fde%2Fpost-viewer`,
+      }),
+      expect.anything(),
+    );
+  });
+
+  it("does not place an external return URL into the Waffo success URL", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "neon-user-id",
+      email: "member@example.com",
+    });
+    await post("pass_1", INTENT_ID, { returnTo: "https://evil.example/steal" });
+    expect(mocks.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        successUrl: `https://scaninsta.com/billing/success?purchase=pass&intentId=${INTENT_ID}&returnTo=%2F`,
+      }),
+      expect.anything(),
     );
   });
 

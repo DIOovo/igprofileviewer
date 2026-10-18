@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
-import { localizedPath } from "@/lib/auth/paths";
+import { localizedPath, normalizeToolReturnTo } from "@/lib/auth/paths";
 import { formatBillingPrice, type Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 
@@ -19,6 +20,7 @@ export default function PaymentMethodChoice({
 }) {
   const t = useTranslations("oneTimePass");
   const locale = useLocale();
+  const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const [passes, setPasses] = useState<number | null>(null);
 
@@ -63,7 +65,9 @@ export default function PaymentMethodChoice({
   return (
     <p className="mt-3 text-center text-sm text-slate-500">
       <Link
-        href={`${localizedPath(locale, "/pricing")}#one-time-pass`}
+        href={`${localizedPath(locale, "/pricing")}?returnTo=${encodeURIComponent(
+          normalizeToolReturnTo(pathname, locale),
+        )}#one-time-pass`}
         className="font-semibold text-indigo-600 hover:text-indigo-700"
       >
         {t("tryOnce", { price: formatBillingPrice("pass_1", currency) })}

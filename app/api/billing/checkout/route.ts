@@ -7,6 +7,7 @@ import { getBillingProduct, isBillingSku } from "@/lib/billing/products";
 import { normalizeCurrency, type Currency } from "@/lib/currency";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser } from "@/lib/db/entitlements";
+import { localeForPath, localizedPath, normalizeToolReturnTo } from "@/lib/auth/paths";
 
 function error(code: string, status: number) {
   return NextResponse.json({ error: { code } }, { status });
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   const requestBody = body && typeof body === "object"
-    ? body as { sku?: unknown; intentId?: unknown; currency?: unknown }
+    ? body as { sku?: unknown; intentId?: unknown; currency?: unknown; returnTo?: unknown }
     : {};
   const sku = requestBody.sku;
   if (!isBillingSku(sku)) {
@@ -67,7 +68,20 @@ export async function POST(request: Request) {
 
   const product = getBillingProduct(sku);
   const appUrl = process.env.APP_URL?.trim();
-  const successUrl = appUrl ? `${appUrl.replace(/\/+$/, "")}/billing/success` : undefined;
+  const requestedReturnTo = requestBody.returnTo;
+  const returnLocale = typeof requestedReturnTo === "string"
+    ? localeForPath(requestedReturnTo)
+    : "en";
+  const passReturnTo = normalizeToolReturnTo(requestedReturnTo, returnLocale);
+  const successPath = sku === "pass_1"
+    ? localizedPath(returnLocale, "/billing/success")
+    : "/billing/success";
+  const successQuery = sku === "pass_1"
+    ? `?${new URLSearchParams({ purchase: "pass", intentId, returnTo: passReturnTo })}`
+    : "";
+  const successUrl = appUrl
+    ? `${appUrl.replace(/\/+$/, "")}${successPath}${successQuery}`
+    : undefined;
   const orderMerchantExternalId = `${buyerIdentity}:${intentId}`;
   const idempotencyKey = `scaninsta_checkout_${buyerIdentity}_${sku}_${intentId}`;
 

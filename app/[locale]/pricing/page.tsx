@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ChevronDown, Minus } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import PricingPlans from "@/components/PricingPlans";
 import CurrencySwitcher from "@/components/CurrencySwitcher";
 import JsonLd from "@/components/JsonLd";
@@ -18,6 +18,7 @@ import { PLAN_LIMITS, CREDIT_PACKS as ENTITLEMENT_CREDIT_PACKS } from "@/lib/ent
 import { ogImage, site } from "@/lib/site";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
+import { normalizeToolReturnTo } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -70,13 +71,20 @@ function Cell({ value, includedLabel, notIncludedLabel }: { value: string; inclu
   return <span className="text-sm text-slate-700">{value}</span>;
 }
 
-export default async function PricingPage() {
-  const [t, tPass] = await Promise.all([
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
+  const [t, tPass, locale, query] = await Promise.all([
     getTranslations("pricing"),
     getTranslations("oneTimePass"),
+    getLocale(),
+    searchParams,
   ]);
   const freeTierEnabled = await isFreeTierEnabled();
   const currency = await resolveCurrency();
+  const passReturnTo = normalizeToolReturnTo(query.returnTo, locale);
 
   const trustItems = freeTierEnabled
     ? [t("trustNoSignup"), t("trustPublicData")]
@@ -232,6 +240,7 @@ export default async function PricingPage() {
             <BillingCheckoutButton
               sku="pass_1"
               currency={currency}
+              returnTo={passReturnTo}
               label={tPass("buy")}
               className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
             />

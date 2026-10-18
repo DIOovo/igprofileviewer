@@ -57,7 +57,7 @@
     "lookingUpOnePost": "Vous cherchez une publication en particulier ?",
     "postViewerLink": "Visionneuse de publications Instagram →",
     "exploringSavedStories": "Vous explorez des stories enregistrées ?",
-    "highlightsViewerLink": "Visionneuse de highlights Instagram →",
+    "highlightsViewerLink": "voir les highlights Instagram",
     "lookingForLiveStories": "Vous cherchez des stories encore en ligne ?",
     "anonymousStoryViewerLink": "Visionneuse de stories Instagram anonyme →",
     "seeWhatYouGet": "Voir ce que vous obtenez"
@@ -324,7 +324,7 @@
     "comparisonTool2": "Visionneuse de profils ScanInsta",
     "comparisonBest2": "Un profil Instagram public complet",
     "comparisonLink1": "Voir le profil complet →",
-    "comparisonLink2": "Voir les highlights de stories publiques →",
+    "comparisonLink2": "visionneuse de highlights Instagram",
     "appComparisonHeading": "Visionneuse de publications Instagram vs visionneuses basées sur des applications",
     "pricingHeadingFree": "Gratuit — 3 recherches par jour",
     "pricingHeadingPaid": "Forfaits à partir de 9 $/mois",
@@ -400,6 +400,38 @@
     "howHighlightsWorkBody1": "Les stories Instagram sont des publications conçues pour le partage temporaire. Un compte peut les utiliser pour des mises à jour rapides, des moments d'événements, des annonces de campagnes, des coulisses ou d'autres contenus qui n'ont pas besoin d'une place permanente dans la grille principale de publications. Une story et une photo, un Reel ou un carrousel classique remplissent des objectifs différents, même s'ils traitent du même sujet.",
     "howHighlightsWorkBody2": "Un highlight est une collection d'éléments de stories que le propriétaire du compte a choisi de conserver sur son profil. Chaque collection a un titre et une couverture, ce qui aide les visiteurs à comprendre son thème avant de l'ouvrir. Une marque pourrait regrouper les lancements de produits, les questions clients, les événements ou les lieux dans des highlights séparés. Un créateur pourrait organiser les voyages, les projets, les recommandations ou les thèmes récurrents de la même manière.",
     "howHighlightsWorkBody3": "Cette visionneuse commence par ces collections publiques. La liste vous permet d'identifier les thèmes disponibles, tandis que l'ouverture d'une collection montre ses éléments images et vidéos disponibles en séquence. Les éléments individuels peuvent inclure une date de publication et peuvent contenir du texte, mais ces champs ne sont pas présents dans tous les cas. La visionneuse fonctionne uniquement avec les informations actuellement accessibles publiquement. Si un compte est privé, si une collection a été supprimée ou si un élément n'est plus accessible publiquement, ScanInsta ne peut pas l'afficher.",
+    "seoSections": {
+      "fullList": {
+        "title": "Comment voir la liste complète des highlights",
+        "body": "Commencez par saisir le nom d'utilisateur d'un compte public dans ScanInsta, puis sélectionnez Voir les highlights. La liste de la visionneuse de highlights Instagram affiche les collections publiquement accessibles pour ce compte, avec chaque titre, couverture et nombre d'éléments retourné. Vous pouvez ensuite choisir une collection pour demander les images ou vidéos qu'elle contient. Cette liste reflète la situation actuelle et peut changer lorsque le propriétaire ajoute, renomme, supprime ou réorganise un highlight. Une collection absente n'indique pas qu'elle n'a jamais existé. ScanInsta ne peut pas afficher les highlights de comptes privés, les contenus Amis proches, les collections supprimées ou les médias qui ne sont plus publics. Même un compte public peut renvoyer une liste incomplète ou temporairement indisponible lorsque les données sources ont changé. Vérifiez le nom d'utilisateur et réessayez plus tard si aucune collection n'apparaît.",
+        "question": "Pourquoi la liste complète des highlights d'un compte public peut-elle être indisponible ?",
+        "answer": "La liste comprend uniquement les collections actuellement retournées comme publiques. Les highlights privés, supprimés, restreints ou temporairement indisponibles ne peuvent pas être affichés."
+      },
+      "after48Hours": {
+        "title": "Les highlights disparaissent-ils après 48 heures ?",
+        "body": "Une Story Instagram ordinaire reste normalement visible environ 24 heures après sa publication. La limite de 48 heures n'est pas une règle d'expiration standard pour les highlights. Lorsqu'un propriétaire enregistre une Story dans un highlight, elle peut rester sur le profil au-delà de sa fenêtre initiale, jusqu'à ce qu'il la retire ou que le média devienne indisponible. Une visionneuse de highlights Instagram après 48 heures peut donc afficher les éléments publics enregistrés, mais elle ne peut pas récupérer une Story expirée qui n'a jamais été ajoutée à un highlight. Elle ne peut pas non plus restaurer un highlight supprimé, un élément retiré de l'accès public ou un contenu limité par les paramètres de confidentialité. La disponibilité dépend de ce que le profil public expose au moment de la recherche. Pour une Story encore active plutôt qu'une collection enregistrée, utilisez la visionneuse de Stories anonymes pendant sa période de disponibilité.",
+        "question": "Un highlight peut-il rester visible après 48 heures ?",
+        "answer": "Oui. Une Story enregistrée dans un highlight public peut rester visible après sa fenêtre normale de 24 heures, jusqu'à ce que son propriétaire la retire ou qu'elle devienne indisponible."
+      },
+      "anonymous": {
+        "title": "Comment voir les highlights sans se connecter",
+        "body": "Pour consulter des highlights sans vous connecter à Instagram, saisissez un nom d'utilisateur public dans ScanInsta et demandez les collections disponibles du compte. Vous ne connectez aucun compte Instagram, ne fournissez aucun mot de passe Instagram et n'ouvrez pas le contenu via votre propre session Instagram. Lorsque la liste apparaît, choisissez un highlight afin de voir les médias publics retournés pour cette collection. C'est une manière pratique de voir les highlights Instagram anonymement : utilisez uniquement les contenus déjà rendus publics par le compte, sans associer votre identité Instagram personnelle à la recherche. La consultation anonyme ne rend pas les contenus privés accessibles, ne contourne pas les restrictions d'âge ou de région et ne garantit pas un résultat pour chaque compte public. Les médias supprimés, les Stories Amis proches, les contenus bloqués et les éléments temporairement indisponibles restent inaccessibles. ScanInsta ne fournit pas non plus de liste de spectateurs et ne prétend pas qu'une demande soit invisible pour tous les services qui diffusent les médias publics.",
+        "question": "Ai-je besoin d'un compte Instagram pour voir ici des highlights publics ?",
+        "answer": "Non. Aucune connexion ni aucun mot de passe Instagram n'est nécessaire. ScanInsta peut uniquement demander les highlights et médias déjà accessibles publiquement."
+      },
+      "fullSizeCover": {
+        "title": "Voir une couverture de highlight en taille réelle",
+        "body": "La couverture d'un highlight est l'image circulaire qui identifie une collection sur un profil Instagram. Elle est distincte des images et vidéos de Stories enregistrées dans cette collection. ScanInsta affiche la couverture retournée dans la liste des highlights afin que vous puissiez reconnaître la collection avant de l'ouvrir. L'outil actuel ne propose pas d'option dédiée permettant de voir une couverture de highlight Instagram en taille réelle, de l'ouvrir comme fichier autonome en résolution d'origine ou de la télécharger. Sélectionner la collection demande les médias de Stories disponibles à l'intérieur du highlight ; cela n'agrandit pas la couverture elle-même. Une couverture peut être une image issue d'une Story ou une autre image choisie par le propriétaire. Elle ne doit donc pas être considérée comme le premier élément de la collection. Si la source ne retourne aucune couverture, ScanInsta peut afficher la collection sans couverture tout en permettant de demander ses médias internes disponibles.",
+        "question": "ScanInsta peut-il ouvrir une couverture de highlight en taille réelle ?",
+        "answer": "Non. La visionneuse actuelle affiche la couverture retournée dans la liste. L'ouverture de la collection montre ses médias de Stories disponibles, pas une couverture autonome en taille réelle."
+      },
+      "savingMedia": {
+        "title": "Enregistrer les médias d'un highlight",
+        "body": "ScanInsta est conçu pour consulter dans le navigateur les médias de highlights accessibles publiquement. Il ne propose actuellement ni bouton de téléchargement de highlights Instagram, ni archive téléchargeable, ni lien média permanent. Les images et vidéos affichées peuvent provenir d'URL sources temporaires ; leur disponibilité peut changer et elles ne doivent pas être considérées comme des copies stockées. Pour retrouver un highlight plus tard, conservez le nom du compte public et le titre de la collection, puis effectuez une nouvelle recherche tant que le contenu reste public. Vous pouvez aussi utiliser la fonction de capture d'écran ordinaire de votre appareil pour une note visuelle personnelle lorsque vous en avez le droit, mais il s'agit d'une fonction de l'appareil et non d'un téléchargement ScanInsta. Respectez les droits du créateur, la législation locale et les conditions d'Instagram. Les médias privés, supprimés, expirés ou autrement indisponibles ne peuvent être ni téléchargés ni récupérés depuis cette page.",
+        "question": "Puis-je télécharger des photos ou vidéos de highlights depuis ScanInsta ?",
+        "answer": "Non. ScanInsta propose actuellement uniquement la consultation dans le navigateur, sans téléchargement ni archive permanente des médias de highlights."
+      }
+    },
     "relatedLookupsHeading": "Recherches associées sur ScanInsta",
     "related1Title": "Highlights Instagram",
     "related1Desc": "Les highlights Instagram sont des collections de stories publiques qu'un propriétaire de compte conserve sur son profil. Une recherche sur la liste se concentre sur les titres des collections, les couvertures et les nombres d'éléments disponibles. Cela permet de comprendre les thèmes qu'un compte juge utiles de conserver au-delà de la publication de story initiale.",
@@ -506,7 +538,7 @@
     "cannotSee3": "Stories non publiques",
     "cannotSee4": "Listes de visionnages de stories",
     "cannotSee5": "Contenu Amis proches uniquement",
-    "cannotSeeLink": "Voir les highlights de stories publiques →",
+    "cannotSeeLink": "visionneuse de highlights",
     "relatedToolsHeading": "Autres façons de consulter un compte",
     "related1Title": "Visionneuse de highlights",
     "related1Desc": "Consultez les highlights de stories publiques qu'un compte conserve sur son profil et ouvrez une collection pour voir les médias qu'elle contient.",
@@ -728,5 +760,18 @@
     "useCredits": "Utiliser les crédits ou le quota gratuit",
     "usePass": "Utiliser 1 Pass ({count} restant(s))",
     "tryOnce": "Essayer une fois — {price}"
+  },
+  "billingStatus": {
+    "resumeTitle": "Redirection vers le paiement sécurisé",
+    "resumeStoppedTitle": "Le paiement n’a pas été lancé",
+    "resumeStarting": "Votre achat de Pass à usage unique est en cours de reprise. Vous confirmerez toujours le paiement sur Waffo.",
+    "resumeMissing": "Cette demande d’achat a expiré ou a déjà été utilisée. Aucun paiement n’a été lancé.",
+    "resumeFailed": "Impossible de poursuivre ce paiement. Aucun paiement n’a été effectué. Recommencez lorsque vous êtes prêt.",
+    "backToPass": "Retour au Pass à usage unique",
+    "pendingTitle": "Confirmation de votre paiement",
+    "pendingDescription": "Votre Pass apparaîtra après vérification du paiement. Cette page n’accorde pas elle-même de Pass.",
+    "confirmedTitle": "Solde de Pass mis à jour",
+    "confirmedDescription": "Le solde vérifié de votre compte est maintenant de {count} Pass à usage unique.",
+    "returnToTool": "Retourner à votre outil"
   }
 }

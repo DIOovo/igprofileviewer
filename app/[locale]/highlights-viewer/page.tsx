@@ -6,7 +6,11 @@ import HighlightsViewerTool from "@/components/HighlightsViewerTool";
 import JsonLd from "@/components/JsonLd";
 import TrustBar from "@/components/TrustBar";
 import ComparisonTable from "@/components/ComparisonTable";
-import { HIGHLIGHTS_EXAMPLE } from "@/lib/highlights/content";
+import {
+  HIGHLIGHTS_EXAMPLE,
+  HIGHLIGHTS_SEO_SECTION_KEYS,
+  buildHighlightsFaqSchema,
+} from "@/lib/highlights/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getTranslations } from "next-intl/server";
@@ -56,16 +60,18 @@ export default async function HighlightsViewerPage() {
     question: t(`faq.${key}` as any),
     answer: t(`faq.${key.replace("q", "a")}` as any),
   }));
+  const seoSections = HIGHLIGHTS_SEO_SECTION_KEYS.map((key) => ({
+    key,
+    title: t(`seoSections.${key}.title` as any),
+    body: t(`seoSections.${key}.body` as any),
+    question: t(`seoSections.${key}.question` as any),
+    answer: t(`seoSections.${key}.answer` as any),
+  }));
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
+  const faqSchema = buildHighlightsFaqSchema([
+    ...faqItems,
+    ...seoSections.map(({ question, answer }) => ({ question, answer })),
+  ]);
 
   const webAppSchema = {
     "@context": "https://schema.org",
@@ -162,6 +168,21 @@ export default async function HighlightsViewerPage() {
             <p>{t("howHighlightsWorkBody3")}</p>
           </div>
         </article>
+      </section>
+
+      <section data-section="highlight-guides" className="container-page py-14">
+        <div className="mx-auto max-w-3xl space-y-12">
+          {seoSections.map((section) => (
+            <article key={section.key}>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{section.title}</h2>
+              <p className="mt-4 leading-8 text-slate-600">{section.body}</p>
+              <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="font-semibold text-slate-900">Q: {section.question}</p>
+                <p className="mt-2 text-sm leading-7 text-slate-600">A: {section.answer}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section data-section="related-lookups" className="container-page py-14">

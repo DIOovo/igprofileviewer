@@ -33,6 +33,13 @@ describe("Sign in account recovery guidance", () => {
     expect(html).toContain("Email OTP form: /de/account");
   });
 
+  it("passes the dedicated checkout resume target into the OTP flow", async () => {
+    const html = renderToStaticMarkup(await SignInPage({
+      searchParams: Promise.resolve({ returnTo: "/pt-br/billing/checkout/resume" }),
+    }));
+    expect(html).toContain("Email OTP form: /pt-br/billing/checkout/resume");
+  });
+
   it("does not forward an external return target", async () => {
     const html = renderToStaticMarkup(await SignInPage({
       searchParams: Promise.resolve({ returnTo: "https://evil.example" }),

@@ -57,7 +57,7 @@
     "lookingUpOnePost": "Quer consultar uma publicação?",
     "postViewerLink": "Visualizador de Publicações do Instagram →",
     "exploringSavedStories": "Explorando Stories salvos?",
-    "highlightsViewerLink": "Visualizador de Destaques do Instagram →",
+    "highlightsViewerLink": "ver destaques do Instagram",
     "lookingForLiveStories": "Procurando Stories que ainda estão no ar?",
     "anonymousStoryViewerLink": "Visualizador Anônimo de Stories do Instagram →",
     "seeWhatYouGet": "Veja o que está disponível"
@@ -324,7 +324,7 @@
     "comparisonTool2": "ScanInsta Profile Viewer",
     "comparisonBest2": "Um perfil público completo do Instagram",
     "comparisonLink1": "Ver perfil completo →",
-    "comparisonLink2": "Ver destaques públicos de Stories →",
+    "comparisonLink2": "visualizador de destaques do Instagram",
     "appComparisonHeading": "Instagram Post Viewer vs. visualizadores em app",
     "pricingHeadingFree": "Grátis — 3 consultas por dia",
     "pricingHeadingPaid": "Planos a partir de $9/mês",
@@ -400,6 +400,38 @@
     "howHighlightsWorkBody1": "Stories do Instagram são publicações feitas para compartilhamento temporário. Uma conta pode usá-los para atualizações rápidas, momentos de eventos, anúncios de campanhas, bastidores ou outros conteúdos que não precisam de um lugar permanente na grade principal de publicações. Um Story e uma foto, Reel ou carrossel regular têm propósitos diferentes, mesmo que tratem do mesmo tema.",
     "howHighlightsWorkBody2": "Um destaque é uma coleção de itens de Stories que o dono da conta escolheu manter no perfil. Cada coleção tem um título e uma capa, ajudando os visitantes a entender o tema antes de abri-la. Uma marca pode agrupar lançamentos de produtos, perguntas de clientes, eventos ou locais em destaques separados. Um criador pode organizar viagens, projetos, recomendações ou temas recorrentes da mesma forma.",
     "howHighlightsWorkBody3": "Este visualizador começa com essas coleções públicas. A lista permite identificar os temas disponíveis, enquanto abrir uma coleção mostra seus itens de imagem e vídeo disponíveis em sequência. Itens individuais podem ter uma data de publicação e podem conter texto, mas esses campos não estão presentes em todos os casos. O visualizador funciona apenas com informações atualmente disponíveis publicamente. Se uma conta é privada, uma coleção foi removida ou um item não pode mais ser acessado publicamente, o ScanInsta não pode exibi-lo.",
+    "seoSections": {
+      "fullList": {
+        "title": "Como ver a lista completa de destaques",
+        "body": "Comece digitando o nome de usuário de uma conta pública no ScanInsta e selecione Ver destaques. A lista do visualizador de destaques do Instagram mostra as coleções disponíveis publicamente para aquela conta, incluindo cada título, capa e número de itens retornado. Em seguida, você pode escolher uma coleção para solicitar as imagens ou os vídeos contidos nela. A lista representa o estado atual e pode mudar quando o dono da conta adiciona, renomeia, remove ou reorganiza um destaque. Uma coleção ausente não prova que ela nunca existiu. O ScanInsta não pode mostrar destaques de contas privadas, conteúdo de Amigos Próximos, coleções excluídas ou mídias que deixaram de ser públicas. Algumas contas públicas também podem retornar uma lista incompleta ou temporariamente indisponível quando os dados de origem mudam. Confira o nome de usuário e tente novamente mais tarde se a conta for pública, mas nenhuma coleção aparecer.",
+        "question": "Por que a lista completa de destaques de uma conta pública pode não estar disponível?",
+        "answer": "A lista inclui apenas as coleções retornadas como públicas naquele momento. Destaques privados, excluídos, restritos ou temporariamente indisponíveis não podem ser exibidos."
+      },
+      "after48Hours": {
+        "title": "Os destaques desaparecem depois de 48 horas?",
+        "body": "Um Story comum do Instagram normalmente fica visível por cerca de 24 horas após a publicação. A marca de 48 horas não é uma regra padrão de expiração para destaques. Quando o dono da conta salva um Story em um destaque, esse item pode permanecer no perfil além da janela original, até ser removido ou a mídia ficar indisponível. Um visualizador de destaques do Instagram após 48 horas pode, portanto, mostrar itens públicos salvos, mas não consegue recuperar um Story expirado que nunca foi adicionado a um destaque. Também não pode restaurar um destaque ou item que o dono excluiu, retirou da visualização pública ou restringiu por meio das configurações de privacidade. A disponibilidade depende do que o perfil público oferece no momento da consulta. Se você procura um Story ainda ativo em vez de uma coleção salva, use o Visualizador de Stories Anônimo enquanto o Story permanecer disponível.",
+        "question": "Um destaque pode continuar visível depois de 48 horas?",
+        "answer": "Sim. Um Story salvo em um destaque público pode continuar visível depois da janela normal de 24 horas, até o dono removê-lo ou ele ficar indisponível."
+      },
+      "anonymous": {
+        "title": "Como ver destaques sem fazer login",
+        "body": "Para ver destaques sem entrar no Instagram, digite um nome de usuário público no ScanInsta e solicite as coleções disponíveis da conta. Você não conecta uma conta do Instagram, não fornece uma senha do Instagram e não abre o conteúdo por meio da sua própria sessão do Instagram. Quando a lista aparecer, escolha um destaque para ver as mídias públicas retornadas para aquela coleção. Essa é uma forma prática de ver destaques no Instagram anonimamente: use apenas o conteúdo que a conta já disponibiliza ao público e evite associar sua identidade pessoal do Instagram à consulta. A visualização anônima não torna conteúdo privado acessível, não contorna restrições de idade ou região e não garante resultados para todas as contas públicas. Mídias excluídas, Stories de Amigos Próximos, conteúdo bloqueado e itens temporariamente indisponíveis continuam inacessíveis. O ScanInsta também não fornece uma lista de visualizadores nem afirma que toda solicitação é invisível para todos os serviços envolvidos na entrega da mídia pública.",
+        "question": "Preciso de uma conta do Instagram para ver destaques públicos aqui?",
+        "answer": "Não. Nenhum login ou senha do Instagram é necessário. O ScanInsta só pode solicitar destaques e mídias que já estejam acessíveis publicamente."
+      },
+      "fullSizeCover": {
+        "title": "Ver a capa de um destaque em tamanho completo",
+        "body": "A capa de um destaque é a imagem circular usada para identificar uma coleção em um perfil do Instagram. Ela é separada das imagens e dos vídeos de Stories armazenados dentro daquela coleção. O ScanInsta mostra a capa retornada na lista de destaques para que você reconheça a coleção antes de abri-la. A ferramenta atual não oferece uma opção dedicada para ver a capa de um destaque do Instagram em tamanho completo, abri-la como um arquivo independente na resolução original ou baixá-la. Selecionar a coleção solicita as mídias de Stories disponíveis dentro do destaque; isso não amplia a capa. Uma capa pode ser um quadro de um dos Stories ou uma imagem diferente escolhida pelo dono da conta, por isso não deve ser tratada como o primeiro item da coleção. Se a origem não retornar uma capa, o ScanInsta pode mostrar a coleção sem ela e ainda permitir a solicitação das mídias internas disponíveis.",
+        "question": "O ScanInsta pode abrir a capa de um destaque como imagem em tamanho completo?",
+        "answer": "Não. O visualizador atual exibe a capa retornada na lista de coleções. Abrir a coleção mostra as mídias de Stories disponíveis, não uma capa independente em tamanho completo."
+      },
+      "savingMedia": {
+        "title": "Salvar mídias de destaques",
+        "body": "O ScanInsta foi criado para visualizar no navegador as mídias de destaques disponíveis publicamente. Atualmente, ele não oferece botão de download de destaques do Instagram, arquivo para baixar ou link permanente de mídia. As imagens e os vídeos exibidos podem vir de URLs temporárias da origem; a disponibilidade pode mudar e eles não devem ser tratados como cópias armazenadas. Para consultar um destaque mais tarde, guarde o nome da conta pública e o título da coleção e faça uma nova busca enquanto o conteúdo continuar público. Você também pode usar a função comum de captura de tela do seu dispositivo para uma anotação visual pessoal quando tiver o direito de fazer isso, mas essa é uma função do dispositivo, não um download do ScanInsta. Respeite os direitos do criador, a legislação local e os termos do Instagram ao salvar ou compartilhar materiais. Mídias privadas, excluídas, expiradas ou indisponíveis não podem ser baixadas nem recuperadas por esta página.",
+        "question": "Posso baixar fotos ou vídeos de destaques pelo ScanInsta?",
+        "answer": "Não. Atualmente, o ScanInsta oferece apenas visualização no navegador e não fornece download nem arquivo permanente de mídias de destaques."
+      }
+    },
     "relatedLookupsHeading": "Consultas relacionadas no ScanInsta",
     "related1Title": "Destaques do Instagram",
     "related1Desc": "Destaques do Instagram são coleções públicas de Stories que um dono de conta mantém no perfil. Uma consulta de lista foca nos títulos, capas e números de itens disponíveis das coleções. Isso o torna útil para entender os temas que uma conta considera valiosos o suficiente para manter visíveis além da publicação original do Story.",
@@ -506,7 +538,7 @@
     "cannotSee3": "Stories não públicos",
     "cannotSee4": "Listas de visualizadores de Stories",
     "cannotSee5": "Conteúdo apenas para amigos próximos",
-    "cannotSeeLink": "Ver destaques públicos de Stories →",
+    "cannotSeeLink": "visualizador de destaques",
     "relatedToolsHeading": "Outras formas de ver uma conta",
     "related1Title": "Highlights Viewer",
     "related1Desc": "Veja os destaques públicos de Stories que uma conta mantém no seu perfil e abra uma coleção para ver as mídias dentro dela.",
@@ -728,5 +760,18 @@
     "useCredits": "Usar créditos ou cota gratuita",
     "usePass": "Usar 1 Passe ({count} restante(s))",
     "tryOnce": "Experimentar uma vez — {price}"
+  },
+  "billingStatus": {
+    "resumeTitle": "Continuando para o checkout seguro",
+    "resumeStoppedTitle": "O checkout não foi iniciado",
+    "resumeStarting": "Sua compra salva do Passe de uso único está sendo retomada. Você ainda confirmará o pagamento na Waffo.",
+    "resumeMissing": "Esta solicitação de compra expirou ou já foi usada. Nenhum checkout foi iniciado.",
+    "resumeFailed": "Não foi possível continuar este checkout. Nenhum pagamento foi feito. Inicie novamente quando estiver pronto.",
+    "backToPass": "Voltar ao Passe de uso único",
+    "pendingTitle": "Confirmando seu pagamento",
+    "pendingDescription": "Seu Passe aparecerá após a verificação do pagamento. Esta página não concede um Passe por conta própria.",
+    "confirmedTitle": "Saldo de Passes atualizado",
+    "confirmedDescription": "O saldo verificado da sua conta agora é de {count} Passe(s) de uso único.",
+    "returnToTool": "Voltar para sua ferramenta"
   }
 }

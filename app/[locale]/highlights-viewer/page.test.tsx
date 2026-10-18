@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl/server", async () => {
@@ -20,12 +20,15 @@ vi.mock("@/lib/feature-flags", () => ({
 import { generateMetadata } from "./page";
 import {
   HIGHLIGHTS_EXAMPLE,
+  HIGHLIGHTS_SEO_SECTION_KEYS,
   HIGHLIGHTS_VIEWER_DESCRIPTION,
   HIGHLIGHTS_VIEWER_FAQ,
   HIGHLIGHTS_VIEWER_TITLE,
+  buildHighlightsFaqSchema,
   buildHighlightsViewerFaqSchema,
   buildHighlightsViewerWebApplicationSchema,
 } from "@/lib/highlights/content";
+import en from "@/messages/en.json";
 
 describe("Highlights Viewer page", () => {
   it("publishes the required metadata, canonical, robots, and H1", async () => {
@@ -61,6 +64,45 @@ describe("Highlights Viewer page", () => {
     expect(schema.mainEntity).toHaveLength(8);
     expect(schema.mainEntity.map((item: { name: string; acceptedAnswer: { text: string } }) => ({ question: item.name, answer: item.acceptedAnswer.text })))
       .toEqual(HIGHLIGHTS_VIEWER_FAQ.map((item) => ({ ...item })));
+  });
+
+  it("publishes the five SEO sections in order with 120–180 word English bodies", () => {
+    const sections = HIGHLIGHTS_SEO_SECTION_KEYS.map(
+      (key) => en.highlightsViewer.seoSections[key],
+    );
+    expect(sections.map((section) => section.title)).toEqual([
+      "How to See the Full Highlights List",
+      "Do Highlights Disappear After 48 Hours?",
+      "How to View Highlights Without Logging In",
+      "Viewing a Highlight Cover at Full Size",
+      "Saving Highlight Media",
+    ]);
+    for (const section of sections) {
+      const words = section.body.match(/\b[\w’'-]+\b/g) ?? [];
+      expect(words.length).toBeGreaterThanOrEqual(120);
+      expect(words.length).toBeLessThanOrEqual(180);
+    }
+  });
+
+  it("keeps the five visible section questions in the FAQPage data", () => {
+    const sections = HIGHLIGHTS_SEO_SECTION_KEYS.map(
+      (key) => en.highlightsViewer.seoSections[key],
+    );
+    const items = [
+      ...HIGHLIGHTS_VIEWER_FAQ,
+      ...sections.map(({ question, answer }) => ({ question, answer })),
+    ];
+    const schema = buildHighlightsFaqSchema(items);
+    expect(schema.mainEntity).toHaveLength(13);
+    expect(schema.mainEntity.slice(-5).map((item) => ({
+      question: item.name,
+      answer: item.acceptedAnswer.text,
+    }))).toEqual(sections.map(({ question, answer }) => ({ question, answer })));
+
+    const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(pageSource).toContain("Q: {section.question}");
+    expect(pageSource).toContain("A: {section.answer}");
+    expect(pageSource.match(/<JsonLd data={faqSchema} \/>/g)).toHaveLength(1);
   });
 
   it("publishes the required WebApplication schema", () => {

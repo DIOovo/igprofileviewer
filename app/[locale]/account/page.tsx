@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser, getAccountOverview } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
-import { localizedPath, signInPathForLocale } from "@/lib/auth/paths";
+import { localizedPath, normalizeToolReturnTo, signInPathForLocale } from "@/lib/auth/paths";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 import { resolveCurrency } from "@/lib/currency-server";
 import { formatBillingPrice } from "@/lib/currency";
@@ -100,6 +100,7 @@ export default async function AccountPage({
               <BillingCheckoutButton
                 sku="pass_1"
                 currency={currency}
+                returnTo={normalizeToolReturnTo(localizedPath(locale, "/"), locale)}
                 label={tPass("buyFor", { price: formatBillingPrice("pass_1", currency) })}
                 className="inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               />

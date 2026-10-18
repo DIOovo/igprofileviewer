@@ -57,7 +57,7 @@
     "lookingUpOnePost": "Looking up one post?",
     "postViewerLink": "Instagram Post Viewer →",
     "exploringSavedStories": "Exploring saved Stories?",
-    "highlightsViewerLink": "Instagram Highlights Viewer →",
+    "highlightsViewerLink": "view Instagram highlights",
     "lookingForLiveStories": "Looking for Stories that are still live?",
     "anonymousStoryViewerLink": "Anonymous Instagram Story Viewer →",
     "seeWhatYouGet": "See what you get"
@@ -278,7 +278,7 @@
     "feature6": "No login or password required"
   },
   "postViewer": {
-    "title": "Instagram Post Viewer — View Any Public Post",
+    "title": "Instagram Post Viewer — View Public Instagram Posts & Reels",
     "description": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.",
     "descriptionPaid": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install.",
     "h1": "Instagram Post Viewer",
@@ -324,7 +324,7 @@
     "comparisonTool2": "ScanInsta Profile Viewer",
     "comparisonBest2": "An entire public Instagram Profile",
     "comparisonLink1": "View a full profile →",
-    "comparisonLink2": "View public Story Highlights →",
+    "comparisonLink2": "Instagram highlights viewer",
     "appComparisonHeading": "Instagram post viewer vs. app-based viewers",
     "pricingHeadingFree": "Free — 3 lookups a day",
     "pricingHeadingPaid": "Plans start at $9/month",
@@ -400,6 +400,38 @@
     "howHighlightsWorkBody1": "Instagram Stories are posts designed for temporary sharing. An account may use them for quick updates, event moments, campaign announcements, behind-the-scenes clips, or other content that does not need a permanent place in the main post grid. A Story and a regular photo, Reel, or carousel serve different purposes, even when they cover the same subject.",
     "howHighlightsWorkBody2": "A Highlight is a collection of Story items that the account owner has chosen to keep on the Profile. Each collection has a title and cover, which helps visitors understand its theme before opening it. A brand might group product launches, customer questions, events, or locations into separate Highlights. A creator might organize travel, projects, recommendations, or recurring topics in the same way.",
     "howHighlightsWorkBody3": "This viewer begins with those public collections. The list lets you identify the available themes, while opening one collection shows its available image and video items in sequence. Individual items may include a publish time and may include text, but those fields are not present in every case. The viewer only works with information currently available to the public. If an account is private, a collection has been removed, or an item can no longer be accessed publicly, ScanInsta cannot display it.",
+    "seoSections": {
+      "fullList": {
+        "title": "How to See the Full Highlights List",
+        "body": "Start by entering the username of a public account in ScanInsta and selecting View Highlights. The Instagram highlights viewer list shows the collections that are publicly available for that account, including each returned title, cover, and item count. You can then choose a collection to request the images or videos inside it. The list is a current view, so it may change when the account owner adds, renames, removes, or reorganizes a Highlight. A missing collection does not prove that it never existed. ScanInsta cannot show Highlights from private accounts, Close Friends content, deleted collections, or media that is no longer publicly accessible. Some public accounts may also return an incomplete or temporarily unavailable list because the source data has changed. Check the username carefully, then try again later if the account is public but no collections appear.",
+        "question": "Why might a public account's full Highlights list be unavailable?",
+        "answer": "The list only includes collections currently returned as public. Private, deleted, restricted, or temporarily unavailable Highlights cannot be shown."
+      },
+      "after48Hours": {
+        "title": "Do Highlights Disappear After 48 Hours?",
+        "body": "An ordinary Instagram Story is normally visible for about 24 hours after publication. The 48-hour mark is not a standard expiration rule for Highlights. When an account owner saves a Story to a Highlight, that item can remain on the profile beyond the original Story window, until the owner removes it or the media becomes unavailable. An Instagram Highlights viewer after 48 hours can therefore show saved public items, but it cannot recover an expired Story that was never added to a Highlight. It also cannot restore a Highlight or item that the owner deleted, moved out of public view, or restricted through account privacy settings. Availability is determined by what the public profile exposes at the time of the lookup. If you need a Story that is still live rather than a saved collection, use the Anonymous Story Viewer while the Story remains active.",
+        "question": "Can a Highlight still be visible after 48 hours?",
+        "answer": "Yes. A Story saved to a public Highlight can remain visible after its normal 24-hour Story window. It stays available until the owner removes it or it otherwise becomes unavailable."
+      },
+      "anonymous": {
+        "title": "How to View Highlights Without Logging In",
+        "body": "To view Highlights without signing in to Instagram, enter a public username in ScanInsta and request the account's available collections. You do not connect an Instagram account, provide an Instagram password, or open the content through your own Instagram session. After the list appears, choose a Highlight to view the public media returned for that collection. This is the practical answer to how to view Highlights on Instagram anonymously: use only content that the account already exposes publicly and avoid linking your personal Instagram identity to the lookup. Anonymous viewing does not make private content accessible, bypass age or regional restrictions, or guarantee that every public account will return results. Deleted media, Close Friends Stories, blocked content, and temporarily unavailable items remain unavailable. ScanInsta also does not provide a viewer list or claim that every request is invisible to every service involved in delivering the public media.",
+        "question": "Do I need an Instagram account to view public Highlights here?",
+        "answer": "No Instagram login or password is required. ScanInsta can only request Highlights and media that are already publicly accessible."
+      },
+      "fullSizeCover": {
+        "title": "Viewing a Highlight Cover at Full Size",
+        "body": "A Highlight cover is the circular image used to identify a collection on an Instagram profile. It is separate from the Story images and videos stored inside that collection. ScanInsta shows the returned cover in the Highlights list so you can recognize the collection before opening it. The current tool does not provide a dedicated option to view an Instagram Highlight cover full size, open the cover as a standalone original-resolution file, or download it. Selecting the collection requests the available Story media inside the Highlight; it does not enlarge the cover itself. A cover may be a frame from one of the Stories or a different image chosen by the account owner, so it should not be treated as the first item in the collection. If the source does not return a cover, ScanInsta may show the collection without one while still allowing available internal media to be requested.",
+        "question": "Can ScanInsta open a Highlight cover as a full-size image?",
+        "answer": "No. The current viewer displays the returned cover in the collection list. Opening the collection shows its available Story media, not a standalone full-size cover."
+      },
+      "savingMedia": {
+        "title": "Saving Highlight Media",
+        "body": "ScanInsta is designed for viewing publicly available Highlight media in the browser. It does not currently provide an Instagram Highlight viewer download button, downloadable archive, or permanent media link. Images and videos shown by the viewer may come from temporary source URLs, so their availability can change and they should not be treated as stored copies. If you need to refer to a Highlight later, keep the public account name and collection title, then run a new lookup while the content remains public. You can also use your device's ordinary screenshot feature for a personal visual note when you have the right to do so, but that is a device function rather than a ScanInsta download feature. Respect the creator's rights, local law, and Instagram's terms when saving or sharing any material. Private, deleted, expired, or otherwise unavailable media cannot be downloaded or recovered through this page.",
+        "question": "Can I download Highlight photos or videos from ScanInsta?",
+        "answer": "No. ScanInsta currently provides browser viewing only and does not offer a Highlight media download or permanent media archive."
+      }
+    },
     "relatedLookupsHeading": "Related lookups on ScanInsta",
     "related1Title": "Instagram highlights",
     "related1Desc": "Instagram highlights are public Story collections that an account owner keeps on the Profile. A list lookup focuses on the collection titles, covers, and available item counts. This makes it useful for understanding the subjects an account considers worth keeping visible beyond the original Story post.",
@@ -506,7 +538,7 @@
     "cannotSee3": "Non-public Stories",
     "cannotSee4": "Story viewer lists",
     "cannotSee5": "Close Friends-only content",
-    "cannotSeeLink": "View public Story Highlights →",
+    "cannotSeeLink": "highlights viewer",
     "relatedToolsHeading": "More ways to view an account",
     "related1Title": "Highlights Viewer",
     "related1Desc": "See the public Story Highlights an account keeps on its profile, and open a collection to view the media inside.",
@@ -728,5 +760,18 @@
     "useCredits": "Use credits or free allowance",
     "usePass": "Use 1 Pass ({count} remaining)",
     "tryOnce": "Try Once — {price}"
+  },
+  "billingStatus": {
+    "resumeTitle": "Continuing to secure checkout",
+    "resumeStoppedTitle": "Checkout was not started",
+    "resumeStarting": "Your saved One-Time Pass purchase is being restored. You will still confirm payment on Waffo.",
+    "resumeMissing": "This purchase request has expired or was already used. No checkout was started.",
+    "resumeFailed": "We couldn't continue this checkout. No payment was made. Start again when you're ready.",
+    "backToPass": "Back to One-Time Pass",
+    "pendingTitle": "Confirming your payment",
+    "pendingDescription": "Your One-Time Pass will appear after the payment is verified. This page does not grant a Pass by itself.",
+    "confirmedTitle": "Pass balance updated",
+    "confirmedDescription": "Your verified account balance is now {count} One-Time Pass(es).",
+    "returnToTool": "Return to your tool"
   }
 }
