@@ -101,6 +101,7 @@ export default async function AccountPage({
                 sku="pass_1"
                 currency={currency}
                 returnTo={normalizeToolReturnTo(localizedPath(locale, "/"), locale)}
+                source="account"
                 label={tPass("buyFor", { price: formatBillingPrice("pass_1", currency) })}
                 className="inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               />

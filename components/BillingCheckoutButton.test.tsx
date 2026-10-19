@@ -27,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  delete (window as { plausible?: unknown }).plausible;
 });
 
 describe("BillingCheckoutButton", () => {
@@ -108,5 +109,72 @@ describe("BillingCheckoutButton", () => {
     });
     expect(JSON.parse(sessionStorage.getItem("scaninsta:pass-checkout-confirmation") ?? "null"))
       .toMatchObject({ intentId: INTENT_ID, passesBefore: 2, returnTo: "/highlights-viewer" });
+  });
+
+  it("sends Pricing: Click then Checkout: Opened with locale/plan/billing/currency/source", async () => {
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({ checkoutUrl: "https://pay.waffo.ai/x" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BillingCheckoutButton sku="pro_yearly" currency="EUR" label="Get Pro" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Get Pro" }));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://pay.waffo.ai/x"));
+
+    expect(plausibleMock).toHaveBeenCalledTimes(2);
+    expect(plausibleMock.mock.calls[0]).toEqual([
+      "Pricing: Click",
+      { props: { locale: "en", plan: "pro", billing: "yearly", currency: "EUR", source: "pricing" } },
+    ]);
+    expect(plausibleMock.mock.calls[1]).toEqual([
+      "Checkout: Opened",
+      { props: { locale: "en", plan: "pro", billing: "yearly", currency: "EUR" } },
+    ]);
+  });
+
+  it("sends Checkout: Login Required before redirecting an unauthenticated buyer", async () => {
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: vi.fn().mockResolvedValue({ error: { code: "AUTH_REQUIRED" } }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BillingCheckoutButton sku="team_monthly" currency="USD" label="Get Team" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Get Team" }));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/auth/sign-in"));
+
+    expect(plausibleMock.mock.calls[0]).toEqual([
+      "Pricing: Click",
+      { props: { locale: "en", plan: "team", billing: "monthly", currency: "USD", source: "pricing" } },
+    ]);
+    expect(plausibleMock.mock.calls[1]).toEqual([
+      "Checkout: Login Required",
+      { props: { locale: "en", plan: "team", billing: "monthly", currency: "USD" } },
+    ]);
+  });
+
+  it("sends Checkout: Failed with an error_category when the provider fails", async () => {
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: vi.fn().mockResolvedValue({ error: { code: "CHECKOUT_CREATE_FAILED" } }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BillingCheckoutButton sku="credits_1000" currency="USD" label="Buy credits" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Buy credits" }));
+    await waitFor(() => expect(plausibleMock).toHaveBeenCalledWith(
+      "Checkout: Failed",
+      expect.objectContaining({ props: expect.objectContaining({ error_category: "provider_error" }) }),
+    ));
   });
 });

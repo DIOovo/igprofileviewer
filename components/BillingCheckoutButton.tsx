@@ -16,6 +16,13 @@ import {
   type PassCheckoutConfirmation,
   type PassCheckoutIntent,
 } from "@/lib/billing/pass-checkout-intent";
+import {
+  skuToBilling,
+  skuToPlan,
+  trackPlausible,
+  TRACKING_EVENTS,
+  type CheckoutEventSource,
+} from "@/lib/tracking";
 
 interface BillingCheckoutButtonProps {
   sku: BillingSku;
@@ -23,6 +30,7 @@ interface BillingCheckoutButtonProps {
   className?: string;
   currency?: Currency;
   returnTo?: ToolReturnTo;
+  source?: CheckoutEventSource;
 }
 
 async function readPassBalance(): Promise<number | null> {
@@ -47,6 +55,7 @@ export default function BillingCheckoutButton({
   className,
   currency,
   returnTo,
+  source = "pricing",
 }: BillingCheckoutButtonProps) {
   const t = useTranslations("pricing");
   const locale = useLocale();
@@ -59,6 +68,16 @@ export default function BillingCheckoutButton({
     setFailed(false);
     intentId.current ??= crypto.randomUUID();
     const selectedCurrency = currency ?? "USD";
+    const baseProps = {
+      locale,
+      plan: skuToPlan(sku),
+      billing: skuToBilling(sku),
+      currency: selectedCurrency,
+    };
+
+    // Fire on the click that starts the purchase, not only after success.
+    trackPlausible(TRACKING_EVENTS.pricingClick, { ...baseProps, source });
+
     const safeReturnTo = normalizeToolReturnTo(
       returnTo ?? window.location.pathname,
       locale,
@@ -77,6 +96,7 @@ export default function BillingCheckoutButton({
       });
 
       if (response.status === 401) {
+        trackPlausible(TRACKING_EVENTS.loginRequired, baseProps);
         if (sku !== "pass_1") {
           window.location.assign(localizedPath(locale, "/auth/sign-in"));
           return;
@@ -106,6 +126,13 @@ export default function BillingCheckoutButton({
       } | null;
 
       if (!response.ok || typeof data?.checkoutUrl !== "string") {
+        // Coarse, non-sensitive categorization: 5xx means the provider failed,
+        // 4xx / malformed success bodies are our own configuration problems.
+        const errorCategory =
+          typeof response.status === "number" && response.status >= 500
+            ? "provider_error"
+            : "configuration";
+        trackPlausible(TRACKING_EVENTS.failed, { ...baseProps, error_category: errorCategory });
         setFailed(true);
         return;
       }
@@ -126,8 +153,12 @@ export default function BillingCheckoutButton({
         }
       }
 
+      // The API succeeded and Waffo returned a checkout URL — the session was
+      // actually created, so only now count the funnel as "opened".
+      trackPlausible(TRACKING_EVENTS.opened, baseProps);
       window.location.assign(data.checkoutUrl);
     } catch {
+      trackPlausible(TRACKING_EVENTS.failed, { ...baseProps, error_category: "network" });
       setFailed(true);
     } finally {
       setPending(false);
