@@ -7,6 +7,11 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { authClient } from "@/lib/auth/client";
 import { useLocale, useTranslations } from "next-intl";
 import { accountPathForLocale } from "@/lib/auth/paths";
+import {
+  trackPlausible,
+  TRACKING_EVENTS,
+  type LoginEventSource,
+} from "@/lib/tracking";
 
 const NAV_LINK_KEYS = [
   { href: "/", key: "profileViewer" },
@@ -39,6 +44,14 @@ export default function Header() {
   const accountHref = session?.user
     ? "/account"
     : `/auth/sign-in?returnTo=${accountReturnTo}`;
+
+  // The avatar and mobile-menu "My Account" links are only a login entry while
+  // signed out; a signed-in session routes them to /account instead. Fire once
+  // per explicit click, before navigation, and never on redirects or 401s.
+  const trackLoginClick = (source: LoginEventSource) => {
+    if (session?.user) return;
+    trackPlausible(TRACKING_EVENTS.loginClick, { locale, source });
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur">
@@ -96,6 +109,7 @@ export default function Header() {
                 ))}
                 <Link
                   href={accountHref}
+                  onClick={() => trackLoginClick("mobile_menu")}
                   className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   {t("myAccount")}
@@ -109,6 +123,7 @@ export default function Header() {
           <div className="hidden sm:block"><LanguageSwitcher /></div>
           <Link
             href={accountHref}
+            onClick={() => trackLoginClick("header")}
             className="hidden h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 sm:flex"
             aria-label={t("myAccount")}
           >

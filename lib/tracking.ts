@@ -14,6 +14,7 @@ export const TRACKING_EVENTS = {
   opened: "Checkout: Opened",
   failed: "Checkout: Failed",
   purchaseComplete: "Purchase: Complete",
+  loginClick: "Auth: Login Click",
 } as const;
 
 export type CheckoutPlan =
@@ -27,6 +28,8 @@ export type CheckoutPlan =
 export type CheckoutBilling = "monthly" | "yearly" | "one_time";
 
 export type CheckoutEventSource = "pricing" | "account";
+
+export type LoginEventSource = "header" | "mobile_menu";
 
 const SKU_TO_PLAN: Record<BillingSku, CheckoutPlan> = {
   plus_monthly: "plus",

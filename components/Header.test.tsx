@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ useSession: vi.fn(), useLocale: vi.fn() }));
@@ -28,7 +28,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.useLocale.mockReturnValue("en");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  delete (window as { plausible?: unknown }).plausible;
+});
 
 describe("Header account navigation", () => {
   it("links to every Viewer in order before Pricing in desktop and mobile navigation", () => {
@@ -92,5 +95,52 @@ describe("Header account navigation", () => {
     render(<Header />);
     expect(screen.getAllByRole("link", { name: "My Account" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
+  it("sends Auth: Login Click from the header avatar when signed out", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    render(<Header />);
+
+    const avatar = screen.getAllByRole("link", { name: "My Account" })
+      .find((link) => link.className.includes("sm:flex"));
+    fireEvent.click(avatar!);
+
+    expect(plausibleMock).toHaveBeenCalledTimes(1);
+    expect(plausibleMock).toHaveBeenCalledWith("Auth: Login Click", {
+      props: { locale: "en", source: "header" },
+    });
+  });
+
+  it("sends Auth: Login Click from the mobile menu when signed out", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    render(<Header />);
+
+    const mobile = screen.getAllByRole("link", { name: "My Account" })
+      .find((link) => link.className.includes("block"));
+    fireEvent.click(mobile!);
+
+    expect(plausibleMock).toHaveBeenCalledTimes(1);
+    expect(plausibleMock).toHaveBeenCalledWith("Auth: Login Click", {
+      props: { locale: "en", source: "mobile_menu" },
+    });
+  });
+
+  it("does not send Auth: Login Click for a signed-in account link", () => {
+    mocks.useSession.mockReturnValue({
+      data: { user: { id: "provider-user-id", email: "member@example.com" } },
+      isPending: false,
+    });
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    render(<Header />);
+
+    const links = screen.getAllByRole("link", { name: "My Account" });
+    links.forEach((link) => fireEvent.click(link));
+
+    expect(plausibleMock).not.toHaveBeenCalled();
   });
 });
