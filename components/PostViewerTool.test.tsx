@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const passMocks = vi.hoisted(() => ({ create: vi.fn() }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
-  default: (props: Record<string, unknown>) => <img {...props} alt={String(props.alt ?? "")} />,
+  default: ({ fill: _fill, ...props }: Record<string, unknown>) => <img {...props} alt={String(props.alt ?? "")} />,
 }));
 vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
@@ -73,5 +73,60 @@ describe("PostViewerTool Pass retry", () => {
     expect(bodies[0].operationId).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
     expect(bodies[1].operationId).toBe(bodies[0].operationId);
     expect(passMocks.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("plays returned video media and optimizes its poster", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        post: {
+          id: "reel", url: "https://instagram.com/reel/abc/", caption: null,
+          thumbnailUrl: "https://scontent-lga3-1.cdninstagram.com/v/poster.jpg",
+          mediaUrl: "https://example.com/reel.mp4", mediaType: "video",
+          authorUsername: "nasa", authorDisplayName: "NASA", publishedAt: null,
+          likeCount: 1, commentCount: 2,
+        },
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PostViewerTool />);
+
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post link"), {
+      target: { value: "https://www.instagram.com/reel/abc/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Post" }));
+
+    const video = await screen.findByLabelText("Public Instagram video by @nasa");
+    expect(video.getAttribute("src")).toBe("https://example.com/reel.mp4");
+    expect(video.getAttribute("poster")).toContain("/_next/image?url=");
+  });
+
+  it("uses original image media ahead of its thumbnail", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        post: {
+          id: "photo", url: "https://instagram.com/p/abc/", caption: null,
+          thumbnailUrl: "https://example.com/thumb.jpg",
+          mediaUrl: "https://example.com/original.jpg", mediaType: "image",
+          authorUsername: "nasa", authorDisplayName: "NASA", publishedAt: null,
+          likeCount: 1, commentCount: 2,
+        },
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PostViewerTool />);
+
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post link"), {
+      target: { value: "https://www.instagram.com/p/abc/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Post" }));
+
+    expect((await screen.findByAltText("Public Instagram post by @nasa")).getAttribute("src"))
+      .toBe("https://example.com/original.jpg");
   });
 });

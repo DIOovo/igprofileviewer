@@ -38,6 +38,6 @@ export default function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/auth/complete",
-    "/((?!api|_next|_vercel|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
+    "/((?!api|_next|_vercel|.*\\..*).*)",
   ],
 };

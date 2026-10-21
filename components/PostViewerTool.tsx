@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import TurnstileWidget from "./TurnstileWidget";
@@ -12,14 +11,32 @@ import PaymentMethodChoice, {
 } from "./PaymentMethodChoice";
 import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
+import MediaImage from "./MediaImage";
+import MediaVideo from "./MediaVideo";
 
 function Result({ post, t, locale }: { post: InstagramPostDetail; t: (key: string) => string; locale: string }) {
-  const imageUrl = post.thumbnailUrl ?? post.mediaUrl;
+  const imageUrl = post.mediaUrl ?? post.thumbnailUrl;
   return (
     <article className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm">
-      {imageUrl ? (
+      {post.mediaType === "video" && post.mediaUrl ? (
+        <div className="relative aspect-square bg-slate-900">
+          <MediaVideo
+            src={post.mediaUrl}
+            poster={post.thumbnailUrl}
+            label={`Public Instagram video by @${post.authorUsername}`}
+            className="h-full w-full object-contain"
+            fallbackClassName="flex h-full w-full items-center justify-center bg-slate-900 text-slate-400"
+          />
+        </div>
+      ) : imageUrl ? (
         <div className="relative aspect-square bg-slate-100">
-          <Image src={imageUrl} alt={`Public Instagram post by @${post.authorUsername}`} fill unoptimized className="object-cover" />
+          <MediaImage
+            src={imageUrl}
+            alt={`Public Instagram post by @${post.authorUsername}`}
+            fill
+            sizes="(min-width: 768px) 672px, 100vw"
+            className="object-cover"
+          />
         </div>
       ) : null}
       <div className="p-5 sm:p-6">

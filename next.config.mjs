@@ -10,11 +10,13 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "scontent-*.cdninstagram.com",
+        port: "",
         pathname: "/v/**",
       },
       {
         protocol: "https",
         hostname: "scontent.cdninstagram.com",
+        port: "",
         pathname: "/v/**",
       },
     ],

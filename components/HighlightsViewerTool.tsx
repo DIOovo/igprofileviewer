@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import TurnstileWidget from "./TurnstileWidget";
@@ -19,6 +18,8 @@ import PaymentMethodChoice, {
 } from "./PaymentMethodChoice";
 import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
+import MediaImage from "./MediaImage";
+import MediaVideo from "./MediaVideo";
 
 function messageFor(response: HighlightsListResponse | HighlightDetailResponse) {
   return response.ok ? null : response.error.message;
@@ -110,14 +111,27 @@ function HighlightDetail({
       {result?.ok ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((item) => {
-            const preview = item.thumbnailUrl ?? item.mediaUrl;
+            const preview = item.mediaType === "image"
+              ? item.mediaUrl ?? item.thumbnailUrl
+              : item.thumbnailUrl ?? item.mediaUrl;
             return (
               <article key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                 <div className="relative aspect-[9/16] bg-slate-200">
                   {item.mediaType === "video" && item.mediaUrl ? (
-                    <video src={item.mediaUrl} poster={item.thumbnailUrl ?? undefined} controls controlsList="nodownload" className="h-full w-full object-cover" />
+                    <MediaVideo
+                      src={item.mediaUrl}
+                      poster={item.thumbnailUrl}
+                      label={`Public video in ${highlight.title}`}
+                      className="h-full w-full object-cover"
+                    />
                   ) : preview ? (
-                    <Image src={preview} alt={`Public media in ${highlight.title}`} fill unoptimized className="object-cover" />
+                    <MediaImage
+                      src={preview}
+                      alt={`Public media in ${highlight.title}`}
+                      fill
+                      sizes="(min-width: 1024px) 220px, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
                   ) : (
                     <div className="flex h-full items-center justify-center px-4 text-center text-sm text-slate-500">{t("tool.mediaUnavailable")}</div>
                   )}
@@ -234,7 +248,15 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
               <button key={highlight.id} type="button" onClick={() => setSelected(highlight)} className="group w-28 shrink-0 text-center">
                 <span className="relative mx-auto block h-24 w-24 overflow-hidden rounded-full border-2 border-indigo-200 bg-slate-100 p-1 transition group-hover:border-indigo-500">
                   <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-200">
-                    {highlight.coverUrl ? <Image src={highlight.coverUrl} alt="" fill unoptimized className="object-cover" /> : null}
+                    {highlight.coverUrl ? (
+                      <MediaImage
+                        src={highlight.coverUrl}
+                        alt=""
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    ) : null}
                   </span>
                 </span>
                 <span className="mt-2 block truncate text-sm font-semibold text-slate-800">{highlight.title}</span>

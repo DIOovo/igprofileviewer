@@ -36,6 +36,7 @@ describe("middleware matcher", () => {
     expect(config.matcher).toHaveLength(2);
     expect(config.matcher[0]).toBe("/auth/complete");
     expect(config.matcher[1]).toContain("_next");
+    expect(config.matcher[1]).toContain(".*\\..*");
   });
 });
 

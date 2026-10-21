@@ -11,6 +11,8 @@ import PaymentMethodChoice, {
 } from "./PaymentMethodChoice";
 import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
+import MediaImage from "./MediaImage";
+import MediaVideo from "./MediaVideo";
 
 function formatDuration(seconds: number) {
   return `${Math.round(seconds)}s`;
@@ -29,30 +31,31 @@ function formatPublishedAt(value: string, locale: string) {
 }
 
 function StoryMedia({ story, username, t }: { story: InstagramStoryItem; username: string; t: (key: string, params?: Record<string, string>) => string }) {
+  const label = story.mediaType === "video"
+    ? t("tool.storyVideoAriaLabel", { username })
+    : t("tool.storyImageAlt", { username });
+
   if (story.mediaType === "video") {
     return (
-      <video
+      <MediaVideo
         key={story.id}
         src={story.mediaUrl}
         poster={story.thumbnailUrl ?? undefined}
-        controls
-        controlsList="nodownload"
-        playsInline
-        preload="metadata"
+        label={label}
         className="h-full w-full object-contain"
-        aria-label={t("tool.storyVideoAriaLabel", { username })}
+        fallbackClassName="flex h-full w-full items-center justify-center bg-slate-900 text-slate-400"
       />
     );
   }
   return (
-    // Story media hosts are signed and dynamic, so the browser loads the verified HTTPS URL directly.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <MediaImage
       key={story.id}
       src={story.mediaUrl}
       alt={t("tool.storyImageAlt", { username })}
-      loading="eager"
+      fill
+      sizes="(min-width: 448px) 448px, 100vw"
       className="h-full w-full object-contain"
+      fallbackClassName="flex h-full w-full items-center justify-center bg-slate-900 text-slate-400"
     />
   );
 }

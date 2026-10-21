@@ -13,7 +13,7 @@ vi.mock("next-intl", async () => {
 
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
-  default: (props: Record<string, unknown>) => <img {...props} alt={String(props.alt ?? "")} />,
+  default: ({ fill: _fill, ...props }: Record<string, unknown>) => <img {...props} alt={String(props.alt ?? "")} />,
 }));
 vi.mock("./TurnstileWidget", () => ({
   default: ({ action, onTokenChange }: { action: string; onTokenChange: (token: string) => void }) => (
@@ -38,7 +38,7 @@ describe("HighlightsViewerTool", () => {
       const url = input.toString();
       if (url === "/api/turnstile/config") return new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 });
       if (url === "/api/highlights") return new Response(JSON.stringify({ ok: true, username: "nasa", highlights: [{ id: "123", title: "Space", coverUrl: null, itemCount: 1 }] }), { status: 200 });
-      if (url === "/api/highlights/detail") return new Response(JSON.stringify({ ok: true, highlightId: "123", items: [{ id: "story", mediaUrl: "https://example.com/media.jpg", thumbnailUrl: null, mediaType: "image", publishedAt: "2026-08-14T20:01:26.000Z", durationSeconds: null, caption: null, authorUsername: "nasa", authorDisplayName: "NASA", authorAvatarUrl: null, authorVerified: true }] }), { status: 200 });
+      if (url === "/api/highlights/detail") return new Response(JSON.stringify({ ok: true, highlightId: "123", items: [{ id: "story", mediaUrl: "https://example.com/media.jpg", thumbnailUrl: "https://example.com/thumb.jpg", mediaType: "image", publishedAt: "2026-08-14T20:01:26.000Z", durationSeconds: null, caption: null, authorUsername: "nasa", authorDisplayName: "NASA", authorAvatarUrl: null, authorVerified: true }] }), { status: 200 });
       throw new Error(`Unexpected request: ${url}`);
     }));
   });
@@ -60,7 +60,8 @@ describe("HighlightsViewerTool", () => {
     const callsBefore = (fetch as ReturnType<typeof vi.fn>).mock.calls.filter(([url]) => url === "/api/highlights/detail");
     expect(callsBefore).toHaveLength(0);
     fireEvent.click(detailVerification);
-    await screen.findByAltText("Public media in Space");
+    const media = await screen.findByAltText("Public media in Space");
+    expect(media.getAttribute("src")).toBe("https://example.com/media.jpg");
 
     const detailCall = (fetch as ReturnType<typeof vi.fn>).mock.calls.find(([url]) => url === "/api/highlights/detail");
     expect(JSON.parse(String((detailCall?.[1] as RequestInit).body))).toEqual({

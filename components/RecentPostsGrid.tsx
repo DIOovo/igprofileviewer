@@ -1,5 +1,6 @@
 import type { InstagramPost } from "@/lib/types";
 import { getTranslations } from "next-intl/server";
+import MediaImage from "./MediaImage";
 
 interface RecentPostsGridProps {
   posts: InstagramPost[];
@@ -60,11 +61,11 @@ export default async function RecentPostsGrid({
               aria-label={t("postAriaLabel", { id: post.id, username })}
               className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <MediaImage
                 src={post.thumbnailUrl}
                 alt={t("postAlt", { username })}
-                loading="lazy"
+                fill
+                sizes="(min-width: 640px) 220px, 50vw"
                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
               {post.isVideo ? (
