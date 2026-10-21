@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EmailOtpSignIn from "@/components/auth/EmailOtpSignIn";
 import { normalizeAuthReturnTo } from "@/lib/auth/paths";
+import { getTranslations } from "next-intl/server";
 
 export const metadata: Metadata = {
   title: "Sign in — ScanInsta",
@@ -10,10 +11,13 @@ export const metadata: Metadata = {
 };
 
 interface SignInPageProps {
+  params: Promise<{ locale: string }>;
   searchParams?: Promise<{ returnTo?: string | string[] }>;
 }
 
-export default async function SignInPage({ searchParams }: SignInPageProps) {
+export default async function SignInPage({ params, searchParams }: SignInPageProps) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "auth" });
   const requestedReturnTo = (await searchParams)?.returnTo;
   const returnTo = normalizeAuthReturnTo(requestedReturnTo);
 
@@ -26,6 +30,14 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
         <p className="mt-2 text-center text-sm text-slate-600">
           We&apos;ll email you a verification code. No password needed.
         </p>
+        <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-center">
+          <p className="text-sm font-semibold text-indigo-700">
+            {t("welcomePassTitle")}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-slate-600">
+            {t("welcomePassDescription")}
+          </p>
+        </div>
         <EmailOtpSignIn returnTo={returnTo} />
         <div className="mt-8 border-t border-slate-200 pt-6 text-center">
           <p className="text-sm font-semibold text-slate-900">

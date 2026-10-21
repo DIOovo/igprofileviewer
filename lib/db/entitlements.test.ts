@@ -3,6 +3,7 @@ import type { DatabaseClient } from "./index";
 import {
   commitPaidReservation,
   ensureAppUser,
+  grantLoginWelcomePass,
   getAccountOverview,
   hasAvailableCreditPacks,
   insertUsage,
@@ -56,6 +57,22 @@ describe("ensureAppUser", () => {
     await expect(ensureAppUser(db, {
       providerUserId: "neon-auth-user-id", email: null,
     })).rejects.toThrow("Failed to resolve app user");
+  });
+});
+
+describe("grantLoginWelcomePass", () => {
+  it("delegates the lifetime-once welcome grant to the atomic database function", async () => {
+    const db = database([{ granted: true }]);
+    await expect(grantLoginWelcomePass(db, "app-user-id")).resolves.toBe(true);
+    expect(db.query).toHaveBeenCalledWith(
+      "select public.grant_login_welcome_pass($1::uuid) as granted",
+      ["app-user-id"],
+    );
+  });
+
+  it("reports an already claimed welcome Pass without changing the balance again", async () => {
+    const db = database([{ granted: false }]);
+    await expect(grantLoginWelcomePass(db, "app-user-id")).resolves.toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
-import { ensureAppUser } from "@/lib/db/entitlements";
+import { ensureAppUser, grantLoginWelcomePass } from "@/lib/db/entitlements";
 import { normalizeAuthReturnTo } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,10 @@ export async function GET(request: Request) {
     }
     if (user) {
       const db = createDatabaseFromEnv();
-      if (db) await ensureAppUser(db, user);
+      if (db) {
+        const accountId = await ensureAppUser(db, user);
+        await grantLoginWelcomePass(db, accountId);
+      }
     }
   } catch (cause) {
     console.error("Auth complete: app user sync failed", { cause });

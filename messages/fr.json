@@ -41,6 +41,8 @@
     "signOut": "Se déconnecter",
     "signInTitle": "Connectez-vous à votre compte",
     "signInSubtitle": "Nous vous enverrons un code de vérification par e-mail. Aucun mot de passe nécessaire.",
+    "welcomePassTitle": "Connectez-vous et recevez 1 pass gratuit",
+    "welcomePassDescription": "Obtenez une consultation Instagram gratuite après vous être connecté. Aucune carte bancaire requise.",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "vous@exemple.com",
     "sendCode": "Envoyer le code",

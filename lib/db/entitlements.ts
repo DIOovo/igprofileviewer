@@ -253,6 +253,21 @@ export async function ensureAppUser(db: DatabaseClient, user: AuthUser): Promise
 }
 
 /**
+ * Atomically grants the account's lifetime welcome Pass. PostgreSQL uses a
+ * deterministic unique source key, so repeated and concurrent calls are safe.
+ */
+export async function grantLoginWelcomePass(
+  db: DatabaseClient,
+  accountId: string,
+): Promise<boolean> {
+  const [row] = await db.query<{ granted: boolean }>(
+    "select public.grant_login_welcome_pass($1::uuid) as granted",
+    [accountId],
+  );
+  return row?.granted === true;
+}
+
+/**
  * Reads the account-facing entitlement and balance without exposing provider,
  * billing, or grant identifiers. Available credits use the same eligibility
  * rule as reservation: a positive balance on a grant that has not expired.

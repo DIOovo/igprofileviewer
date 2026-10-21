@@ -4,10 +4,14 @@ const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   createDatabase: vi.fn(),
   ensureAppUser: vi.fn(),
+  grantLoginWelcomePass: vi.fn(),
 }));
 vi.mock("@/lib/auth/server", () => ({ getCurrentUser: mocks.getCurrentUser }));
 vi.mock("@/lib/db", () => ({ createDatabaseFromEnv: mocks.createDatabase }));
-vi.mock("@/lib/db/entitlements", () => ({ ensureAppUser: mocks.ensureAppUser }));
+vi.mock("@/lib/db/entitlements", () => ({
+  ensureAppUser: mocks.ensureAppUser,
+  grantLoginWelcomePass: mocks.grantLoginWelcomePass,
+}));
 import { GET } from "./route";
 
 const db = { query: vi.fn() };
@@ -16,6 +20,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.createDatabase.mockReturnValue(db);
   mocks.ensureAppUser.mockResolvedValue("app-user-id");
+  mocks.grantLoginWelcomePass.mockResolvedValue(true);
 });
 
 describe("GET /auth/complete", () => {
@@ -29,6 +34,7 @@ describe("GET /auth/complete", () => {
       providerUserId: "neon-auth-user-id",
       email: "member@example.com",
     });
+    expect(mocks.grantLoginWelcomePass).toHaveBeenCalledWith(db, "app-user-id");
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://scaninsta.com/");
   });
@@ -38,8 +44,22 @@ describe("GET /auth/complete", () => {
     const response = await GET(new Request("https://scaninsta.com/auth/complete"));
     expect(mocks.createDatabase).not.toHaveBeenCalled();
     expect(mocks.ensureAppUser).not.toHaveBeenCalled();
+    expect(mocks.grantLoginWelcomePass).not.toHaveBeenCalled();
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://scaninsta.com/");
+  });
+
+  it("still redirects after an idempotent repeat welcome grant", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      providerUserId: "existing-neon-auth-user-id",
+      email: "existing@example.com",
+    });
+    mocks.grantLoginWelcomePass.mockResolvedValue(false);
+
+    const response = await GET(new Request("https://scaninsta.com/auth/complete"));
+
+    expect(mocks.grantLoginWelcomePass).toHaveBeenCalledWith(db, "app-user-id");
+    expect(response.status).toBe(303);
   });
 
   it("still redirects home when the app user sync fails", async () => {

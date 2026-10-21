@@ -41,6 +41,8 @@
     "signOut": "Sign out",
     "signInTitle": "Sign in to your account",
     "signInSubtitle": "We'll email you a verification code. No password needed.",
+    "welcomePassTitle": "Sign in and get 1 free pass",
+    "welcomePassDescription": "Get one free Instagram lookup after signing in. No credit card required.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendCode": "Send code",

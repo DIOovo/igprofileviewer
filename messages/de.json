@@ -41,6 +41,8 @@
     "signOut": "Abmelden",
     "signInTitle": "Bei Ihrem Konto anmelden",
     "signInSubtitle": "Wir senden Ihnen einen Bestätigungscode per E-Mail. Kein Passwort erforderlich.",
+    "welcomePassTitle": "Anmelden und 1 kostenlosen Pass erhalten",
+    "welcomePassDescription": "Nach der Anmeldung erhalten Sie eine kostenlose Instagram-Abfrage. Keine Kreditkarte erforderlich.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "sie@beispiel.de",
     "sendCode": "Code senden",
