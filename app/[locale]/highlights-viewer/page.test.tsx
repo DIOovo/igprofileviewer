@@ -29,6 +29,9 @@ import {
   buildHighlightsViewerWebApplicationSchema,
 } from "@/lib/highlights/content";
 import en from "@/messages/en.json";
+import de from "@/messages/de.json";
+import fr from "@/messages/fr.json";
+import ptBr from "@/messages/pt-br.json";
 
 describe("Highlights Viewer page", () => {
   it("publishes the required metadata, canonical, robots, and H1", async () => {
@@ -58,12 +61,29 @@ describe("Highlights Viewer page", () => {
     }
   });
 
-  it("uses one FAQ source for all eight visible and structured answers", () => {
+  it("uses one FAQ source for all seven visible and structured answers", () => {
     const schema = buildHighlightsViewerFaqSchema(true);
-    expect(HIGHLIGHTS_VIEWER_FAQ).toHaveLength(8);
-    expect(schema.mainEntity).toHaveLength(8);
+    const translatedFaq = Array.from({ length: 7 }, (_, index) => ({
+      question: en.highlightsViewer.faq[`q${index + 1}` as keyof typeof en.highlightsViewer.faq],
+      answer: en.highlightsViewer.faq[`a${index + 1}` as keyof typeof en.highlightsViewer.faq],
+    }));
+    expect(HIGHLIGHTS_VIEWER_FAQ).toHaveLength(7);
+    expect(HIGHLIGHTS_VIEWER_FAQ.map((item) => ({ ...item }))).toEqual(translatedFaq);
+    expect(schema.mainEntity).toHaveLength(7);
     expect(schema.mainEntity.map((item: { name: string; acceptedAnswer: { text: string } }) => ({ question: item.name, answer: item.acceptedAnswer.text })))
       .toEqual(HIGHLIGHTS_VIEWER_FAQ.map((item) => ({ ...item })));
+  });
+
+  it("keeps seven complete bottom FAQs in every published language", () => {
+    for (const messages of [en, de, fr, ptBr]) {
+      const faq = messages.highlightsViewer.faq as Record<string, string>;
+      expect(Object.keys(faq).sort()).toEqual([
+        "a1", "a2", "a3", "a4", "a5", "a6", "a7",
+        "q1", "q2", "q3", "q4", "q5", "q6", "q7",
+      ]);
+      expect(faq.q1.length).toBeGreaterThan(0);
+      expect(faq.a7.length).toBeGreaterThan(0);
+    }
   });
 
   it("publishes the five SEO sections in order with 120–180 word English bodies", () => {
@@ -74,8 +94,8 @@ describe("Highlights Viewer page", () => {
       "How to See the Full Highlights List",
       "Do Highlights Disappear After 48 Hours?",
       "How to View Highlights Without Logging In",
-      "Viewing a Highlight Cover at Full Size",
-      "Saving Highlight Media",
+      "What a Highlight Cover Tells You",
+      "How to Keep a Reference to a Highlight",
     ]);
     for (const section of sections) {
       const words = section.body.match(/\b[\w’'-]+\b/g) ?? [];
@@ -93,7 +113,7 @@ describe("Highlights Viewer page", () => {
       ...sections.map(({ question, answer }) => ({ question, answer })),
     ];
     const schema = buildHighlightsFaqSchema(items);
-    expect(schema.mainEntity).toHaveLength(13);
+    expect(schema.mainEntity).toHaveLength(12);
     expect(schema.mainEntity.slice(-5).map((item) => ({
       question: item.name,
       answer: item.acceptedAnswer.text,
@@ -115,10 +135,11 @@ describe("Highlights Viewer page", () => {
     });
   });
 
-  it("hides free-tier FAQ and adjusts offers when free tier is disabled", () => {
+  it("keeps the seven factual FAQs and adjusts offers when free tier is disabled", () => {
     const faq = buildHighlightsViewerFaqSchema(false);
     expect(faq.mainEntity).toHaveLength(7);
-    expect(faq.mainEntity.every((item: { name: string }) => item.name !== "Is ScanInsta free?")).toBe(true);
+    expect(faq.mainEntity.map((item: { name: string }) => item.name))
+      .toEqual(HIGHLIGHTS_VIEWER_FAQ.map((item) => item.question));
 
     const webApp = buildHighlightsViewerWebApplicationSchema(false);
     expect(webApp.offers.lowPrice).toBe("9");

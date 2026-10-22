@@ -19,12 +19,7 @@ import ToolNavigation from "@/components/ToolNavigation";
 
 export const dynamic = "force-dynamic";
 
-const HIGHLIGHTS_FREE_TIER_FAQ_KEYS = new Set(["q7"]);
-const HIGHLIGHTS_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"] as const;
-
-function getFilteredFaqKeys(freeTierEnabled: boolean) {
-  return HIGHLIGHTS_FAQ_KEYS.filter((key) => freeTierEnabled || !HIGHLIGHTS_FREE_TIER_FAQ_KEYS.has(key));
-}
+const HIGHLIGHTS_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as const;
 
 export async function generateMetadata({
   params,
@@ -55,8 +50,7 @@ export default async function HighlightsViewerPage() {
     resolveCurrency(),
   ]);
 
-  const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
-  const faqItems = filteredFaqKeys.map((key) => ({
+  const faqItems = HIGHLIGHTS_FAQ_KEYS.map((key) => ({
     question: t(`faq.${key}` as any),
     answer: t(`faq.${key.replace("q", "a")}` as any),
   }));

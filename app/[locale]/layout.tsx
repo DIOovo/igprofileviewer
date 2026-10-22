@@ -106,6 +106,13 @@ export default async function LocaleLayout({
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
       </Script>
+
+      {/* Umami Analytics */}
+      <Script
+        src="https://umami.blurb.cam/script.js"
+        data-website-id="d818e323-3d2d-46ac-af18-e742483bf5e6"
+        strategy="afterInteractive"
+      />
     </>
   );
 }
