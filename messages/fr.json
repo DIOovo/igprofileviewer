@@ -754,6 +754,7 @@
     "feature4": "Sans abonnement",
     "feature5": "Aucun paiement récurrent",
     "buy": "Acheter un Pass à usage unique",
+    "paymentMethods": "Apple Pay · Google Pay · Cartes de crédit/débit",
     "buyFor": "Acheter pour {price}",
     "accountLabel": "Pass à usage unique restants",
     "paymentLegend": "Mode de paiement",

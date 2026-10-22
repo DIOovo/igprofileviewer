@@ -174,7 +174,12 @@ export default function HeroSearch({
       </form>
 
       <div className="mx-auto max-w-xl">
-        <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
+        <PaymentMethodChoice
+          value={paymentMethod}
+          onChange={setPaymentMethod}
+          currency={currency}
+          directPassCheckout
+        />
       </div>
 
       {!profileLookupEnabled ? (

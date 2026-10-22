@@ -111,6 +111,68 @@ describe("BillingCheckoutButton", () => {
       .toMatchObject({ intentId: INTENT_ID, passesBefore: 2, returnTo: "/highlights-viewer" });
   });
 
+  it("uses the same Pass checkout flow and sends each analytics event once from the payment methods row", async () => {
+    const plausibleMock = vi.fn();
+    window.plausible = plausibleMock;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      if (String(input) === "/api/account/balance") {
+        return new Response(JSON.stringify({ passesRemaining: 1 }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ checkoutUrl: "https://pay.waffo.ai/pass" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BillingCheckoutButton
+      sku="pass_1"
+      currency="EUR"
+      label="Buy One-Time Pass"
+      paymentMethodsLabel="Apple Pay · Google Pay · Credit/Debit Cards"
+    />);
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Buy One-Time Pass: Apple Pay · Google Pay · Credit/Debit Cards",
+    }));
+
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(
+      "https://pay.waffo.ai/pass",
+    ));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(plausibleMock).toHaveBeenCalledTimes(2);
+    expect(plausibleMock.mock.calls.map(([event]) => event)).toEqual([
+      "Pricing: Click",
+      "Checkout: Opened",
+    ]);
+  });
+
+  it("uses the same login-and-resume flow from the payment methods row", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      if (String(input) === "/api/account/balance") return new Response(null, { status: 401 });
+      return new Response(JSON.stringify({ error: { code: "AUTH_REQUIRED" } }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BillingCheckoutButton
+      sku="pass_1"
+      currency="USD"
+      label="Buy One-Time Pass"
+      paymentMethodsLabel="Apple Pay · Google Pay · Credit/Debit Cards"
+    />);
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Buy One-Time Pass: Apple Pay · Google Pay · Credit/Debit Cards",
+    }));
+
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(
+      "/auth/sign-in?returnTo=%2Fbilling%2Fcheckout%2Fresume",
+    ));
+    expect(JSON.parse(sessionStorage.getItem("scaninsta:pass-checkout-intent") ?? "null"))
+      .toMatchObject({ sku: "pass_1", currency: "USD", intentId: INTENT_ID });
+  });
+
   it("sends Pricing: Click then Checkout: Opened with locale/plan/billing/currency/source", async () => {
     const plausibleMock = vi.fn();
     window.plausible = plausibleMock;

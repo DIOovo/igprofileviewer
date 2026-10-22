@@ -11,20 +11,24 @@ import {
 /**
  * Resolves the active currency for the current request.
  *
- * Priority: user's manual cookie selection -> Vercel geo country header
- * (eurozone -> EUR) -> USD default. Runs entirely server-side and never relies
- * on page language or a third-party GeoIP service.
+ * Priority: user's manual cookie selection -> locale-based default (EN -> USD)
+ * -> Vercel geo country header (eurozone -> EUR) -> USD default. Runs entirely
+ * server-side and never relies on a third-party GeoIP service.
  *
  * Both `cookies()` and `headers()` throw outside a request scope (static
  * generation, tests), so each lookup is guarded to fall back to USD.
  */
-export async function resolveCurrency(): Promise<Currency> {
+export async function resolveCurrency(locale?: string): Promise<Currency> {
   try {
     const cookieStore = await cookies();
     const fromCookie = normalizeCurrency(cookieStore.get(CURRENCY_COOKIE_NAME)?.value);
     if (fromCookie) return fromCookie;
   } catch {
-    // No request context — fall through to geo detection.
+    // No request context — fall through to locale/geo detection.
+  }
+
+  if (locale === "en") {
+    return "USD";
   }
 
   try {

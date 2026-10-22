@@ -8,15 +8,18 @@ import { authClient } from "@/lib/auth/client";
 import { localizedPath, normalizeToolReturnTo } from "@/lib/auth/paths";
 import { formatBillingPrice, type Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
+import BillingCheckoutButton from "./BillingCheckoutButton";
 
 export default function PaymentMethodChoice({
   value,
   onChange,
   currency,
+  directPassCheckout = false,
 }: {
   value: PaymentMethod;
   onChange: (value: PaymentMethod) => void;
   currency: Currency;
+  directPassCheckout?: boolean;
 }) {
   const t = useTranslations("oneTimePass");
   const locale = useLocale();
@@ -59,6 +62,21 @@ export default function PaymentMethodChoice({
           </label>
         </div>
       </fieldset>
+    );
+  }
+
+  if (directPassCheckout) {
+    return (
+      <div className="mt-3">
+        <BillingCheckoutButton
+          sku="pass_1"
+          currency={currency}
+          returnTo={normalizeToolReturnTo(pathname, locale)}
+          label={t("tryOnce", { price: formatBillingPrice("pass_1", currency) })}
+          paymentMethodsLabel={t("paymentMethods")}
+          className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+        />
+      </div>
     );
   }
 

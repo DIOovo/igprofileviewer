@@ -123,6 +123,7 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.getByRole("heading", { level: 2, name: "One-Time Pass" })).toBeTruthy();
     expect(screen.getByText("Use any supported premium tool once.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Buy One-Time Pass" })).toBeTruthy();
+    expect(screen.queryByText("Apple Pay · Google Pay · Credit/Debit Cards")).toBeNull();
     expect(screen.getAllByText("$2.99").length).toBeGreaterThan(0);
   });
 

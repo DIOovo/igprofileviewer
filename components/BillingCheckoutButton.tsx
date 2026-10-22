@@ -27,6 +27,7 @@ import {
 interface BillingCheckoutButtonProps {
   sku: BillingSku;
   label: string;
+  paymentMethodsLabel?: string;
   className?: string;
   currency?: Currency;
   returnTo?: ToolReturnTo;
@@ -52,6 +53,7 @@ async function readPassBalance(): Promise<number | null> {
 export default function BillingCheckoutButton({
   sku,
   label,
+  paymentMethodsLabel,
   className,
   currency,
   returnTo,
@@ -175,6 +177,17 @@ export default function BillingCheckoutButton({
       >
         {pending ? t("startingCheckout") : label}
       </button>
+      {paymentMethodsLabel ? (
+        <button
+          type="button"
+          onClick={startCheckout}
+          disabled={pending}
+          aria-label={`${label}: ${paymentMethodsLabel}`}
+          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl border border-indigo-200 bg-white/80 px-3 py-2 text-center text-xs font-semibold text-indigo-950 transition-colors hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+        >
+          {paymentMethodsLabel}
+        </button>
+      ) : null}
       {failed ? (
         <p className="mt-2 text-xs font-medium text-red-600" role="alert">
           {t("checkoutError")}

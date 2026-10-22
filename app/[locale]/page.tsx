@@ -124,13 +124,13 @@ function buildFaqPageSchema(items: ReadonlyArray<{ question: string; answer: str
 }
 
 export default async function HomePage() {
-  const [adsEnabled, freeTierEnabled, tHome, tFaq, locale, currency] = await Promise.all([
+  const locale = await getLocale();
+  const [adsEnabled, freeTierEnabled, tHome, tFaq, currency] = await Promise.all([
     Promise.resolve(isAdEnabled()),
     isFreeTierEnabled(),
     getTranslations("home"),
     getTranslations("faq"),
-    getLocale(),
-    resolveCurrency(),
+    resolveCurrency(locale),
   ]);
 
   const description = freeTierEnabled ? tHome("description") : tHome("descriptionPaid");

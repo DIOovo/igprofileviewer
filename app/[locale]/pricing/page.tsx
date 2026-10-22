@@ -30,7 +30,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations("pricing");
   const freeTierEnabled = await isFreeTierEnabled();
-  const currency = await resolveCurrency();
+  const currency = await resolveCurrency(locale);
   const description = t(
     freeTierEnabled ? "description" : "descriptionPaid",
     { startingPrice: formatBillingPrice("plus_monthly", currency) },
@@ -83,7 +83,7 @@ export default async function PricingPage({
     searchParams,
   ]);
   const freeTierEnabled = await isFreeTierEnabled();
-  const currency = await resolveCurrency();
+  const currency = await resolveCurrency(locale);
   const passReturnTo = normalizeToolReturnTo(query.returnTo, locale);
 
   const trustItems = freeTierEnabled

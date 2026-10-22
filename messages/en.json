@@ -754,6 +754,7 @@
     "feature4": "No subscription",
     "feature5": "No recurring charges",
     "buy": "Buy One-Time Pass",
+    "paymentMethods": "Apple Pay · Google Pay · Credit/Debit Cards",
     "buyFor": "Buy for {price}",
     "accountLabel": "One-Time Passes",
     "paymentLegend": "Payment method",

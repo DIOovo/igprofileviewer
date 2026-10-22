@@ -45,11 +45,11 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function AnonymousStoryViewerPage() {
-  const [freeTierEnabled, t, currency, locale] = await Promise.all([
+  const locale = await getLocale();
+  const [freeTierEnabled, t, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("anonymousStoryViewer"),
-    resolveCurrency(),
-    getLocale(),
+    resolveCurrency(locale),
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);

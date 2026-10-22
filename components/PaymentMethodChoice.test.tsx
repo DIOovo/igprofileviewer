@@ -47,6 +47,29 @@ describe("PaymentMethodChoice", () => {
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("credits"));
   });
 
+  it("renders the localized direct Pass checkout and payment methods on the home tool", async () => {
+    mocks.useSession.mockReturnValue({ data: null });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const onChange = vi.fn();
+    render(
+      <PaymentMethodChoice
+        value="credits"
+        onChange={onChange}
+        currency="EUR"
+        directPassCheckout
+      />,
+    );
+
+    expect(await screen.findByRole("button", { name: "Try Once — €2.69" })).toBeTruthy();
+    expect(screen.getByRole("button", {
+      name: "Try Once — €2.69: Apple Pay · Google Pay · Credit/Debit Cards",
+    })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Try Once — €2.69" })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith("credits"));
+  });
+
   it("generates an idempotency ID only when Pass is explicitly selected", () => {
     expect(createPassOperationId("credits")).toBeUndefined();
     expect(createPassOperationId("pass")).toMatch(

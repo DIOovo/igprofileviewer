@@ -13,7 +13,7 @@ import {
 } from "@/lib/highlights/content";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
 
@@ -44,10 +44,11 @@ export async function generateMetadata({
 const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function HighlightsViewerPage() {
+  const locale = await getLocale();
   const [freeTierEnabled, t, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("highlightsViewer"),
-    resolveCurrency(),
+    resolveCurrency(locale),
   ]);
 
   const faqItems = HIGHLIGHTS_FAQ_KEYS.map((key) => ({

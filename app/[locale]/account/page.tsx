@@ -44,7 +44,7 @@ export default async function AccountPage({
   const accountId = await ensureAppUser(db, user);
   const [account, currency, tPass] = await Promise.all([
     getAccountOverview(db, accountId),
-    resolveCurrency(),
+    resolveCurrency(locale),
     getTranslations("oneTimePass"),
   ]);
   const allowance = account.plan === "free" || account.subscriptionStatus !== "active"

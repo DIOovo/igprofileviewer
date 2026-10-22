@@ -754,6 +754,7 @@
     "feature4": "Kein Abonnement",
     "feature5": "Keine wiederkehrenden Kosten",
     "buy": "Einmal-Pass kaufen",
+    "paymentMethods": "Apple Pay · Google Pay · Kredit-/Debitkarten",
     "buyFor": "Für {price} kaufen",
     "accountLabel": "Verbleibende Einmal-Pässe",
     "paymentLegend": "Zahlungsart",
