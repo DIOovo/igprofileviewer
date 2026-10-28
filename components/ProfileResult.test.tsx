@@ -129,8 +129,7 @@ describe("ProfileResult optional fields", () => {
       recentPostsStatus: "insufficient",
       fetchedAt: "2026-09-21T23:59:00.000Z",
     };
-    const element = await ProfileResult({ profile });
-    render(element as any);
+    render(createElement(ProfileResult, { profile }));
     expect(screen.queryByText("Recent Posts")).toBeNull();
     expect(screen.queryByRole("link", { name: /Instagram post/ })).toBeNull();
     expect(screen.getByText("Recent posts are not available for this profile right now.")).toBeTruthy();
