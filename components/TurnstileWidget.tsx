@@ -111,7 +111,7 @@ export default function TurnstileWidget({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (!widgetIdRef.current) markUnavailable();
-    }, 2_000);
+    }, 10_000);
     return () => clearTimeout(timeout);
   }, [markUnavailable]);
 

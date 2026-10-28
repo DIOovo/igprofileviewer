@@ -5,8 +5,12 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({
-  default: ({ fill: _fill, ...props }: Record<string, unknown>) => (
-    createElement("img", { ...props, alt: String(props.alt ?? "") })
+  default: ({ fill: _fill, unoptimized, ...props }: Record<string, unknown>) => (
+    createElement("img", {
+      ...props,
+      alt: String(props.alt ?? ""),
+      "data-unoptimized": String(Boolean(unoptimized)),
+    })
   ),
 }));
 
@@ -52,5 +56,19 @@ describe("MediaImage", () => {
     );
 
     expect(screen.getByRole("img", { name: "Public media" }).tagName).toBe("IMG");
+  });
+
+  it("bypasses the optimizer for a valid Instagram CDN host outside the allowlist", () => {
+    render(
+      <MediaImage
+        src="https://instagram.fjan1-1.fna.fbcdn.net/v/media.jpg"
+        alt="Public media"
+        fill
+      />,
+    );
+
+    expect(
+      screen.getByRole("img", { name: "Public media" }).getAttribute("data-unoptimized"),
+    ).toBe("true");
   });
 });
