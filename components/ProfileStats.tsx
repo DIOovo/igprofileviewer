@@ -1,13 +1,15 @@
+"use client";
+
 import type { InstagramProfile } from "@/lib/types";
 import { formatCount, formatFullCount } from "@/lib/format";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
 interface ProfileStatsProps {
   profile: InstagramProfile;
 }
 
-export default async function ProfileStats({ profile }: ProfileStatsProps) {
-  const t = await getTranslations("profileStats");
+export default function ProfileStats({ profile }: ProfileStatsProps) {
+  const t = useTranslations("profileStats");
 
   const stats = [
     { label: t("followers"), value: profile.followers },

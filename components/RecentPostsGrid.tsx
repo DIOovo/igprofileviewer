@@ -1,5 +1,7 @@
+"use client";
+
 import type { InstagramPost } from "@/lib/types";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import MediaImage from "./MediaImage";
 
 interface RecentPostsGridProps {
@@ -28,12 +30,12 @@ function postHref(post: InstagramPost): string {
   return `https://www.instagram.com/p/${encodeURIComponent(post.id)}/`;
 }
 
-export default async function RecentPostsGrid({
+export default function RecentPostsGrid({
   posts,
   status,
   username,
 }: RecentPostsGridProps) {
-  const t = await getTranslations("recentPosts");
+  const t = useTranslations("recentPosts");
 
   if (posts.length < 3) {
     return (

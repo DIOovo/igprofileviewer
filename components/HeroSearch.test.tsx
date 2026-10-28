@@ -96,6 +96,25 @@ describe("HeroSearch", () => {
     expect(mocks.fetchProfile).toHaveBeenCalledTimes(1);
   });
 
+  it("renders the successful profile result in the browser without async server components", async () => {
+    stubConfigReady();
+    mocks.fetchProfile.mockResolvedValue({
+      ok: true,
+      profile: {
+        username: "nasa", fullName: "NASA", bio: null, avatarUrl: null,
+        followers: 100, following: 50, posts: 20, isVerified: true,
+        recentPosts: [], recentPostsStatus: "empty",
+        fetchedAt: "2026-10-28T00:00:00.000Z",
+      },
+    });
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    fireEvent.click(await screen.findByRole("button", { name: "Complete verification" }));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect(await screen.findByText("@nasa")).toBeTruthy();
+    expect(screen.getByText("NASA")).toBeTruthy();
+  });
+
   it("fails closed when the widget is unavailable and never calls the profile API", async () => {
     stubConfigReady();
     render(createElement(HeroSearch, { profileLookupEnabled: true }));

@@ -1,19 +1,19 @@
+"use client";
+
 import { BadgeCheck } from "lucide-react";
 import type { InstagramProfile } from "@/lib/types";
 import ProfileStats from "./ProfileStats";
 import RecentPostsGrid from "./RecentPostsGrid";
 import ProfileAvatar from "./ProfileAvatar";
-import { getTranslations, getLocale } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ProfileResultProps {
   profile: InstagramProfile;
 }
 
-export default async function ProfileResult({ profile }: ProfileResultProps) {
-  const [t, locale] = await Promise.all([
-    getTranslations("profileResult"),
-    getLocale(),
-  ]);
+export default function ProfileResult({ profile }: ProfileResultProps) {
+  const t = useTranslations("profileResult");
+  const locale = useLocale();
 
   const fetchedAt = new Date(profile.fetchedAt);
   const updatedLabel = Number.isNaN(fetchedAt.getTime())
