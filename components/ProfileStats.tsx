@@ -1,3 +1,5 @@
+"use client";
+
 import type { InstagramProfile } from "@/lib/types";
 import { formatCount, formatFullCount } from "@/lib/format";
 import { useTranslations } from "next-intl";
