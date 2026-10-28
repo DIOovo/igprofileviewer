@@ -9,6 +9,20 @@ type MediaImageProps = Omit<ImageProps, "src" | "onError"> & {
   fallbackClassName?: string;
 };
 
+function canOptimizeMedia(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      (/^scontent-[^.]+\.cdninstagram\.com$/.test(parsed.hostname) ||
+        parsed.hostname === "scontent.cdninstagram.com") &&
+      parsed.pathname.startsWith("/v/")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function MediaUnavailable({
   label,
   className = "absolute inset-0 flex items-center justify-center bg-slate-100 text-slate-400",
@@ -42,5 +56,13 @@ export default function MediaImage({
     );
   }
 
-  return <Image {...props} src={src} alt={alt} onError={() => setFailed(true)} />;
+  return (
+    <Image
+      {...props}
+      src={src}
+      alt={alt}
+      unoptimized={Boolean(props.unoptimized) || !canOptimizeMedia(src)}
+      onError={() => setFailed(true)}
+    />
+  );
 }
