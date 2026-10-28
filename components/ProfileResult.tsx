@@ -1,3 +1,5 @@
+"use client";
+
 import { BadgeCheck } from "lucide-react";
 import type { InstagramProfile } from "@/lib/types";
 import ProfileStats from "./ProfileStats";
