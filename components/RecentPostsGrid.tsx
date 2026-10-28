@@ -1,3 +1,5 @@
+"use client";
+
 import type { InstagramPost } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import MediaImage from "./MediaImage";
