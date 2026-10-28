@@ -37,7 +37,7 @@ describe("TurnstileWidget", () => {
     expect(onTokenChange).toHaveBeenCalledWith(null);
   });
 
-  it("reports an unavailable widget after two seconds without initialization", () => {
+  it("allows slow script initialization but fails closed after ten seconds", () => {
     vi.useFakeTimers();
     const onUnavailable = vi.fn();
     render(createElement(TurnstileWidget, {
@@ -45,10 +45,28 @@ describe("TurnstileWidget", () => {
       onTokenChange: vi.fn(),
       onUnavailable,
     }));
-    act(() => { vi.advanceTimersByTime(1_999); });
+    act(() => { vi.advanceTimersByTime(2_100); });
     expect(onUnavailable).not.toHaveBeenCalled();
-    act(() => { vi.advanceTimersByTime(2); });
+    act(() => { vi.advanceTimersByTime(7_900); });
     expect(onUnavailable).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts a Turnstile script that initializes after the previous two-second deadline", () => {
+    vi.useFakeTimers();
+    const onUnavailable = vi.fn();
+    Object.assign(window, {
+      turnstile: { render: vi.fn(() => "widget-delayed"), remove: vi.fn() },
+    });
+    render(createElement(TurnstileWidget, {
+      siteKey: "site-key",
+      onTokenChange: vi.fn(),
+      onUnavailable,
+    }));
+    act(() => { vi.advanceTimersByTime(3_000); });
+    fireEvent.click(screen.getByRole("button", { name: "Initialize widget" }));
+    act(() => { vi.advanceTimersByTime(8_000); });
+    expect(onUnavailable).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toContain("Complete the verification");
   });
 
   it("reports a widget initialization error", () => {
