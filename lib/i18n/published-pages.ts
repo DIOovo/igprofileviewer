@@ -8,6 +8,7 @@ export type PagePath =
   | "/contact"
   | "/pricing"
   | "/post-viewer"
+  | "/comment-viewer"
   | "/highlights-viewer"
   | "/anonymous-story-viewer"
   | "/guides"
@@ -22,6 +23,7 @@ export const allPagePaths: PagePath[] = [
   "/contact",
   "/pricing",
   "/post-viewer",
+  "/comment-viewer",
   "/highlights-viewer",
   "/anonymous-story-viewer",
   "/guides",
@@ -31,9 +33,9 @@ export const allPagePaths: PagePath[] = [
 
 const publishedPages: Record<Locale, PagePath[]> = {
   en: allPagePaths,
-  de: ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
-  fr: ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
-  "pt-br": ["/", "/post-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  de: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  fr: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  "pt-br": ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
 };
 
 export function isPagePublished(locale: Locale, path: PagePath): boolean {

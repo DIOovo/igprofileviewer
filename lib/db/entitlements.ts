@@ -212,7 +212,7 @@ export async function insertUsage(db: DatabaseClient, entry: UsageEntry) {
     ) values (
       $1::uuid, $2::uuid, $3, $4, $5::integer, $6, $7::boolean, $8,
       $9::jsonb, $10::boolean, $11::integer, $12
-    )`,
+    ) on conflict (request_id) do nothing`,
     [
       entry.requestId,
       entry.accountId,

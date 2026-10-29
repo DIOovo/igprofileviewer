@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next-intl", async () => {
+  const { getT } = await import("@/tests/intl-helpers");
+  return { useTranslations: (ns: string) => getT(ns), useLocale: () => "en" };
+});
+vi.mock("./TurnstileWidget", () => ({
+  default: ({ onTokenChange }: { onTokenChange: (token: string) => void }) => (
+    <button type="button" onClick={() => onTokenChange("fresh-token")}>Verify</button>
+  ),
+}));
+vi.mock("./MediaImage", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
+
+import CommentViewerTool from "./CommentViewerTool";
+
+const comment = {
+  id: "comment-1",
+  text: "First public comment",
+  url: null,
+  author: { username: "first-user", displayName: null, avatarUrl: null, verified: false },
+  publishedAt: "2026-10-29T10:00:00Z",
+  likeCount: 3,
+  replyCount: 1,
+  likedByCreator: false,
+};
+
+describe("CommentViewerTool", () => {
+  beforeEach(() => {
+    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => "22222222-2222-4222-8222-222222222222") });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("switches sort and appends a cursor page without duplicating comments", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        postUrl: "https://www.instagram.com/p/ABC/",
+        sort: "recent",
+        comments: [comment],
+        total: 20,
+        page: 1,
+        hasMore: true,
+        nextPageToken: "signed-page-two",
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        postUrl: "https://www.instagram.com/p/ABC/",
+        sort: "recent",
+        comments: [comment, { ...comment, id: "comment-2", text: "Second public comment", author: { ...comment.author, username: "second-user" } }],
+        total: 20,
+        page: 2,
+        hasMore: false,
+        nextPageToken: null,
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CommentViewerTool />);
+
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post or Reel link"), {
+      target: { value: "https://www.instagram.com/p/ABC/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Recent" }));
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+
+    expect(await screen.findByText("First public comment")).toBeTruthy();
+    const firstBody = JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body));
+    expect(firstBody).toMatchObject({ sort: "recent", operationId: "22222222-2222-4222-8222-222222222222" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "Load More — 5 Credits" }));
+    expect(await screen.findByText("Second public comment")).toBeTruthy();
+    expect(screen.getAllByText("First public comment")).toHaveLength(1);
+    const secondBody = JSON.parse(String((fetchMock.mock.calls[2][1] as RequestInit).body));
+    expect(secondBody).toEqual({ pageToken: "signed-page-two", turnstileToken: "fresh-token" });
+  });
+
+  it("reuses the initial operation ID after an unknown network response", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockRejectedValueOnce(new Error("response lost"))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        postUrl: "https://www.instagram.com/p/ABC/",
+        sort: "top",
+        comments: [comment],
+        total: 1,
+        page: 1,
+        hasMore: false,
+        nextPageToken: null,
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CommentViewerTool />);
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post or Reel link"), {
+      target: { value: "https://www.instagram.com/p/ABC/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+    await screen.findByText("Comments are temporarily unavailable. Try again with a fresh verification.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+    await waitFor(() => expect(screen.getByText("First public comment")).toBeTruthy());
+    const operations = fetchMock.mock.calls.slice(1).map(([, init]) => JSON.parse(String((init as RequestInit).body)).operationId);
+    expect(operations).toEqual([
+      "22222222-2222-4222-8222-222222222222",
+      "22222222-2222-4222-8222-222222222222",
+    ]);
+  });
+});

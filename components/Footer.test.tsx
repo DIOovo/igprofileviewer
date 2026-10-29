@@ -33,6 +33,7 @@ describe("Footer", () => {
       ["Terms", "/terms"],
       ["Guides", "/guides"],
       ["Post Viewer", "/post-viewer"],
+      ["Comment Viewer", "/comment-viewer"],
       ["Highlights Viewer", "/highlights-viewer"],
       ["Anonymous Story Viewer", "/anonymous-story-viewer"],
     ]) {

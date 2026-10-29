@@ -3,7 +3,9 @@ import { defaultLocale, locales, type Locale } from "@/i18n/config";
 export type AuthReturnTo =
   | "/"
   | "/account"
+  | "/comment-viewer"
   | `/${Exclude<Locale, "en">}/account`
+  | `/${Exclude<Locale, "en">}/comment-viewer`
   | "/billing/checkout/resume"
   | `/${Exclude<Locale, "en">}/billing/checkout/resume`;
 
@@ -59,10 +61,12 @@ export function localeForPath(path: string): Locale {
 
 export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   if (value === "/account") return value;
+  if (value === "/comment-viewer") return value;
   if (value === "/billing/checkout/resume") return value;
   if (typeof value === "string") {
     const locale = locales.find((candidate) => candidate !== defaultLocale && (
       value === `/${candidate}/account`
+      || value === `/${candidate}/comment-viewer`
       || value === `/${candidate}/billing/checkout/resume`
     ));
     if (locale) return value as AuthReturnTo;

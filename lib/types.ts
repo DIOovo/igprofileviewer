@@ -105,6 +105,66 @@ export type PostLookupResponse =
       };
     };
 
+export type CommentSort = "top" | "recent";
+
+export interface InstagramCommentAuthor {
+  username: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  verified: boolean | null;
+}
+
+export interface InstagramPostComment {
+  id: string;
+  text: string;
+  url: string | null;
+  author: InstagramCommentAuthor;
+  publishedAt: string | null;
+  likeCount: number | null;
+  replyCount: number | null;
+  likedByCreator: boolean | null;
+}
+
+export type CommentsLookupErrorCode =
+  | "INVALID_POST_URL"
+  | "INVALID_SORT"
+  | "INVALID_PAGE_STATE"
+  | "PRIVATE_OR_UNAVAILABLE"
+  | "DELETED"
+  | "NOT_FOUND"
+  | "BOT_VERIFICATION_REQUIRED"
+  | "BOT_VERIFICATION_UNAVAILABLE"
+  | "MONTHLY_CREDIT_LIMIT_REACHED"
+  | "AUTH_REQUIRED"
+  | "UPSTREAM_TIMEOUT"
+  | "UPSTREAM_ERROR"
+  | "UPSTREAM_UNAVAILABLE"
+  | "INSUFFICIENT_CREDITS"
+  | "CONFIGURATION_ERROR"
+  | "RATE_LIMITED"
+  | "NETWORK_ERROR"
+  | "INTERNAL";
+
+export type CommentsLookupResponse =
+  | {
+      ok: true;
+      postUrl: string;
+      sort: CommentSort;
+      comments: InstagramPostComment[];
+      total: number | null;
+      page: number;
+      hasMore: boolean;
+      nextPageToken: string | null;
+    }
+  | {
+      ok: false;
+      error: {
+        code: CommentsLookupErrorCode;
+        message: string;
+        actionUrl?: string;
+      };
+    };
+
 export interface InstagramHighlightSummary {
   id: string;
   title: string;

@@ -1,16 +1,17 @@
 "use client";
 
-import { CirclePlay, CircleUserRound, ImageIcon, Layers3 } from "lucide-react";
+import { CirclePlay, CircleUserRound, ImageIcon, Layers3, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedPath } from "@/lib/auth/paths";
 
-export type ToolNavigationKey = "profile" | "story" | "post" | "highlights";
+export type ToolNavigationKey = "profile" | "story" | "post" | "comments" | "highlights";
 
 const TOOLS = [
   { key: "profile", href: "/", labelKey: "profileViewer", Icon: CircleUserRound },
   { key: "story", href: "/anonymous-story-viewer", labelKey: "anonymousStoryViewer", Icon: CirclePlay },
   { key: "post", href: "/post-viewer", labelKey: "postViewer", Icon: ImageIcon },
+  { key: "comments", href: "/comment-viewer", labelKey: "commentViewer", Icon: MessageCircle },
   { key: "highlights", href: "/highlights-viewer", labelKey: "highlightsViewer", Icon: Layers3 },
 ] as const;
 
@@ -19,7 +20,7 @@ export default function ToolNavigation({ active }: { active: ToolNavigationKey }
   const locale = useLocale();
 
   return (
-    <nav aria-label={t("menu")} className="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+    <nav aria-label={t("menu")} className="mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
       {TOOLS.map(({ key, href, labelKey, Icon }) => {
         const selected = key === active;
         return (

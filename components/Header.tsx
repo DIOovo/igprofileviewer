@@ -16,6 +16,7 @@ import {
 const NAV_LINK_KEYS = [
   { href: "/", key: "profileViewer" },
   { href: "/post-viewer", key: "postViewer" },
+  { href: "/comment-viewer", key: "commentViewer" },
   { href: "/highlights-viewer", key: "highlightsViewer" },
   { href: "/anonymous-story-viewer", key: "anonymousStoryViewer" },
   { href: "/#features", key: "features" },

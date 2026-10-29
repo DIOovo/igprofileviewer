@@ -8,6 +8,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/about");
     expect(paths).toContain("/pricing");
     expect(paths).toContain("/post-viewer");
+    expect(paths).toContain("/comment-viewer");
     expect(paths).toContain("/highlights-viewer");
     expect(paths).toContain("/anonymous-story-viewer");
     expect(paths).toContain("/de/");
@@ -16,6 +17,9 @@ describe("sitemap", () => {
     expect(paths).toContain("/de/post-viewer");
     expect(paths).toContain("/fr/post-viewer");
     expect(paths).toContain("/pt-br/post-viewer");
+    expect(paths).toContain("/de/comment-viewer");
+    expect(paths).toContain("/fr/comment-viewer");
+    expect(paths).toContain("/pt-br/comment-viewer");
     expect(paths).toContain("/de/highlights-viewer");
     expect(paths).toContain("/fr/highlights-viewer");
     expect(paths).toContain("/pt-br/highlights-viewer");
@@ -30,9 +34,9 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/pt-br/about");
   });
 
-  it("includes exactly 27 URLs (12 English + 5 each for de, fr, pt-br)", () => {
+  it("includes exactly 31 URLs (13 English + 6 each for de, fr, pt-br)", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toHaveLength(27);
+    expect(paths).toHaveLength(31);
   });
 
   it("includes all four locale alternates for viewer tools", () => {
@@ -68,6 +72,17 @@ describe("sitemap", () => {
   it("publishes the post viewer weekly with priority 0.8", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
+  });
+
+  it("publishes the comment viewer weekly with priority 0.8", () => {
+    const entry = sitemap().find((item) => new URL(item.url).pathname === "/comment-viewer");
+    expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
+    expect(entry?.alternates?.languages).toMatchObject({
+      en: "https://scaninsta.com/comment-viewer",
+      de: "https://scaninsta.com/de/comment-viewer",
+      fr: "https://scaninsta.com/fr/comment-viewer",
+      "pt-br": "https://scaninsta.com/pt-br/comment-viewer",
+    });
   });
 
   it("publishes the highlights viewer weekly with priority 0.8", () => {

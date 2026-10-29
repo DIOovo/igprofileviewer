@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 const FOOTER_LINK_KEYS = [
   { href: "/post-viewer", key: "postViewer" },
+  { href: "/comment-viewer", key: "commentViewer" },
   { href: "/highlights-viewer", key: "highlightsViewer" },
   { href: "/anonymous-story-viewer", key: "anonymousStoryViewer" },
   { href: "/about", key: "about" },
@@ -41,7 +42,7 @@ export default async function Footer() {
               href={link.href}
               className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
             >
-              {link.key in { postViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
+              {link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
                 ? tNav(link.key as any)
                 : t(link.key as any)}
             </Link>

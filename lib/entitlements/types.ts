@@ -42,6 +42,7 @@ export interface UsageEntry {
   operation:
     | "profile_lookup"
     | "post_lookup"
+    | "post_comments_lookup"
     | "highlights_list_lookup"
     | "highlight_detail_lookup"
     | "story_lookup";
@@ -82,6 +83,7 @@ export interface EntitlementStore {
 export const USAGE_OPERATIONS = [
   "profile_lookup",
   "post_lookup",
+  "post_comments_lookup",
   "highlights_list_lookup",
   "highlight_detail_lookup",
   "story_lookup",

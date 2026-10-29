@@ -39,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 }
 
 function getChangeFrequency(path: PagePath): "daily" | "weekly" | "monthly" {
-  if (path === "/" || path === "/post-viewer" || path === "/highlights-viewer" || path === "/anonymous-story-viewer") {
+  if (path === "/" || path === "/post-viewer" || path === "/comment-viewer" || path === "/highlights-viewer" || path === "/anonymous-story-viewer") {
     return "weekly";
   }
   return "monthly";
@@ -47,6 +47,6 @@ function getChangeFrequency(path: PagePath): "daily" | "weekly" | "monthly" {
 
 function getPriority(path: PagePath): number {
   if (path === "/") return 1;
-  if (path === "/post-viewer" || path === "/highlights-viewer" || path === "/anonymous-story-viewer") return 0.8;
+  if (path === "/post-viewer" || path === "/comment-viewer" || path === "/highlights-viewer" || path === "/anonymous-story-viewer") return 0.8;
   return 0.5;
 }
