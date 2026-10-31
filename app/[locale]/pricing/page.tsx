@@ -261,6 +261,14 @@ export default async function PricingPage() {
         </ul>
       </section>
 
+      {/* Credit usage guide */}
+      <section className="container-page pb-14">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white px-6 py-5 text-center shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">{t("creditsUsageTitle")}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("creditsUsageSummary")}</p>
+        </div>
+      </section>
+
       {/* 5. Which plan use-case cards */}
       <section className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -346,7 +354,6 @@ function buildComparisonRows(t: TranslationFn, currency: Currency) {
     { feature: t("comparison.batchLimit"), plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
     { feature: t("comparison.csvExport"), plus: "✓", pro: "✓", team: "✓", free: "—" },
     { feature: t("comparison.trackedProfiles"), plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
-    { feature: t("comparison.history"), plus: "—", pro: "—", team: "—", free: "—" },
     { feature: t("comparison.api"), plus: "—", pro: "—", team: PLAN_LIMITS.team.apiAccess ? "✓" : "—", free: "—" },
     { feature: t("comparison.seats"), plus: "—", pro: "—", team: String(PLAN_LIMITS.team.seats), free: "—" },
     { feature: t("comparison.monthlyCredits"), plus: `${plusMonthlyCredits} ${t("comparison.perMonth")}`, pro: `${proMonthlyCredits} ${t("comparison.perMonth")}`, team: `${teamMonthlyCredits} ${t("comparison.perMonth")}`, free: t("comparison.noMonthlyCredits") },
