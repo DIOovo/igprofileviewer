@@ -54,8 +54,8 @@
   "home": {
     "title": "Instagram Profile Viewer — Jedes öffentliche Profil ansehen",
     "h1": "Instagram Profile Viewer",
-    "description": "Sehen Sie sich sofort jedes öffentliche Instagram-Profil an — Foto, Bio, Followerzahl und aktuelle Beiträge. Keine Anmeldung, kein Passwort, keine App. Kostenlos starten.",
-    "descriptionPaid": "Sehen Sie sich sofort jedes öffentliche Instagram-Profil an — Foto, Bio, Followerzahl und aktuelle Beiträge. Keine Anmeldung, kein Passwort, keine App.",
+    "description": "Öffentliche Instagram-Profile, Bios, Followerzahlen und Beiträge ansehen. Täglich 1 kostenlose Abfrage nach ScanInsta-Anmeldung. Kein Instagram-Login.",
+    "descriptionPaid": "Öffentliche Instagram-Profile, Bios, Followerzahlen und Beiträge ansehen. Täglich 1 kostenlose Abfrage nach ScanInsta-Anmeldung. Kein Instagram-Login.",
     "tagline": "Jedes öffentliche Instagram-Profil ansehen — Bio, Followerzahl und aktuelle Beiträge. Keine Instagram-Anmeldung, kein Passwort, keine App nötig.",
     "lookingUpOnePost": "Einen einzelnen Beitrag suchen?",
     "postViewerLink": "Instagram Beitrags-Viewer →",
@@ -169,9 +169,9 @@
     "title": "Häufig gestellte Fragen",
     "subtitle": "Alles, was Sie über das Ansehen öffentlicher Instagram-Profile mit ScanInsta wissen müssen.",
     "q1": "Wie sehe ich mir ein Instagram-Profil an?",
-    "a1": "Geben Sie einen Instagram-Benutzernamen in das Suchfeld ein und klicken Sie auf „Profil ansehen“. ScanInsta liest die öffentliche Seite und zeigt das Profilfoto, die Bio, die Followerzahl und die aktuellen Beiträge — keine Anmeldung erforderlich. Es funktioniert als einfacher Instagram-Seiten-Viewer direkt in Ihrem Browser.",
-    "q2": "Kann ich das Instagram-Profil einer anderen Person ohne Konto ansehen?",
-    "a2": "Ja. ScanInsta funktioniert ohne Instagram-Anmeldung. Sie können sich ein öffentliches Profil ohne Konto ansehen — öffnen Sie einfach die Seite und geben Sie einen Benutzernamen ein.",
+    "a1": "Geben Sie einen Instagram-Benutzernamen ein und wählen Sie „Profil ansehen“. Nach der Anmeldung bei ScanInsta ist eine Profilabfrage pro UTC-Tag kostenlos. Keine Instagram-Anmeldung nötig.",
+    "q2": "Brauche ich ein Instagram-Konto, um ein Profil anzusehen?",
+    "a2": "Nein. Ein Instagram-Konto ist nicht nötig. Melden Sie sich bei ScanInsta an, um pro UTC-Tag eine kostenlose Profilabfrage zu nutzen. Kein Instagram-Passwort erforderlich.",
     "q3": "Kann ich ein privates Instagram-Profil ansehen?",
     "a3": "Nein. ScanInsta zeigt nur öffentlich verfügbare Profildaten an. Wenn ein Konto auf privat eingestellt ist, kann es mit diesem Tool nicht angesehen werden, und ScanInsta greift nicht auf private Konten zu.",
     "q4": "Brauche ich das Passwort der Person?",
@@ -193,7 +193,7 @@
     "titleFree": "Kostenlos starten — bei ScanInsta anmelden",
     "titlePaid": "Loslegen — bei ScanInsta anmelden",
     "subtitleFree": "1 kostenlose Abfrage pro Tool pro UTC-Tag · Anmeldung erforderlich",
-    "subtitlePaid": "Öffentliche Profile sofort ansehen · keine Kreditkarte erforderlich",
+    "subtitlePaid": "Kostenlos starten – 1 Profilabfrage pro UTC-Tag · ScanInsta-Anmeldung erforderlich · Keine Kreditkarte nötig",
     "viewProfile": "Profil ansehen",
     "seePricing": "Preise ansehen →"
   },
@@ -246,7 +246,7 @@
     "BOT_VERIFICATION_UNAVAILABLE_TITLE": "Die Verifizierung ist vorübergehend nicht verfügbar",
     "BOT_VERIFICATION_UNAVAILABLE_DESC": "Die Verifizierung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
     "FREE_DAILY_LIMIT_REACHED_TITLE": "Tägliche kostenlose Abfrage verbraucht",
-    "FREE_DAILY_LIMIT_REACHED_DESC": "Ihre tägliche kostenlose Abfrage für dieses Tool wurde bereits verwendet. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass.",
+    "FREE_DAILY_LIMIT_REACHED_DESC": "Ihre kostenlose Abfrage für dieses Tool wurde heute bereits verwendet. Weitere Abfragen nutzen Credits.",
     "MONTHLY_CREDIT_LIMIT_REACHED_TITLE": "Monatliches Credit-Limit erreicht",
     "MONTHLY_CREDIT_LIMIT_REACHED_DESC": "Ihre monatlichen Such-Credits sind aufgebraucht. Sehen Sie sich Pläne an oder kaufen Sie zusätzliche Credits, um fortzufahren.",
     "NETWORK_TITLE": "Wir konnten dieses Profil gerade nicht laden.",
@@ -276,9 +276,9 @@
     "INVALID_PAYMENT_METHOD_TITLE": "Gültige Zahlungsart wählen",
     "INVALID_PAYMENT_METHOD_DESC": "Wähle Credits oder einen Einmal-Pass und versuche es erneut.",
     "FREE_VIEWER_DAILY_LIMIT_REACHED_TITLE": "Tägliche kostenlose Abfrage verbraucht",
-    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Ihre tägliche kostenlose Abfrage für dieses Tool wurde bereits verwendet. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass.",
+    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Ihre kostenlose Abfrage für dieses Tool wurde heute bereits verwendet. Weitere Abfragen nutzen Credits.",
     "FREE_VIEWER_BUDGET_REACHED_TITLE": "Kostenloses Viewer-Budget aufgebraucht",
-    "FREE_VIEWER_BUDGET_REACHED_DESC": "Das heutige kostenlose Viewer-Budget ist aufgebraucht. Bitte versuchen Sie es morgen erneut oder nutzen Sie Credits oder einen One-Time Pass."
+    "FREE_VIEWER_BUDGET_REACHED_DESC": "Das kostenlose Viewer-Budget für heute ist aufgebraucht. Versuchen Sie es morgen erneut oder nutzen Sie Credits."
   },
   "creditBalance": {
     "credits": "Credits",
@@ -406,8 +406,8 @@
     "comparisonLink2": "Instagram Highlights Viewer",
     "appComparisonHeading": "Instagram Post Viewer vs. app-basierte Viewer",
     "pricingHeading": "Preise für den Post Viewer",
-    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach der Anmeldung. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass. Bezahlte Pläne beginnen bei $9/Monat.",
-    "pricingBodyPaid": "1 Post-Viewer-Abfrage pro UTC-Tag. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass. Bezahlte Pläne beginnen bei $9/Monat.",
+    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
+    "pricingBodyPaid": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
     "pricingLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "faqGuidesLink": "Erfahren Sie mehr über Public-Data-Recherche in den ScanInsta-Ratgebern →",
@@ -423,7 +423,7 @@
       "placeholder": "Instagram-Beitragslink einfügen",
       "buttonLoading": "Wird geladen...",
       "buttonReady": "Beitrag ansehen",
-      "notice": "Ein kostenlose Post-Viewer-Abfrage pro UTC-Tag. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass.",
+      "notice": "Eine kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits.",
       "verificationUnavailable": "Die Verifizierung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
       "errorTitle": "Beitrag nicht verfügbar",
       "errorPricingLink": "Preise ansehen →",
@@ -455,7 +455,7 @@
       "q6": "Muss ich eine App installieren?",
       "a6": "Nein. ScanInsta ist browserbasiert, sodass Sie einen öffentlichen Beitrag nachschlagen können, ohne eine App zu installieren.",
       "q7": "Ist ScanInsta kostenlos?",
-      "a7": "Ja — der Post Viewer beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung bei ScanInsta. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass. Bezahlte Pläne beginnen bei $9/Monat.",
+      "a7": "Ja. Nach der ScanInsta-Anmeldung ist 1 Post-Viewer-Abfrage pro UTC-Tag kostenlos. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
       "q8": "Kann ich die Kommentare zu einem Beitrag sehen?",
       "a8": "Ja. Verwenden Sie den separaten Comment Viewer von ScanInsta, um verfügbare Kommentare zu öffentlichen Instagram-Beiträgen und Reels zu durchsuchen. Post Viewer selbst zeigt nur die Kommentaranzahl an."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. app-basierte Viewer",
     "pricingHeadingFree": "Was kostet eine Highlights-Abfrage?",
     "pricingHeadingPaid": "Was kostet eine Highlights-Abfrage?",
-    "pricingBody": "Ein One-Time Pass kostet 2,99 $ und deckt eine berechtigte erfolgreiche Aufgabe ab. Plus-Pläne beginnen bei 9 $ pro Monat. Das Abrufen einer Highlights-Liste und das Öffnen der Medien einer Sammlung sind getrennte Abfragevorgänge; vollständige Regeln und Optionen finden Sie unter Preise.",
+    "pricingBody": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag nach ScanInsta-Anmeldung. Das Öffnen einer Sammlung ist eine separate kostenpflichtige Abfrage. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
     "pricingLink": "Preise ansehen →",
     "storiesText": "Suchen Sie aktive Stories?",
     "storiesLink": "Instagram-Stories anonym ansehen →",
@@ -553,7 +553,7 @@
     "bottomCtaHeadingFree": "Öffentliche Instagram-Highlights entdecken",
     "bottomCtaHeadingPaid": "Öffentliche Instagram-Highlights entdecken",
     "bottomCtaSubheadingFree": "Keine Verbindung mit einem Instagram-Konto erforderlich · ScanInsta-Nutzungsregeln gelten weiterhin",
-    "bottomCtaSubheadingPaid": "One-Time Pass verwenden oder kostenpflichtige Pläne ansehen · ScanInsta-Anmeldung kann erforderlich sein",
+    "bottomCtaSubheadingPaid": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag · ScanInsta-Anmeldung erforderlich · Weitere Abfragen mit Credits",
     "bottomCtaButton": "Jetzt starten",
     "bottomCtaPricingLink": "Preise ansehen →",
     "tool": {
@@ -602,7 +602,7 @@
   },
   "anonymousStoryViewer": {
     "title": "Instagram-Stories anonym ansehen — Anonymer Story Viewer",
-    "description": "Sehen Sie sich öffentliche Instagram-Stories anonym an — geben Sie einen Benutzernamen ein und sehen Sie sich aktuelle Stories direkt in Ihrem Browser an. Keine Anmeldung, keine App, und nichts ist mit Ihrem Instagram-Konto verbunden.",
+    "description": "Öffentliche Instagram-Stories ohne Instagram-Login ansehen. Täglich 1 kostenlose Abfrage nach der Anmeldung bei ScanInsta.",
     "h1": "Instagram-Stories anonym ansehen",
     "subtitle": "Geben Sie einen öffentlichen Benutzernamen ein und sehen Sie sich aktuelle Stories in Ihrem Browser an — keine Instagram-Anmeldung, kein Passwort, nichts installiert, und nichts ist mit Ihrem Instagram-Konto verbunden.",
     "exampleHeading": "Sehen Sie, was Sie erhalten",
@@ -656,7 +656,7 @@
     "intent2Desc": "Ein breiterer Suchbegriff für das Ansehen aktueller Stories, den ScanInsta derzeit nicht als separate Tool-Seite verfügbar macht.",
     "appComparisonHeading": "Anonymer Story Viewer vs. app-basierte Viewer",
     "freeToStartHeadingFree": "Kostenlos starten",
-    "freeToStartHeadingPaid": "Pläne ab $9/Monat",
+    "freeToStartHeadingPaid": "1 kostenlose Story-Abfrage pro Tag",
     "freeToStartBody1Free": "Der Anonyme Story Viewer beinhaltet 1 kostenlose Story-Abfrage pro UTC-Tag nach der Anmeldung. Eine Abfrage überprüft die aktiven Stories eines öffentlichen Kontos, und das Durchsuchen jeder zurückgegebenen Story verwendet keine weitere Abfrage.",
     "freeToStartBody2Free": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet.",
     "freeToStartBodyPaid": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet.",
@@ -672,7 +672,7 @@
       "placeholder": "Öffentlichen Benutzernamen eingeben",
       "buttonLoading": "Stories werden geladen…",
       "buttonReady": "Stories ansehen",
-      "notice": "Ein kostenlose Story-Abfrage pro UTC-Tag. Weitere Abfragen nutzen Credits oder einen unterstützten One-Time Pass.",
+      "notice": "Eine kostenlose Story-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen mit aktiven Stories kosten 5 Credits.",
       "readyMessage": "Führen Sie die Verifizierung durch, um Stories anzusehen.",
       "verificationUnavailable": "Die Verifizierung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
       "noStories": "Es wurden keine aktiven öffentlichen Stories für dieses Konto gefunden.",
@@ -727,7 +727,7 @@
     "h1": "Preise",
     "subtitleFree": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
     "subtitlePaid": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
-    "trustNoSignup": "Keine Registrierung für die kostenlose Version",
+    "trustNoSignup": "Für kostenlose Abfragen bei ScanInsta anmelden",
     "trustPublicData": "Nur öffentliche Daten",
     "comparePlans": "Pläne vergleichen",
     "featureColumn": "Funktion",
@@ -750,7 +750,7 @@
     "bottomCtaFree": "Mit dem kostenlosen Plan starten",
     "bottomCtaPaid": "Plan auswählen",
     "bottomTextFree": "Kostenlos starten. Bezahlte Pläne ab {startingPrice}/Monat.",
-    "bottomTextPaid": "Bezahlte Pläne ab {startingPrice}/Monat.",
+    "bottomTextPaid": "Kostenlos starten – 1 Abfrage je Tool und UTC-Tag. Bezahlte Pläne ab {startingPrice}/Monat.",
     "viewProfile": "Profil ansehen",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / Monat",
       "priceTeam": "{price} / Monat",
       "priceFree": "{price}",
-      "note": "Jedes Viewer-Tool bietet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Nach Verbrauch der täglichen kostenlosen Abfrage nutzen bezahlte Pläne Credits oder einen unterstützten One-Time Pass. Der Comment Viewer hatte bereits zuvor ein eigenes kostenloses Kontingent (unverändert)."
+      "note": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $)."
     },
     "useCases": {
       "scenario1": "Gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Stories",
@@ -863,8 +863,8 @@
       "q7": "Welche Zahlungsmethoden akzeptieren Sie?",
       "a7": "Zahlungen werden über Waffo Checkout abgewickelt. Die verfügbaren Zahlungsmethoden werden auf der gehosteten Checkout-Seite angezeigt und können je nach Standort, Gerät, Bestellart, Währung und Berechtigung variieren. Bei Zahlungsfragen senden Sie eine E-Mail an support@scaninsta.com.",
       "q8": "Wie funktionieren die kostenlosen Abfragen pro Tool?",
-      "a8": "Jedes Viewer-Tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer — hat ein eigenes unabhängiges kostenloses Kontingent von 1 Abfrage pro UTC-Tag. Die Nutzung der kostenlosen Abfrage in einem Tool beeinflusst nicht das kostenlose Kontingent eines anderen Tools. Kostenlose Abfragen erfordern eine ScanInsta-Anmeldung. Nach Verbrauch der täglichen kostenlosen Abfrage werden weitere Abfragen mit Credits oder einem unterstützten One-Time Pass berechnet.",
-      "a8Paid": "Jedes Viewer-Tool hat ein eigenes unabhängiges kostenloses Kontingent von 1 Abfrage pro UTC-Tag. Kostenlose Abfragen erfordern eine ScanInsta-Anmeldung. Nach Verbrauch der täglichen kostenlosen Abfrage werden weitere Abfragen mit Credits oder einem unterstützten One-Time Pass berechnet."
+      "a8": "Jedes Tool – Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer – hat ein eigenes Kontingent von 1 kostenlosen Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
+      "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $)."
     },
     "breadcrumbHome": "Startseite",
     "breadcrumbPricing": "Preise"
@@ -888,7 +888,7 @@
     "commentViewerNote": "Der Kommentar-Viewer verwendet derzeit Credits und akzeptiert keinen Einmal-Pass."
   },
   "entitlement": {
-    "notice": "Du benötigst Credits oder einen One-Time Pass, um dieses Tool zu verwenden.",
+    "notice": "Für weitere Abfragen benötigen Sie Credits.",
     "pricingLink": "Preise ansehen"
   },
   "billingStatus": {
