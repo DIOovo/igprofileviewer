@@ -133,14 +133,14 @@
     "installBrowser": "Rien — fonctionne dans votre navigateur",
     "installApp": "Généralement téléchargée depuis un store d'applications",
     "loginFeature": "Connexion requise",
-    "loginBrowser": "Jamais",
+    "loginBrowser": "Jamais pour Instagram ; connexion à ScanInsta requise pour les recherches gratuites",
     "loginApp": "Demande souvent de se connecter",
     "privateAccountsFeature": "Comptes privés",
     "privateAccountsBrowser": "Nous ne prétendons pas le contraire — comptes publics uniquement",
     "privateAccountsApp": "Varie selon l'application, souvent peu clair",
     "priceFeature": "Prix",
-    "priceBrowserFree": "Offre gratuite",
-    "priceBrowserSeePlans": "Voir les forfaits",
+    "priceBrowserFree": "Gratuit chaque jour",
+    "priceBrowserSeePlans": "Gratuit chaque jour",
     "priceApp": "Gratuit ou payant",
     "seePlans": "Voir les forfaits"
   },
@@ -357,8 +357,8 @@
   },
   "postViewer": {
     "title": "Visionneuse de publications Instagram — Consultez chaque publication publique",
-    "description": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer. Commencez gratuitement.",
-    "descriptionPaid": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer.",
+    "description": "Une recherche Post Viewer gratuite par jour après connexion à ScanInsta. Aucune connexion Instagram nécessaire.",
+    "descriptionPaid": "Une recherche Post Viewer gratuite par jour après connexion à ScanInsta. Aucune connexion Instagram nécessaire.",
     "h1": "Visionneuse de publications Instagram",
     "subtitle": "Collez un lien de publication pour voir la photo ou la vidéo, la légende et les statistiques d'engagement publiques — sans connexion à Instagram ni application.",
     "viewProfileLink": "Voir le profil complet →",
@@ -598,7 +598,10 @@
       "a6": "Une visionneuse anonyme utile doit permettre d'explorer les collections publiques sans communiquer votre mot de passe Instagram. ScanInsta (scaninsta.com) propose une visionneuse dans le navigateur pour les collections de highlights accessibles publiquement et les médias renvoyés. La disponibilité varie selon le compte ; les contenus privés ou supprimés ne sont pas accessibles.",
       "q7": "Dois-je installer une application ?",
       "a7": "Non. ScanInsta (scaninsta.com) fonctionne dans un navigateur Web ; aucune application n'est à installer. Vous n'avez pas besoin de fournir un mot de passe Instagram ni de connecter votre compte Instagram personnel. Le Highlights Viewer inclut 1 recherche de liste gratuite par jour UTC après connexion. L'ouverture d'un highlight peut utiliser des crédits supplémentaires. Un compte ScanInsta peut être requis pour accéder aux droits de recherche payants."
-    }
+    },
+    "exampleExpandedHeading": "Médias publics des highlights",
+    "viewerComparisonTool": "Outil",
+    "viewerComparisonBestFor": "Idéal pour"
   },
   "anonymousStoryViewer": {
     "title": "Voir les stories Instagram anonymement — Visionneuse de stories anonyme",
@@ -792,8 +795,8 @@
         "quota": "{count} crédits par mois"
       },
       "free": {
-        "tagline": "Pour des vérifications occasionnelles de comptes, publications et commentaires Instagram publics.",
-        "taglineComment": "Pour des vérifications occasionnelles de comptes, publications et commentaires Instagram publics.",
+        "tagline": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
+        "taglineComment": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
         "cta": "Commencer gratuitement",
         "feature1": "Profile Viewer — 1 recherche gratuite/jour",
         "feature2": "Post Viewer — 1 recherche gratuite/jour",
@@ -867,7 +870,9 @@
       "a8Paid": "Chaque outil offre 1 recherche gratuite par jour UTC. Connexion à ScanInsta requise. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits."
     },
     "breadcrumbHome": "Accueil",
-    "breadcrumbPricing": "Tarifs"
+    "breadcrumbPricing": "Tarifs",
+    "creditsUsageTitle": "À quoi sert un crédit ?",
+    "creditsUsageSummary": "Profil / Publication / Liste de highlights : 1 crédit par recherche · Story (avec Stories actives) : 5 crédits par recherche · Commentaires : 5 crédits par page supplémentaire"
   },
   "oneTimePass": {
     "title": "Pass à usage unique",
