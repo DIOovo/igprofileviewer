@@ -367,7 +367,8 @@
     "likesTitle": "Instagram Likes Viewer",
     "likesDesc": "ScanInsta zeigt die öffentliche Like-Anzahl an, die zum Zeitpunkt der Abfrage für den Beitrag verfügbar ist. Es bietet keine Liste der Konten, die den Beitrag gelikt haben. Like-Anzahlen können nicht verfügbar sein, wenn Instagram die Metrik ausblendet oder sie nicht abgerufen werden kann. Betrachten Sie die Zahl als öffentliches Engagement-Signal für den einzelnen Beitrag.",
     "commentsTitle": "Instagram Kommentare Viewer",
-    "commentsDesc": "Das Beitragsergebnis enthält die öffentliche Kommentaranzahl, wenn verfügbar. Es zeigt keinen Kommentar-Text, Kommentierende, Antworten oder eine durchsuchbare Kommentarliste. Die Anzahl gibt Ihnen eine schnelle Engagement-Prüfung auf Beitragsebene, während das Ergebnis auf den einzelnen öffentlichen Beitrag oder Reel fokussiert bleibt.",
+    "commentsDesc": "Post Viewer zeigt die öffentliche Kommentaranzahl an, wenn sie verfügbar ist. Um verfügbare Kommentartexte, Autoren und Antworten zu durchsuchen, verwenden Sie unseren separaten Instagram Comment Viewer.",
+    "commentViewerLink": "Instagram Comment Viewer öffnen →",
     "useCasesHeading": "Möglichkeiten, eine Abfrage auf Beitragsebene zu nutzen",
     "useCase1Title": "Beitragsreferenz für Outreach speichern",
     "useCase1Desc": "Behalten Sie den genauen öffentlichen Beitrag, die Bildunterschrift, den Autor und die Engagement-Zahlen zusammen bei der Vorbereitung des Outreach.",
@@ -428,7 +429,7 @@
       "q7": "Ist ScanInsta kostenlos?",
       "a7": "Ja — Sie können bis zu 3 Abfragen pro Tag kostenlos durchführen, ohne Anmeldung. Bezahlte Pläne beginnen bei $9/Monat.",
       "q8": "Kann ich die Kommentare zu einem Beitrag sehen?",
-      "a8": "ScanInsta zeigt die öffentliche Kommentaranzahl an, wenn verfügbar, bietet aber nicht die individuelle Kommentarliste."
+      "a8": "Ja. Verwenden Sie den separaten Comment Viewer von ScanInsta, um verfügbare Kommentare zu öffentlichen Instagram-Beiträgen und Reels zu durchsuchen. Post Viewer selbst zeigt nur die Kommentaranzahl an."
     }
   },
   "highlightsViewer": {

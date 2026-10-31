@@ -367,7 +367,8 @@
     "likesTitle": "Instagram likes viewer",
     "likesDesc": "ScanInsta displays the public like count available for the post at lookup time. It does not provide a list of accounts that liked the post. Like counts can be unavailable when Instagram hides the metric or it cannot be retrieved. Treat the number as a public engagement signal for the individual post.",
     "commentsTitle": "Instagram comments viewer",
-    "commentsDesc": "The post result includes the public comment count when it is available. It does not display comment text, commenters, replies, or a browsable comment list. The count gives you a quick post-level engagement check while keeping the result focused on the single public post or Reel.",
+    "commentsDesc": "Post Viewer shows the public comment count when available. To browse available comment text, authors and replies, use our dedicated Instagram Comment Viewer.",
+    "commentViewerLink": "Open Instagram Comment Viewer →",
     "useCasesHeading": "Ways to use a post-level lookup",
     "useCase1Title": "Save a post reference for outreach",
     "useCase1Desc": "Keep the exact public post, caption, author, and engagement numbers together while preparing outreach.",
@@ -428,7 +429,7 @@
       "q7": "Is ScanInsta free?",
       "a7": "Yes — you can run up to 3 lookups a day for free, with no signup. Paid plans start at $9/month.",
       "q8": "Can I see the comments on a post?",
-      "a8": "ScanInsta shows the public comment count when available, but does not provide the individual comment list."
+      "a8": "Yes. Use ScanInsta's separate Comment Viewer to browse available comments on public Instagram posts and Reels. Post Viewer itself only shows the comment count."
     }
   },
   "highlightsViewer": {

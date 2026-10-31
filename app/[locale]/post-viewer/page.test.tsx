@@ -14,6 +14,7 @@ vi.mock("@/lib/feature-flags", () => ({
 }));
 
 import { generateMetadata } from "./page";
+import { localizedPath } from "@/lib/auth/paths";
 import {
   buildPostViewerFaqSchema,
   buildPostViewerWebApplicationSchema,
@@ -48,6 +49,17 @@ describe("post viewer page", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
     expect(source).toContain('t("comparisonLink2")');
+  });
+
+  it("links the comments section and FAQ to each locale's Comment Viewer", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('localizedPath(locale, "/comment-viewer")');
+    expect(source).toContain('item.key === "q8"');
+
+    expect(localizedPath("en", "/comment-viewer")).toBe("/comment-viewer");
+    expect(localizedPath("de", "/comment-viewer")).toBe("/de/comment-viewer");
+    expect(localizedPath("fr", "/comment-viewer")).toBe("/fr/comment-viewer");
+    expect(localizedPath("pt-br", "/comment-viewer")).toBe("/pt-br/comment-viewer");
   });
 
   it("publishes the required WebApplication offer", () => {

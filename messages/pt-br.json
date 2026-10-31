@@ -367,7 +367,8 @@
     "likesTitle": "Instagram Likes Viewer",
     "likesDesc": "O ScanInsta exibe o número público de curtidas disponível para a publicação no momento da consulta. Não oferece uma lista das contas que curtiram a publicação. Os números de curtidas podem não estar disponíveis se o Instagram ocultar a métrica ou se não puder ser recuperada. Considere o número como um sinal público de engajamento para a publicação individual.",
     "commentsTitle": "Instagram Comentários Viewer",
-    "commentsDesc": "O resultado da publicação inclui o número público de comentários quando disponível. Não exibe texto de comentários, comentaristas, respostas ou uma lista pesquisável de comentários. O número oferece uma verificação rápida de engajamento no nível da publicação, enquanto o resultado permanece focado na publicação pública ou Reel individual.",
+    "commentsDesc": "O Post Viewer mostra a contagem pública de comentários quando disponível. Para navegar por textos, autores e respostas disponíveis, use nosso Instagram Comment Viewer dedicado.",
+    "commentViewerLink": "Abrir Instagram Comment Viewer →",
     "useCasesHeading": "Formas de usar uma consulta no nível da publicação",
     "useCase1Title": "Salvar referência de publicação para outreach",
     "useCase1Desc": "Mantenha a publicação pública exata, a legenda, o autor e os números de engajamento juntos ao preparar o outreach.",
@@ -428,7 +429,7 @@
       "q7": "O ScanInsta é gratuito?",
       "a7": "Sim — você pode fazer até 3 consultas por dia gratuitamente, sem cadastro. Planos pagos começam a partir de $9/mês.",
       "q8": "Posso ver os comentários de uma publicação?",
-      "a8": "O ScanInsta exibe o número público de comentários quando disponível, mas não oferece a lista individual de comentários."
+      "a8": "Sim. Use o Comment Viewer separado do ScanInsta para navegar pelos comentários disponíveis em publicações e Reels públicos do Instagram. O Post Viewer exibe apenas a contagem de comentários."
     }
   },
   "highlightsViewer": {

@@ -367,7 +367,8 @@
     "likesTitle": "Visionneuse de likes Instagram",
     "likesDesc": "ScanInsta affiche le nombre public de likes disponible pour la publication au moment de la recherche. Il ne fournit pas de liste des comptes qui ont liké la publication. Les nombres de likes peuvent ne pas être disponibles si Instagram masque cette statistique ou si elle ne peut pas être récupérée. Considérez ce chiffre comme un signal d'engagement public pour la publication individuelle.",
     "commentsTitle": "Visionneuse de commentaires Instagram",
-    "commentsDesc": "Le résultat de la publication inclut le nombre public de commentaires, si disponible. Il n'affiche pas le texte des commentaires, les commentateurs, les réponses ou une liste de commentaires consultable. Le nombre vous donne un contrôle rapide de l'engagement au niveau de la publication, tandis que le résultat reste centré sur la publication ou le Reel public individuel.",
+    "commentsDesc": "Post Viewer affiche le nombre public de commentaires lorsqu’il est disponible. Pour parcourir les textes, auteurs et réponses disponibles, utilisez notre Instagram Comment Viewer dédié.",
+    "commentViewerLink": "Ouvrir Instagram Comment Viewer →",
     "useCasesHeading": "Façons d'utiliser une recherche au niveau de la publication",
     "useCase1Title": "Enregistrer une référence de publication pour une démarche",
     "useCase1Desc": "Conservez la publication publique exacte, la légende, l'auteur et les statistiques d'engagement ensemble lors de la préparation d'une démarche.",
@@ -428,7 +429,7 @@
       "q7": "ScanInsta est-il gratuit ?",
       "a7": "Oui — vous pouvez effectuer jusqu'à 3 recherches par jour gratuitement, sans inscription. Les forfaits payants commencent à 9 $/mois.",
       "q8": "Puis-je voir les commentaires d'une publication ?",
-      "a8": "ScanInsta affiche le nombre public de commentaires, si disponible, mais ne fournit pas la liste individuelle des commentaires."
+      "a8": "Oui. Utilisez le Comment Viewer distinct de ScanInsta pour parcourir les commentaires disponibles sur les publications et Reels Instagram publics. Post Viewer lui-même affiche uniquement le nombre de commentaires."
     }
   },
   "highlightsViewer": {

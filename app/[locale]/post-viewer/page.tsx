@@ -53,6 +53,7 @@ export default async function PostViewerPage() {
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
   const faqItems = filteredFaqKeys.map((key) => ({
+    key,
     question: t(`faq.${key}` as any),
     answer: t(`faq.${key.replace("q", "a")}` as any),
   }));
@@ -149,7 +150,7 @@ export default async function PostViewerPage() {
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("reelsTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("reelsDesc")}</p></article>
           <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("likesTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("likesDesc")}</p></article>
-          <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("commentsTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("commentsDesc")}</p></article>
+          <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("commentsTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("commentsDesc")} <Link href={localizedPath(locale, "/comment-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("commentViewerLink")}</Link></p></article>
         </div>
       </section>
 
@@ -180,7 +181,7 @@ export default async function PostViewerPage() {
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("faqHeading")}</h2>
-        <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
+        <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}{item.key === "q8" ? <> <Link href={localizedPath(locale, "/comment-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("commentViewerLink")}</Link></> : null}</p></details>)}</div>
         <p className="mt-8 text-center text-sm text-slate-600"><Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
       </section>
 
