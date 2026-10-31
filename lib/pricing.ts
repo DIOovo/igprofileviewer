@@ -208,7 +208,7 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "Do I need an account to pay?",
     answer:
-      "The free plan does not require an account. You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
+      "Free daily lookups require signing in to ScanInsta. You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
   },
   {
     question: "Can I cancel anytime?",
@@ -225,7 +225,7 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How do per-tool free lookups work?",
     answer:
-      "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — has its own independent free allowance of 1 lookup per UTC day. Using your free lookup in one tool does not affect the free allowance in another tool. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass.",
+      "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — has its own independent free allowance of 1 lookup per UTC day. Using your free lookup in one tool does not affect the free allowance in another tool. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits (Pack A: $9 = 1,000 credits).",
   },
 ];
 
@@ -237,7 +237,7 @@ const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
   "Do I need an account to pay?":
     "You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
   "How do per-tool free lookups work?":
-    "Each viewer tool has its own independent free allowance of 1 lookup per UTC day. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass.",
+    "Each viewer tool has its own independent free allowance of 1 lookup per UTC day. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits (Pack A: $9 = 1,000 credits).",
 };
 
 export function getPricingFaqItems(freeTierEnabled: boolean): PricingFaqItem[] {
