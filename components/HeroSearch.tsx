@@ -12,7 +12,7 @@ import LoadingState from "./LoadingState";
 import ErrorState from "./ErrorState";
 import ProfileResult from "./ProfileResult";
 import TurnstileWidget from "./TurnstileWidget";
-import PaymentMethodChoice, {
+import {
   createPassOperationId,
   notifyEntitlementsChanged,
 } from "./PaymentMethodChoice";
@@ -202,7 +202,7 @@ export default function HeroSearch({
         <fieldset className="flex flex-wrap items-center gap-2">
           <legend className="sr-only">{t("billingLabel")}</legend>
           <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("billingLabel")}</span>
-          {(["free", "credits", "pass"] as const).map((option) => (
+          {(["free", "credits"] as const).map((option) => (
             <button
               key={option}
               type="button"
@@ -214,14 +214,6 @@ export default function HeroSearch({
             </button>
           ))}
         </fieldset>
-        {billingMode !== "free" ? (
-          <PaymentMethodChoice
-            value={billingMode === "pass" ? "pass" : "credits"}
-            onChange={(method) => handleBillingModeChange(method)}
-            currency={currency}
-            directPassCheckout
-          />
-        ) : null}
       </div>
 
       {!profileLookupEnabled ? (
@@ -287,16 +279,7 @@ export default function HeroSearch({
               >
                 {t("useCredits")}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleBillingModeChange("pass");
-                  setStatus({ type: "idle" });
-                }}
-                className="rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-50"
-              >
-                {t("usePass")}
-              </button>
+              
             </div>
           </div>
         ) : null}
