@@ -90,7 +90,7 @@ async function renderHomePage() {
 }
 
 describe("home page ISR shell", () => {
-  it("uses free-to-start descriptions and an AggregateOffer in JSON-LD", async () => {
+  it("uses daily free lookup descriptions and an AggregateOffer in JSON-LD", async () => {
     mocks.isAdEnabled.mockReturnValue(false);
     mocks.profileExample.mockReturnValue(createElement("div", null, "Provider example card"));
     const html = await renderHomePage();
@@ -102,7 +102,7 @@ describe("home page ISR shell", () => {
     const webApplicationSchema = schemas.find((schema: { "@type": string }) => schema["@type"] === "WebApplication");
 
     for (const schema of [organizationSchema, websiteSchema, webApplicationSchema]) {
-      expect(schema.description).toContain("Free to start.");
+      expect(schema.description).toContain("One free lookup daily after signing in to ScanInsta");
       expect(schema.description).not.toContain("Free to use.");
     }
     expect(webApplicationSchema.offers).toEqual({

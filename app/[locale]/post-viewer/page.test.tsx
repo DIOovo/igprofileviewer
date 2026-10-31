@@ -51,6 +51,14 @@ describe("post viewer page", () => {
     expect(source).toContain('t("comparisonLink2")');
   });
 
+  it("uses shared localized comparison labels instead of hard-coded English rows", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('getTranslations("comparisonTable")');
+    expect(source).toContain('tComparison("toolColumn")');
+    expect(source).toContain('<ComparisonTable');
+    expect(source).not.toContain('["Install", "Nothing — runs in your browser"');
+  });
+
   it("links the comments section and FAQ to each locale's Comment Viewer", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(source).toContain('localizedPath(locale, "/comment-viewer")');

@@ -59,7 +59,7 @@ describe("homepage freemium copy", () => {
     const element = await ComparisonTable({});
     render(element as any);
     const row = screen.getByText("Price").closest("tr")!;
-    expect(within(row).getByText("Free tier")).toBeTruthy();
+    expect(within(row).getByText("Free daily")).toBeTruthy();
     expect(within(row).getByRole("link", { name: "See plans" }).getAttribute("href"))
       .toBe("/pricing");
     expect(within(row).getByText("Free or paid")).toBeTruthy();

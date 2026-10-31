@@ -127,19 +127,21 @@
     "title": "Sem app para instalar — funciona no seu navegador",
     "description": "Um visualizador baseado no navegador é mais simples em comparação com visualizadores de perfil do Instagram que são apps.",
     "featureColumn": "Recurso",
+    "toolColumn": "Ferramenta",
+    "bestForColumn": "Ideal para",
     "scanInstaColumn": "ScanInsta",
     "appViewersColumn": "Visualizadores em app",
     "installFeature": "Instalação",
     "installBrowser": "Nada — funciona no seu navegador",
     "installApp": "Geralmente baixado de uma loja de aplicativos",
     "loginFeature": "Login obrigatório",
-    "loginBrowser": "Nunca",
+    "loginBrowser": "Nunca para o Instagram; login no ScanInsta obrigatório para consultas grátis",
     "loginApp": "Geralmente pede para você entrar",
     "privateAccountsFeature": "Contas privadas",
     "privateAccountsBrowser": "Sem promessas falsas — apenas contas públicas",
     "privateAccountsApp": "Varia conforme o app e muitas vezes não é claro",
     "priceFeature": "Preço",
-    "priceBrowserFree": "Plano gratuito",
+    "priceBrowserFree": "Grátis diariamente",
     "priceBrowserSeePlans": "Ver planos",
     "priceApp": "Gratuito ou pago",
     "seePlans": "Ver planos"
@@ -295,7 +297,7 @@
   },
   "commentViewer": {
     "title": "Visualizador de comentários do Instagram — Veja comentários públicos online | ScanInsta",
-    "description": "Veja online comentários de publicações e Reels públicos do Instagram. Consulte comentários, autores e respostas disponíveis sem entrar no Instagram.",
+    "description": "Veja comentários de publicações e Reels públicos do Instagram. Uma consulta grátis da primeira página por dia após entrar. Sem login no Instagram.",
     "h1": "Visualizador de comentários do Instagram",
     "subtitle": "Entre no ScanInsta para ver gratuitamente, todos os dias, sua primeira página de comentários disponíveis. Não é preciso entrar no Instagram.",
     "howHeading": "Como ver comentários públicos do Instagram",
@@ -462,8 +464,8 @@
   },
   "highlightsViewer": {
     "title": "Instagram Highlights Viewer — Veja Destaques Públicos de Stories",
-    "description": "Veja online Destaques públicos do Instagram, capas e fotos ou vídeos disponíveis. Não é necessário entrar no Instagram nem instalar um app.",
-    "descriptionPaid": "Veja online Destaques públicos do Instagram, capas e fotos ou vídeos disponíveis. Não é necessário entrar no Instagram nem instalar um app.",
+    "description": "Veja Destaques públicos do Instagram e capas. Uma consulta grátis da lista por dia após entrar. Sem login no Instagram.",
+    "descriptionPaid": "Veja Destaques públicos do Instagram e capas. Uma consulta grátis da lista por dia após entrar. Sem login no Instagram.",
     "h1": "Instagram Highlights Viewer",
     "subtitle": "Digite um nome de usuário para explorar coleções públicas de Destaques, capas e mídias disponíveis. Você não precisa conectar sua conta do Instagram.",
     "exampleHeading": "Veja o que você obtém",
@@ -544,7 +546,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. visualizadores em app",
     "pricingHeadingFree": "Quanto custa uma consulta de Destaques?",
     "pricingHeadingPaid": "Quanto custa uma consulta de Destaques?",
-    "pricingBody": "1 consulta gratuita de lista de Destaques por dia UTC após entrar no ScanInsta. Abrir uma coleção é uma consulta paga separada. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+    "pricingBody": "Uma consulta grátis da lista de Destaques por dia UTC após entrar. Consultas adicionais da lista custam 1 Credit. Abrir um Destaque custa mais 1 Credit. Pacotes de Credits estão disponíveis na página de preços.",
     "pricingLink": "Ver planos →",
     "storiesText": "Procurando Stories ativos?",
     "storiesLink": "Ver Stories do Instagram anonimamente →",
@@ -833,7 +835,7 @@
       "pricePro": "{price} / mês",
       "priceTeam": "{price} / mês",
       "priceFree": "{price}",
-      "note": "Cada ferramenta oferece 1 consulta gratuita por dia UTC após entrar no ScanInsta. Os planos pagos incluem Credits mensais: {plusCredits} no Plus, {proCredits} no Pro e {teamCredits} no Team. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits."
+      "note": "Cada ferramenta oferece 1 consulta gratuita por dia UTC após entrar no ScanInsta. Os planos pagos incluem Credits mensais: {plusCredits} no Plus, {proCredits} no Pro e {teamCredits} no Team. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits."
     },
     "useCases": {
       "scenario1": "Consultas ocasionais de contas, publicações e stories públicos do Instagram",
@@ -849,8 +851,8 @@
       "a1": "Cada ferramenta de consulta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — oferece 1 consulta gratuita por dia UTC após fazer login no ScanInsta. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "a1Paid": "Usuários conectados têm 1 consulta gratuita por ferramenta por dia UTC. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "q2": "Existe um plano gratuito?",
-      "a2": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
-      "a2Paid": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+      "a2": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
+      "a2Paid": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
       "q3": "Como são cobradas as consultas do Anonymous Story Viewer?",
       "a3": "Uma consulta de Stories verifica os Stories ativos atuais de uma conta pública. Navegar por todos os Stories retornados por essa consulta não usa consultas adicionais. Consultas pagas de Stories com Stories ativos usam 5 créditos. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta de Stories.",
       "q4": "Preciso de uma conta para pagar?",
@@ -863,8 +865,8 @@
       "q7": "Quais métodos de pagamento vocês aceitam?",
       "a7": "Os pagamentos são processados pelo Waffo Checkout. Os métodos de pagamento disponíveis para você são mostrados na página de checkout hospedada e podem variar conforme localização, dispositivo, tipo de pedido, moeda e elegibilidade. Para dúvidas sobre pagamento, envie um e-mail para support@scaninsta.com.",
       "q8": "Como funcionam as consultas gratuitas por ferramenta?",
-      "a8": "Cada ferramenta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — tem 1 consulta gratuita independente por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
-      "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits."
+      "a8": "Cada ferramenta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — tem 1 consulta gratuita independente por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
+      "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits."
     },
     "breadcrumbHome": "Início",
     "breadcrumbPricing": "Planos"

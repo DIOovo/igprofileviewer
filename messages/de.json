@@ -127,6 +127,8 @@
     "title": "Keine App zu installieren — läuft in Ihrem Browser",
     "description": "Ein browserbasierter Viewer ist einfacher als App-basierte Instagram-Profil-Viewer.",
     "featureColumn": "Funktion",
+    "toolColumn": "Tool",
+    "bestForColumn": "Am besten für",
     "scanInstaColumn": "ScanInsta",
     "appViewersColumn": "App-Viewer",
     "installFeature": "Installation",
@@ -139,7 +141,7 @@
     "privateAccountsBrowser": "Wir tun nichts vor — nur öffentliche Konten",
     "privateAccountsApp": "Variiert je nach App und oft unklar",
     "priceFeature": "Preis",
-    "priceBrowserFree": "Kostenlose Version",
+    "priceBrowserFree": "Täglich kostenlos",
     "priceBrowserSeePlans": "Pläne ansehen",
     "priceApp": "Kostenlos oder kostenpflichtig",
     "seePlans": "Pläne ansehen"
@@ -295,7 +297,7 @@
   },
   "commentViewer": {
     "title": "Instagram Kommentar-Viewer — Öffentliche Kommentare online ansehen | ScanInsta",
-    "description": "Sehen Sie Kommentare zu öffentlichen Instagram-Beiträgen und Reels online. Durchsuchen Sie verfügbare Kommentare, Autoren und Antworten ohne Instagram-Anmeldung.",
+    "description": "Kommentare öffentlicher Instagram-Beiträge und Reels ansehen. Täglich eine kostenlose Abfrage der ersten Seite nach der Anmeldung. Kein Instagram-Login.",
     "h1": "Instagram Kommentar-Viewer",
     "subtitle": "Melden Sie sich bei ScanInsta an, um jeden Tag Ihre erste verfügbare Kommentarseite kostenlos anzusehen. Eine Instagram-Anmeldung ist nicht nötig.",
     "howHeading": "So sehen Sie öffentliche Instagram-Kommentare",
@@ -462,8 +464,8 @@
   },
   "highlightsViewer": {
     "title": "Instagram Highlights Viewer — Öffentliche Story-Highlights ansehen",
-    "description": "Sehen Sie öffentliche Instagram-Highlights, Cover und verfügbare Fotos oder Videos online an. Keine Instagram-Anmeldung und keine App-Installation erforderlich.",
-    "descriptionPaid": "Sehen Sie öffentliche Instagram-Highlights, Cover und verfügbare Fotos oder Videos online an. Keine Instagram-Anmeldung und keine App-Installation erforderlich.",
+    "description": "Öffentliche Instagram-Highlights und Cover ansehen. Täglich eine kostenlose Listenabfrage nach der Anmeldung. Kein Instagram-Login erforderlich.",
+    "descriptionPaid": "Öffentliche Instagram-Highlights und Cover ansehen. Täglich eine kostenlose Listenabfrage nach der Anmeldung. Kein Instagram-Login erforderlich.",
     "h1": "Instagram Highlights Viewer",
     "subtitle": "Geben Sie einen Benutzernamen ein, um öffentliche Highlight-Sammlungen, Cover und verfügbare Medien zu entdecken. Sie müssen Ihr Instagram-Konto nicht verbinden.",
     "exampleHeading": "Sehen Sie, was Sie erhalten",
@@ -544,7 +546,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. app-basierte Viewer",
     "pricingHeadingFree": "Was kostet eine Highlights-Abfrage?",
     "pricingHeadingPaid": "Was kostet eine Highlights-Abfrage?",
-    "pricingBody": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag nach ScanInsta-Anmeldung. Das Öffnen einer Sammlung ist eine separate kostenpflichtige Abfrage. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+    "pricingBody": "Eine kostenlose Highlights-Listenabfrage pro UTC-Tag nach der Anmeldung. Weitere Listenabfragen kosten 1 Credit. Das Öffnen eines Highlights kostet zusätzlich 1 Credit. Credit-Pakete sind auf der Preisseite erhältlich.",
     "pricingLink": "Preise ansehen →",
     "storiesText": "Suchen Sie aktive Stories?",
     "storiesLink": "Instagram-Stories anonym ansehen →",
@@ -833,7 +835,7 @@
       "pricePro": "{price} / Monat",
       "priceTeam": "{price} / Monat",
       "priceFree": "{price}",
-      "note": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite."
+      "note": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Weitere Abfragen nutzen Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits."
     },
     "useCases": {
       "scenario1": "Gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Stories",
@@ -849,8 +851,8 @@
       "a1": "Jedes Viewer-Tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer — bietet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung bei ScanInsta. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "a1Paid": "Angemeldete Nutzer erhalten 1 kostenlose Abfrage pro Tool pro UTC-Tag. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "q2": "Gibt es einen kostenlosen Plan?",
-      "a2": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
-      "a2Paid": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+      "a2": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
+      "a2Paid": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
       "q3": "Wie werden Abfragen des Anonymen Story-Viewers abgerechnet?",
       "a3": "Eine Story-Abfrage prüft die derzeit aktiven Stories eines öffentlichen Kontos. Das Durchsuchen aller von dieser Abfrage zurückgegebenen Stories verbraucht keine zusätzlichen Abfragen. Bezahlte Story-Abfragen mit aktiven Stories verbrauchen 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Story-Abfrage nicht belastet.",
       "q4": "Brauche ich ein Konto zum Bezahlen?",
@@ -863,8 +865,8 @@
       "q7": "Welche Zahlungsmethoden akzeptieren Sie?",
       "a7": "Zahlungen werden über Waffo Checkout abgewickelt. Die verfügbaren Zahlungsmethoden werden auf der gehosteten Checkout-Seite angezeigt und können je nach Standort, Gerät, Bestellart, Währung und Berechtigung variieren. Bei Zahlungsfragen senden Sie eine E-Mail an support@scaninsta.com.",
       "q8": "Wie funktionieren die kostenlosen Abfragen pro Tool?",
-      "a8": "Jedes Tool – Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer – hat ein eigenes Kontingent von 1 kostenlosen Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
-      "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite."
+      "a8": "Jedes Tool – Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer – hat ein eigenes Kontingent von 1 kostenlosen Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
+      "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits."
     },
     "breadcrumbHome": "Startseite",
     "breadcrumbPricing": "Preise"

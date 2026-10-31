@@ -29,7 +29,7 @@ describe("comment viewer page", () => {
   it("uses the required English title and description", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe("Instagram Comment Viewer — View Public Comments Online | ScanInsta");
-    expect(metadata.description).toBe("View comments on public Instagram posts and Reels online. Browse available comments, authors and replies without signing in to Instagram.");
+    expect(metadata.description).toBe("View comments on public Instagram posts and Reels. One free first-page comment lookup daily after signing in. No Instagram login required.");
   });
 
   it("keeps all four locales aligned with the bounded signed-in daily preview", () => {

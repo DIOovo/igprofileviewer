@@ -1,6 +1,6 @@
 export const HIGHLIGHTS_VIEWER_TITLE = "Instagram Highlights Viewer — View Public Story Highlights";
-export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View public Instagram Highlights, covers and available photos or videos online. No Instagram login or app installation required.";
-export const HIGHLIGHTS_VIEWER_DESCRIPTION_PAID = "View public Instagram Highlights, covers and available photos or videos online. No Instagram login or app installation required.";
+export const HIGHLIGHTS_VIEWER_DESCRIPTION = "View public Instagram Highlights and covers. One free Highlights list lookup daily after signing in. No Instagram login required.";
+export const HIGHLIGHTS_VIEWER_DESCRIPTION_PAID = "View public Instagram Highlights and covers. One free Highlights list lookup daily after signing in. No Instagram login required.";
 export const HIGHLIGHTS_VIEWER_URL = "https://scaninsta.com/highlights-viewer";
 
 export const HIGHLIGHTS_SEO_SECTION_KEYS = [

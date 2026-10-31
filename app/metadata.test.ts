@@ -17,7 +17,7 @@ vi.mock("@/lib/feature-flags", () => ({
 import { generateMetadata as homeGenerateMetadata } from "./[locale]/page";
 import { generateMetadata as privacyGenerateMetadata } from "./[locale]/privacy/page";
 import { generateMetadata as contactGenerateMetadata } from "./[locale]/contact/page";
-import { site } from "@/lib/site";
+import en from "@/messages/en.json";
 import { generateMetadata as aboutMetadata } from "./[locale]/about/page";
 import { generateMetadata as termsMetadata } from "./[locale]/terms/page";
 
@@ -29,14 +29,11 @@ const image = {
 };
 
 describe("social metadata", () => {
-  it("uses the same free-to-start description for homepage metadata", async () => {
+  it("uses the daily free lookup description for homepage metadata", async () => {
     const home = await homeGenerateMetadata({ params: Promise.resolve({ locale: "en" }) });
-    expect(site.description).toBe(
-      "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
-    );
-    expect(home.description).toBe(site.description);
-    expect(home.openGraph?.description).toBe(site.description);
-    expect(home.twitter?.description).toBe(site.description);
+    expect(home.description).toBe(en.home.description);
+    expect(home.openGraph?.description).toBe(home.description);
+    expect(home.twitter?.description).toBe(home.description);
   });
   it("includes the full OG image on the homepage", async () => {
     const home = await homeGenerateMetadata({ params: Promise.resolve({ locale: "en" }) });

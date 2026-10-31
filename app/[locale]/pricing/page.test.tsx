@@ -169,6 +169,8 @@ describe("Pricing page (free tier enabled)", () => {
     }
     expect(screen.getByText(/Plus costs €8\.05 per month or €80\.55 per year/)).toBeTruthy();
     expect(screen.getByText(/Extra credit packs cost €8\.05 for 1,000 credits or €17\.00 for 2,500 credits/)).toBeTruthy();
+    expect(screen.getAllByText(/Pack A — €8\.05 for 1,000 Credits; Pack B — €17\.00 for 2,500 Credits/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Pack A — \$9 for 1,000 Credits/)).toBeNull();
     expect(metadata.description).toContain("from €8.05/month");
 
     fireEvent.click(screen.getByRole("button", { name: "Yearly" }));

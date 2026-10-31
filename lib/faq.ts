@@ -33,12 +33,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do I view an Instagram profile?",
     answer:
-      "Enter an Instagram username into the search box and press View Profile. ScanInsta reads the public page and shows the profile photo, bio, follower count, and recent posts — no login required. It works as a simple instagram page viewer right in your browser.",
+      "Enter an Instagram username and select View Profile. After signing in to ScanInsta, your first Profile Viewer lookup each UTC day is free. No Instagram login is required.",
   },
   {
-    question: "Can I view someone's Instagram without an account?",
+    question: "Do I need an Instagram account to view a profile?",
     answer:
-      "Yes. ScanInsta works without an Instagram login. You can view a public profile without an account — just open the page and enter a username.",
+      "No Instagram account is needed. Sign in to ScanInsta for one free Profile Viewer lookup per UTC day. No Instagram password is required.",
   },
   {
     question: "Can I view a private Instagram profile?",

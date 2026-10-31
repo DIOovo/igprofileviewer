@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, Captions, ImageIcon, ShieldCheck } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import ComparisonTable from "@/components/ComparisonTable";
 import PostViewerTool from "@/components/PostViewerTool";
 import TrustBar from "@/components/TrustBar";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
@@ -46,9 +47,10 @@ const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function PostViewerPage() {
   const locale = await getLocale();
-  const [freeTierEnabled, t, currency] = await Promise.all([
+  const [freeTierEnabled, t, tComparison, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("postViewer"),
+    getTranslations("comparisonTable"),
     resolveCurrency(locale),
   ]);
 
@@ -143,7 +145,7 @@ export default async function PostViewerPage() {
         <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("visibleFieldsHeading")}</h2>
           <p className="mt-4 leading-relaxed text-slate-600">{t("visibleFieldsBody1")}</p>
-          <p className="mt-4 text-sm text-slate-600">{t("visibleFieldsBody2")} <Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link></p>
+          <p className="mt-4 text-sm text-slate-600">{t("visibleFieldsBody2")} <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link></p>
         </div>
       </section>
 
@@ -168,26 +170,25 @@ export default async function PostViewerPage() {
 
       <section data-section="viewer-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("comparisonHeading")}</h2>
-        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Tool</th><th className="p-4 text-sm font-semibold text-slate-500">Best for</th></tr></thead><tbody><tr className="border-b border-slate-100"><td className="p-4 font-semibold text-slate-900">{t("comparisonTool1")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest1")}</td></tr><tr><td className="p-4 font-semibold text-slate-900">{t("comparisonTool2")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest2")}</td></tr></tbody></table></div>
-        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
+        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("toolColumn")}</th><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("bestForColumn")}</th></tr></thead><tbody><tr className="border-b border-slate-100"><td className="p-4 font-semibold text-slate-900">{t("comparisonTool1")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest1")}</td></tr><tr><td className="p-4 font-semibold text-slate-900">{t("comparisonTool2")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest2")}</td></tr></tbody></table></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
       </section>
 
-      <section data-section="app-comparison" className="container-page py-14">
-        <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("appComparisonHeading")}</h2>
-        <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full min-w-[560px] text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Feature</th><th className="bg-indigo-50/60 p-4 text-sm font-semibold text-slate-900">ScanInsta</th><th className="p-4 text-sm font-semibold text-slate-500">App-based viewers</th></tr></thead><tbody>{[
-          ["Install", "Nothing — runs in your browser", "Typically requires an app"], ["Login required", "No Instagram login", "Often asks you to sign in"], ["Private accounts", "Not supported", "Not reliably supported"], ["Price", freeTierEnabled ? "Free tier" : "See plans", "Free or paid"],
-        ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 text-sm font-medium text-slate-700">{row[0]}</td><td className="bg-indigo-50/60 p-4 text-sm text-slate-900">{row[1]}</td><td className="p-4 text-sm text-slate-500">{row[2]}</td></tr>)}</tbody></table></div>
-      </section>
+      <ComparisonTable
+        dataSection="app-comparison"
+        title={t("appComparisonHeading")}
+        description={null}
+      />
 
       <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{t("pricingHeading")}</h2><p className="mt-3 text-slate-600">{freeTierEnabled ? t("pricingBodyFree") : t("pricingBodyPaid")}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("faqHeading")}</h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}{item.key === "q8" ? <> <Link href={localizedPath(locale, "/comment-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("commentViewerLink")}</Link></> : null}</p></details>)}</div>
-        <p className="mt-8 text-center text-sm text-slate-600"><Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
+        <p className="mt-8 text-center text-sm text-slate-600"><Link href={localizedPath(locale, "/guides")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
       </section>
 
-      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? t("bottomCtaHeadingFree") : t("bottomCtaHeadingPaid")}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? t("bottomCtaSubheadingFree") : t("bottomCtaSubheadingPaid")}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a><Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link></div><Link href="/" className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">{t("bottomCtaProfileLink")}</Link></div></section>
+      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? t("bottomCtaHeadingFree") : t("bottomCtaHeadingPaid")}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? t("bottomCtaSubheadingFree") : t("bottomCtaSubheadingPaid")}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a><Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link></div><Link href={localizedPath(locale, "/")} className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">{t("bottomCtaProfileLink")}</Link></div></section>
     </>
   );
 }

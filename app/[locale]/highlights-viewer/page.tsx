@@ -47,9 +47,10 @@ const cardClass = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
 export default async function HighlightsViewerPage() {
   const locale = await getLocale();
-  const [freeTierEnabled, t, currency] = await Promise.all([
+  const [freeTierEnabled, t, tComparison, currency] = await Promise.all([
     isFreeTierEnabled(),
     getTranslations("highlightsViewer"),
+    getTranslations("comparisonTable"),
     resolveCurrency(locale),
   ]);
 
@@ -187,7 +188,7 @@ export default async function HighlightsViewerPage() {
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("relatedLookupsHeading")}</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p></article>
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2DescBefore")} <Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link>{t("related2DescAfter")}</p></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2DescBefore")} <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link>{t("related2DescAfter")}</p></article>
         </div>
       </section>
 
@@ -200,33 +201,26 @@ export default async function HighlightsViewerPage() {
 
       <section data-section="viewer-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("comparisonHeading")}</h2>
-        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Tool</th><th className="p-4 text-sm font-semibold text-slate-500">Best for</th></tr></thead><tbody>{[
+        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("toolColumn")}</th><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("bestForColumn")}</th></tr></thead><tbody>{[
           [t("comparisonTool1"), t("comparisonBest1")], [t("comparisonTool2"), t("comparisonBest2")], [t("comparisonTool3"), t("comparisonBest3")],
         ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 font-semibold text-slate-900">{row[0]}</td><td className="p-4 text-sm text-slate-600">{row[1]}</td></tr>)}</tbody></table></div>
-        <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm"><Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/post-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
       </section>
 
       <ComparisonTable
         dataSection="app-comparison"
         title={t("appComparisonHeading")}
         description={null}
-        showPricingLink={false}
-        rows={[
-          { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
-          { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
-          { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: freeTierEnabled ? "Free tier" : "See plans", app: "Free or paid" },
-        ]}
       />
 
       <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? t("pricingHeadingFree") : t("pricingHeadingPaid")}</h2><p className="mt-3 text-slate-600">{t("pricingBody")}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
 
-      <section className="container-page pb-6 text-center"><p className="text-sm text-slate-600">{t("storiesText")} <Link href="/anonymous-story-viewer" className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("storiesLink")}</Link></p></section>
+      <section className="container-page pb-6 text-center"><p className="text-sm text-slate-600">{t("storiesText")} <Link href={localizedPath(locale, "/anonymous-story-viewer")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("storiesLink")}</Link></p></section>
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("faqHeading")}</h2>
         <div className="mx-auto mt-10 max-w-3xl space-y-3">{faqItems.map((item) => <details key={item.question} className="rounded-xl border border-slate-200 bg-white shadow-sm"><summary className="cursor-pointer px-5 py-4 font-semibold text-slate-900">{item.question}</summary><p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{item.answer}</p></details>)}</div>
-        <p className="mt-8 text-center text-sm text-slate-600"><Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
+        <p className="mt-8 text-center text-sm text-slate-600"><Link href={localizedPath(locale, "/guides")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
       </section>
 
       <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? t("bottomCtaHeadingFree") : t("bottomCtaHeadingPaid")}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? t("bottomCtaSubheadingFree") : t("bottomCtaSubheadingPaid")}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#highlights-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a><Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link></div></div></section>

@@ -16,7 +16,6 @@ vi.mock("@/lib/feature-flags", () => ({
 import { generateMetadata } from "./page";
 import sitemap from "../../sitemap";
 import {
-  STORY_VIEWER_DESCRIPTION,
   STORY_VIEWER_FAQ,
   STORY_VIEWER_H1,
   STORY_VIEWER_TITLE,
@@ -24,13 +23,14 @@ import {
   buildStoryViewerFaqSchema,
   buildStoryViewerWebApplicationSchema,
 } from "@/lib/stories/content";
+import en from "@/messages/en.json";
 
 describe("Anonymous Story Viewer page", () => {
   it("renders the page with the required title and description", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe(STORY_VIEWER_TITLE);
     expect(metadata.title).toBe("Watch Instagram Stories Anonymously — Anonymous Story Viewer");
-    expect(metadata.description).toBe(STORY_VIEWER_DESCRIPTION);
+    expect(metadata.description).toBe(en.anonymousStoryViewer.description);
   });
 
   it("self-references the canonical URL and is indexable after P0", async () => {
@@ -96,10 +96,10 @@ describe("Anonymous Story Viewer page", () => {
     expect(tool).toContain("nextAriaLabel");
   });
 
-  it("uses a localized Highlights Viewer link in the related body content", () => {
+  it("keeps the localized Highlights Viewer link in related tools, not in the limitations list", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
-    expect(source).toContain('t("cannotSeeLink")');
+    expect(source).not.toContain('t("cannotSeeLink")');
   });
 
   it("keeps the Pricing link without the bottom Try Once button", () => {

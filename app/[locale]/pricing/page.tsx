@@ -141,6 +141,8 @@ export default async function PricingPage() {
             plusCredits: PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US"),
             proCredits: PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US"),
             teamCredits: PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US"),
+            credits1000: formatBillingPrice("credits_1000", currency),
+            credits2500: formatBillingPrice("credits_2500", currency),
           })}
         </p>
         <div className="relative mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -382,13 +384,15 @@ function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Cur
     if (!freeTierEnabled && key === "q1") {
       answer = t("faq.a1Paid", pricingValues(currency));
     } else if (!freeTierEnabled && key === "q2") {
-      answer = t("faq.a2Paid");
+      answer = t("faq.a2Paid", pricingValues(currency));
     } else if (!freeTierEnabled && key === "q4") {
       answer = t("faq.a4Paid");
     } else if (!freeTierEnabled && key === "q8") {
-      answer = t("faq.a8Paid");
+      answer = t("faq.a8Paid", pricingValues(currency));
     } else if (key === "q1") {
       answer = t("faq.a1", pricingValues(currency));
+    } else if (key === "q2" || key === "q8") {
+      answer = t(answerKey, pricingValues(currency));
     } else {
       answer = t(answerKey);
     }

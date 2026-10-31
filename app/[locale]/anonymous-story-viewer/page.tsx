@@ -61,7 +61,7 @@ export default async function AnonymousStoryViewerPage() {
     };
     const linkInfo = STORY_FAQ_WITH_LINKS[key];
     if (linkInfo) {
-      item.links = [{ href: linkInfo.href, label: t(`faq.${linkInfo.labelKey}` as any) }];
+      item.links = [{ href: localizedPath(locale, linkInfo.href), label: t(`faq.${linkInfo.labelKey}` as any) }];
     }
     return item;
   });
@@ -182,16 +182,15 @@ export default async function AnonymousStoryViewerPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {[t("cannotSee1"), t("cannotSee2"), t("cannotSee3"), t("cannotSee4"), t("cannotSee5")].map((item) => <li key={item} className={cardClass}><h3 className="font-semibold text-slate-900">{item}</h3></li>)}
           </ul>
-          <p className="mt-6 text-center text-sm text-slate-600"><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("cannotSeeLink")}</Link></p>
         </div>
       </section>
 
       <section data-section="related-tools" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("relatedToolsHeading")}</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p><Link href="/highlights-viewer" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link></article>
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2Desc")}</p><Link href="/post-viewer" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link></article>
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related3Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related3Desc")}</p><Link href="/" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related3Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p><Link href={localizedPath(locale, "/highlights-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2Desc")}</p><Link href={localizedPath(locale, "/post-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related3Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related3Desc")}</p><Link href={localizedPath(locale, "/")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related3Link")}</Link></article>
         </div>
       </section>
 
@@ -214,13 +213,6 @@ export default async function AnonymousStoryViewerPage() {
         dataSection="app-comparison"
         title={t("appComparisonHeading")}
         description={null}
-        showPricingLink={false}
-        rows={[
-          { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
-          { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
-          { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: freeTierEnabled ? "Free" : "See pricing", app: "Free or paid" },
-        ]}
       />
 
       <section data-section="free-to-start" className="container-page py-14">
