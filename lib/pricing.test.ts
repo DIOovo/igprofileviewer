@@ -202,14 +202,22 @@ describe("pricing FAQ single source", () => {
     expect(accountFaq?.answer).toContain("another device");
   });
 
-  it("states the current cancellation, refund, and checkout limitations", () => {
+  it("states Waffo self-service cancellation, refunds, and checkout", () => {
     const cancellationFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Can I cancel anytime?");
     const refundFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Do you offer refunds?");
     const paymentFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "What payment methods do you accept?");
 
-    expect(cancellationFaq?.answer).toContain("does not currently provide self-service subscription cancellation");
-    expect(refundFaq?.answer).toContain("formal refund policy is not currently published");
-    expect(refundFaq?.answer).toContain("does not provide an in-app refund request flow");
+    expect(cancellationFaq?.answer).toContain("Waffo's Buyer Portal");
+    expect(cancellationFaq?.answer).toContain("payment confirmation email");
+    expect(cancellationFaq?.answer).toContain("48 hours before your next renewal");
+    expect(cancellationFaq?.answer).toContain("until the end of the current billing period");
+    expect(cancellationFaq?.answer).not.toContain("does not currently provide");
+    expect(refundFaq?.answer).toContain("Waffo's Buyer Portal");
+    expect(refundFaq?.answer).toContain("within 7 days of purchase");
+    expect(refundFaq?.answer).toContain("unused Credit Packs");
+    expect(refundFaq?.answer).toContain("original payment method");
+    expect(refundFaq?.answer).not.toContain("not currently published");
+    expect(refundFaq?.answer).not.toContain("in-app refund request flow");
     expect(paymentFaq?.answer).toContain("processed through Waffo Checkout");
     expect(paymentFaq?.answer).toContain("shown on the hosted checkout page");
   });

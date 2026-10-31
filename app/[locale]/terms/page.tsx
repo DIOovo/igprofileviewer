@@ -108,6 +108,17 @@ export default function TermsPage() {
           </p>
           <p>
             <strong className="font-semibold text-slate-900">
+              Subscription Cancellation:
+            </strong>{" "}
+            You can manage and cancel your subscription through Waffo&apos;s
+            Buyer Portal using the link in your payment confirmation email.
+            Cancellation stops future renewals, and your paid access continues
+            until the end of the current billing period. Waffo asks you to
+            cancel at least 48 hours before your next renewal. For assistance,
+            contact {site.email}.
+          </p>
+          <p>
+            <strong className="font-semibold text-slate-900">
               Subscription Refunds:
             </strong>{" "}
             Refund requests should normally be submitted within 7 days of the
@@ -137,7 +148,9 @@ export default function TermsPage() {
             <strong className="font-semibold text-slate-900">
               Refund Requests:
             </strong>{" "}
-            Email{" "}
+            You can submit a refund request directly through Waffo&apos;s
+            Buyer Portal using the link in your payment confirmation email.
+            For assistance, email{" "}
             <a
               href={`mailto:${site.email}`}
               className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700"

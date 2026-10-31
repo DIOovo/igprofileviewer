@@ -211,11 +211,11 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   },
   {
     question: "Can I cancel anytime?",
-    answer: `ScanInsta does not currently provide self-service subscription cancellation. To ask about cancelling, email ${site.email}. Confirm the cancellation process and timing with ScanInsta before subscribing.`,
+    answer: `Yes. You can manage and cancel your subscription through Waffo's Buyer Portal using the link in your payment confirmation email. Cancellation stops future renewals, and your paid access continues until the end of the current billing period. Waffo asks you to cancel at least 48 hours before your next renewal. For assistance, contact ${site.email}.`,
   },
   {
     question: "Do you offer refunds?",
-    answer: `A formal refund policy is not currently published, and ScanInsta does not provide an in-app refund request flow. To ask about a refund, email ${site.email}. Confirm refund eligibility with ScanInsta before purchasing.`,
+    answer: `Yes. You can submit a refund request directly through Waffo's Buyer Portal using the link in your payment confirmation email. ScanInsta's refund terms generally ask for requests within 7 days of purchase, including unused Credit Packs and eligible billing or service issues. Requests are reviewed under the applicable refund policies; approved refunds are returned to the original payment method. For assistance, contact ${site.email}.`,
   },
   {
     question: "What payment methods do you accept?",
