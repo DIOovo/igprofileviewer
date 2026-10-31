@@ -170,8 +170,10 @@ describe("SocialCrawl request strategy", () => {
     const result = await fetchSocialCrawlProfile("nasa", lookupId, { apiKey: "key", fetchImpl });
 
     expect(result).toMatchObject({
-      ok: true,
-      profile: { recentPosts: [{ id: "ours", authorUsername: "nasa" }], recentPostsStatus: "insufficient" },
+      response: {
+        ok: true,
+        profile: { recentPosts: [{ id: "ours", authorUsername: "nasa" }], recentPostsStatus: "insufficient" },
+      },
     });
   });
 
@@ -190,7 +192,7 @@ describe("SocialCrawl request strategy", () => {
 
     await expect(
       fetchSocialCrawlProfile("nasa", lookupId, { apiKey: "key", fetchImpl }),
-    ).resolves.toMatchObject({ ok: true });
+    ).resolves.toMatchObject({ response: { ok: true } });
     expect(calls.map((call) => call.endpoint)).toEqual(["about", "posts"]);
     expect(calls[0].key).toMatch(/^[0-9a-f-]{36}$/);
     expect(calls[1].key).toMatch(/^[0-9a-f-]{36}$/);
@@ -219,7 +221,7 @@ describe("SocialCrawl request strategy", () => {
         fetchImpl,
         maxRetries: 0,
       }),
-    ).resolves.toMatchObject({ ok: false, error: { code } });
+    ).resolves.toMatchObject({ response: { ok: false, error: { code } } });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
@@ -241,8 +243,10 @@ describe("SocialCrawl request strategy", () => {
         maxRetries: 0,
       }),
     ).resolves.toMatchObject({
-      ok: true,
-      profile: { recentPosts: [], recentPostsStatus: "unavailable" },
+      response: {
+        ok: true,
+        profile: { recentPosts: [], recentPostsStatus: "unavailable" },
+      },
     });
   });
 
@@ -262,7 +266,7 @@ describe("SocialCrawl request strategy", () => {
         timeoutMs: 5,
         maxRetries: 0,
       }),
-    ).resolves.toMatchObject({ ok: false, error: { code: "UPSTREAM_TIMEOUT" } });
+    ).resolves.toMatchObject({ response: { ok: false, error: { code: "UPSTREAM_TIMEOUT" } } });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
@@ -305,7 +309,7 @@ describe("SocialCrawl request strategy", () => {
         fetchImpl,
         maxRetries: 0,
       }),
-    ).resolves.toMatchObject({ ok: false, error: { code } });
+    ).resolves.toMatchObject({ response: { ok: false, error: { code } } });
   });
 
   it("does not call a provider 5xx account-not-found", async () => {
@@ -319,8 +323,10 @@ describe("SocialCrawl request strategy", () => {
         maxRetries: 0,
       }),
     ).resolves.toMatchObject({
-      ok: false,
-      error: { code: "UPSTREAM_UNAVAILABLE" },
+      response: {
+        ok: false,
+        error: { code: "UPSTREAM_UNAVAILABLE" },
+      },
     });
   });
 
@@ -348,8 +354,12 @@ describe("SocialCrawl request strategy", () => {
         maxRetries: 0,
       }),
     ).resolves.toEqual({
-      ok: false,
-      error: { code: "NETWORK_ERROR", message: "SocialCrawl about request failed." },
+      response: {
+        ok: false,
+        error: { code: "NETWORK_ERROR", message: "SocialCrawl about request failed." },
+        creditsUsed: null,
+      },
+      providerCreditsUsed: null,
     });
   });
 });

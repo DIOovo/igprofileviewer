@@ -118,7 +118,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
   expectedAction: string;
   target: string;
   operation: HighlightsOperation;
-  perform: (requestId: string, markProviderCalled: () => void, checkBudget: () => Promise<boolean>) => Promise<{ response: T; cacheHit: boolean }>;
+  perform: (requestId: string, markProviderCalled: () => void, checkBudget: () => Promise<boolean>) => Promise<{ response: T; cacheHit: boolean; providerCreditsUsed: number | null }>;
 }): Promise<Response> {
   const requestId = randomUUID();
   const billingMode = normalizeViewerBillingMode(options.billingMode);
@@ -188,7 +188,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       };
 
       let providerCalled = false;
-      let lookup: { response: T; cacheHit: boolean };
+      let lookup: { response: T; cacheHit: boolean; providerCreditsUsed: number | null };
       try {
         lookup = await options.perform(requestId, () => { providerCalled = true; }, checkBudget);
       } catch (cause) {
@@ -239,7 +239,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
         plan: identity.plan,
         allocations: [],
         providerCallPerformed: providerCalled,
-        providerCreditsUsed: providerCalled ? null : 0,
+        providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: lookup.response.ok ? "success" : "business_error",
       });
       return highlightsResponse(lookup.response, requestId);
@@ -314,7 +314,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
     }
 
     let providerCalled = false;
-    let lookup: { response: T; cacheHit: boolean };
+    let lookup: { response: T; cacheHit: boolean; providerCreditsUsed: number | null };
     try {
       lookup = await options.perform(requestId, () => { providerCalled = true; }, async () => true);
     } catch (cause) {
@@ -360,7 +360,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       plan: identity.plan,
       allocations: reserved.reservation.allocations,
       providerCallPerformed: providerCalled,
-      providerCreditsUsed: providerCalled ? null : 0,
+      providerCreditsUsed: lookup.providerCreditsUsed,
       outcome: lookup.response.ok ? "success" : providerFailure ? "provider_error" : "business_error",
     });
     return highlightsResponse(lookup.response, requestId);

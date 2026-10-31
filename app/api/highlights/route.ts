@@ -42,12 +42,15 @@ export async function POST(request: Request) {
       fetchList: async () => {
         if (!(await checkBudget())) {
           return {
-            ok: false as const,
-            error: {
-              code: "FREE_VIEWER_BUDGET_REACHED" as const,
-              message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
-              pricingUrl: "/pricing",
+            response: {
+              ok: false as const,
+              error: {
+                code: "FREE_VIEWER_BUDGET_REACHED" as const,
+                message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+                pricingUrl: "/pricing",
+              },
             },
+            providerCreditsUsed: 0,
           };
         }
         markProviderCalled();

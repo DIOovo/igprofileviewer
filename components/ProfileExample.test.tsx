@@ -118,8 +118,11 @@ beforeEach(() => {
   mocks.createCache.mockReset();
   mocks.provider.mockReset();
   mocks.provider.mockResolvedValue({
-    ...profile,
-    profile: { ...profile.profile, recentPostsStatus: "empty" },
+    response: {
+      ...profile,
+      profile: { ...profile.profile, recentPostsStatus: "empty" },
+    },
+    providerCreditsUsed: 0,
   });
 });
 
@@ -160,7 +163,7 @@ describe("ProfileExample", () => {
       fetchProfile: mocks.provider,
     });
 
-    expect(normalLookup).toMatchObject({ ok: true, profile: { username: "nasa" } });
+    expect(normalLookup).toMatchObject({ response: { ok: true, profile: { username: "nasa" } } });
     expect(mocks.provider).toHaveBeenCalledOnce();
     expect(cache.set).toHaveBeenCalledWith(
       "instagram-profile:nasa",
@@ -213,7 +216,7 @@ describe("ProfileExample", () => {
     "keeps the example section usable when the provider returns %s",
     async (code) => {
       mocks.createCache.mockReturnValue(fakeCache().cache);
-      mocks.provider.mockResolvedValue({ ok: false, error: { code, message: "Provider failure" } });
+      mocks.provider.mockResolvedValue({ response: { ok: false, error: { code, message: "Provider failure" } }, providerCreditsUsed: 0 });
 
       render(await ProfileExample());
 
@@ -234,14 +237,17 @@ describe("ProfileExample", () => {
     const { cache } = fakeCache();
     mocks.createCache.mockReturnValue(cache);
     mocks.provider.mockResolvedValue({
-      ok: true,
-      profile: {
-        ...profile.profile,
-        fullName: null,
-        bio: null,
-        followers: null,
-        recentPostsStatus: "unavailable",
+      response: {
+        ok: true,
+        profile: {
+          ...profile.profile,
+          fullName: null,
+          bio: null,
+          followers: null,
+          recentPostsStatus: "unavailable",
+        },
       },
+      providerCreditsUsed: 0,
     });
 
     render(await ProfileExample());

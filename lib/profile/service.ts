@@ -7,8 +7,13 @@ import {
   type ProfileCache,
 } from "./cache";
 import { sanitizeProfileResponse } from "./ownership";
+import type { ProfileProviderResult } from "./socialcrawl";
 
-const inFlight = new Map<string, Promise<ProfileResponse>>();
+const inFlight = new Map<string, Promise<ProfileLookupResult>>();
+
+export interface ProfileLookupResult extends ProfileProviderResult {
+  cacheHit: boolean;
+}
 
 export interface ProfileLookupDependencies {
   cache: ProfileCache;
@@ -16,7 +21,7 @@ export interface ProfileLookupDependencies {
     username: string,
     cacheGeneration: string,
     cachedAbout?: InstagramProfile,
-  ) => Promise<ProfileResponse>;
+  ) => Promise<ProfileProviderResult>;
   sleep?: (milliseconds: number) => Promise<void>;
   onCacheEvent?: (
     event: "hit" | "miss" | "in_flight" | "hit_after_lock" | "about_hit",
@@ -33,14 +38,18 @@ function partialProfile(response: ProfileResponse | null): InstagramProfile | un
     : undefined;
 }
 
+function cachedResult(response: ProfileResponse): ProfileLookupResult {
+  return { response, providerCreditsUsed: 0, cacheHit: true };
+}
+
 export function getProfileWithCache(
   username: string,
   dependencies: ProfileLookupDependencies,
-): Promise<ProfileResponse> {
+): Promise<ProfileLookupResult> {
   const existing = inFlight.get(username);
   if (existing) {
     dependencies.onCacheEvent?.("in_flight");
-    return existing;
+    return existing.then((result) => ({ ...result, cacheHit: true, providerCreditsUsed: 0 }));
   }
 
   const lookup = getProfileWithDistributedCache(username, dependencies).finally(() => {
@@ -53,7 +62,7 @@ export function getProfileWithCache(
 export async function getProfileWithDistributedCache(
   username: string,
   dependencies: ProfileLookupDependencies,
-): Promise<ProfileResponse> {
+): Promise<ProfileLookupResult> {
   const sleep =
     dependencies.sleep ??
     ((milliseconds: number) =>
@@ -65,7 +74,7 @@ export async function getProfileWithDistributedCache(
   const cached = sanitizeProfileResponse(username, await dependencies.cache.get(cacheKey));
   if (isComplete(cached)) {
     dependencies.onCacheEvent?.("hit");
-    return cached;
+    return cachedResult(cached);
   }
   dependencies.onCacheEvent?.("miss");
 
@@ -78,7 +87,7 @@ export async function getProfileWithDistributedCache(
       const filled = sanitizeProfileResponse(username, await dependencies.cache.get(cacheKey));
       if (isComplete(filled)) {
         dependencies.onCacheEvent?.("hit_after_lock");
-        return filled;
+        return cachedResult(filled);
       }
       if (attempt % 4 === 0) {
         const about = partialProfile(
@@ -86,7 +95,7 @@ export async function getProfileWithDistributedCache(
         );
         if (about) {
           dependencies.onCacheEvent?.("about_hit");
-          return { ok: true, profile: about };
+          return { response: { ok: true, profile: about }, providerCreditsUsed: 0, cacheHit: true };
         }
       }
     }
@@ -96,15 +105,19 @@ export async function getProfileWithDistributedCache(
     );
     if (about) {
       dependencies.onCacheEvent?.("about_hit");
-      return { ok: true, profile: about };
+      return { response: { ok: true, profile: about }, providerCreditsUsed: 0, cacheHit: true };
     }
 
     return {
-      ok: false,
-      error: {
-        code: "UPSTREAM_ERROR",
-        message: "Profile lookup is already in progress.",
+      response: {
+        ok: false,
+        error: {
+          code: "UPSTREAM_ERROR",
+          message: "Profile lookup is already in progress.",
+        },
       },
+      providerCreditsUsed: 0,
+      cacheHit: false,
     };
   }
 
@@ -115,7 +128,7 @@ export async function getProfileWithDistributedCache(
     );
     if (isComplete(cachedAfterLock)) {
       dependencies.onCacheEvent?.("hit_after_lock");
-      return cachedAfterLock;
+      return cachedResult(cachedAfterLock);
     }
 
     const cachedAbout =
@@ -124,10 +137,8 @@ export async function getProfileWithDistributedCache(
         sanitizeProfileResponse(username, await dependencies.cache.get(aboutKey)),
       );
     if (cachedAbout) dependencies.onCacheEvent?.("about_hit");
-    const response = sanitizeProfileResponse(
-      username,
-      await dependencies.fetchProfile(username, randomUUID(), cachedAbout),
-    );
+    const result = await dependencies.fetchProfile(username, randomUUID(), cachedAbout);
+    const response = sanitizeProfileResponse(username, result.response);
     if (response.ok) {
       if (response.profile.recentPostsStatus === "unavailable") {
         if (!cachedAbout) {
@@ -152,7 +163,7 @@ export async function getProfileWithDistributedCache(
         );
       }
     }
-    return response;
+    return { ...result, response, cacheHit: false };
   } finally {
     await dependencies.cache.releaseLock(lockKey, token).catch(() => undefined);
   }

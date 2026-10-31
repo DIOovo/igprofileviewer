@@ -24,14 +24,14 @@ export default async function ProfileExample() {
         console.info("Example profile cache", { cacheEvent });
       },
     });
-    if (!result.ok) {
-      console.warn("Example profile unavailable", { code: result.error.code });
+    if (!result.response.ok) {
+      console.warn("Example profile unavailable", { code: result.response.error.code });
       return <p className="text-sm text-slate-500">{t("unavailable")}</p>;
     }
 
     return (
       <>
-        <ProfileResult profile={result.profile} />
+        <ProfileResult profile={result.response.profile} />
         <p className="mt-4 text-center text-sm text-slate-500">
           {t("caption")}
         </p>

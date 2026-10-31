@@ -10,6 +10,11 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 
 type RecordValue = Record<string, unknown>;
 
+export interface PostProviderResult {
+  response: PostLookupResponse;
+  providerCreditsUsed: number | null;
+}
+
 function isRecord(value: unknown): value is RecordValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -41,9 +46,10 @@ function mapError(status: number, payload: unknown): PostLookupErrorCode {
   return "UPSTREAM_ERROR";
 }
 
-export function mapSocialCrawlPost(payload: unknown): PostLookupResponse {
+export function mapSocialCrawlPost(payload: unknown): PostProviderResult {
+  const creditsUsed = isRecord(payload) ? numberValue(payload.credits_used) : null;
   if (!isRecord(payload) || payload.success !== true || !isRecord(payload.data) || !isRecord(payload.data.post)) {
-    return { ok: false, error: { code: "UPSTREAM_ERROR", message: "Post data was incomplete." } };
+    return { response: { ok: false, error: { code: "UPSTREAM_ERROR", message: "Post data was incomplete." } }, providerCreditsUsed: creditsUsed };
   }
 
   const post = payload.data.post;
@@ -53,14 +59,14 @@ export function mapSocialCrawlPost(payload: unknown): PostLookupResponse {
   const ext = isRecord(post.ext) ? post.ext : {};
   const flags = isRecord(post.flags) ? post.flags : {};
   if (flags.deleted === true) {
-    return { ok: false, error: { code: "DELETED", message: "This Instagram post has been deleted." } };
+    return { response: { ok: false, error: { code: "DELETED", message: "This Instagram post has been deleted." } }, providerCreditsUsed: creditsUsed };
   }
 
   const id = stringValue(post.id);
   const url = stringValue(post.url);
   const username = stringValue(author.username);
   if (!id || !url || !username) {
-    return { ok: false, error: { code: "UPSTREAM_ERROR", message: "Post data was incomplete." } };
+    return { response: { ok: false, error: { code: "UPSTREAM_ERROR", message: "Post data was incomplete." } }, providerCreditsUsed: creditsUsed };
   }
 
   const rawMedia = content.media_urls;
@@ -74,20 +80,23 @@ export function mapSocialCrawlPost(payload: unknown): PostLookupResponse {
     rawType === "image" || rawType === "video" || rawType === "carousel" ? rawType : null;
 
   return {
-    ok: true,
-    post: {
-      id,
-      url,
-      caption: stringValue(content.text),
-      thumbnailUrl: stringValue(content.thumbnail_url),
-      mediaUrl: mediaUrls[0] ?? null,
-      mediaType,
-      authorUsername: username,
-      authorDisplayName: stringValue(author.display_name),
-      publishedAt: stringValue(post.published_at),
-      likeCount: numberValue(engagement.likes),
-      commentCount: numberValue(engagement.comments),
+    response: {
+      ok: true,
+      post: {
+        id,
+        url,
+        caption: stringValue(content.text),
+        thumbnailUrl: stringValue(content.thumbnail_url),
+        mediaUrl: mediaUrls[0] ?? null,
+        mediaType,
+        authorUsername: username,
+        authorDisplayName: stringValue(author.display_name),
+        publishedAt: stringValue(post.published_at),
+        likeCount: numberValue(engagement.likes),
+        commentCount: numberValue(engagement.comments),
+      },
     },
+    providerCreditsUsed: creditsUsed,
   };
 }
 
@@ -101,9 +110,9 @@ export async function fetchSocialCrawlPost(
     maxRetries?: number;
     sleep?: (milliseconds: number) => Promise<void>;
   } = {},
-): Promise<PostLookupResponse> {
+): Promise<PostProviderResult> {
   const apiKey = options.apiKey ?? process.env.SOCIALCRAWL_API_KEY;
-  if (!apiKey) return { ok: false, error: { code: "CONFIGURATION_ERROR", message: "Post lookup is not configured." } };
+  if (!apiKey) return { response: { ok: false, error: { code: "CONFIGURATION_ERROR", message: "Post lookup is not configured." } }, providerCreditsUsed: 0 };
 
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -123,11 +132,12 @@ export async function fetchSocialCrawlPost(
         cache: "no-store",
       });
       const payload = await response.json().catch(() => null);
+      const creditsUsed = isRecord(payload) ? numberValue(payload.credits_used) : null;
       console.info("SocialCrawl post request", {
         lookupId,
         httpStatus: response.status,
         providerRequestId: isRecord(payload) ? stringValue(payload.request_id) : null,
-        creditsUsed: isRecord(payload) ? numberValue(payload.credits_used) : null,
+        creditsUsed,
         retryCount: attempt,
       });
       if (response.ok) return mapSocialCrawlPost(payload);
@@ -136,7 +146,7 @@ export async function fetchSocialCrawlPost(
         await sleep(300 * (attempt + 1));
         continue;
       }
-      return { ok: false, error: { code, message: "This public post could not be loaded." } };
+      return { response: { ok: false, error: { code, message: "This public post could not be loaded." } }, providerCreditsUsed: creditsUsed };
     } catch (cause) {
       const code: PostLookupErrorCode = cause instanceof Error && cause.name === "AbortError"
         ? "UPSTREAM_TIMEOUT"
@@ -145,11 +155,11 @@ export async function fetchSocialCrawlPost(
         await sleep(300 * (attempt + 1));
         continue;
       }
-      return { ok: false, error: { code, message: "The post provider is temporarily unavailable." } };
+      return { response: { ok: false, error: { code, message: "The post provider is temporarily unavailable." } }, providerCreditsUsed: null };
     } finally {
       clearTimeout(timeout);
     }
   }
 
-  return { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "The post provider is temporarily unavailable." } };
+  return { response: { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "The post provider is temporarily unavailable." } }, providerCreditsUsed: null };
 }

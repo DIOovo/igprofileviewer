@@ -19,6 +19,11 @@ const MAX_RETRY_DELAY_MS = 2_000;
 type UnknownRecord = Record<string, unknown>;
 type EndpointName = "about" | "posts";
 
+export interface ProfileProviderResult {
+  response: ProfileResponse;
+  providerCreditsUsed: number | null;
+}
+
 interface SocialCrawlAuthor {
   username?: string | null;
   display_name?: string | null;
@@ -64,8 +69,8 @@ export interface SocialCrawlPostsResponse {
 }
 
 type EndpointResult =
-  | { ok: true; payload: UnknownRecord }
-  | { ok: false; error: ProfileError };
+  | { ok: true; payload: UnknownRecord; creditsUsed: number | null }
+  | { ok: false; error: ProfileError; creditsUsed: number | null };
 
 type AboutData = Omit<
   InstagramProfile,
@@ -371,18 +376,19 @@ async function fetchEndpoint(
       const payload = await response.json().catch(() => null);
       const succeeded = response.ok && isRecord(payload) && payload.success === true;
       const errorCode = succeeded ? null : mapUpstreamError(response.status, payload);
+      const metadata = readProviderMetadata(payload, response);
       console.info("SocialCrawl request", {
         lookupId: options.lookupId,
         endpoint: path,
         latencyMs: Math.max(0, options.now() - startedAt),
         httpStatus: response.status,
-        ...readProviderMetadata(payload, response),
+        ...metadata,
         normalizedErrorCode: errorCode,
         retryCount: attempt,
       });
 
       if (succeeded && isRecord(payload)) {
-        return { ok: true, payload };
+        return { ok: true, payload, creditsUsed: metadata.creditsUsed };
       }
 
       if (attempt < options.maxRetries && isRetryable(response.status, payload)) {
@@ -403,6 +409,7 @@ async function fetchEndpoint(
           code: errorCode ?? "UPSTREAM_ERROR",
           message: `SocialCrawl ${endpoint} request failed.`,
         },
+        creditsUsed: metadata.creditsUsed,
       };
     } catch (requestError) {
       const timedOut =
@@ -434,6 +441,7 @@ async function fetchEndpoint(
       return {
         ok: false,
         error: { code, message: `SocialCrawl ${endpoint} request failed.` },
+        creditsUsed: null,
       };
     } finally {
       clearTimeout(timeout);
@@ -443,6 +451,7 @@ async function fetchEndpoint(
   return {
     ok: false,
     error: { code: "UPSTREAM_UNAVAILABLE", message: "Profile data is unavailable." },
+    creditsUsed: null,
   };
 }
 
@@ -459,12 +468,16 @@ export async function fetchSocialCrawlProfile(
     now?: () => number;
   } = {},
   cachedAbout?: InstagramProfile,
-): Promise<ProfileResponse> {
+  claimProviderCall?: () => Promise<boolean>,
+): Promise<ProfileProviderResult> {
   const apiKey = options.apiKey ?? process.env.SOCIALCRAWL_API_KEY;
   if (!apiKey) {
     return {
-      ok: false,
-      error: { code: "CONFIGURATION_ERROR", message: "Profile lookup is not configured." },
+      response: {
+        ok: false,
+        error: { code: "CONFIGURATION_ERROR", message: "Profile lookup is not configured." },
+      },
+      providerCreditsUsed: 0,
     };
   }
 
@@ -479,6 +492,28 @@ export async function fetchSocialCrawlProfile(
     random: options.random ?? Math.random,
     now: options.now ?? Date.now,
     lookupId,
+  };
+
+  let totalCreditsUsed: number | null = 0;
+
+  function recordCall(creditsUsed: number | null) {
+    if (totalCreditsUsed !== null && creditsUsed !== null) {
+      totalCreditsUsed += creditsUsed;
+    } else {
+      totalCreditsUsed = null;
+    }
+  }
+
+  const budgetErrorResponse: ProfileProviderResult = {
+    response: {
+      ok: false,
+      error: {
+        code: "FREE_VIEWER_BUDGET_REACHED",
+        message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+        pricingUrl: "/pricing",
+      },
+    },
+    providerCreditsUsed: totalCreditsUsed,
   };
 
   const about: AboutResult = cachedAbout
@@ -496,22 +531,16 @@ export async function fetchSocialCrawlProfile(
         },
       }
     : await (async () => {
-        const endpoint = await fetchEndpoint(
-          username,
-          "about",
-          randomUUID(),
-          requestOptions,
-        );
+        if (claimProviderCall && !(await claimProviderCall())) return budgetErrorResponse.response;
+        const endpoint = await fetchEndpoint(username, "about", randomUUID(), requestOptions);
+        recordCall(endpoint.creditsUsed);
         return endpoint.ok ? mapAboutResponse(endpoint.payload) : endpoint;
       })();
-  if (!about.ok) return about;
+  if (!about.ok) return { response: about, providerCreditsUsed: totalCreditsUsed };
 
-  const postsEndpoint = await fetchEndpoint(
-    username,
-    "posts",
-    randomUUID(),
-    requestOptions,
-  );
+  if (claimProviderCall && !(await claimProviderCall())) return budgetErrorResponse;
+  const postsEndpoint = await fetchEndpoint(username, "posts", randomUUID(), requestOptions);
+  recordCall(postsEndpoint.creditsUsed);
   const posts = postsEndpoint.ok
     ? mapPostsResponse(postsEndpoint.payload)
     : postsEndpoint;
@@ -522,12 +551,15 @@ export async function fetchSocialCrawlProfile(
     });
   }
 
-  return sanitizeProfileResponse(
-    username,
-    mergeProfileResponse(
-      about,
-      posts,
-      cachedAbout?.fetchedAt ?? new Date().toISOString(),
+  return {
+    response: sanitizeProfileResponse(
+      username,
+      mergeProfileResponse(
+        about,
+        posts,
+        cachedAbout?.fetchedAt ?? new Date().toISOString(),
+      ),
     ),
-  );
+    providerCreditsUsed: totalCreditsUsed,
+  };
 }

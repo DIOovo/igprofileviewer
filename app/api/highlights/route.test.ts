@@ -63,10 +63,10 @@ describe("Highlights lookup routes", () => {
     store.commit.mockResolvedValue(undefined);
     store.release.mockResolvedValue(undefined);
     store.recordUsage.mockResolvedValue(undefined);
-    mocks.fetchList.mockResolvedValue(listResult);
-    mocks.fetchDetail.mockResolvedValue(detailResult);
-    mocks.getList.mockImplementation(async (_target, dependencies) => ({ response: await dependencies.fetchList(), cacheHit: false }));
-    mocks.getDetail.mockImplementation(async (_target, dependencies) => ({ response: await dependencies.fetchDetail(), cacheHit: false }));
+    mocks.fetchList.mockResolvedValue({ response: listResult, providerCreditsUsed: null });
+    mocks.fetchDetail.mockResolvedValue({ response: detailResult, providerCreditsUsed: null });
+    mocks.getList.mockImplementation(async (_target, dependencies) => ({ ...(await dependencies.fetchList()), cacheHit: false }));
+    mocks.getDetail.mockImplementation(async (_target, dependencies) => ({ ...(await dependencies.fetchDetail()), cacheHit: false }));
   });
 
   it("validates and normalizes a username before any protected work", async () => {
@@ -97,32 +97,32 @@ describe("Highlights lookup routes", () => {
   });
 
   it("returns no-highlights and private errors as completed business lookups", async () => {
-    mocks.fetchList.mockResolvedValueOnce({ ok: false, error: { code: "NO_HIGHLIGHTS", message: "No public highlights found." } });
+    mocks.fetchList.mockResolvedValueOnce({ response: { ok: false, error: { code: "NO_HIGHLIGHTS", message: "No public highlights found." } }, providerCreditsUsed: null });
     expect((await listPOST(request("/api/highlights", { input: "empty", turnstileToken: "one" }))).status).toBe(404);
-    mocks.fetchList.mockResolvedValueOnce({ ok: false, error: { code: "PRIVATE_OR_UNAVAILABLE", message: "Private or unavailable account." } });
+    mocks.fetchList.mockResolvedValueOnce({ response: { ok: false, error: { code: "PRIVATE_OR_UNAVAILABLE", message: "Private or unavailable account." } }, providerCreditsUsed: null });
     expect((await listPOST(request("/api/highlights", { input: "private", turnstileToken: "two" }))).status).toBe(403);
     expect(store.commit).toHaveBeenCalledTimes(2);
   });
 
   it("returns unavailable detail as a completed business lookup", async () => {
-    mocks.fetchDetail.mockResolvedValue({ ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE", message: "This highlight is no longer available." } });
+    mocks.fetchDetail.mockResolvedValue({ response: { ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE", message: "This highlight is no longer available." } }, providerCreditsUsed: null });
     const response = await detailPOST(request("/api/highlights/detail", { highlightId: "123", turnstileToken: "detail-token" }));
     expect(response.status).toBe(404);
     expect(store.commit).toHaveBeenCalledTimes(1);
   });
 
   it("releases a reservation when either lookup has a provider failure", async () => {
-    mocks.fetchList.mockResolvedValue({ ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Unavailable" } });
+    mocks.fetchList.mockResolvedValue({ response: { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Unavailable" } }, providerCreditsUsed: null });
     await listPOST(request("/api/highlights", { input: "nasa", turnstileToken: "list-token" }));
-    mocks.fetchDetail.mockResolvedValue({ ok: false, error: { code: "PROVIDER_ERROR", message: "Unavailable" } });
+    mocks.fetchDetail.mockResolvedValue({ response: { ok: false, error: { code: "PROVIDER_ERROR", message: "Unavailable" } }, providerCreditsUsed: null });
     await detailPOST(request("/api/highlights/detail", { highlightId: "123", turnstileToken: "detail-token" }));
     expect(store.release).toHaveBeenCalledTimes(2);
     expect(store.commit).not.toHaveBeenCalled();
-    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({ credits: 0, outcome: "provider_error" }));
+    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({ credits: 0, outcome: "provider_error", providerCreditsUsed: null }));
   });
 
   it("records cache hits without marking a provider call", async () => {
-    mocks.getList.mockResolvedValue({ response: listResult, cacheHit: true });
+    mocks.getList.mockResolvedValue({ response: listResult, cacheHit: true, providerCreditsUsed: 0 });
     await listPOST(request("/api/highlights", { input: "nasa", turnstileToken: "list-token" }));
     expect(mocks.fetchList).not.toHaveBeenCalled();
     expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({ cacheHit: true, providerCallPerformed: false, providerCreditsUsed: 0 }));
@@ -160,11 +160,11 @@ describe("Highlights lookup routes", () => {
 
   it("releases a Pass when the list is empty or fails", async () => {
     mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
-    mocks.fetchList.mockResolvedValueOnce({ ok: false, error: { code: "NO_HIGHLIGHTS", message: "No highlights." } });
+    mocks.fetchList.mockResolvedValueOnce({ response: { ok: false, error: { code: "NO_HIGHLIGHTS", message: "No highlights." } }, providerCreditsUsed: null });
     await listPOST(request("/api/highlights", {
       input: "nasa", turnstileToken: "one", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
     }));
-    mocks.fetchList.mockResolvedValueOnce({ ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Unavailable" } });
+    mocks.fetchList.mockResolvedValueOnce({ response: { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Unavailable" } }, providerCreditsUsed: null });
     await listPOST(request("/api/highlights", {
       input: "nasa", turnstileToken: "two", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
     }));
@@ -175,7 +175,7 @@ describe("Highlights lookup routes", () => {
 
   it("releases the held Pass when detail fails", async () => {
     mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
-    mocks.fetchDetail.mockResolvedValue({ ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE", message: "Unavailable" } });
+    mocks.fetchDetail.mockResolvedValue({ response: { ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE", message: "Unavailable" } }, providerCreditsUsed: null });
     const response = await detailPOST(request("/api/highlights/detail", {
       highlightId: "123", username: "nasa", turnstileToken: "detail-token",
       paymentMethod: "pass", operationId: PASS_OPERATION_ID,

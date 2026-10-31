@@ -100,7 +100,7 @@ describe("rolling profile cache", () => {
 
     const result = await getProfileWithCache("nasa", { cache, fetchProfile });
 
-    expect(result).toMatchObject({
+    expect(result.response).toMatchObject({
       ok: true,
       profile: { recentPosts: [{ id: "owned" }], recentPostsStatus: "insufficient" },
     });
@@ -112,23 +112,26 @@ describe("rolling profile cache", () => {
     const cache = new FakeCache();
     if (!profile.ok) throw new Error("Expected profile fixture");
     const fetchProfile = vi.fn().mockResolvedValue({
-      ok: true,
-      profile: {
-        ...profile.profile,
-        username: "nasa",
-        recentPostsStatus: "available",
-        recentPosts: [
-          { id: "one", authorUsername: "nasa", url: "https://www.instagram.com/p/one/", thumbnailUrl: "https://example.com/one.jpg", isVideo: false },
-          { id: "two", authorUsername: "nasa", url: "https://www.instagram.com/p/two/", thumbnailUrl: "https://example.com/two.jpg", isVideo: false },
-          { id: "three", authorUsername: "nasa", url: "https://www.instagram.com/p/three/", thumbnailUrl: "https://example.com/three.jpg", isVideo: false },
-          { id: "wrong", authorUsername: "steelers", url: "https://www.instagram.com/steelers/p/wrong/", thumbnailUrl: "https://example.com/wrong.jpg", isVideo: false },
-        ],
+      response: {
+        ok: true,
+        profile: {
+          ...profile.profile,
+          username: "nasa",
+          recentPostsStatus: "available",
+          recentPosts: [
+            { id: "one", authorUsername: "nasa", url: "https://www.instagram.com/p/one/", thumbnailUrl: "https://example.com/one.jpg", isVideo: false },
+            { id: "two", authorUsername: "nasa", url: "https://www.instagram.com/p/two/", thumbnailUrl: "https://example.com/two.jpg", isVideo: false },
+            { id: "three", authorUsername: "nasa", url: "https://www.instagram.com/p/three/", thumbnailUrl: "https://example.com/three.jpg", isVideo: false },
+            { id: "wrong", authorUsername: "steelers", url: "https://www.instagram.com/steelers/p/wrong/", thumbnailUrl: "https://example.com/wrong.jpg", isVideo: false },
+          ],
+        },
       },
+      providerCreditsUsed: 0,
     });
 
     const result = await getProfileWithCache("nasa", { cache, fetchProfile });
 
-    expect(result.ok && result.profile.recentPosts.map((post) => post.id)).toEqual(["one", "two", "three"]);
+    expect(result.response.ok && result.response.profile.recentPosts.map((post) => post.id)).toEqual(["one", "two", "three"]);
     const stored = cache.values.get("instagram-profile:nasa");
     expect(stored?.ok && stored.profile.recentPosts.map((post) => post.id)).toEqual(["one", "two", "three"]);
     expect(cache.writes).toEqual([{ key: "instagram-profile:nasa", ttlSeconds: 86_400 }]);
@@ -195,14 +198,14 @@ describe("rolling profile cache", () => {
     );
 
     expect(results).toHaveLength(10);
-    expect(results.every((result) => result.ok)).toBe(true);
+    expect(results.every((result) => result.response.ok)).toBe(true);
     expect(aboutCalls).toBe(1);
     expect(postsCalls).toBe(1);
   });
 
   it("uses the username-only cache key with a rolling 24-hour TTL", async () => {
     const cache = new FakeCache();
-    const fetchProfile = vi.fn().mockResolvedValue(profile);
+    const fetchProfile = vi.fn().mockResolvedValue({ response: profile, providerCreditsUsed: 0 });
 
     await getProfileWithCache("rolling.demo", { cache, fetchProfile });
     await getProfileWithCache("rolling.demo", { cache, fetchProfile });
@@ -246,7 +249,7 @@ describe("rolling profile cache", () => {
       cache,
       fetchProfile,
     });
-    expect(partial).toMatchObject({
+    expect(partial.response).toMatchObject({
       ok: true,
       profile: { recentPostsStatus: "unavailable" },
     });
@@ -259,7 +262,7 @@ describe("rolling profile cache", () => {
       cache,
       fetchProfile,
     });
-    expect(recovered).toMatchObject({
+    expect(recovered.response).toMatchObject({
       ok: true,
       profile: { recentPostsStatus: "insufficient" },
     });
@@ -289,8 +292,11 @@ describe("rolling profile cache", () => {
     };
     cache.values.set("instagram-profile-about:public.demo", aboutOnly);
     const fetchProfile = vi.fn().mockResolvedValue({
-      ...aboutOnly,
-      profile: { ...aboutOnly.profile, recentPostsStatus: "empty" },
+      response: {
+        ...aboutOnly,
+        profile: { ...aboutOnly.profile, recentPostsStatus: "empty" },
+      },
+      providerCreditsUsed: 0,
     });
 
     await getProfileWithCache("public.demo", { cache, fetchProfile });

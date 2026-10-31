@@ -207,27 +207,26 @@ export async function POST(request: Request) {
       const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
 
       let cacheHit = false;
-      let providerCallPerformed = false;
-      let result: ProfileResponse;
+      let providerCallCount = 0;
+      const claimProviderCall = async (): Promise<boolean> => {
+        if (!(await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+          await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+          return false;
+        }
+        providerCallCount++;
+        return true;
+      };
+
+      let lookup: Awaited<ReturnType<typeof getProfileWithCache>>;
       try {
-        result = await getProfileWithCache(username, {
+        lookup = await getProfileWithCache(username, {
           cache: profileCache,
           fetchProfile: async (handle, generation, cachedAbout) => {
-            if (!(await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
-              await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
-              return {
-                ok: false as const,
-                error: {
-                  code: "FREE_VIEWER_BUDGET_REACHED" as const,
-                  message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
-                  pricingUrl: "/pricing",
-                },
-              };
+            if (mockEnabled) {
+              providerCallCount++;
+              return { response: getMockProfile(handle), providerCreditsUsed: 0 };
             }
-            providerCallPerformed = true;
-            return mockEnabled
-              ? getMockProfile(handle)
-              : fetchSocialCrawlProfile(handle, generation, {}, cachedAbout);
+            return fetchSocialCrawlProfile(handle, generation, {}, cachedAbout, claimProviderCall);
           },
           onCacheEvent: (cacheEvent) => {
             if (["hit", "in_flight", "hit_after_lock", "about_hit"].includes(cacheEvent)) cacheHit = true;
@@ -246,13 +245,14 @@ export async function POST(request: Request) {
           cacheHit,
           plan: identity.plan,
           allocations: [],
-          providerCallPerformed,
+          providerCallPerformed: providerCallCount > 0,
           providerCreditsUsed: 0,
           outcome: "provider_error",
         });
         return respond(error("INTERNAL", "Profile lookup failed."), requestId);
       }
 
+      const result = lookup.response;
       if (!result.ok && result.error.code === "FREE_VIEWER_BUDGET_REACHED") {
         await entitlementStore.recordUsage({
           requestId,
@@ -264,8 +264,8 @@ export async function POST(request: Request) {
           cacheHit: false,
           plan: identity.plan,
           allocations: [],
-          providerCallPerformed: false,
-          providerCreditsUsed: 0,
+          providerCallPerformed: providerCallCount > 0,
+          providerCreditsUsed: lookup.providerCreditsUsed ?? 0,
           outcome: "limit_reached",
         });
         return respond(result, requestId);
@@ -278,11 +278,11 @@ export async function POST(request: Request) {
         usernameHash,
         credits: 0,
         operation: "profile_lookup",
-        cacheHit,
+        cacheHit: lookup.cacheHit,
         plan: identity.plan,
         allocations: [],
-        providerCallPerformed,
-        providerCreditsUsed: providerCallPerformed ? null : 0,
+        providerCallPerformed: providerCallCount > 0,
+        providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: result.ok ? "success" : "business_error",
       });
       return respond(result, requestId);
@@ -336,15 +336,16 @@ export async function POST(request: Request) {
 
     let cacheHit = false;
     let providerCallPerformed = false;
-    let result: ProfileResponse;
+    let lookup: Awaited<ReturnType<typeof getProfileWithCache>>;
     try {
-      result = await getProfileWithCache(username, {
+      lookup = await getProfileWithCache(username, {
         cache: profileCache,
         fetchProfile: (handle, generation, cachedAbout) => {
           providerCallPerformed = true;
-          return mockEnabled
-            ? Promise.resolve(getMockProfile(handle))
-            : fetchSocialCrawlProfile(handle, generation, {}, cachedAbout);
+          if (mockEnabled) {
+            return Promise.resolve({ response: getMockProfile(handle), providerCreditsUsed: 0 });
+          }
+          return fetchSocialCrawlProfile(handle, generation, {}, cachedAbout);
         },
         onCacheEvent: (cacheEvent) => {
           if (["hit", "in_flight", "hit_after_lock", "about_hit"].includes(cacheEvent)) cacheHit = true;
@@ -371,6 +372,7 @@ export async function POST(request: Request) {
       return respond(error("INTERNAL", "Profile lookup failed."), requestId);
     }
 
+    const result = lookup.response;
     const providerFailure = !result.ok && PROVIDER_FAILURE_CODES.has(result.error.code);
     const shouldCommit = paymentMethod === "pass" ? result.ok : !providerFailure;
     if (shouldCommit) await entitlementStore.commit(reservation);
@@ -383,11 +385,11 @@ export async function POST(request: Request) {
       usernameHash,
       credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
       operation: "profile_lookup",
-      cacheHit,
+      cacheHit: lookup.cacheHit,
       plan: identity.plan,
       allocations: reservation.allocations,
       providerCallPerformed,
-      providerCreditsUsed: providerCallPerformed ? null : 0,
+      providerCreditsUsed: providerCallPerformed ? lookup.providerCreditsUsed : 0,
       outcome: result.ok ? "success" : providerFailure ? "provider_error" : "business_error",
     });
     return respond(result, requestId);

@@ -109,9 +109,9 @@ describe("SocialCrawl highlights adapter", () => {
   it("normalizes private list and unavailable detail failures", async () => {
     const privateFetch = vi.fn().mockResolvedValue(response({ error: { type: "ACCOUNT_PRIVATE" } }, 404));
     await expect(fetchSocialCrawlHighlightsList("private", "request", { apiKey: "key", fetchImpl: privateFetch, maxRetries: 0 }))
-      .resolves.toMatchObject({ ok: false, error: { code: "PRIVATE_OR_UNAVAILABLE" } });
+      .resolves.toMatchObject({ response: { ok: false, error: { code: "PRIVATE_OR_UNAVAILABLE" } } });
     const missingFetch = vi.fn().mockResolvedValue(response({ error: { type: "RESOURCE_NOT_FOUND" } }, 404));
     await expect(fetchSocialCrawlHighlightDetail("123", "request", { apiKey: "key", fetchImpl: missingFetch, maxRetries: 0 }))
-      .resolves.toMatchObject({ ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE" } });
+      .resolves.toMatchObject({ response: { ok: false, error: { code: "HIGHLIGHT_UNAVAILABLE" } } });
   });
 });

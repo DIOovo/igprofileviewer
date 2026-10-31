@@ -23,8 +23,8 @@ const detail: HighlightDetailResponse = { ok: true, highlightId: "123", items: [
 describe("highlights cache service", () => {
   it("uses short list and detail TTLs and serves subsequent cache hits", async () => {
     const cache = new FakeCache();
-    const fetchList = vi.fn().mockResolvedValue(list);
-    const fetchDetail = vi.fn().mockResolvedValue(detail);
+    const fetchList = vi.fn().mockResolvedValue({ response: list, providerCreditsUsed: null });
+    const fetchDetail = vi.fn().mockResolvedValue({ response: detail, providerCreditsUsed: null });
     await getHighlightsListWithCache("nasa", { cache, fetchList });
     await getHighlightsListWithCache("nasa", { cache, fetchList });
     await getHighlightDetailWithCache("123", { cache, fetchDetail });
@@ -40,8 +40,8 @@ describe("highlights cache service", () => {
 
   it("deduplicates concurrent cold list and detail lookups", async () => {
     const cache = new FakeCache();
-    const fetchList = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); return list; });
-    const fetchDetail = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); return detail; });
+    const fetchList = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); return { response: list, providerCreditsUsed: null }; });
+    const fetchDetail = vi.fn(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); return { response: detail, providerCreditsUsed: null }; });
     await Promise.all(Array.from({ length: 10 }, () => getHighlightsListWithCache("nasa", { cache, fetchList })));
     await Promise.all(Array.from({ length: 10 }, () => getHighlightDetailWithCache("123", { cache, fetchDetail })));
     expect(fetchList).toHaveBeenCalledTimes(1);
@@ -51,7 +51,7 @@ describe("highlights cache service", () => {
   it("does not cache failures", async () => {
     const cache = new FakeCache();
     const failure: HighlightsListResponse = { ok: false, error: { code: "PROVIDER_ERROR", message: "Unavailable" } };
-    const fetchList = vi.fn().mockResolvedValue(failure);
+    const fetchList = vi.fn().mockResolvedValue({ response: failure, providerCreditsUsed: null });
     await getHighlightsListWithCache("nasa", { cache, fetchList });
     await getHighlightsListWithCache("nasa", { cache, fetchList });
     expect(fetchList).toHaveBeenCalledTimes(2);

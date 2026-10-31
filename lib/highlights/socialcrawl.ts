@@ -13,6 +13,11 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 
 type RecordValue = Record<string, unknown>;
 
+export interface HighlightsProviderResult<T extends HighlightsListResponse | HighlightDetailResponse> {
+  response: T;
+  providerCreditsUsed: number | null;
+}
+
 function isRecord(value: unknown): value is RecordValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -150,10 +155,10 @@ async function fetchEndpoint<T extends HighlightsListResponse | HighlightDetailR
     maxRetries?: number;
     sleep?: (milliseconds: number) => Promise<void>;
   } = {},
-): Promise<T> {
+): Promise<HighlightsProviderResult<T>> {
   const apiKey = options.apiKey ?? process.env.SOCIALCRAWL_API_KEY;
   if (!apiKey) {
-    return { ok: false, error: { code: "CONFIGURATION_ERROR", message: "Highlights lookup is not configured." } } as T;
+    return { response: { ok: false, error: { code: "CONFIGURATION_ERROR", message: "Highlights lookup is not configured." } } as T, providerCreditsUsed: 0 };
   }
   const fetchImpl = options.fetchImpl ?? fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -172,14 +177,15 @@ async function fetchEndpoint<T extends HighlightsListResponse | HighlightDetailR
         cache: "no-store",
       });
       const payload = await response.json().catch(() => null);
+      const creditsUsed = isRecord(payload) ? numberValue(payload.credits_used) : null;
       console.info(detail ? "Highlights detail request" : "Highlights list request", {
         lookupId,
         httpStatus: response.status,
         requestId: isRecord(payload) ? stringValue(payload.request_id) : null,
-        creditsUsed: isRecord(payload) ? numberValue(payload.credits_used) : null,
+        creditsUsed,
         retryCount: attempt,
       });
-      if (response.ok) return map(payload);
+      if (response.ok) return { response: map(payload), providerCreditsUsed: creditsUsed };
       const code = mapError(response.status, payload, detail);
       if (attempt < retries && ["RATE_LIMITED", "UPSTREAM_UNAVAILABLE"].includes(code)) {
         await sleep(300 * (attempt + 1));
@@ -188,7 +194,7 @@ async function fetchEndpoint<T extends HighlightsListResponse | HighlightDetailR
       const message = detail
         ? code === "HIGHLIGHT_UNAVAILABLE" ? "This highlight is no longer available." : "We couldn't load this highlight right now."
         : code === "PRIVATE_OR_UNAVAILABLE" ? "Private or unavailable account." : "We couldn't load highlights right now.";
-      return { ok: false, error: { code, message } } as T;
+      return { response: { ok: false, error: { code, message } } as T, providerCreditsUsed: creditsUsed };
     } catch (cause) {
       const code: HighlightsErrorCode = cause instanceof Error && cause.name === "AbortError"
         ? "UPSTREAM_TIMEOUT"
@@ -197,19 +203,19 @@ async function fetchEndpoint<T extends HighlightsListResponse | HighlightDetailR
         await sleep(300 * (attempt + 1));
         continue;
       }
-      return { ok: false, error: { code, message: detail ? "We couldn't load this highlight right now." : "We couldn't load highlights right now." } } as T;
+      return { response: { ok: false, error: { code, message: detail ? "We couldn't load this highlight right now." : "We couldn't load highlights right now." } } as T, providerCreditsUsed: null };
     } finally {
       clearTimeout(timeout);
     }
   }
-  return { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Highlights are temporarily unavailable." } } as T;
+  return { response: { ok: false, error: { code: "UPSTREAM_UNAVAILABLE", message: "Highlights are temporarily unavailable." } } as T, providerCreditsUsed: null };
 }
 
 export function fetchSocialCrawlHighlightsList(
   username: string,
   lookupId: string,
   options?: Parameters<typeof fetchEndpoint>[5],
-) {
+): Promise<HighlightsProviderResult<HighlightsListResponse>> {
   return fetchEndpoint(
     LIST_ENDPOINT,
     ["handle", username],
@@ -224,7 +230,7 @@ export function fetchSocialCrawlHighlightDetail(
   highlightId: string,
   lookupId: string,
   options?: Parameters<typeof fetchEndpoint>[5],
-) {
+): Promise<HighlightsProviderResult<HighlightDetailResponse>> {
   return fetchEndpoint(
     DETAIL_ENDPOINT,
     ["id", highlightId],

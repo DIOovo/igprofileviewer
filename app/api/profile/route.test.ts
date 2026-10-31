@@ -66,7 +66,7 @@ beforeEach(() => {
   mocks.createEntitlements.mockReturnValue(entitlements);
   mocks.resolveIdentity.mockImplementation(async (identityHash: string) => ({ kind: "anonymous", identityHash, plan: "free" }));
   mocks.verify.mockResolvedValue({ ok: true });
-  mocks.lookup.mockResolvedValue(profile);
+  mocks.lookup.mockResolvedValue({ response: profile, providerCreditsUsed: null, cacheHit: false });
   entitlements.claimTurnstileToken.mockResolvedValue(true);
   entitlements.incrementBaseRate.mockResolvedValue(1);
   entitlements.reserve.mockResolvedValue({ ok: true, reservation });
@@ -213,7 +213,7 @@ describe("POST /api/profile", () => {
   it("uses the shared cache service, commits success, and writes a minimized usage ledger", async () => {
     mocks.lookup.mockImplementation(async (_username, dependencies) => {
       dependencies.onCacheEvent("hit");
-      return profile;
+      return { response: profile, providerCreditsUsed: null, cacheHit: true };
     });
     const response = await POST(request({ input: "https://instagram.com/nasa/", turnstileToken: "fresh" }));
     expect(response.status).toBe(200);
@@ -246,7 +246,7 @@ describe("POST /api/profile", () => {
 
   it("releases a Pass when the task fails", async () => {
     mocks.resolveIdentity.mockResolvedValue({ kind: "account", accountId: "account", plan: "free" });
-    mocks.lookup.mockResolvedValue({ ok: false, error: { code: "UPSTREAM_TIMEOUT", message: "failed" } });
+    mocks.lookup.mockResolvedValue({ response: { ok: false, error: { code: "UPSTREAM_TIMEOUT", message: "failed" } }, providerCreditsUsed: null, cacheHit: false });
     const response = await POST(request({
       input: "nasa", turnstileToken: "fresh", paymentMethod: "pass", operationId: PASS_OPERATION_ID,
     }));
@@ -281,7 +281,7 @@ describe("POST /api/profile", () => {
   });
 
   it("releases a reservation on provider failure and records zero product credits", async () => {
-    mocks.lookup.mockResolvedValue({ ok: false, error: { code: "UPSTREAM_TIMEOUT", message: "failed" } });
+    mocks.lookup.mockResolvedValue({ response: { ok: false, error: { code: "UPSTREAM_TIMEOUT", message: "failed" } }, providerCreditsUsed: null, cacheHit: false });
     const response = await POST(request({ input: "nasa", turnstileToken: "fresh" }));
     expect(response.status).toBe(504);
     expect(entitlements.release).toHaveBeenCalledWith(reservation);

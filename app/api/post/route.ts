@@ -178,12 +178,15 @@ export async function POST(request: Request) {
             if (!(await store.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
               await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
               return {
-                ok: false as const,
-                error: {
-                  code: "FREE_VIEWER_BUDGET_REACHED" as const,
-                  message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
-                  pricingUrl: "/pricing",
+                response: {
+                  ok: false as const,
+                  error: {
+                    code: "FREE_VIEWER_BUDGET_REACHED" as const,
+                    message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+                    pricingUrl: "/pricing",
+                  },
                 },
+                providerCreditsUsed: 0,
               };
             }
             providerCalled = true;
@@ -216,7 +219,7 @@ export async function POST(request: Request) {
         usernameHash: targetHash, credits: 0, operation: "post_lookup",
         cacheHit: lookup.cacheHit, plan: identity.plan, allocations: [],
         providerCallPerformed: providerCalled,
-        providerCreditsUsed: providerCalled ? null : 0,
+        providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: lookup.response.ok ? "success" : "business_error",
       });
       return respond(lookup.response, requestId);
@@ -287,7 +290,7 @@ export async function POST(request: Request) {
       usernameHash: targetHash, credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
       operation: "post_lookup", cacheHit: lookup.cacheHit, plan: identity.plan,
       allocations: reservation.allocations, providerCallPerformed: providerCalled,
-      providerCreditsUsed: providerCalled ? null : 0,
+      providerCreditsUsed: providerCalled ? lookup.providerCreditsUsed : 0,
       outcome: lookup.response.ok ? "success" : providerFailure ? "provider_error" : "business_error",
     });
     return respond(lookup.response, requestId);
