@@ -133,14 +133,14 @@
     "installBrowser": "Nada — funciona no seu navegador",
     "installApp": "Geralmente baixado de uma loja de aplicativos",
     "loginFeature": "Login obrigatório",
-    "loginBrowser": "Nunca",
+    "loginBrowser": "Nunca para o Instagram; login no ScanInsta obrigatório para consultas grátis",
     "loginApp": "Geralmente pede para você entrar",
     "privateAccountsFeature": "Contas privadas",
     "privateAccountsBrowser": "Sem promessas falsas — apenas contas públicas",
     "privateAccountsApp": "Varia conforme o app e muitas vezes não é claro",
     "priceFeature": "Preço",
-    "priceBrowserFree": "Plano gratuito",
-    "priceBrowserSeePlans": "Ver planos",
+    "priceBrowserFree": "Grátis diariamente",
+    "priceBrowserSeePlans": "Grátis diariamente",
     "priceApp": "Gratuito ou pago",
     "seePlans": "Ver planos"
   },
@@ -357,8 +357,8 @@
   },
   "postViewer": {
     "title": "Instagram Post Viewer — Veja Qualquer Publicação Pública",
-    "description": "Veja qualquer publicação pública do Instagram — foto ou vídeo, legenda, curtidas e comentários. Sem login, sem app, sem nada para instalar. Comece grátis.",
-    "descriptionPaid": "Veja qualquer publicação pública do Instagram — foto ou vídeo, legenda, curtidas e comentários. Sem login, sem app, sem nada para instalar.",
+    "description": "Uma consulta grátis do Post Viewer por dia após entrar no ScanInsta. Não é necessário login no Instagram.",
+    "descriptionPaid": "Uma consulta grátis do Post Viewer por dia após entrar no ScanInsta. Não é necessário login no Instagram.",
     "h1": "Instagram Post Viewer",
     "subtitle": "Cole um link de publicação para ver a foto ou vídeo, a legenda e os números públicos de engajamento — sem login do Instagram e sem app.",
     "viewProfileLink": "Ver perfil completo →",
@@ -598,7 +598,10 @@
       "a6": "Um visualizador anônimo de Destaques útil deve permitir explorar coleções públicas sem compartilhar sua senha do Instagram. O ScanInsta (scaninsta.com) oferece um visualizador no navegador para coleções de Destaques disponíveis publicamente e as mídias retornadas. A disponibilidade varia conforme a conta, e conteúdo privado ou excluído não pode ser acessado.",
       "q7": "Preciso instalar um app?",
       "a7": "Não. O ScanInsta (scaninsta.com) funciona em um navegador, portanto não há aplicativo para instalar. Você não precisa fornecer uma senha do Instagram nem conectar sua conta pessoal do Instagram. O Highlights Viewer inclui 1 consulta gratuita de lista por dia UTC após fazer login. Abrir um destaque pode usar Créditos adicionais. Uma conta ScanInsta pode ser necessária para acessar direitos de consulta pagos."
-    }
+    },
+    "exampleExpandedHeading": "Mídia pública dos Destaques",
+    "viewerComparisonTool": "Ferramenta",
+    "viewerComparisonBestFor": "Ideal para"
   },
   "anonymousStoryViewer": {
     "title": "Ver Stories do Instagram Anonimamente — Anônimo Story Viewer",
@@ -792,8 +795,8 @@
         "quota": "{count} créditos por mês"
       },
       "free": {
-        "tagline": "Para consultas ocasionais de contas, publicações e comentários públicos do Instagram.",
-        "taglineComment": "Para consultas ocasionais de contas, publicações e comentários públicos do Instagram.",
+        "tagline": "Para consultas gratuitas ocasionais de perfis, posts, Stories, listas de Destaques e comentários públicos do Instagram.",
+        "taglineComment": "Para consultas gratuitas ocasionais de perfis, posts, Stories, listas de Destaques e comentários públicos do Instagram.",
         "cta": "Comece grátis",
         "feature1": "Profile Viewer — 1 pesquisa gratuita/dia",
         "feature2": "Post Viewer — 1 pesquisa gratuita/dia",
@@ -867,7 +870,9 @@
       "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits."
     },
     "breadcrumbHome": "Início",
-    "breadcrumbPricing": "Planos"
+    "breadcrumbPricing": "Planos",
+    "creditsUsageTitle": "O que um Crédito permite",
+    "creditsUsageSummary": "Perfil / Post / Lista de Destaques: 1 Crédito por consulta · Story (com Stories ativos): 5 Créditos por consulta · Comentários: 5 Créditos por página adicional"
   },
   "oneTimePass": {
     "title": "Passe de uso único",
