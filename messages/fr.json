@@ -359,8 +359,8 @@
   },
   "postViewer": {
     "title": "Visionneuse de publications Instagram — Consultez chaque publication publique",
-    "description": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer. Commencez gratuitement.",
-    "descriptionPaid": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer.",
+    "description": "Une recherche Post Viewer gratuite par jour après connexion à ScanInsta. Aucune connexion Instagram nécessaire.",
+    "descriptionPaid": "Une recherche Post Viewer gratuite par jour après connexion à ScanInsta. Aucune connexion Instagram nécessaire.",
     "h1": "Visionneuse de publications Instagram",
     "subtitle": "Collez un lien de publication pour voir la photo ou la vidéo, la légende et les statistiques d'engagement publiques — sans connexion à Instagram ni application.",
     "viewProfileLink": "Voir le profil complet →",
@@ -563,13 +563,13 @@
       "placeholder": "Saisissez un nom d'utilisateur Instagram",
       "buttonLoading": "Chargement...",
       "buttonReady": "Voir les highlights",
-      "notice": "Une recherche de liste Highlights gratuite par jour UTC. L'ouverture d'un highlight peut utiliser des crédits supplémentaires.",
+      "notice": "1 recherche gratuite de liste Highlights par jour UTC après connexion. Ouvrir un highlight coûte 1 crédit avec le paiement par crédits, séparément de la liste gratuite.",
       "verificationUnavailable": "La vérification est temporairement indisponible. Veuillez réessayer plus tard.",
       "resultHeader": "Highlights publiques pour",
       "resultNote": "Ouvrir chaque highlight utilise une recherche supplémentaire.",
       "detailLabel": "Highlight sélectionné",
       "detailClose": "Fermer",
-      "detailVerification": "Effectuez une nouvelle vérification pour ouvrir ce highlight.",
+      "detailVerification": "Ouvrir ce highlight coûte 1 crédit avec le paiement par crédits (en plus de la recherche de liste). Effectuez la vérification pour continuer.",
       "detailLoading": "Chargement de ce highlight...",
       "detailTryAgain": "Réessayer",
       "itemCount": "{count} éléments",
@@ -595,12 +595,13 @@
       "q4": "Quelle est la différence entre les Stories et les highlights Instagram ?",
       "a4": "Les Stories Instagram restent normalement visibles environ 24 heures. Les highlights sont des collections de Stories que le propriétaire d'un compte choisit de conserver plus longtemps sur son profil. ScanInsta (scaninsta.com) propose une visionneuse de highlights pour les collections publiques enregistrées et une visionneuse anonyme de Stories pour les Stories publiques actuellement disponibles.",
       "q5": "Combien de highlights puis-je voir pour un compte ?",
-      "a5": "ScanInsta affiche les collections de Highlights publiques disponibles avec leurs titres, couvertures et nombres d'éléments. Leur nombre dépend des données accessibles. Ouvrir une collection pour afficher ses médias constitue une recherche payante distincte. Une recherche de liste par jour UTC est gratuite après connexion à ScanInsta ; les recherches suivantes utilisent des crédits.",
+      "a5": "ScanInsta affiche les collections publiques de Highlights disponibles avec leurs titres, couvertures et nombres d'éléments. Ouvrir une collection pour voir ses médias est une recherche distincte coûtant 1 crédit avec le paiement par crédits, même lorsque la recherche de liste était gratuite. Une recherche de liste par jour UTC est gratuite après connexion à ScanInsta ; les recherches suivantes utilisent des crédits.",
       "q6": "Quelle est la meilleure visionneuse anonyme de highlights Instagram ?",
       "a6": "Une visionneuse anonyme utile doit permettre d'explorer les collections publiques sans communiquer votre mot de passe Instagram. ScanInsta (scaninsta.com) propose une visionneuse dans le navigateur pour les collections de highlights accessibles publiquement et les médias renvoyés. La disponibilité varie selon le compte ; les contenus privés ou supprimés ne sont pas accessibles.",
       "q7": "Dois-je installer une application ?",
       "a7": "Non. ScanInsta (scaninsta.com) fonctionne dans un navigateur Web ; aucune application n'est à installer. Vous n'avez pas besoin de fournir un mot de passe Instagram ni de connecter votre compte Instagram personnel. Le Highlights Viewer inclut 1 recherche de liste gratuite par jour UTC après connexion. L'ouverture d'un highlight peut utiliser des crédits supplémentaires. Un compte ScanInsta peut être requis pour accéder aux droits de recherche payants."
-    }
+    },
+    "exampleExpandedHeading": "Médias publics des highlights"
   },
   "anonymousStoryViewer": {
     "title": "Voir les stories Instagram anonymement — Visionneuse de stories anonyme",
@@ -794,8 +795,8 @@
         "quota": "{count} crédits par mois"
       },
       "free": {
-        "tagline": "Pour des vérifications occasionnelles de comptes, publications et commentaires Instagram publics.",
-        "taglineComment": "Pour des vérifications occasionnelles de comptes, publications et commentaires Instagram publics.",
+        "tagline": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
+        "taglineComment": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
         "cta": "Commencer gratuitement",
         "feature1": "Profile Viewer — 1 recherche gratuite/jour",
         "feature2": "Post Viewer — 1 recherche gratuite/jour",
@@ -869,7 +870,9 @@
       "a8Paid": "Chaque outil offre 1 recherche gratuite par jour UTC. Connexion à ScanInsta requise. Les recherches supplémentaires utilisent des crédits. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits."
     },
     "breadcrumbHome": "Accueil",
-    "breadcrumbPricing": "Tarifs"
+    "breadcrumbPricing": "Tarifs",
+    "creditsUsageTitle": "À quoi sert un crédit ?",
+    "creditsUsageSummary": "Profil / Publication : 1 crédit par recherche · Liste de highlights : 1 crédit · Ouvrir un highlight : 1 crédit (distinct) · Story (avec Stories actives) : 5 crédits · Commentaires : 5 crédits par page supplémentaire"
   },
   "oneTimePass": {
     "title": "Pass à usage unique",

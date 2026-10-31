@@ -230,7 +230,7 @@ describe("Pricing page (free tier enabled)", () => {
   it("gives icon-only comparison cells screen-reader text", async () => {
     await renderPage();
     expect(screen.getAllByText("Included")).toHaveLength(4);
-    expect(screen.getAllByText("Not included")).toHaveLength(14);
+    expect(screen.getAllByText("Not included")).toHaveLength(10);
   });
 
   it("shows the Free monthly-credits cell as text, not a dash icon", async () => {
@@ -250,7 +250,7 @@ describe("Pricing page (free tier disabled)", () => {
     const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(planHeadings).toEqual(["Plus", "Pro", "Team", "Free"]);
     expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/");
-    expect(screen.getByText("For occasional checks of public Instagram accounts, posts and comments.")).toBeTruthy();
+    expect(screen.getByText("For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.")).toBeTruthy();
     expect(screen.getByText("Comment Viewer — 1 free first-page lookup/day")).toBeTruthy();
     expect(screen.queryByText("3 standard viewer lookups a day")).toBeNull();
   });

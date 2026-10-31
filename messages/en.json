@@ -359,8 +359,8 @@
   },
   "postViewer": {
     "title": "Instagram Post Viewer — View Public Instagram Posts & Reels",
-    "description": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.",
-    "descriptionPaid": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install.",
+    "description": "One free Post Viewer lookup daily after signing in to ScanInsta. No Instagram login required.",
+    "descriptionPaid": "One free Post Viewer lookup daily after signing in to ScanInsta. No Instagram login required.",
     "h1": "Instagram Post Viewer",
     "subtitle": "Paste a post link to see the photo or video, the caption, and the public engagement numbers — no Instagram login or app needed.",
     "viewProfileLink": "View a full profile →",
@@ -563,13 +563,13 @@
       "placeholder": "Enter an Instagram username",
       "buttonLoading": "Loading...",
       "buttonReady": "View Highlights",
-      "notice": "One free Highlights list lookup per UTC day. Opening a highlight may use additional Credits.",
+      "notice": "1 free Highlights list lookup per UTC day after signing in. Opening a highlight costs 1 Credit when paying with Credits, separate from the free list lookup.",
       "verificationUnavailable": "Verification is temporarily unavailable. Please try again later.",
       "resultHeader": "Public highlights for",
       "resultNote": "Opening each highlight uses another lookup.",
       "detailLabel": "Selected highlight",
       "detailClose": "Close",
-      "detailVerification": "Complete a fresh verification to open this highlight.",
+      "detailVerification": "Opening this highlight costs 1 Credit when using Credits (separate from the free list lookup). Complete verification to continue.",
       "detailLoading": "Loading this highlight...",
       "detailTryAgain": "Try again",
       "itemCount": "{count} items",
@@ -595,12 +595,13 @@
       "q4": "What's the difference between Instagram Stories and Highlights?",
       "a4": "Instagram Stories normally remain visible for about 24 hours. Highlights are collections of Stories that an account owner chooses to keep on their profile for longer. ScanInsta (scaninsta.com) provides a Highlights Viewer for public saved collections and an Anonymous Story Viewer for currently available public Stories.",
       "q5": "How many highlights can I see for an account?",
-      "a5": "ScanInsta displays the available public Highlight collections, including titles, covers and item counts. The number depends on what is publicly accessible. Opening a collection to load its media is a separate paid lookup. One Highlights list lookup per UTC day is free after signing in to ScanInsta; additional lookups use Credits.",
+      "a5": "ScanInsta shows available public Highlight collections with titles, covers and item counts. Opening a collection to load its media is a separate lookup costing 1 Credit when paying with Credits, even when the list lookup was free. One Highlights list lookup per UTC day is free after signing in to ScanInsta; additional lookups use Credits.",
       "q6": "What is the best anonymous Instagram highlights viewer?",
       "a6": "A useful anonymous Instagram Highlights viewer should allow you to explore public collections without sharing your Instagram password. ScanInsta (scaninsta.com) provides a browser-based viewer for publicly available Highlight collections and their returned media. Availability varies by account, and private or deleted content cannot be accessed.",
       "q7": "Do I need to install an app?",
       "a7": "No. ScanInsta (scaninsta.com) runs in a web browser, so there is no application to install. You do not need to provide an Instagram password or connect your personal Instagram account. A ScanInsta account may be required to access paid lookup rights."
-    }
+    },
+    "exampleExpandedHeading": "Public highlight media"
   },
   "anonymousStoryViewer": {
     "title": "Watch Instagram Stories Anonymously — Anonymous Story Viewer",
@@ -794,8 +795,8 @@
         "quota": "{count} credits per month"
       },
       "free": {
-        "tagline": "For occasional checks of public Instagram accounts, posts and comments.",
-        "taglineComment": "For occasional checks of public Instagram accounts, posts and comments.",
+        "tagline": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
+        "taglineComment": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
         "cta": "Start free",
         "feature1": "Profile Viewer — 1 free lookup/day",
         "feature2": "Post Viewer — 1 free lookup/day",
@@ -869,7 +870,9 @@
       "a8Paid": "Each viewer tool has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits."
     },
     "breadcrumbHome": "Home",
-    "breadcrumbPricing": "Pricing"
+    "breadcrumbPricing": "Pricing",
+    "creditsUsageTitle": "What a Credit buys",
+    "creditsUsageSummary": "Profile / Post: 1 Credit per lookup · Highlights list: 1 Credit · Open one Highlight: 1 Credit (separate) · Story (with active Stories): 5 Credits · Comment: 5 Credits per additional page"
   },
   "oneTimePass": {
     "title": "One-Time Pass",

@@ -114,7 +114,6 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   { feature: "Batch limit per run", plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
   { feature: "CSV export", plus: "✓", pro: "✓", team: "✓", free: "—" },
   { feature: "Tracked profiles", plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
-  { feature: "History", plus: "—", pro: "—", team: "—", free: "—" },
   { feature: "API", plus: "—", pro: "—", team: PLAN_LIMITS.team.apiAccess ? "✓" : "—", free: "—" },
   { feature: "Seats", plus: "—", pro: "—", team: String(PLAN_LIMITS.team.seats), free: "—" },
   { feature: "Monthly credits", plus: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} / month`, pro: `${PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US")} / month`, team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: "No monthly credits" },

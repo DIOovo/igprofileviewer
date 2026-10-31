@@ -45,7 +45,7 @@ export const HIGHLIGHTS_VIEWER_FAQ = [
   },
   {
     question: "How many highlights can I see for an account?",
-    answer: "ScanInsta displays the available public Highlight collections, including titles, covers and item counts. The number depends on what is publicly accessible. Opening a collection to load its media is a separate paid lookup. One Highlights list lookup per UTC day is free after signing in to ScanInsta; additional lookups use Credits.",
+    answer: "ScanInsta shows available public Highlight collections with titles, covers and item counts. Opening a collection to load its media is a separate lookup costing 1 Credit when paying with Credits, even when the list lookup was free. One Highlights list lookup per UTC day is free after signing in to ScanInsta; additional lookups use Credits.",
   },
   {
     question: "What is the best anonymous Instagram highlights viewer?",

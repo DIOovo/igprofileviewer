@@ -124,7 +124,7 @@ export default async function HighlightsViewerPage() {
             </div>
             <div className="mt-6 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-[180px_1fr] sm:items-center">
               <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-slate-100"><Image src={HIGHLIGHTS_EXAMPLE.expanded.src} alt={`Public media from @${HIGHLIGHTS_EXAMPLE.username}'s ${HIGHLIGHTS_EXAMPLE.expanded.title} highlight`} fill className="object-cover" /></div>
-              <div><p className="text-xs font-semibold text-indigo-600">{HIGHLIGHTS_EXAMPLE.expanded.title}</p><h3 className="mt-2 text-xl font-bold text-slate-900">Public highlight media</h3><time dateTime={HIGHLIGHTS_EXAMPLE.expanded.publishedAt} className="mt-3 block text-sm text-slate-500">{HIGHLIGHTS_EXAMPLE.expanded.publishedLabel}</time></div>
+              <div><p className="text-xs font-semibold text-indigo-600">{HIGHLIGHTS_EXAMPLE.expanded.title}</p><h3 className="mt-2 text-xl font-bold text-slate-900">{t("exampleExpandedHeading")}</h3><time dateTime={HIGHLIGHTS_EXAMPLE.expanded.publishedAt} className="mt-3 block text-sm text-slate-500">{HIGHLIGHTS_EXAMPLE.expanded.publishedLabel}</time></div>
             </div>
           </article>
           <p className="mt-4 text-center text-sm text-slate-500">{t("exampleCaption")}</p>

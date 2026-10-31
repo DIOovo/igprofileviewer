@@ -359,8 +359,8 @@
   },
   "postViewer": {
     "title": "Instagram Post Viewer — Jeden öffentlichen Beitrag ansehen",
-    "description": "Sehen Sie sich jeden öffentlichen Instagram-Beitrag an — Foto oder Video, Bildunterschrift, Likes und Kommentare. Keine Anmeldung, keine App, nichts zu installieren. Kostenlos starten.",
-    "descriptionPaid": "Sehen Sie sich jeden öffentlichen Instagram-Beitrag an — Foto oder Video, Bildunterschrift, Likes und Kommentare. Keine Anmeldung, keine App, nichts zu installieren.",
+    "description": "Täglich 1 kostenlose Post-Viewer-Abfrage nach der Anmeldung bei ScanInsta. Kein Instagram-Login erforderlich.",
+    "descriptionPaid": "Täglich 1 kostenlose Post-Viewer-Abfrage nach der Anmeldung bei ScanInsta. Kein Instagram-Login erforderlich.",
     "h1": "Instagram Post Viewer",
     "subtitle": "Fügen Sie einen Beitragslink ein, um das Foto oder Video, die Bildunterschrift und die öffentlichen Engagement-Zahlen zu sehen — keine Instagram-Anmeldung oder App nötig.",
     "viewProfileLink": "Vollständiges Profil ansehen →",
@@ -563,13 +563,13 @@
       "placeholder": "Instagram-Benutzername eingeben",
       "buttonLoading": "Wird geladen...",
       "buttonReady": "Highlights ansehen",
-      "notice": "Eine kostenlose Highlights-Listenabfrage pro UTC-Tag. Das Öffnen eines Highlights kann zusätzliche Credits verwenden.",
+      "notice": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag nach der Anmeldung. Das Öffnen eines Highlights kostet bei Zahlung mit Credits 1 Credit zusätzlich zur Listenabfrage.",
       "verificationUnavailable": "Die Verifizierung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
       "resultHeader": "Öffentliche Highlights für",
       "resultNote": "Das Öffnen jedes Highlights verwendet eine weitere Abfrage.",
       "detailLabel": "Ausgewähltes Highlight",
       "detailClose": "Schließen",
-      "detailVerification": "Führen Sie eine neue Verifizierung durch, um dieses Highlight zu öffnen.",
+      "detailVerification": "Das Öffnen dieses Highlights kostet bei Zahlung mit Credits 1 Credit (zusätzlich zur Listenabfrage). Führen Sie zur Fortsetzung die Verifizierung durch.",
       "detailLoading": "Dieses Highlight wird geladen...",
       "detailTryAgain": "Erneut versuchen",
       "itemCount": "{count} Elemente",
@@ -595,12 +595,13 @@
       "q4": "Was ist der Unterschied zwischen Instagram Stories und Highlights?",
       "a4": "Instagram Stories bleiben normalerweise etwa 24 Stunden sichtbar. Highlights sind Sammlungen von Stories, die ein Kontoinhaber länger auf seinem Profil behalten möchte. ScanInsta (scaninsta.com) bietet einen Highlights Viewer für öffentliche gespeicherte Sammlungen und einen Anonymous Story Viewer für aktuell verfügbare öffentliche Stories.",
       "q5": "Wie viele Highlights kann ich für ein Konto sehen?",
-      "a5": "ScanInsta zeigt öffentlich verfügbare Highlight-Sammlungen mit Titeln, Covern und Elementanzahlen. Die Anzahl hängt von den aktuell zugänglichen Daten ab. Das Öffnen einer Sammlung zum Laden ihrer Medien ist eine separate kostenpflichtige Abfrage. Nach der Anmeldung bei ScanInsta ist eine Listenabfrage pro UTC-Tag kostenlos; weitere Abfragen nutzen Credits.",
+      "a5": "ScanInsta zeigt verfügbare öffentliche Highlight-Sammlungen mit Titeln, Covern und Elementanzahlen. Das Öffnen einer Sammlung zum Anzeigen ihrer Medien ist eine separate Abfrage und kostet bei Zahlung mit Credits 1 Credit, auch wenn die Listenabfrage kostenlos war. Nach der ScanInsta-Anmeldung ist 1 Listenabfrage pro UTC-Tag kostenlos; weitere Abfragen nutzen Credits.",
       "q6": "Welcher anonyme Instagram Highlights Viewer ist am besten?",
       "a6": "Ein nützlicher anonymer Instagram Highlights Viewer sollte öffentliche Sammlungen zugänglich machen, ohne dass Sie Ihr Instagram-Passwort weitergeben. ScanInsta (scaninsta.com) bietet einen browserbasierten Viewer für öffentlich verfügbare Highlight-Sammlungen und deren zurückgegebene Medien. Die Verfügbarkeit variiert je nach Konto; private oder gelöschte Inhalte sind nicht zugänglich.",
       "q7": "Muss ich eine App installieren?",
       "a7": "Nein. ScanInsta (scaninsta.com) läuft im Webbrowser, sodass keine Anwendung installiert werden muss. Sie müssen weder ein Instagram-Passwort angeben noch Ihr persönliches Instagram-Konto verbinden. Der Highlights Viewer beinhaltet 1 kostenlose Listen-Abfrage pro UTC-Tag nach der Anmeldung. Das Öffnen eines Highlights kann zusätzliche Credits verwenden. Für kostenpflichtige Abfragerechte kann ein ScanInsta-Konto erforderlich sein."
-    }
+    },
+    "exampleExpandedHeading": "Öffentlich verfügbare Highlight-Medien"
   },
   "anonymousStoryViewer": {
     "title": "Instagram-Stories anonym ansehen — Anonymer Story Viewer",
@@ -794,8 +795,8 @@
         "quota": "{count} Credits pro Monat"
       },
       "free": {
-        "tagline": "Für gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Kommentare.",
-        "taglineComment": "Für gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Kommentare.",
+        "tagline": "Für gelegentliche kostenlose Abfragen öffentlicher Instagram-Profile, Beiträge, Stories, Highlights-Listen und Kommentare.",
+        "taglineComment": "Für gelegentliche kostenlose Abfragen öffentlicher Instagram-Profile, Beiträge, Stories, Highlights-Listen und Kommentare.",
         "cta": "Kostenlos starten",
         "feature1": "Profile Viewer — 1 kostenlose Abfrage/Tag",
         "feature2": "Post Viewer — 1 kostenlose Abfrage/Tag",
@@ -869,7 +870,9 @@
       "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits."
     },
     "breadcrumbHome": "Startseite",
-    "breadcrumbPricing": "Preise"
+    "breadcrumbPricing": "Preise",
+    "creditsUsageTitle": "Was ein Credit ermöglicht",
+    "creditsUsageSummary": "Profil / Beitrag: 1 Credit pro Abfrage · Highlights-Liste: 1 Credit · Einzelnes Highlight öffnen: 1 Credit (separat) · Story (mit aktiven Stories): 5 Credits · Kommentare: 5 Credits pro weiterer Seite"
   },
   "oneTimePass": {
     "title": "Einmal-Pass",

@@ -359,8 +359,8 @@
   },
   "postViewer": {
     "title": "Instagram Post Viewer — Veja Qualquer Publicação Pública",
-    "description": "Veja qualquer publicação pública do Instagram — foto ou vídeo, legenda, curtidas e comentários. Sem login, sem app, sem nada para instalar. Comece grátis.",
-    "descriptionPaid": "Veja qualquer publicação pública do Instagram — foto ou vídeo, legenda, curtidas e comentários. Sem login, sem app, sem nada para instalar.",
+    "description": "Uma consulta grátis do Post Viewer por dia após entrar no ScanInsta. Não é necessário login no Instagram.",
+    "descriptionPaid": "Uma consulta grátis do Post Viewer por dia após entrar no ScanInsta. Não é necessário login no Instagram.",
     "h1": "Instagram Post Viewer",
     "subtitle": "Cole um link de publicação para ver a foto ou vídeo, a legenda e os números públicos de engajamento — sem login do Instagram e sem app.",
     "viewProfileLink": "Ver perfil completo →",
@@ -563,13 +563,13 @@
       "placeholder": "Digite um nome de usuário do Instagram",
       "buttonLoading": "Carregando...",
       "buttonReady": "Ver destaques",
-      "notice": "1 consulta gratuita de lista de Destaques por dia UTC. Abrir um destaque pode usar Créditos adicionais.",
+      "notice": "1 consulta gratuita da lista de Destaques por dia UTC após entrar. Abrir um Destaque custa 1 Crédito ao pagar com Créditos, separado da consulta gratuita da lista.",
       "verificationUnavailable": "A verificação está temporariamente indisponível. Tente novamente mais tarde.",
       "resultHeader": "Destaques públicos para",
       "resultNote": "Abrir cada destaque usa uma consulta adicional.",
       "detailLabel": "Destaque selecionado",
       "detailClose": "Fechar",
-      "detailVerification": "Faça uma nova verificação para abrir este destaque.",
+      "detailVerification": "Abrir este Destaque custa 1 Crédito ao pagar com Créditos (separado da consulta da lista). Conclua a verificação para continuar.",
       "detailLoading": "Carregando este destaque...",
       "detailTryAgain": "Tentar novamente",
       "itemCount": "{count} itens",
@@ -595,12 +595,13 @@
       "q4": "Qual é a diferença entre Stories e Destaques do Instagram?",
       "a4": "Os Stories do Instagram normalmente ficam visíveis por cerca de 24 horas. Destaques são coleções de Stories que o dono da conta escolhe manter no perfil por mais tempo. O ScanInsta (scaninsta.com) oferece um Visualizador de Destaques para coleções públicas salvas e um Visualizador Anônimo de Stories para Stories públicos disponíveis no momento.",
       "q5": "Quantos Destaques posso ver para uma conta?",
-      "a5": "O ScanInsta exibe as coleções públicas de Destaques disponíveis, incluindo títulos, capas e quantidades de itens. O número depende dos dados acessíveis. Abrir uma coleção para carregar suas mídias é uma consulta paga separada. Uma consulta de lista por dia UTC é gratuita após entrar no ScanInsta; consultas adicionais usam Credits.",
+      "a5": "O ScanInsta mostra coleções públicas de Destaques disponíveis, incluindo títulos, capas e quantidade de itens. Abrir uma coleção para ver suas mídias é uma consulta separada que custa 1 Crédito ao pagar com Créditos, mesmo quando a consulta da lista foi gratuita. Uma consulta de lista por dia UTC é gratuita após entrar no ScanInsta; as demais usam Créditos.",
       "q6": "Qual é o melhor visualizador anônimo de Destaques do Instagram?",
       "a6": "Um visualizador anônimo de Destaques útil deve permitir explorar coleções públicas sem compartilhar sua senha do Instagram. O ScanInsta (scaninsta.com) oferece um visualizador no navegador para coleções de Destaques disponíveis publicamente e as mídias retornadas. A disponibilidade varia conforme a conta, e conteúdo privado ou excluído não pode ser acessado.",
       "q7": "Preciso instalar um app?",
       "a7": "Não. O ScanInsta (scaninsta.com) funciona em um navegador, portanto não há aplicativo para instalar. Você não precisa fornecer uma senha do Instagram nem conectar sua conta pessoal do Instagram. O Highlights Viewer inclui 1 consulta gratuita de lista por dia UTC após fazer login. Abrir um destaque pode usar Créditos adicionais. Uma conta ScanInsta pode ser necessária para acessar direitos de consulta pagos."
-    }
+    },
+    "exampleExpandedHeading": "Mídia pública dos Destaques"
   },
   "anonymousStoryViewer": {
     "title": "Ver Stories do Instagram Anonimamente — Anônimo Story Viewer",
@@ -794,8 +795,8 @@
         "quota": "{count} créditos por mês"
       },
       "free": {
-        "tagline": "Para consultas ocasionais de contas, publicações e comentários públicos do Instagram.",
-        "taglineComment": "Para consultas ocasionais de contas, publicações e comentários públicos do Instagram.",
+        "tagline": "Para consultas gratuitas ocasionais de perfis, posts, Stories, listas de Destaques e comentários públicos do Instagram.",
+        "taglineComment": "Para consultas gratuitas ocasionais de perfis, posts, Stories, listas de Destaques e comentários públicos do Instagram.",
         "cta": "Comece grátis",
         "feature1": "Profile Viewer — 1 pesquisa gratuita/dia",
         "feature2": "Post Viewer — 1 pesquisa gratuita/dia",
@@ -869,7 +870,9 @@
       "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits."
     },
     "breadcrumbHome": "Início",
-    "breadcrumbPricing": "Planos"
+    "breadcrumbPricing": "Planos",
+    "creditsUsageTitle": "O que um Crédito permite",
+    "creditsUsageSummary": "Perfil / Post: 1 Crédito por consulta · Lista de Destaques: 1 Crédito · Abrir um Destaque: 1 Crédito (separado) · Story (com Stories ativos): 5 Créditos · Comentários: 5 Créditos por página adicional"
   },
   "oneTimePass": {
     "title": "Passe de uso único",

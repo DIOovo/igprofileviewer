@@ -42,7 +42,7 @@ export default async function ComparisonTable({
     resolvedRows = DEFAULT_ROW_KEYS.map((key) => ({
       feature: t(key.featureKey),
       browser: !freeTierEnabled && key.featureKey === "priceFeature"
-        ? t("seePlans")
+        ? t("priceBrowserSeePlans")
         : t(key.browserKey),
       app: t(key.appKey),
     }));

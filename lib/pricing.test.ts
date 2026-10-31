@@ -72,7 +72,6 @@ describe("pricing comparison table", () => {
       "Batch limit per run",
       "CSV export",
       "Tracked profiles",
-      "History",
       "API",
       "Seats",
       "Monthly credits",
