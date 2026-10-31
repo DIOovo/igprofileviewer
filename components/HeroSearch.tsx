@@ -38,7 +38,7 @@ export default function HeroSearch({
   const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
-  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("credits");
+  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
