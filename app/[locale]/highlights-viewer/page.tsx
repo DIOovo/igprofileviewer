@@ -123,7 +123,7 @@ export default async function HighlightsViewerPage() {
             </div>
             <div className="mt-6 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-[180px_1fr] sm:items-center">
               <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-slate-100"><Image src={HIGHLIGHTS_EXAMPLE.expanded.src} alt={`Public media from @${HIGHLIGHTS_EXAMPLE.username}'s ${HIGHLIGHTS_EXAMPLE.expanded.title} highlight`} fill className="object-cover" /></div>
-              <div><p className="text-xs font-semibold text-indigo-600">{HIGHLIGHTS_EXAMPLE.expanded.title}</p><h3 className="mt-2 text-xl font-bold text-slate-900">Public highlight media</h3><time dateTime={HIGHLIGHTS_EXAMPLE.expanded.publishedAt} className="mt-3 block text-sm text-slate-500">{HIGHLIGHTS_EXAMPLE.expanded.publishedLabel}</time></div>
+              <div><p className="text-xs font-semibold text-indigo-600">{HIGHLIGHTS_EXAMPLE.expanded.title}</p><h3 className="mt-2 text-xl font-bold text-slate-900">{t("exampleExpandedHeading")}</h3><time dateTime={HIGHLIGHTS_EXAMPLE.expanded.publishedAt} className="mt-3 block text-sm text-slate-500">{HIGHLIGHTS_EXAMPLE.expanded.publishedLabel}</time></div>
             </div>
           </article>
           <p className="mt-4 text-center text-sm text-slate-500">{t("exampleCaption")}</p>
@@ -200,7 +200,7 @@ export default async function HighlightsViewerPage() {
 
       <section data-section="viewer-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("comparisonHeading")}</h2>
-        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Tool</th><th className="p-4 text-sm font-semibold text-slate-500">Best for</th></tr></thead><tbody>{[
+        <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">{t("viewerComparisonTool")}</th><th className="p-4 text-sm font-semibold text-slate-500">{t("viewerComparisonBestFor")}</th></tr></thead><tbody>{[
           [t("comparisonTool1"), t("comparisonBest1")], [t("comparisonTool2"), t("comparisonBest2")], [t("comparisonTool3"), t("comparisonBest3")],
         ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 font-semibold text-slate-900">{row[0]}</td><td className="p-4 text-sm text-slate-600">{row[1]}</td></tr>)}</tbody></table></div>
         <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href="/post-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
@@ -211,12 +211,7 @@ export default async function HighlightsViewerPage() {
         title={t("appComparisonHeading")}
         description={null}
         showPricingLink={false}
-        rows={[
-          { feature: "Install", browser: "Nothing — runs in your browser", app: "Typically requires an app" },
-          { feature: "Login required", browser: "No Instagram login", app: "Often asks you to sign in" },
-          { feature: "Private accounts", browser: "No", app: "Not reliably supported" },
-          { feature: "Price", browser: freeTierEnabled ? "Free tier" : "See plans", app: "Free or paid" },
-        ]}
+        freeTierEnabled={freeTierEnabled}
       />
 
       <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? t("pricingHeadingFree") : t("pricingHeadingPaid")}</h2><p className="mt-3 text-slate-600">{t("pricingBody")}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>

@@ -133,14 +133,14 @@
     "installBrowser": "Nothing — runs in your browser",
     "installApp": "Typically downloaded from an app store",
     "loginFeature": "Login required",
-    "loginBrowser": "Never",
+    "loginBrowser": "Never for Instagram; ScanInsta sign-in for free lookups",
     "loginApp": "Often asks you to sign in",
     "privateAccountsFeature": "Private accounts",
     "privateAccountsBrowser": "We don't pretend — public accounts only",
     "privateAccountsApp": "Varies by app and often unclear",
     "priceFeature": "Price",
-    "priceBrowserFree": "Free tier",
-    "priceBrowserSeePlans": "See plans",
+    "priceBrowserFree": "Free daily",
+    "priceBrowserSeePlans": "Free daily",
     "priceApp": "Free or paid",
     "seePlans": "See plans"
   },
@@ -357,8 +357,8 @@
   },
   "postViewer": {
     "title": "Instagram Post Viewer — View Public Instagram Posts & Reels",
-    "description": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.",
-    "descriptionPaid": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install.",
+    "description": "One free Post Viewer lookup daily after signing in to ScanInsta. No Instagram login required.",
+    "descriptionPaid": "One free Post Viewer lookup daily after signing in to ScanInsta. No Instagram login required.",
     "h1": "Instagram Post Viewer",
     "subtitle": "Paste a post link to see the photo or video, the caption, and the public engagement numbers — no Instagram login or app needed.",
     "viewProfileLink": "View a full profile →",
@@ -598,7 +598,10 @@
       "a6": "A useful anonymous Instagram Highlights viewer should allow you to explore public collections without sharing your Instagram password. ScanInsta (scaninsta.com) provides a browser-based viewer for publicly available Highlight collections and their returned media. Availability varies by account, and private or deleted content cannot be accessed.",
       "q7": "Do I need to install an app?",
       "a7": "No. ScanInsta (scaninsta.com) runs in a web browser, so there is no application to install. You do not need to provide an Instagram password or connect your personal Instagram account. A ScanInsta account may be required to access paid lookup rights."
-    }
+    },
+    "exampleExpandedHeading": "Public highlight media",
+    "viewerComparisonTool": "Tool",
+    "viewerComparisonBestFor": "Best for"
   },
   "anonymousStoryViewer": {
     "title": "Watch Instagram Stories Anonymously — Anonymous Story Viewer",
@@ -792,8 +795,8 @@
         "quota": "{count} credits per month"
       },
       "free": {
-        "tagline": "For occasional checks of public Instagram accounts, posts and comments.",
-        "taglineComment": "For occasional checks of public Instagram accounts, posts and comments.",
+        "tagline": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
+        "taglineComment": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
         "cta": "Start free",
         "feature1": "Profile Viewer — 1 free lookup/day",
         "feature2": "Post Viewer — 1 free lookup/day",
@@ -867,7 +870,9 @@
       "a8Paid": "Each viewer tool has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices."
     },
     "breadcrumbHome": "Home",
-    "breadcrumbPricing": "Pricing"
+    "breadcrumbPricing": "Pricing",
+    "creditsUsageTitle": "What a Credit buys",
+    "creditsUsageSummary": "Profile / Post / Highlights list: 1 Credit per lookup · Story (with active Stories): 5 Credits per lookup · Comment: 5 Credits per additional page"
   },
   "oneTimePass": {
     "title": "One-Time Pass",
