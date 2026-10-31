@@ -54,8 +54,8 @@
   "home": {
     "title": "Instagram Profile Viewer — View Any Public Profile",
     "h1": "Instagram Profile Viewer",
-    "description": "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
-    "descriptionPaid": "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app.",
+    "description": "View public Instagram profiles, bios, followers and recent posts. One free lookup daily after signing in to ScanInsta. No Instagram login required.",
+    "descriptionPaid": "View public Instagram profiles, bios, followers and recent posts. One free lookup daily after signing in to ScanInsta. No Instagram login required.",
     "tagline": "View any public Instagram profile — bio, follower count and recent posts. No Instagram login, password, or app needed.",
     "lookingUpOnePost": "Looking up one post?",
     "postViewerLink": "Instagram Post Viewer →",
@@ -169,9 +169,9 @@
     "title": "Frequently asked questions",
     "subtitle": "Everything you need to know about viewing public Instagram profiles with ScanInsta.",
     "q1": "How do I view an Instagram profile?",
-    "a1": "Enter an Instagram username into the search box and press View Profile. ScanInsta reads the public page and shows the profile photo, bio, follower count, and recent posts — no login required. It works as a simple instagram page viewer right in your browser.",
-    "q2": "Can I view someone's Instagram without an account?",
-    "a2": "Yes. ScanInsta works without an Instagram login. You can view a public profile without an account — just open the page and enter a username.",
+    "a1": "Enter an Instagram username and select View Profile. After signing in to ScanInsta, your first Profile Viewer lookup each UTC day is free. No Instagram login is required.",
+    "q2": "Do I need an Instagram account to view a profile?",
+    "a2": "No Instagram account is needed. Sign in to ScanInsta for one free Profile Viewer lookup per UTC day. No Instagram password is required.",
     "q3": "Can I view a private Instagram profile?",
     "a3": "No. ScanInsta only shows publicly available profile data. If an account is set to private, it cannot be viewed through this tool, and ScanInsta does not access private accounts.",
     "q4": "Do I need their password?",
@@ -193,7 +193,7 @@
     "titleFree": "Start free — sign in to ScanInsta",
     "titlePaid": "Get started — sign in to ScanInsta",
     "subtitleFree": "1 free lookup per tool per UTC day · Sign in required",
-    "subtitlePaid": "View public profiles instantly · no card required",
+    "subtitlePaid": "Free to start — 1 Profile Viewer lookup per UTC day · Sign in required · No credit card needed",
     "viewProfile": "View a profile",
     "seePricing": "See pricing →"
   },
@@ -246,7 +246,7 @@
     "BOT_VERIFICATION_UNAVAILABLE_TITLE": "Verification is temporarily unavailable",
     "BOT_VERIFICATION_UNAVAILABLE_DESC": "Verification is temporarily unavailable. Please try again shortly.",
     "FREE_DAILY_LIMIT_REACHED_TITLE": "Daily free lookup used",
-    "FREE_DAILY_LIMIT_REACHED_DESC": "Your daily free lookup for this tool has been used. Additional lookups use Credits or a supported One-Time Pass.",
+    "FREE_DAILY_LIMIT_REACHED_DESC": "Your free lookup for this tool has been used today. Additional lookups use Credits.",
     "MONTHLY_CREDIT_LIMIT_REACHED_TITLE": "Monthly credit limit reached",
     "MONTHLY_CREDIT_LIMIT_REACHED_DESC": "Your monthly lookup credits have been used. View plans or add extra credits to continue.",
     "NETWORK_TITLE": "We couldn't load this profile right now.",
@@ -276,9 +276,9 @@
     "INVALID_PAYMENT_METHOD_TITLE": "Choose a valid payment method",
     "INVALID_PAYMENT_METHOD_DESC": "Choose credits or a One-Time Pass and try again.",
     "FREE_VIEWER_DAILY_LIMIT_REACHED_TITLE": "Daily free lookup used",
-    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Your daily free lookup for this tool has been used. Additional lookups use Credits or a supported One-Time Pass.",
+    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Your free lookup for this tool has been used today. Additional lookups use Credits.",
     "FREE_VIEWER_BUDGET_REACHED_TITLE": "Free viewer budget exhausted",
-    "FREE_VIEWER_BUDGET_REACHED_DESC": "Today's free viewer budget is exhausted. Please try again tomorrow or use Credits or a One-Time Pass."
+    "FREE_VIEWER_BUDGET_REACHED_DESC": "Today's free viewer budget is exhausted. Try again tomorrow or use Credits."
   },
   "creditBalance": {
     "credits": "Credits",
@@ -406,8 +406,8 @@
     "comparisonLink2": "Instagram highlights viewer",
     "appComparisonHeading": "Instagram post viewer vs. app-based viewers",
     "pricingHeading": "Post Viewer Pricing",
-    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in. Additional lookups use Credits or a supported One-Time Pass. Paid plans start at $9/month.",
-    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day. Additional lookups use Credits or a supported One-Time Pass. Paid plans start at $9/month.",
+    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. Pack A: $9 for 1,000 Credits.",
+    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. Pack A: $9 for 1,000 Credits.",
     "pricingLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "faqGuidesLink": "Learn more about public-data research in the ScanInsta guides →",
@@ -423,7 +423,7 @@
       "placeholder": "Paste an Instagram post link",
       "buttonLoading": "Loading...",
       "buttonReady": "View Post",
-      "notice": "One free Post Viewer lookup per UTC day. Additional lookups use Credits or a supported One-Time Pass.",
+      "notice": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits.",
       "verificationUnavailable": "Verification is temporarily unavailable. Please try again later.",
       "errorTitle": "Post unavailable",
       "errorPricingLink": "See pricing →",
@@ -455,7 +455,7 @@
       "q6": "Do I need to install an app?",
       "a6": "No. ScanInsta is browser-based, so you can look up a public post without installing an app.",
       "q7": "Is ScanInsta free?",
-      "a7": "Yes — Post Viewer includes 1 free lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits or a supported One-Time Pass. Paid plans start at $9/month.",
+      "a7": "Yes. Sign in to ScanInsta for 1 free Post Viewer lookup per UTC day. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
       "q8": "Can I see the comments on a post?",
       "a8": "Yes. Use ScanInsta's separate Comment Viewer to browse available comments on public Instagram posts and Reels. Post Viewer itself only shows the comment count."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Instagram highlights viewer vs. app-based viewers",
     "pricingHeadingFree": "How much does a highlights lookup cost?",
     "pricingHeadingPaid": "How much does a highlights lookup cost?",
-    "pricingBody": "A One-Time Pass costs $2.99 and covers one eligible successful task. Plus plans start at $9 per month. Requesting a Highlights list and opening a collection's media are separate lookup operations; see Pricing for the complete rules and options.",
+    "pricingBody": "1 free Highlights list lookup per UTC day after signing in to ScanInsta. Opening a collection is a separate paid lookup. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
     "pricingLink": "See pricing →",
     "storiesText": "Looking for Stories that are still live?",
     "storiesLink": "Watch Instagram stories anonymously →",
@@ -553,7 +553,7 @@
     "bottomCtaHeadingFree": "Explore public Instagram Highlights",
     "bottomCtaHeadingPaid": "Explore public Instagram Highlights",
     "bottomCtaSubheadingFree": "No Instagram account connection required · ScanInsta usage rules still apply",
-    "bottomCtaSubheadingPaid": "Use a One-Time Pass or view paid plans · ScanInsta sign-in may be required",
+    "bottomCtaSubheadingPaid": "1 free Highlights list lookup per UTC day · Sign in to ScanInsta · More lookups use Credits",
     "bottomCtaButton": "Start now",
     "bottomCtaPricingLink": "See pricing →",
     "tool": {
@@ -602,7 +602,7 @@
   },
   "anonymousStoryViewer": {
     "title": "Watch Instagram Stories Anonymously — Anonymous Story Viewer",
-    "description": "Watch public Instagram stories anonymously — enter a username and view current stories right in your browser. No login, no app, and nothing is tied to your Instagram account.",
+    "description": "View public Instagram Stories online without an Instagram login. One free Story lookup per day after signing in to ScanInsta.",
     "h1": "Watch Instagram Stories Anonymously",
     "subtitle": "Enter a public username and view current stories in your browser — no Instagram login, no password, nothing installed, and nothing is tied to your Instagram account.",
     "exampleHeading": "See what you get",
@@ -656,7 +656,7 @@
     "intent2Desc": "A broader search term for viewing current Stories, which ScanInsta does not currently expose as a separate tool page.",
     "appComparisonHeading": "Anonymous Story Viewer vs. app-based viewers",
     "freeToStartHeadingFree": "Free to start",
-    "freeToStartHeadingPaid": "Plans start at $9/month",
+    "freeToStartHeadingPaid": "1 free Story lookup per day",
     "freeToStartBody1Free": "Anonymous Story Viewer includes 1 free Story lookup per UTC day after signing in. One lookup checks a public account's active Stories, and browsing every Story returned does not use another lookup.",
     "freeToStartBody2Free": "Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.",
     "freeToStartBodyPaid": "Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.",
@@ -672,7 +672,7 @@
       "placeholder": "Enter a public username",
       "buttonLoading": "Loading stories…",
       "buttonReady": "View Stories",
-      "notice": "One free Story lookup per UTC day. Additional lookups use Credits or a supported One-Time Pass.",
+      "notice": "1 free Story lookup per UTC day after signing in to ScanInsta. Additional lookups with active Stories use 5 Credits.",
       "readyMessage": "Complete the verification to view stories.",
       "verificationUnavailable": "Verification is temporarily unavailable. Please try again later.",
       "noStories": "No active public stories were found for this account.",
@@ -727,7 +727,7 @@
     "h1": "Pricing",
     "subtitleFree": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
     "subtitlePaid": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
-    "trustNoSignup": "No signup for free tier",
+    "trustNoSignup": "Sign in to ScanInsta for free lookups",
     "trustPublicData": "Public data only",
     "comparePlans": "Compare plans",
     "featureColumn": "Feature",
@@ -750,7 +750,7 @@
     "bottomCtaFree": "Start with the free plan",
     "bottomCtaPaid": "Choose a plan",
     "bottomTextFree": "Free to start. Paid plans from {startingPrice}/month.",
-    "bottomTextPaid": "Paid plans from {startingPrice}/month.",
+    "bottomTextPaid": "Free to start — 1 lookup per tool per UTC day. Paid plans from {startingPrice}/month.",
     "viewProfile": "View a profile",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / month",
       "priceTeam": "{price} / month",
       "priceFree": "{price}",
-      "note": "Each viewer tool offers 1 free lookup per UTC day after signing in. Paid plans include monthly Credits: {plusCredits} for Plus, {proCredits} for Pro, and {teamCredits} for Team. After the daily free lookup is used, paid plans use Credits or a supported One-Time Pass. Comment Viewer already had its own free tier (unchanged)."
+      "note": "Each viewer tool offers 1 free lookup per UTC day after signing in. Paid plans include monthly Credits: {plusCredits} for Plus, {proCredits} for Pro, and {teamCredits} for Team. Additional lookups use Credits (Pack A: $9 = 1,000 credits)."
     },
     "useCases": {
       "scenario1": "Occasional checks of public Instagram profiles, posts and stories",
@@ -863,8 +863,8 @@
       "q7": "What payment methods do you accept?",
       "a7": "Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility. For payment questions, email support@scaninsta.com.",
       "q8": "How do per-tool free lookups work?",
-      "a8": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — has its own independent free allowance of 1 lookup per UTC day. Using your free lookup in one tool does not affect the free allowance in another tool. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass.",
-      "a8Paid": "Each viewer tool has its own independent free allowance of 1 lookup per UTC day. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass."
+      "a8": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer and Comment Viewer — has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
+      "a8Paid": "Each viewer tool has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits (Pack A: $9 = 1,000 credits)."
     },
     "breadcrumbHome": "Home",
     "breadcrumbPricing": "Pricing"
@@ -888,7 +888,7 @@
     "commentViewerNote": "Comment Viewer currently uses Credits and does not accept One-Time Pass."
   },
   "entitlement": {
-    "notice": "You need Credits or a One-Time Pass to use this tool.",
+    "notice": "You need Credits to continue this lookup.",
     "pricingLink": "View pricing"
   },
   "billingStatus": {
