@@ -18,6 +18,7 @@ import { PLAN_LIMITS, CREDIT_PACKS as ENTITLEMENT_CREDIT_PACKS } from "@/lib/ent
 import { ogImage, site } from "@/lib/site";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
+import { localizedPath } from "@/lib/auth/paths";
 
 export const dynamic = "force-dynamic";
 
@@ -333,7 +334,7 @@ export default async function PricingPage() {
                 })}
           </p>
           <Link
-            href="/#search"
+            href={`${localizedPath(locale, "/")}#search`}
             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3 text-base font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
           >
             {t("viewProfile")}

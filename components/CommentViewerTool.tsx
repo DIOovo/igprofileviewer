@@ -220,7 +220,7 @@ export default function CommentViewerTool() {
         </div>
         <fieldset className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
           <legend className="sr-only">{t("tool.sortLabel")}</legend>
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("tool.sortLabel")}</span>
+          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("tool.sortLabel")}</span>
           {(["top", "recent"] as const).map((option) => (
             <button
               key={option}
@@ -233,9 +233,10 @@ export default function CommentViewerTool() {
             </button>
           ))}
         </fieldset>
+        <p className="mt-2 text-xs text-slate-500">{t("tool.sortNote")}</p>
         <fieldset className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
           <legend className="sr-only">{t("tool.billingLabel")}</legend>
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
           {(["free", "credits"] as const).map((option) => (
             <button
               key={option}

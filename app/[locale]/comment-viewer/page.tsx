@@ -6,6 +6,8 @@ import JsonLd from "@/components/JsonLd";
 import ToolNavigation from "@/components/ToolNavigation";
 import TrustBar from "@/components/TrustBar";
 import { localizedPath } from "@/lib/auth/paths";
+import { formatBillingPrice } from "@/lib/currency";
+import { resolveCurrency } from "@/lib/currency-server";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { site } from "@/lib/site";
 
@@ -31,12 +33,16 @@ export async function generateMetadata({
 
 export default async function CommentViewerPage() {
   const locale = await getLocale();
-  const t = await getTranslations("commentViewer");
+  const [t, currency] = await Promise.all([getTranslations("commentViewer"), resolveCurrency(locale)]);
   const canonicalUrl = `${site.url}${localizedPath(locale, "/comment-viewer")}`;
   const faqItems = FAQ_KEYS.map((key) => ({
     question: t(`faq.${key}` as any),
     answer: t(`faq.${key.replace("q", "a")}` as any),
   }));
+  const packPrices = {
+    credits1000: formatBillingPrice("credits_1000", currency),
+    credits2500: formatBillingPrice("credits_2500", currency),
+  };
 
   const webAppSchema = {
     "@context": "https://schema.org",
@@ -88,6 +94,18 @@ export default async function CommentViewerPage() {
         </div>
       </section>
 
+      <section data-section="how-comments-work" className="container-page py-14">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("howCommentsHeading")}</h2>
+          <div className="mt-8 space-y-4 text-sm leading-7 text-slate-600 sm:text-base">
+            <p>{t("howCommentsP1")}</p>
+            <p>{t("howCommentsP2")}</p>
+            <p>{t("howCommentsP3")}</p>
+            <p>{t("howCommentsP4")}</p>
+          </div>
+        </div>
+      </section>
+
       <section data-section="limits" className="container-page py-14">
         <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("limitsHeading")}</h2>
@@ -96,6 +114,7 @@ export default async function CommentViewerPage() {
             <li>{t("limit1")}</li>
             <li>{t("limit2")}</li>
             <li>{t("limit3")}</li>
+            <li>{t("limitsPackNote", packPrices)}</li>
           </ul>
           <p className="mt-6 text-sm text-slate-600">
             <Link href={localizedPath(locale, "/post-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("postViewerLink")}</Link>
@@ -119,7 +138,10 @@ export default async function CommentViewerPage() {
         <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{t("ctaHeading")}</h2>
           <p className="mt-3 text-sm text-indigo-100">{t("ctaBody")}</p>
-          <a href="#comment-search" className="mt-7 inline-flex rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("ctaButton")}</a>
+          <div className="mt-7 flex flex-wrap justify-center gap-4">
+            <a href="#comment-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("ctaButton")}</a>
+            <Link href={localizedPath(locale, "/post-viewer")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("ctaPostViewerLink")}</Link>
+          </div>
         </div>
       </section>
     </>

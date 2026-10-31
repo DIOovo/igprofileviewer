@@ -344,7 +344,8 @@
       "empty": "No available comments were returned for this post.",
       "loadMore": "Load More — 5 Credits",
       "loadingMore": "Loading more...",
-      "pageStatus": "Page {page} of up to {max}"
+      "pageStatus": "Page {page} of up to {max}",
+      "sortNote": "Top and Recent share the same daily free lookup. Switching sort does not reset your allowance."
     },
     "faq": {
       "q1": "Can I view comments without an Instagram account?",
@@ -355,7 +356,14 @@
       "a3": "No. Instagram can limit, hide or remove comments, page sizes vary, a session loads at most three cursor-based pages, and reply text is not included in this view.",
       "q4": "What is the difference between Top and Recent?",
       "a4": "Top and Recent request different orderings from Instagram. They share the same one-per-day free allowance, so changing the sort cannot start another free lookup that day."
-    }
+    },
+    "limitsPackNote": "Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
+    "ctaPostViewerLink": "Open the Post Viewer",
+    "howCommentsHeading": "How comments are loaded",
+    "howCommentsP1": "Top and Recent are two orderings provided by Instagram. Top returns the comments Instagram presents first — its curated “Top” ordering — while Recent returns the newest comments first. Both orderings come from the same public comment data.",
+    "howCommentsP2": "Each page returns one batch of comments as provided by Instagram’s public data. The number of comments per page varies by post and by page; the viewer shows whatever Instagram returns for that batch.",
+    "howCommentsP3": "Each comment session loads at most three pages. This cap is part of the ScanInsta viewer’s design: it keeps every lookup bounded and its Credit cost predictable.",
+    "howCommentsP4": "Reply counts appear on each comment, but the text of individual replies is not part of the public comment data this viewer receives, so reply text is not shown."
   },
   "postViewer": {
     "title": "Instagram Post Viewer — View Public Instagram Posts & Reels",
@@ -408,8 +416,8 @@
     "comparisonLink2": "Instagram highlights viewer",
     "appComparisonHeading": "Instagram post viewer vs. app-based viewers",
     "pricingHeading": "Post Viewer Pricing",
-    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
-    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
+    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Each additional lookup costs 1 Credit. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
+    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Each additional lookup costs 1 Credit. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     "pricingLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "faqGuidesLink": "Learn more about public-data research in the ScanInsta guides →",
@@ -460,7 +468,8 @@
       "a7": "Yes. Sign in to ScanInsta for 1 free Post Viewer lookup per UTC day. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
       "q8": "Can I see the comments on a post?",
       "a8": "Yes. Use ScanInsta's separate Comment Viewer to browse available comments on public Instagram posts and Reels. Post Viewer itself only shows the comment count."
-    }
+    },
+    "bottomCtaCommentLink": "Open the Comment Viewer"
   },
   "highlightsViewer": {
     "title": "Instagram Highlights Viewer — View Public Story Highlights",
@@ -546,7 +555,7 @@
     "appComparisonHeading": "Instagram highlights viewer vs. app-based viewers",
     "pricingHeadingFree": "How much does a highlights lookup cost?",
     "pricingHeadingPaid": "How much does a highlights lookup cost?",
-    "pricingBody": "One free Highlights list lookup per UTC day after signing in. Additional list lookups cost 1 Credit. Opening a Highlight costs another 1 Credit. Credit packs are available on the Pricing page.",
+    "pricingBody": "One free Highlights list lookup per UTC day after signing in. Additional list lookups cost 1 Credit. Opening a Highlight costs another 1 Credit. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     "pricingLink": "See pricing →",
     "storiesText": "Looking for Stories that are still live?",
     "storiesLink": "Watch Instagram stories anonymously →",
@@ -661,8 +670,8 @@
     "freeToStartHeadingFree": "Free to start",
     "freeToStartHeadingPaid": "1 free Story lookup per day",
     "freeToStartBody1Free": "Anonymous Story Viewer includes 1 free Story lookup per UTC day after signing in. One lookup checks a public account's active Stories, and browsing every Story returned does not use another lookup.",
-    "freeToStartBody2Free": "Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.",
-    "freeToStartBodyPaid": "Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that lookup.",
+    "freeToStartBody2Free": "Paid Story lookups with active Stories use 5 Credits. If no active Stories are found, paid accounts are not charged for that lookup. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
+    "freeToStartBodyPaid": "Paid Story lookups with active Stories use 5 Credits. If no active Stories are found, paid accounts are not charged for that lookup. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     "freeToStartLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "bottomCtaHeading": "View public Instagram Stories",
@@ -721,7 +730,8 @@
       "a8": "Stories are currently available temporary content. Highlights are Stories the account owner chooses to keep visible on their profile.",
       "q8LinkHref": "/highlights-viewer",
       "q8LinkLabel": "Instagram Highlights Viewer"
-    }
+    },
+    "bottomCtaHighlightsLink": "Open the Highlights Viewer"
   },
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
@@ -872,7 +882,7 @@
     "breadcrumbHome": "Home",
     "breadcrumbPricing": "Pricing",
     "creditsUsageTitle": "What a Credit buys",
-    "creditsUsageSummary": "Profile / Post: 1 Credit per lookup · Highlights list: 1 Credit · Open one Highlight: 1 Credit (separate) · Story (with active Stories): 5 Credits · Comment: 5 Credits per additional page"
+    "creditsUsageSummary": "Profile / Post: 1 Credit per lookup · Highlights list: 1 Credit · Open one Highlight: 1 Credit (separate) · Story (with active Stories): 5 Credits · Comment: 5 Credits per additional page. Story data changes frequently and uses a shorter cache lifetime, so paid Story lookups cost 5 Credits."
   },
   "oneTimePass": {
     "title": "One-Time Pass",

@@ -344,7 +344,8 @@
       "empty": "Aucun commentaire disponible n’a été renvoyé pour cette publication.",
       "loadMore": "Charger plus — 5 crédits",
       "loadingMore": "Chargement...",
-      "pageStatus": "Page {page} sur {max} au maximum"
+      "pageStatus": "Page {page} sur {max} au maximum",
+      "sortNote": "Populaires et Récents partagent le même aperçu gratuit quotidien. Changer de tri ne réinitialise pas votre quota."
     },
     "faq": {
       "q1": "Puis-je consulter les commentaires sans compte Instagram ?",
@@ -355,7 +356,14 @@
       "a3": "Non. Instagram peut limiter, masquer ou supprimer des commentaires, la taille des pages varie, une session charge au maximum trois pages avec curseur et le texte des réponses n’est pas inclus dans cette vue.",
       "q4": "Quelle est la différence entre Populaires et Récents ?",
       "a4": "Populaires et Récents demandent des ordres différents à Instagram. Ils partagent la même limite gratuite quotidienne ; changer de tri ne lance donc pas une autre recherche gratuite ce jour-là."
-    }
+    },
+    "limitsPackNote": "Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
+    "ctaPostViewerLink": "Ouvrir la visionneuse de publications",
+    "howCommentsHeading": "Comment les commentaires sont chargés",
+    "howCommentsP1": "« Populaires » et « Récents » sont deux ordres fournis par Instagram. « Populaires » renvoie les commentaires qu’Instagram présente en premier — son ordre « Top » —, tandis que « Récents » renvoie d’abord les commentaires les plus récents. Les deux ordres proviennent des mêmes données publiques.",
+    "howCommentsP2": "Chaque page renvoie un lot de commentaires tel que fourni par les données publiques d’Instagram. Le nombre de commentaires par page varie selon la publication et la page ; la visionneuse affiche ce qu’Instagram renvoie pour ce lot.",
+    "howCommentsP3": "Chaque session de commentaires charge au maximum trois pages. Cette limite fait partie de la conception de la visionneuse ScanInsta : elle garde chaque consultation bornée et son coût en crédits prévisible.",
+    "howCommentsP4": "Le nombre de réponses apparaît sur chaque commentaire, mais le texte des réponses individuelles ne fait pas partie des données publiques reçues par cette visionneuse ; il n’est donc pas affiché."
   },
   "postViewer": {
     "title": "Visionneuse de publications Instagram — Consultez chaque publication publique",
@@ -408,8 +416,8 @@
     "comparisonLink2": "visionneuse de highlights Instagram",
     "appComparisonHeading": "Visionneuse de publications Instagram vs visionneuses basées sur des applications",
     "pricingHeading": "Tarifs de Post Viewer",
-    "pricingBodyFree": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
-    "pricingBodyPaid": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
+    "pricingBodyFree": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Chaque recherche supplémentaire coûte 1 crédit. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
+    "pricingBodyPaid": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Chaque recherche supplémentaire coûte 1 crédit. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
     "pricingLink": "Voir les tarifs →",
     "faqHeading": "Questions fréquemment posées",
     "faqGuidesLink": "En savoir plus sur la recherche de données publiques dans les guides ScanInsta →",
@@ -460,7 +468,8 @@
       "a7": "Oui. Après connexion à ScanInsta, 1 recherche Post Viewer est gratuite par jour UTC. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
       "q8": "Puis-je voir les commentaires d'une publication ?",
       "a8": "Oui. Utilisez le Comment Viewer distinct de ScanInsta pour parcourir les commentaires disponibles sur les publications et Reels Instagram publics. Post Viewer lui-même affiche uniquement le nombre de commentaires."
-    }
+    },
+    "bottomCtaCommentLink": "Ouvrir la visionneuse de commentaires"
   },
   "highlightsViewer": {
     "title": "Visionneuse de highlights Instagram — Consultez les highlights de stories publiques",
@@ -546,7 +555,7 @@
     "appComparisonHeading": "Visionneuse de highlights Instagram vs visionneuses basées sur des applications",
     "pricingHeadingFree": "Combien coûte une recherche de highlights ?",
     "pricingHeadingPaid": "Combien coûte une recherche de highlights ?",
-    "pricingBody": "Une recherche gratuite de liste de highlights par jour UTC après connexion. Chaque liste supplémentaire coûte 1 crédit. Ouvrir un highlight coûte 1 crédit de plus. Les packs de crédits sont disponibles sur la page Tarifs.",
+    "pricingBody": "Une recherche gratuite de liste de highlights par jour UTC après connexion. Chaque liste supplémentaire coûte 1 crédit. Ouvrir un highlight coûte 1 crédit de plus. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
     "pricingLink": "Voir les tarifs →",
     "storiesText": "Vous cherchez des stories actives ?",
     "storiesLink": "Voir les stories Instagram anonymement →",
@@ -661,8 +670,8 @@
     "freeToStartHeadingFree": "Commencez gratuitement",
     "freeToStartHeadingPaid": "1 recherche Story gratuite par jour",
     "freeToStartBody1Free": "La visionneuse de stories anonyme inclut 1 recherche de stories gratuite par jour UTC après connexion. Une recherche vérifie les stories actives d'un compte public, et parcourir chaque story retournée n'utilise pas de recherche supplémentaire.",
-    "freeToStartBody2Free": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche.",
-    "freeToStartBodyPaid": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche.",
+    "freeToStartBody2Free": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
+    "freeToStartBodyPaid": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
     "freeToStartLink": "Voir les tarifs →",
     "faqHeading": "Questions fréquemment posées",
     "bottomCtaHeading": "Voir les stories Instagram publiques",
@@ -721,7 +730,8 @@
       "a8": "Les stories sont du contenu temporaire actuellement disponible. Les highlights sont des stories que le propriétaire du compte choisit de conserver visibles sur son profil.",
       "q8LinkHref": "/highlights-viewer",
       "q8LinkLabel": "Visionneuse de highlights Instagram"
-    }
+    },
+    "bottomCtaHighlightsLink": "Ouvrir la visionneuse de highlights"
   },
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
@@ -872,7 +882,7 @@
     "breadcrumbHome": "Accueil",
     "breadcrumbPricing": "Tarifs",
     "creditsUsageTitle": "À quoi sert un crédit ?",
-    "creditsUsageSummary": "Profil / Publication : 1 crédit par recherche · Liste de highlights : 1 crédit · Ouvrir un highlight : 1 crédit (distinct) · Story (avec Stories actives) : 5 crédits · Commentaires : 5 crédits par page supplémentaire"
+    "creditsUsageSummary": "Profil / Publication : 1 crédit par recherche · Liste de highlights : 1 crédit · Ouvrir un highlight : 1 crédit (distinct) · Story (avec Stories actives) : 5 crédits · Commentaires : 5 crédits par page supplémentaire. Les données de stories changent fréquemment et utilisent une durée de cache plus courte : les consultations de stories payantes coûtent donc 5 crédits."
   },
   "oneTimePass": {
     "title": "Pass à usage unique",

@@ -201,7 +201,7 @@ export default function HeroSearch({
       <div className="mx-auto max-w-xl">
         <fieldset className="flex flex-wrap items-center gap-2">
           <legend className="sr-only">{t("billingLabel")}</legend>
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("billingLabel")}</span>
+          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("billingLabel")}</span>
           {(["free", "credits"] as const).map((option) => (
             <button
               key={option}

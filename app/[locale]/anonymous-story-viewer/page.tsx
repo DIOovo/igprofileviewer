@@ -10,6 +10,7 @@ import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
+import { formatBillingPrice } from "@/lib/currency";
 import ToolNavigation from "@/components/ToolNavigation";
 import { localizedPath } from "@/lib/auth/paths";
 import { site } from "@/lib/site";
@@ -54,6 +55,10 @@ export default async function AnonymousStoryViewerPage() {
   ]);
 
   const filteredFaqKeys = getFilteredFaqKeys(freeTierEnabled);
+  const packPrices = {
+    credits1000: formatBillingPrice("credits_1000", currency),
+    credits2500: formatBillingPrice("credits_2500", currency),
+  };
   const faqItems = filteredFaqKeys.map((key) => {
     const item: { question: string; answer: string; links?: { href: string; label: string }[] } = {
       question: t(`faq.${key}` as any),
@@ -221,10 +226,10 @@ export default async function AnonymousStoryViewerPage() {
           {freeTierEnabled ? (
             <>
               <p className="mt-3 text-slate-600">{t("freeToStartBody1Free")}</p>
-              <p className="mt-3 text-sm text-slate-500">{t("freeToStartBody2Free")}</p>
+              <p className="mt-3 text-sm text-slate-500">{t("freeToStartBody2Free", packPrices)}</p>
             </>
           ) : (
-            <p className="mt-3 text-slate-600">{t("freeToStartBodyPaid")}</p>
+            <p className="mt-3 text-slate-600">{t("freeToStartBodyPaid", packPrices)}</p>
           )}
           <div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link></div>
         </div>
@@ -255,7 +260,7 @@ export default async function AnonymousStoryViewerPage() {
           <p className="mt-3 text-sm text-indigo-100">{t("bottomCtaSubheading")}</p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
             <a href="#story-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a>
-            <Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link>
+            <Link href={localizedPath(locale, "/highlights-viewer")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaHighlightsLink")}</Link>
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-slate-400">{t("publicDataStatement")}</p>

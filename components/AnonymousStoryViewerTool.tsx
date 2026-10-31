@@ -259,7 +259,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       </form>
       <fieldset className="mt-3 flex flex-wrap items-center gap-2">
         <legend className="sr-only">{t("tool.billingLabel")}</legend>
-        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
         {(["free", "credits"] as const).map((option) => (
           <button
             key={option}

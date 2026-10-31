@@ -94,7 +94,7 @@ describe("post viewer page", () => {
     ) as { postViewer: Record<string, string> };
     expect(english.postViewer.pricingHeading).toBe("Post Viewer Pricing");
     expect(english.postViewer.pricingBodyPaid).toBe(
-      "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
+      "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Each additional lookup costs 1 Credit. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     );
   });
 

@@ -15,6 +15,7 @@ import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
+import { formatBillingPrice } from "@/lib/currency";
 import ToolNavigation from "@/components/ToolNavigation";
 import { localizedPath } from "@/lib/auth/paths";
 import { site } from "@/lib/site";
@@ -58,6 +59,10 @@ export default async function HighlightsViewerPage() {
     question: t(`faq.${key}` as any),
     answer: t(`faq.${key.replace("q", "a")}` as any),
   }));
+  const packPrices = {
+    credits1000: formatBillingPrice("credits_1000", currency),
+    credits2500: formatBillingPrice("credits_2500", currency),
+  };
   const seoSections = HIGHLIGHTS_SEO_SECTION_KEYS.map((key) => ({
     key,
     title: t(`seoSections.${key}.title` as any),
@@ -213,7 +218,7 @@ export default async function HighlightsViewerPage() {
         description={null}
       />
 
-      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? t("pricingHeadingFree") : t("pricingHeadingPaid")}</h2><p className="mt-3 text-slate-600">{t("pricingBody")}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
+      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{freeTierEnabled ? t("pricingHeadingFree") : t("pricingHeadingPaid")}</h2><p className="mt-3 text-slate-600">{t("pricingBody", packPrices)}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
 
       <section className="container-page pb-6 text-center"><p className="text-sm text-slate-600">{t("storiesText")} <Link href={localizedPath(locale, "/anonymous-story-viewer")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("storiesLink")}</Link></p></section>
 

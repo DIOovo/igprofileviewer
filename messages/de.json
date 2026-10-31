@@ -344,7 +344,8 @@
       "empty": "Für diesen Beitrag wurden keine verfügbaren Kommentare zurückgegeben.",
       "loadMore": "Mehr laden — 5 Credits",
       "loadingMore": "Weitere werden geladen...",
-      "pageStatus": "Seite {page} von bis zu {max}"
+      "pageStatus": "Seite {page} von bis zu {max}",
+      "sortNote": "Top und Neueste teilen sich dieselbe tägliche Gratis-Abfrage. Ein Wechsel der Sortierung setzt Ihr Kontingent nicht zurück."
     },
     "faq": {
       "q1": "Kann ich Kommentare ohne Instagram-Konto ansehen?",
@@ -355,7 +356,14 @@
       "a3": "Nein. Instagram kann Kommentare begrenzen, ausblenden oder entfernen, die Seitengröße variiert, eine Sitzung lädt höchstens drei Cursor-Seiten und Antworttexte sind in dieser Ansicht nicht enthalten.",
       "q4": "Was ist der Unterschied zwischen Top und Neueste?",
       "a4": "Top und Neueste fordern unterschiedliche Instagram-Sortierungen an. Beide teilen dasselbe tägliche Gratislimit, daher startet ein Sortierungswechsel keine weitere kostenlose Abfrage an diesem Tag."
-    }
+    },
+    "limitsPackNote": "Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
+    "ctaPostViewerLink": "Zum Post-Viewer",
+    "howCommentsHeading": "So werden Kommentare geladen",
+    "howCommentsP1": "„Top“ und „Neueste“ sind zwei Sortierungen, die Instagram bereitstellt. „Top“ zeigt die Kommentare, die Instagram zuerst präsentiert — seine kuratierte „Top“-Reihenfolge —, „Neueste“ zeigt die neuesten Kommentare zuerst. Beide Sortierungen stammen aus denselben öffentlichen Kommentardaten.",
+    "howCommentsP2": "Jede Seite liefert eine Gruppe von Kommentaren, wie sie in den öffentlichen Instagram-Daten enthalten sind. Die Anzahl der Kommentare pro Seite variiert je nach Beitrag und Seite; der Viewer zeigt, was Instagram für diese Gruppe zurückgibt.",
+    "howCommentsP3": "Jede Kommentarsitzung lädt höchstens drei Seiten. Diese Begrenzung ist Teil des ScanInsta-Viewer-Konzepts: Sie hält jede Abfrage überschaubar und die Credit-Kosten vorhersehbar.",
+    "howCommentsP4": "Die Anzahl der Antworten wird bei jedem Kommentar angezeigt, der Text einzelner Antworten ist jedoch nicht Teil der öffentlichen Kommentardaten, die dieser Viewer erhält, und wird daher nicht angezeigt."
   },
   "postViewer": {
     "title": "Instagram Post Viewer — Jeden öffentlichen Beitrag ansehen",
@@ -408,8 +416,8 @@
     "comparisonLink2": "Instagram Highlights Viewer",
     "appComparisonHeading": "Instagram Post Viewer vs. app-basierte Viewer",
     "pricingHeading": "Preise für den Post Viewer",
-    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
-    "pricingBodyPaid": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Jede weitere Abfrage kostet 1 Credit. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
+    "pricingBodyPaid": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Jede weitere Abfrage kostet 1 Credit. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
     "pricingLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "faqGuidesLink": "Erfahren Sie mehr über Public-Data-Recherche in den ScanInsta-Ratgebern →",
@@ -460,7 +468,8 @@
       "a7": "Ja. Nach der ScanInsta-Anmeldung ist 1 Post-Viewer-Abfrage pro UTC-Tag kostenlos. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
       "q8": "Kann ich die Kommentare zu einem Beitrag sehen?",
       "a8": "Ja. Verwenden Sie den separaten Comment Viewer von ScanInsta, um verfügbare Kommentare zu öffentlichen Instagram-Beiträgen und Reels zu durchsuchen. Post Viewer selbst zeigt nur die Kommentaranzahl an."
-    }
+    },
+    "bottomCtaCommentLink": "Zum Kommentar-Viewer"
   },
   "highlightsViewer": {
     "title": "Instagram Highlights Viewer — Öffentliche Story-Highlights ansehen",
@@ -546,7 +555,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. app-basierte Viewer",
     "pricingHeadingFree": "Was kostet eine Highlights-Abfrage?",
     "pricingHeadingPaid": "Was kostet eine Highlights-Abfrage?",
-    "pricingBody": "Eine kostenlose Highlights-Listenabfrage pro UTC-Tag nach der Anmeldung. Weitere Listenabfragen kosten 1 Credit. Das Öffnen eines Highlights kostet zusätzlich 1 Credit. Credit-Pakete sind auf der Preisseite erhältlich.",
+    "pricingBody": "Eine kostenlose Highlights-Listenabfrage pro UTC-Tag nach der Anmeldung. Weitere Listenabfragen kosten 1 Credit. Das Öffnen eines Highlights kostet zusätzlich 1 Credit. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
     "pricingLink": "Preise ansehen →",
     "storiesText": "Suchen Sie aktive Stories?",
     "storiesLink": "Instagram-Stories anonym ansehen →",
@@ -661,8 +670,8 @@
     "freeToStartHeadingFree": "Kostenlos starten",
     "freeToStartHeadingPaid": "1 kostenlose Story-Abfrage pro Tag",
     "freeToStartBody1Free": "Der Anonyme Story Viewer beinhaltet 1 kostenlose Story-Abfrage pro UTC-Tag nach der Anmeldung. Eine Abfrage überprüft die aktiven Stories eines öffentlichen Kontos, und das Durchsuchen jeder zurückgegebenen Story verwendet keine weitere Abfrage.",
-    "freeToStartBody2Free": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet.",
-    "freeToStartBodyPaid": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet.",
+    "freeToStartBody2Free": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
+    "freeToStartBodyPaid": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
     "freeToStartLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "bottomCtaHeading": "Öffentliche Instagram-Stories ansehen",
@@ -721,7 +730,8 @@
       "a8": "Stories sind derzeit verfügbare vorübergehende Inhalte. Highlights sind Stories, die der Kontoinhaber auswählt, um sie auf seinem Profil sichtbar zu halten.",
       "q8LinkHref": "/highlights-viewer",
       "q8LinkLabel": "Instagram Highlights Viewer"
-    }
+    },
+    "bottomCtaHighlightsLink": "Zum Highlights-Viewer"
   },
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
@@ -872,7 +882,7 @@
     "breadcrumbHome": "Startseite",
     "breadcrumbPricing": "Preise",
     "creditsUsageTitle": "Was ein Credit ermöglicht",
-    "creditsUsageSummary": "Profil / Beitrag: 1 Credit pro Abfrage · Highlights-Liste: 1 Credit · Einzelnes Highlight öffnen: 1 Credit (separat) · Story (mit aktiven Stories): 5 Credits · Kommentare: 5 Credits pro weiterer Seite"
+    "creditsUsageSummary": "Profil / Beitrag: 1 Credit pro Abfrage · Highlights-Liste: 1 Credit · Einzelnes Highlight öffnen: 1 Credit (separat) · Story (mit aktiven Stories): 5 Credits · Kommentare: 5 Credits pro weiterer Seite. Story-Daten ändern sich häufig und haben eine kürzere Cache-Lebensdauer, daher kosten kostenpflichtige Story-Abfragen 5 Credits."
   },
   "oneTimePass": {
     "title": "Einmal-Pass",

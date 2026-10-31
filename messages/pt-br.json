@@ -344,7 +344,8 @@
       "empty": "Nenhum comentário disponível foi retornado para esta publicação.",
       "loadMore": "Carregar mais — 5 créditos",
       "loadingMore": "Carregando mais...",
-      "pageStatus": "Página {page} de até {max}"
+      "pageStatus": "Página {page} de até {max}",
+      "sortNote": "Destaques e Recentes compartilham a mesma consulta diária grátis. Trocar a ordenação não zera a sua cota."
     },
     "faq": {
       "q1": "Posso ver comentários sem uma conta do Instagram?",
@@ -355,7 +356,14 @@
       "a3": "Não. O Instagram pode limitar, ocultar ou remover comentários, o tamanho das páginas varia, uma sessão carrega no máximo três páginas com cursor e o texto das respostas não está incluído nesta visualização.",
       "q4": "Qual é a diferença entre Destaques e Recentes?",
       "a4": "Destaques e Recentes solicitam ordenações diferentes ao Instagram. Ambos compartilham o mesmo limite grátis diário, então trocar a ordenação não inicia outra consulta gratuita naquele dia."
-    }
+    },
+    "limitsPackNote": "Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
+    "ctaPostViewerLink": "Abrir o visualizador de posts",
+    "howCommentsHeading": "Como os comentários são carregados",
+    "howCommentsP1": "Destaques e Recentes são duas ordenações fornecidas pelo Instagram. Destaques retorna os comentários que o Instagram apresenta primeiro — sua ordenação curada “Top” —, enquanto Recentes retorna primeiro os comentários mais novos. As duas ordenações vêm dos mesmos dados públicos.",
+    "howCommentsP2": "Cada página retorna um lote de comentários conforme fornecido pelos dados públicos do Instagram. A quantidade de comentários por página varia conforme a publicação e a página; o visualizador mostra o que o Instagram retorna para aquele lote.",
+    "howCommentsP3": "Cada sessão de comentários carrega no máximo três páginas. Esse limite faz parte do design do visualizador da ScanInsta: ele mantém cada consulta limitada e o custo em Credits previsível.",
+    "howCommentsP4": "A contagem de respostas aparece em cada comentário, mas o texto das respostas individuais não faz parte dos dados públicos que este visualizador recebe; por isso, ele não é exibido."
   },
   "postViewer": {
     "title": "Instagram Post Viewer — Veja Qualquer Publicação Pública",
@@ -408,8 +416,8 @@
     "comparisonLink2": "visualizador de destaques do Instagram",
     "appComparisonHeading": "Instagram Post Viewer vs. visualizadores em app",
     "pricingHeading": "Preços do Post Viewer",
-    "pricingBodyFree": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
-    "pricingBodyPaid": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+    "pricingBodyFree": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Cada consulta adicional custa 1 Credit. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
+    "pricingBodyPaid": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Cada consulta adicional custa 1 Credit. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "pricingLink": "Ver planos →",
     "faqHeading": "Perguntas frequentes",
     "faqGuidesLink": "Saiba mais sobre pesquisa de dados públicos nos Guias do ScanInsta →",
@@ -460,7 +468,8 @@
       "a7": "Sim. Após entrar no ScanInsta, você recebe 1 consulta grátis do Post Viewer por dia UTC. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
       "q8": "Posso ver os comentários de uma publicação?",
       "a8": "Sim. Use o Comment Viewer separado do ScanInsta para navegar pelos comentários disponíveis em publicações e Reels públicos do Instagram. O Post Viewer exibe apenas a contagem de comentários."
-    }
+    },
+    "bottomCtaCommentLink": "Abrir o visualizador de comentários"
   },
   "highlightsViewer": {
     "title": "Instagram Highlights Viewer — Veja Destaques Públicos de Stories",
@@ -546,7 +555,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. visualizadores em app",
     "pricingHeadingFree": "Quanto custa uma consulta de Destaques?",
     "pricingHeadingPaid": "Quanto custa uma consulta de Destaques?",
-    "pricingBody": "Uma consulta grátis da lista de Destaques por dia UTC após entrar. Consultas adicionais da lista custam 1 Credit. Abrir um Destaque custa mais 1 Credit. Pacotes de Credits estão disponíveis na página de preços.",
+    "pricingBody": "Uma consulta grátis da lista de Destaques por dia UTC após entrar. Consultas adicionais da lista custam 1 Credit. Abrir um Destaque custa mais 1 Credit. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "pricingLink": "Ver planos →",
     "storiesText": "Procurando Stories ativos?",
     "storiesLink": "Ver Stories do Instagram anonimamente →",
@@ -661,8 +670,8 @@
     "freeToStartHeadingFree": "Comece grátis",
     "freeToStartHeadingPaid": "1 consulta grátis de Story por dia",
     "freeToStartBody1Free": "O Anonymous Story Viewer inclui 1 consulta gratuita de Stories por dia UTC após fazer login. Uma consulta verifica os Stories ativos de uma conta pública, e navegar por cada Story retornado não usa uma consulta adicional.",
-    "freeToStartBody2Free": "Consultas pagas com Stories ativos usam 5 créditos. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta.",
-    "freeToStartBodyPaid": "Consultas pagas com Stories ativos usam 5 créditos. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta.",
+    "freeToStartBody2Free": "Consultas pagas com Stories ativos usam 5 Credits. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
+    "freeToStartBodyPaid": "Consultas pagas com Stories ativos usam 5 Credits. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "freeToStartLink": "Ver planos →",
     "faqHeading": "Perguntas frequentes",
     "bottomCtaHeading": "Ver Stories públicos do Instagram",
@@ -721,7 +730,8 @@
       "a8": "Stories são conteúdos temporários disponíveis no momento. Destaques são Stories que o dono da conta escolhe manter visíveis no seu perfil.",
       "q8LinkHref": "/highlights-viewer",
       "q8LinkLabel": "Instagram Highlights Viewer"
-    }
+    },
+    "bottomCtaHighlightsLink": "Abrir o visualizador de destaques"
   },
   "pricing": {
     "title": "Planos — Planos do Visualizador de Perfil do Instagram | ScanInsta",
@@ -872,7 +882,7 @@
     "breadcrumbHome": "Início",
     "breadcrumbPricing": "Planos",
     "creditsUsageTitle": "O que um Crédito permite",
-    "creditsUsageSummary": "Perfil / Post: 1 Crédito por consulta · Lista de Destaques: 1 Crédito · Abrir um Destaque: 1 Crédito (separado) · Story (com Stories ativos): 5 Créditos · Comentários: 5 Créditos por página adicional"
+    "creditsUsageSummary": "Perfil / Post: 1 Crédito por consulta · Lista de Destaques: 1 Crédito · Abrir um Destaque: 1 Crédito (separado) · Story (com Stories ativos): 5 Créditos · Comentários: 5 Créditos por página adicional. Os dados de Stories mudam com frequência e usam um cache de vida mais curta, por isso consultas pagas de Stories custam 5 Créditos."
   },
   "oneTimePass": {
     "title": "Passe de uso único",
