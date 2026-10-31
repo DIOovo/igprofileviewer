@@ -156,6 +156,7 @@ function HighlightDetail({
 
 export default function HighlightsViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
   const t = useTranslations("highlightsViewer");
+  const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
   const [input, setInput] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -249,7 +250,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
       ) : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
-      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
+      {entitlementMissing ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
       {result && !result.ok ? <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p> : null}
       {result?.ok ? (
         <div className="mt-8">

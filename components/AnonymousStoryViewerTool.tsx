@@ -126,6 +126,7 @@ function StoryResult({ result, t, locale }: { result: Extract<StoryLookupRespons
 
 export default function AnonymousStoryViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
   const t = useTranslations("anonymousStoryViewer");
+  const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
   const [username, setUsername] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -243,7 +244,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         />
       ) : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
-      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
+      {entitlementMissing ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
       <div aria-live="polite">
         {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">{t("tool.buttonLoading")}</p> : null}
         {result && !result.ok ? (

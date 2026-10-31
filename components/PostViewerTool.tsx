@@ -58,6 +58,7 @@ function Result({ post, t, locale }: { post: InstagramPostDetail; t: (key: strin
 
 export default function PostViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
   const t = useTranslations("postViewer");
+  const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
   const [input, setInput] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -144,7 +145,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? <TurnstileWidget siteKey={siteKey} action={TURNSTILE_POST_VIEWER_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} /> : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
-      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
+      {entitlementMissing ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
       {result && !result.ok ? <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p className="font-semibold">{t("tool.errorTitle")}</p><p className="mt-1">{result.error.message}</p>{result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}</div> : null}
       {result?.ok ? <Result post={result.post} t={t} locale={locale} /> : null}
     </div>
