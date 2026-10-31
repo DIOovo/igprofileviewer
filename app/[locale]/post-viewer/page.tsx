@@ -143,7 +143,7 @@ export default async function PostViewerPage() {
         <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("visibleFieldsHeading")}</h2>
           <p className="mt-4 leading-relaxed text-slate-600">{t("visibleFieldsBody1")}</p>
-          <p className="mt-4 text-sm text-slate-600">{t("visibleFieldsBody2")} <Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link></p>
+          <p className="mt-4 text-sm text-slate-600">{t("visibleFieldsBody2")} <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link></p>
         </div>
       </section>
 
@@ -169,7 +169,7 @@ export default async function PostViewerPage() {
       <section data-section="viewer-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("comparisonHeading")}</h2>
         <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">Tool</th><th className="p-4 text-sm font-semibold text-slate-500">Best for</th></tr></thead><tbody><tr className="border-b border-slate-100"><td className="p-4 font-semibold text-slate-900">{t("comparisonTool1")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest1")}</td></tr><tr><td className="p-4 font-semibold text-slate-900">{t("comparisonTool2")}</td><td className="p-4 text-sm text-slate-600">{t("comparisonBest2")}</td></tr></tbody></table></div>
-        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-5 text-center"><Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
       </section>
 
       <section data-section="app-comparison" className="container-page py-14">
@@ -187,7 +187,7 @@ export default async function PostViewerPage() {
         <p className="mt-8 text-center text-sm text-slate-600"><Link href="/guides" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("faqGuidesLink")}</Link></p>
       </section>
 
-      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? t("bottomCtaHeadingFree") : t("bottomCtaHeadingPaid")}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? t("bottomCtaSubheadingFree") : t("bottomCtaSubheadingPaid")}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a><Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link></div><Link href="/" className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">{t("bottomCtaProfileLink")}</Link></div></section>
+      <section data-section="bottom-cta" className="container-page py-14"><div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center"><h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{freeTierEnabled ? t("bottomCtaHeadingFree") : t("bottomCtaHeadingPaid")}</h2><p className="mt-3 text-sm text-indigo-100">{freeTierEnabled ? t("bottomCtaSubheadingFree") : t("bottomCtaSubheadingPaid")}</p><div className="mt-7 flex flex-wrap justify-center gap-4"><a href="#post-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a><Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link></div><Link href={localizedPath(locale, "/")} className="mt-5 inline-flex text-sm font-semibold text-indigo-100 hover:text-white">{t("bottomCtaProfileLink")}</Link></div></section>
     </>
   );
 }
