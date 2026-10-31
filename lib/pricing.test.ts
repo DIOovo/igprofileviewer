@@ -160,7 +160,7 @@ describe("pricing FAQ single source", () => {
     ]);
   });
 
-  it("explains the per-tool daily free lookup and the Comment Viewer Pass exclusion", () => {
+  it("explains the per-tool daily free lookup and Pack A Credits option", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
     expect(freeFaq?.answer).toContain("After signing in to ScanInsta");
     expect(freeFaq?.answer).toContain("one free lookup per tool per UTC day");
@@ -171,8 +171,8 @@ describe("pricing FAQ single source", () => {
     expect(freeFaq?.answer).toContain(
       "free Comment Viewer lookup covers the first available comment page",
     );
-    expect(freeFaq?.answer).toContain("Comment Viewer does not support One-Time Pass");
-    expect(freeFaq?.answer).toContain("additional comment pages use 5 Credits");
+    expect(freeFaq?.answer).toContain("Additional lookups use Credits (Pack A: $9 = 1,000 credits)");
+    expect(freeFaq?.answer).not.toContain("One-Time Pass");
   });
 
   it("documents active and empty Story accounting without provider language", () => {
@@ -323,7 +323,8 @@ describe("getPricingFaqItems", () => {
     const freeItem = items.find((i) => i.question === "Is there a free plan?");
     expect(freeItem?.answer).toContain("After signing in to ScanInsta");
     expect(freeItem?.answer).toContain("one free lookup per tool per UTC day");
-    expect(freeItem?.answer).toContain("additional comment pages use 5 Credits");
+    expect(freeItem?.answer).toContain("Additional lookups use Credits (Pack A: $9 = 1,000 credits)");
+    expect(freeItem?.answer).not.toContain("One-Time Pass");
     expect(freeItem?.answer).not.toContain("3 standard free lookups");
 
     const costItem = items.find((i) => i.question === "How much does ScanInsta cost?");

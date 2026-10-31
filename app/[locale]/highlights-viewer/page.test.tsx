@@ -145,4 +145,10 @@ describe("Highlights Viewer page", () => {
     expect(webApp.offers.lowPrice).toBe("9");
     expect(webApp.offers.offerCount).toBe("3");
   });
+
+  it("keeps the Pricing link without the bottom Try Once button", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).not.toContain("TryOnceLink");
+    expect(source).toContain('localizedPath(locale, "/pricing")');
+  });
 });

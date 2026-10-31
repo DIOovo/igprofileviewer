@@ -56,6 +56,10 @@ vi.mock("@/lib/currency-server", () => ({
 }));
 
 import PricingPage, { generateMetadata } from "./page";
+import en from "@/messages/en.json";
+import de from "@/messages/de.json";
+import fr from "@/messages/fr.json";
+import ptBr from "@/messages/pt-br.json";
 import {
   buildPricingFaqPageSchema,
   PRICING_DESCRIPTION,
@@ -64,7 +68,7 @@ import {
 } from "@/lib/pricing";
 
 async function renderPage() {
-  const element = await PricingPage({ searchParams: Promise.resolve({}) });
+  const element = await PricingPage();
   return render(element);
 }
 
@@ -115,18 +119,25 @@ describe("Pricing page (free tier enabled)", () => {
     expect(schemas.map((schema) => schema["@type"])).toEqual([
       "FAQPage",
       "SoftwareApplication",
-      "Product",
       "BreadcrumbList",
     ]);
   });
 
-  it("renders the One-Time Pass with the verified fixed price and purchase action", async () => {
+  it("does not render the standalone One-Time Pass promotion", async () => {
     await renderPage();
-    expect(screen.getByRole("heading", { level: 2, name: "One-Time Pass" })).toBeTruthy();
-    expect(screen.getByText("Use any supported premium tool once.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Buy One-Time Pass" })).toBeTruthy();
-    expect(screen.queryByText("Apple Pay · Google Pay · Credit/Debit Cards")).toBeNull();
-    expect(screen.getAllByText("$2.99").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("heading", { level: 2, name: "One-Time Pass" })).toBeNull();
+    expect(screen.queryByText("Use any supported premium tool once.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Buy One-Time Pass" })).toBeNull();
+    expect(screen.queryByText("Comment Viewer currently uses Credits and does not accept One-Time Pass.")).toBeNull();
+  });
+
+  it("uses the Pack A Credits wording in both Pricing FAQs for all four languages", () => {
+    for (const messages of [en, de, fr, ptBr]) {
+      expect(messages.pricing.faq.a2).toMatch(/Pack A/);
+      expect(messages.pricing.faq.a2Paid).toMatch(/Pack A/);
+      expect(messages.pricing.faq.a2).not.toMatch(/One-Time Pass/);
+      expect(messages.pricing.faq.a2Paid).not.toMatch(/One-Time Pass/);
+    }
   });
 
   it("toggles every paid plan to its yearly price", async () => {
@@ -258,7 +269,6 @@ describe("Pricing page (free tier disabled)", () => {
     expect(schemas.map((schema) => schema["@type"])).toEqual([
       "FAQPage",
       "SoftwareApplication",
-      "Product",
       "BreadcrumbList",
     ]);
   });

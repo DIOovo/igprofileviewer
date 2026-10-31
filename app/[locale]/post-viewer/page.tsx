@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BarChart3, Captions, ImageIcon, ShieldCheck } from "lucide-react";
-import TryOnceLink from "@/components/TryOnceLink";
 import JsonLd from "@/components/JsonLd";
 import PostViewerTool from "@/components/PostViewerTool";
 import TrustBar from "@/components/TrustBar";
@@ -180,7 +179,7 @@ export default async function PostViewerPage() {
         ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 text-sm font-medium text-slate-700">{row[0]}</td><td className="bg-indigo-50/60 p-4 text-sm text-slate-900">{row[1]}</td><td className="p-4 text-sm text-slate-500">{row[2]}</td></tr>)}</tbody></table></div>
       </section>
 
-      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{t("pricingHeading")}</h2><p className="mt-3 text-slate-600">{freeTierEnabled ? t("pricingBodyFree") : t("pricingBodyPaid")}</p><TryOnceLink locale={locale} currency={currency} toolPath="/post-viewer" className="mt-5 inline-flex rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700" /><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
+      <section data-section="pricing" className="container-page py-14"><div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-2xl font-bold tracking-tight text-slate-900">{t("pricingHeading")}</h2><p className="mt-3 text-slate-600">{freeTierEnabled ? t("pricingBodyFree") : t("pricingBodyPaid")}</p><div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("pricingLink")}</Link></div></div></section>
 
       <section data-section="faq" id="faq" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("faqHeading")}</h2>
