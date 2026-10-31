@@ -36,13 +36,13 @@ export default async function ComparisonTable({
     resolvedRows = freeTierEnabled
       ? rows
       : rows.map((r) =>
-          r.feature === "Price" ? { ...r, browser: t("seePlans") } : r,
+          r.feature === t("priceFeature") ? { ...r, browser: t("priceBrowserSeePlans") } : r,
         );
   } else {
     resolvedRows = DEFAULT_ROW_KEYS.map((key) => ({
       feature: t(key.featureKey),
       browser: !freeTierEnabled && key.featureKey === "priceFeature"
-        ? t("seePlans")
+        ? t("priceBrowserSeePlans")
         : t(key.browserKey),
       app: t(key.appKey),
     }));
@@ -86,7 +86,7 @@ export default async function ComparisonTable({
                       aria-hidden="true"
                     />
                     <span>
-                      {row.feature === "Price" && showPricingLink ? (
+                      {row.feature === t("priceFeature") && showPricingLink ? (
                         <span className="inline-flex items-center gap-2">
                           {row.browser !== t("seePlans") && <span>{row.browser}</span>}
                           <Link
