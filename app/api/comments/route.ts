@@ -15,13 +15,17 @@ import { fetchSocialCrawlComments } from "@/lib/comments/socialcrawl";
 import { resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit } from "@/lib/entitlements/plans";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
-import type { Reservation } from "@/lib/entitlements/types";
+import type {
+  CommentFreeAttemptReservation,
+  Reservation,
+} from "@/lib/entitlements/types";
 import { normalizeInstagramPostUrl } from "@/lib/post/url";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import { TURNSTILE_COMMENT_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
 import type {
   CommentSort,
+  CommentBillingMode,
   CommentsLookupErrorCode,
   CommentsLookupResponse,
 } from "@/lib/types";
@@ -31,6 +35,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 20_000;
 const PAGE_CREDITS = 5;
+const FREE_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const STATUS: Record<CommentsLookupErrorCode, number> = {
@@ -42,6 +47,8 @@ const STATUS: Record<CommentsLookupErrorCode, number> = {
   NOT_FOUND: 404,
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
+  FREE_COMMENT_DAILY_LIMIT_REACHED: 429,
+  FREE_COMMENT_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
   UPSTREAM_TIMEOUT: 504,
@@ -84,6 +91,11 @@ function normalizeSort(value: unknown): CommentSort | null {
   return value === "top" || value === "recent" ? value : null;
 }
 
+function normalizeBillingMode(value: unknown): CommentBillingMode | null {
+  if (value === undefined) return "credits";
+  return value === "free" || value === "credits" ? value : null;
+}
+
 export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
@@ -93,6 +105,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as {
     input?: unknown;
     sort?: unknown;
+    billingMode?: unknown;
     pageToken?: unknown;
     operationId?: unknown;
     turnstileToken?: unknown;
@@ -129,6 +142,10 @@ export async function POST(request: Request) {
   }
   const sort = pageState?.sort ?? normalizeSort(body?.sort);
   if (!sort) return respond(error("INVALID_SORT", "Choose Top or Recent comments."), randomUUID());
+  const billingMode = pageState ? "credits" : normalizeBillingMode(body?.billingMode);
+  if (!billingMode) {
+    return respond(error("INVALID_PAGE_STATE", "Choose the daily free preview or 5 Credits."), randomUUID());
+  }
 
   const initialOperationId = typeof body?.operationId === "string" && UUID_V4.test(body.operationId)
     ? body.operationId
@@ -177,29 +194,51 @@ export async function POST(request: Request) {
     }
 
     const targetHash = hash(`${normalized.shortcode}:${sort}:${pageState?.cursor ?? "first"}`, secret);
-    const reserved = await store.reserve(identity, operationId, PAGE_CREDITS);
-    if (!reserved.ok) {
-      await store.recordUsage({
-        requestId,
-        accountId: identity.accountId,
-        anonymousIdentityHash: null,
-        usernameHash: targetHash,
-        credits: 0,
-        operation: "post_comments_lookup",
-        cacheHit: false,
-        plan: identity.plan,
-        allocations: [],
-        providerCallPerformed: false,
-        providerCreditsUsed: 0,
-        outcome: "limit_reached",
-      });
-      const message = identity.plan === "free"
-        ? "You need 5 Credits to load this comment page."
-        : `You've used your available ${paidCreditLimit(identity.plan).toLocaleString("en-US")} monthly Credits.`;
-      return respond(error("MONTHLY_CREDIT_LIMIT_REACHED", message, "/pricing"), requestId);
+    let reservation: Reservation | null = null;
+    let freeAttempt: CommentFreeAttemptReservation | null = null;
+    if (billingMode === "free") {
+      const claimed = await store.claimCommentFreeAttempt(
+        identity.accountId,
+        identityHash,
+        operationId,
+      );
+      if (!claimed.ok) {
+        return respond(
+          error(
+            "FREE_COMMENT_DAILY_LIMIT_REACHED",
+            claimed.reason === "in_progress"
+              ? "A free comment lookup is already in progress."
+              : "Your daily free comment lookup has already been used. Choose 5 Credits to continue.",
+          ),
+          requestId,
+        );
+      }
+      freeAttempt = claimed.reservation;
+    } else {
+      const reserved = await store.reserve(identity, operationId, PAGE_CREDITS);
+      if (!reserved.ok) {
+        await store.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash: targetHash,
+          credits: 0,
+          operation: "post_comments_lookup",
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: false,
+          providerCreditsUsed: 0,
+          outcome: "limit_reached",
+        });
+        const message = identity.plan === "free"
+          ? "You need 5 Credits to load this comment page."
+          : `You've used your available ${paidCreditLimit(identity.plan).toLocaleString("en-US")} monthly Credits.`;
+        return respond(error("MONTHLY_CREDIT_LIMIT_REACHED", message, "/pricing"), requestId);
+      }
+      reservation = reserved.reservation;
     }
 
-    const reservation: Reservation = reserved.reservation;
     let providerCalled = false;
     const lookup = await getCommentsPageWithCache(
       normalized.shortcode,
@@ -207,7 +246,17 @@ export async function POST(request: Request) {
       pageState?.cursor ?? null,
       {
         cache,
-        fetchPage: () => {
+        fetchPage: async () => {
+          if (freeAttempt && !(await store.claimCommentFreeProviderCall(FREE_PROVIDER_CALLS_PER_UTC_DAY))) {
+            return {
+              ok: false as const,
+              error: {
+                code: "FREE_COMMENT_BUDGET_REACHED" as const,
+                message: "Today's free comment budget is used. Choose 5 Credits to continue.",
+              },
+              providerCreditsUsed: 0,
+            };
+          }
           providerCalled = true;
           return fetchSocialCrawlComments(
             normalized.url,
@@ -218,12 +267,18 @@ export async function POST(request: Request) {
         },
       },
     ).catch(async (cause) => {
-      await store.release(reservation);
+      if (reservation) await store.release(reservation);
+      if (freeAttempt && !providerCalled) {
+        await store.releaseCommentFreeAttempt(freeAttempt).catch(() => undefined);
+      }
       throw cause;
     });
 
     if (!lookup.ok) {
-      await store.release(reservation);
+      if (reservation) await store.release(reservation);
+      if (freeAttempt && lookup.error.code === "FREE_COMMENT_BUDGET_REACHED") {
+        await store.releaseCommentFreeAttempt(freeAttempt);
+      }
       await store.recordUsage({
         requestId,
         accountId: identity.accountId,
@@ -233,10 +288,12 @@ export async function POST(request: Request) {
         operation: "post_comments_lookup",
         cacheHit: false,
         plan: identity.plan,
-        allocations: reservation.allocations,
+        allocations: reservation?.allocations ?? [],
         providerCallPerformed: providerCalled,
         providerCreditsUsed: lookup.providerCreditsUsed,
-        outcome: "provider_error",
+        outcome: lookup.error.code === "FREE_COMMENT_BUDGET_REACHED"
+          ? "limit_reached"
+          : "provider_error",
       });
       const failure: CommentsLookupResponse = { ok: false, error: lookup.error };
       await cache.setOperationResponse(operationCacheKey, failure, COMMENTS_OPERATION_TTL_SECONDS);
@@ -246,8 +303,10 @@ export async function POST(request: Request) {
     const seen = new Set(pageState?.seenCommentIds ?? []);
     const comments = lookup.page.comments.filter((comment) => !seen.has(comment.id));
     const validPage = comments.length > 0;
-    if (validPage) await store.commit(reservation);
-    else await store.release(reservation);
+    if (reservation) {
+      if (validPage) await store.commit(reservation);
+      else await store.release(reservation);
+    }
 
     const page = pageState?.page ?? 1;
     const seenCommentIds = [...seen, ...comments.map((comment) => comment.id)].slice(-45);
@@ -274,11 +333,11 @@ export async function POST(request: Request) {
       accountId: identity.accountId,
       anonymousIdentityHash: null,
       usernameHash: targetHash,
-      credits: validPage ? PAGE_CREDITS : 0,
+      credits: reservation && validPage ? PAGE_CREDITS : 0,
       operation: "post_comments_lookup",
       cacheHit: lookup.cacheHit,
       plan: identity.plan,
-      allocations: reservation.allocations,
+      allocations: reservation?.allocations ?? [],
       providerCallPerformed: providerCalled,
       providerCreditsUsed: lookup.providerCreditsUsed,
       outcome: "success",

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next-intl/server", async () => {
@@ -29,5 +30,27 @@ describe("comment viewer page", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe("Instagram Comment Viewer — View Public Comments Online | ScanInsta");
     expect(metadata.description).toBe("View comments on public Instagram posts and Reels online. Browse available comments, authors and replies without signing in to Instagram.");
+  });
+
+  it("keeps all four locales aligned with the bounded signed-in daily preview", () => {
+    for (const locale of ["en", "de", "fr", "pt-br"]) {
+      const messages = JSON.parse(readFileSync(
+        new URL(`../../../messages/${locale}.json`, import.meta.url),
+        "utf8",
+      )) as {
+        commentViewer: {
+          faq: Record<string, string>;
+          tool: { billingFree: string; billingCredits: string };
+          [key: string]: unknown;
+        };
+      };
+      const content = JSON.stringify(messages.commentViewer);
+      expect(content).toMatch(/UTC/);
+      expect(content).toMatch(/5/);
+      expect(Object.keys(messages.commentViewer.faq).filter((key) => key.startsWith("q"))).toHaveLength(4);
+      expect(messages.commentViewer.tool.billingFree).toBeTruthy();
+      expect(messages.commentViewer.tool.billingCredits).toBeTruthy();
+      expect(content).not.toMatch(/unlimited free|all comments|24-hour free/i);
+    }
   });
 });

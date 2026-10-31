@@ -60,6 +60,9 @@ describe("POST /api/comments", () => {
   const store = {
     claimTurnstileToken: vi.fn(),
     incrementBaseRate: vi.fn(),
+    claimCommentFreeAttempt: vi.fn(),
+    releaseCommentFreeAttempt: vi.fn(),
+    claimCommentFreeProviderCall: vi.fn(),
     reserve: vi.fn(),
     commit: vi.fn(),
     release: vi.fn(),
@@ -80,6 +83,12 @@ describe("POST /api/comments", () => {
     cache.setOperationResponse.mockResolvedValue(undefined);
     store.claimTurnstileToken.mockResolvedValue(true);
     store.incrementBaseRate.mockResolvedValue(1);
+    store.claimCommentFreeAttempt.mockResolvedValue({
+      ok: true,
+      reservation: { accountKey: "account-key", ipKey: "ip-key", requestId: operationId },
+    });
+    store.releaseCommentFreeAttempt.mockResolvedValue(undefined);
+    store.claimCommentFreeProviderCall.mockResolvedValue(true);
     store.reserve.mockResolvedValue({
       ok: true,
       reservation: { id: randomUUID(), credits: 5, allocations: [] },
@@ -136,6 +145,157 @@ describe("POST /api/comments", () => {
     }));
   });
 
+  it("uses the daily free attempt for the first page without reserving Credits", async () => {
+    mocks.fetchComments.mockResolvedValue({ ok: true, page, providerCreditsUsed: 5 });
+    mocks.getPage.mockImplementationOnce(async (_shortcode, _sort, _cursor, dependencies) => {
+      const provider = await dependencies.fetchPage();
+      return provider.ok
+        ? { ...provider, cacheHit: false }
+        : { ...provider, cacheHit: false };
+    });
+
+    const response = await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+
+    expect(response.status).toBe(200);
+    expect(store.claimCommentFreeAttempt).toHaveBeenCalledWith(accountId, expect.any(String), operationId);
+    expect(store.claimCommentFreeProviderCall).toHaveBeenCalledWith(100);
+    expect(store.reserve).not.toHaveBeenCalled();
+    expect(store.commit).not.toHaveBeenCalled();
+    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+      credits: 0,
+      cacheHit: false,
+      providerCallPerformed: true,
+      providerCreditsUsed: 5,
+      outcome: "success",
+    }));
+  });
+
+  it("does not spend the global provider budget for a free Redis-cache hit", async () => {
+    mocks.getPage.mockResolvedValueOnce({
+      ok: true,
+      page,
+      cacheHit: true,
+      providerCreditsUsed: 0,
+    });
+    await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "recent",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+    expect(store.claimCommentFreeAttempt).toHaveBeenCalledTimes(1);
+    expect(store.claimCommentFreeProviderCall).not.toHaveBeenCalled();
+    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+      credits: 0,
+      cacheHit: true,
+      providerCallPerformed: false,
+      providerCreditsUsed: 0,
+    }));
+  });
+
+  it("requires an explicit Credits retry after the account or IP daily free attempt is used", async () => {
+    store.claimCommentFreeAttempt.mockResolvedValueOnce({ ok: false, reason: "account_limit" });
+    const denied = await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+    expect(denied.status).toBe(429);
+    expect(await denied.json()).toMatchObject({
+      ok: false,
+      error: { code: "FREE_COMMENT_DAILY_LIMIT_REACHED" },
+    });
+    expect(store.reserve).not.toHaveBeenCalled();
+    expect(mocks.getPage).not.toHaveBeenCalled();
+
+    const paidOperationId = "44444444-4444-4444-8444-444444444444";
+    await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "recent",
+      billingMode: "credits",
+      operationId: paidOperationId,
+      turnstileToken: "fresh-token",
+    }));
+    expect(store.reserve).toHaveBeenCalledWith(expect.objectContaining({ accountId }), paidOperationId, 5);
+  });
+
+  it("shares the same free allowance when switching from Top to Recent", async () => {
+    store.claimCommentFreeAttempt
+      .mockResolvedValueOnce({
+        ok: true,
+        reservation: { accountKey: "account-key", ipKey: "ip-key", requestId: operationId },
+      })
+      .mockResolvedValueOnce({ ok: false, reason: "account_limit" });
+    await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token-a",
+    }));
+    const response = await POST(request({
+      input: "https://www.instagram.com/p/XYZ/",
+      sort: "recent",
+      billingMode: "free",
+      operationId: "55555555-5555-4555-8555-555555555555",
+      turnstileToken: "token-b",
+    }));
+    expect(response.status).toBe(429);
+    expect(mocks.getPage).toHaveBeenCalledTimes(1);
+  });
+
+  it("atomically refuses a free cache miss after the global budget and releases its daily claim", async () => {
+    store.claimCommentFreeProviderCall.mockResolvedValueOnce(false);
+    mocks.getPage.mockImplementationOnce(async (_shortcode, _sort, _cursor, dependencies) => ({
+      ...(await dependencies.fetchPage()),
+      cacheHit: false,
+    }));
+    const response = await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      error: { code: "FREE_COMMENT_BUDGET_REACHED" },
+    });
+    expect(store.releaseCommentFreeAttempt).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchComments).not.toHaveBeenCalled();
+    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+      credits: 0,
+      providerCallPerformed: false,
+      providerCreditsUsed: 0,
+      outcome: "limit_reached",
+    }));
+  });
+
+  it("fails closed when Redis cannot claim a free attempt", async () => {
+    store.claimCommentFreeAttempt.mockRejectedValueOnce(new Error("redis unavailable"));
+    const response = await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+    expect(response.status).toBe(500);
+    expect(mocks.getPage).not.toHaveBeenCalled();
+    expect(store.reserve).not.toHaveBeenCalled();
+    expect(mocks.fetchComments).not.toHaveBeenCalled();
+  });
+
   it("charges the same five site Credits on a provider-cache hit", async () => {
     mocks.getPage.mockResolvedValue({ ok: true, page, cacheHit: true, providerCreditsUsed: 0 });
     await POST(request({
@@ -174,6 +334,36 @@ describe("POST /api/comments", () => {
       expect.objectContaining({ ok: false }),
       1200,
     );
+  });
+
+  it("does not reserve or deduct Credits when a free Provider call fails", async () => {
+    mocks.fetchComments.mockResolvedValueOnce({
+      ok: false,
+      error: { code: "UPSTREAM_UNAVAILABLE", message: "Unavailable" },
+      providerCreditsUsed: 5,
+    });
+    mocks.getPage.mockImplementationOnce(async (_shortcode, _sort, _cursor, dependencies) => ({
+      ...(await dependencies.fetchPage()),
+      cacheHit: false,
+    }));
+    const response = await POST(request({
+      input: "https://www.instagram.com/p/ABC/",
+      sort: "top",
+      billingMode: "free",
+      operationId,
+      turnstileToken: "token",
+    }));
+    expect(response.status).toBe(503);
+    expect(store.reserve).not.toHaveBeenCalled();
+    expect(store.commit).not.toHaveBeenCalled();
+    expect(store.release).not.toHaveBeenCalled();
+    expect(store.releaseCommentFreeAttempt).not.toHaveBeenCalled();
+    expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+      credits: 0,
+      providerCallPerformed: true,
+      providerCreditsUsed: 5,
+      outcome: "provider_error",
+    }));
   });
 
   it("does not charge an empty page", async () => {
@@ -220,6 +410,8 @@ describe("POST /api/comments", () => {
       "cursor-3",
       expect.any(Object),
     );
+    expect(store.claimCommentFreeAttempt).not.toHaveBeenCalled();
+    expect(store.reserve).toHaveBeenCalledWith(expect.objectContaining({ accountId }), expect.any(String), 5);
   });
 
   it("replays a completed operation without another verification, reservation or provider call", async () => {

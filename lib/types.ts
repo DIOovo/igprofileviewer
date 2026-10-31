@@ -106,6 +106,7 @@ export type PostLookupResponse =
     };
 
 export type CommentSort = "top" | "recent";
+export type CommentBillingMode = "free" | "credits";
 
 export interface InstagramCommentAuthor {
   username: string;
@@ -134,6 +135,8 @@ export type CommentsLookupErrorCode =
   | "NOT_FOUND"
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
+  | "FREE_COMMENT_DAILY_LIMIT_REACHED"
+  | "FREE_COMMENT_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
   | "UPSTREAM_TIMEOUT"

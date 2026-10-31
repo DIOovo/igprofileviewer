@@ -77,4 +77,79 @@ describe("server-side anonymous enforcement", () => {
     const command = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
     expect(command).toEqual(["SET", "turnstile-used:token-hash", "1", "NX", "EX", 600]);
   });
+
+  it("atomically shares one daily comment preview across sorts and URLs for an account and IP", async () => {
+    const commands: unknown[][] = [];
+    const results = [1, 0, -1];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return new Response(JSON.stringify({ result: results.shift() }), { status: 200 });
+    }));
+    const store = new RedisEntitlementStore(
+      "https://redis.test",
+      "token",
+      {} as DatabaseClient,
+      () => new Date("2026-10-31T12:00:00.000Z"),
+    );
+
+    await expect(store.claimCommentFreeAttempt("account-a", "ip-a", "request-a")).resolves.toMatchObject({ ok: true });
+    await expect(store.claimCommentFreeAttempt("account-a", "ip-b", "request-b")).resolves.toEqual({ ok: false, reason: "account_limit" });
+    await expect(store.claimCommentFreeAttempt("account-b", "ip-a", "request-c")).resolves.toEqual({ ok: false, reason: "ip_limit" });
+
+    expect(commands[0]).toContain("comments-free-account:account-a:2026-10-31");
+    expect(commands[0]).toContain("comments-free-ip:ip-a:2026-10-31");
+    expect(commands[1]).toContain("comments-free-account:account-a:2026-10-31");
+    expect(commands[1]).toContain("comments-free-ip:ip-b:2026-10-31");
+    expect(commands[2]).toContain("comments-free-account:account-b:2026-10-31");
+    expect(commands[2]).toContain("comments-free-ip:ip-a:2026-10-31");
+    expect(String(commands[0][1])).toContain('if account then return 0');
+    expect(String(commands[0][1])).toContain('if ip then return -1');
+  });
+
+  it("releases only the matching free comment attempt", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+    }));
+    const store = new RedisEntitlementStore("https://redis.test", "token", {} as DatabaseClient);
+    await store.releaseCommentFreeAttempt({
+      accountKey: "comments-free-account:account-a:2026-10-31",
+      ipKey: "comments-free-ip:ip-a:2026-10-31",
+      requestId: "request-a",
+    });
+    expect(commands[0]).toEqual(expect.arrayContaining([
+      "comments-free-account:account-a:2026-10-31",
+      "comments-free-ip:ip-a:2026-10-31",
+      "request-a",
+    ]));
+    expect(String(commands[0][1])).toContain('== ARGV[1]');
+  });
+
+  it("uses one atomic Redis script to keep concurrent free Provider calls within 100 per UTC day", async () => {
+    let count = 0;
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      const command = JSON.parse(String(init?.body)) as unknown[];
+      commands.push(command);
+      const result = count >= 100 ? 0 : ++count;
+      return new Response(JSON.stringify({ result }), { status: 200 });
+    }));
+    const store = new RedisEntitlementStore(
+      "https://redis.test",
+      "token",
+      {} as DatabaseClient,
+      () => new Date("2026-10-31T23:59:30.000Z"),
+    );
+    const claims = await Promise.all(
+      Array.from({ length: 101 }, () => store.claimCommentFreeProviderCall(100)),
+    );
+    expect(claims.filter(Boolean)).toHaveLength(100);
+    expect(claims.at(-1)).toBe(false);
+    expect(commands[0]).toContain("comments-free-provider-calls:2026-10-31");
+    expect(commands[0]).toContain(100);
+    expect(commands[0]).toContain(30);
+    expect(String(commands[0][1])).toContain('current >= tonumber(ARGV[1])');
+    expect(String(commands[0][1])).toContain('redis.call("incr", KEYS[1])');
+  });
 });

@@ -15,6 +15,8 @@ import {
 import { PLAN_LIMITS } from "./plans";
 import type {
   BillingIdentity,
+  CommentFreeAttemptReservation,
+  CommentFreeAttemptResult,
   EntitlementStore,
   PassReserveResult,
   HighlightPassClaimResult,
@@ -69,6 +71,76 @@ export class RedisEntitlementStore implements EntitlementStore {
       `profile-rate:all:${identityHash}:${minute}`,
       120,
     ]);
+  }
+
+  private utcDayWindow() {
+    const now = this.now();
+    const day = now.toISOString().slice(0, 10);
+    const tomorrow = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + 1,
+    );
+    return {
+      day,
+      ttl: Math.max(1, Math.ceil((tomorrow - now.getTime()) / 1_000)),
+    };
+  }
+
+  async claimCommentFreeAttempt(
+    accountId: string,
+    identityHash: string,
+    requestId: string,
+  ): Promise<CommentFreeAttemptResult> {
+    const { day, ttl } = this.utcDayWindow();
+    const accountKey = `comments-free-account:${accountId}:${day}`;
+    const ipKey = `comments-free-ip:${identityHash}:${day}`;
+    const script =
+      'local account = redis.call("get", KEYS[1]); local ip = redis.call("get", KEYS[2]); if account == ARGV[1] or ip == ARGV[1] then return -2 end; if account then return 0 end; if ip then return -1 end; redis.call("set", KEYS[1], ARGV[1], "EX", ARGV[2]); redis.call("set", KEYS[2], ARGV[1], "EX", ARGV[2]); return 1';
+    const result = await this.redis<number>([
+      "EVAL",
+      script,
+      2,
+      accountKey,
+      ipKey,
+      requestId,
+      ttl,
+    ]);
+    if (result === 1) {
+      return { ok: true, reservation: { accountKey, ipKey, requestId } };
+    }
+    return {
+      ok: false,
+      reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit",
+    };
+  }
+
+  async releaseCommentFreeAttempt(reservation: CommentFreeAttemptReservation): Promise<void> {
+    const script =
+      'if redis.call("get", KEYS[1]) == ARGV[1] then redis.call("del", KEYS[1]) end; if redis.call("get", KEYS[2]) == ARGV[1] then redis.call("del", KEYS[2]) end; return 1';
+    await this.redis([
+      "EVAL",
+      script,
+      2,
+      reservation.accountKey,
+      reservation.ipKey,
+      reservation.requestId,
+    ]);
+  }
+
+  async claimCommentFreeProviderCall(limit: number): Promise<boolean> {
+    const { day, ttl } = this.utcDayWindow();
+    const script =
+      'local current = tonumber(redis.call("get", KEYS[1]) or "0"); if current >= tonumber(ARGV[1]) then return 0 end; current = redis.call("incr", KEYS[1]); if current == 1 then redis.call("expire", KEYS[1], ARGV[2]) end; return current';
+    const count = await this.redis<number>([
+      "EVAL",
+      script,
+      1,
+      `comments-free-provider-calls:${day}`,
+      limit,
+      ttl,
+    ]);
+    return count > 0;
   }
 
   async reserve(

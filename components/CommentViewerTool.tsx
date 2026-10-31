@@ -7,6 +7,7 @@ import { localizedPath } from "@/lib/auth/paths";
 import { TURNSTILE_COMMENT_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
 import type {
   CommentSort,
+  CommentBillingMode,
   CommentsLookupResponse,
   InstagramPostComment,
 } from "@/lib/types";
@@ -72,6 +73,7 @@ export default function CommentViewerTool() {
   const locale = useLocale();
   const [input, setInput] = useState("");
   const [sort, setSort] = useState<CommentSort>("top");
+  const [billingMode, setBillingMode] = useState<CommentBillingMode>("free");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
@@ -104,7 +106,7 @@ export default function CommentViewerTool() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const target = `${input.trim()}:${sort}`;
+    const target = `${input.trim()}:${sort}:${billingMode}`;
     setResult(null);
     if (!POST_URL.test(input.trim())) {
       setResult({ ok: false, error: { code: "INVALID_POST_URL", message: t("tool.invalidUrl") } });
@@ -132,6 +134,7 @@ export default function CommentViewerTool() {
         body: JSON.stringify({
           input,
           sort,
+          billingMode,
           operationId: operationIdRef.current,
           turnstileToken: token,
         }),
@@ -189,6 +192,13 @@ export default function CommentViewerTool() {
   }
 
   const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/comment-viewer"))}`;
+  const errorMessage = result && !result.ok
+    ? result.error.code === "FREE_COMMENT_DAILY_LIMIT_REACHED"
+      ? t("tool.freeUsed")
+      : result.error.code === "FREE_COMMENT_BUDGET_REACHED"
+        ? t("tool.freeBudgetUsed")
+        : result.error.message
+    : null;
 
   return (
     <div id="comment-search" className="mx-auto max-w-3xl scroll-mt-24">
@@ -223,6 +233,21 @@ export default function CommentViewerTool() {
             </button>
           ))}
         </fieldset>
+        <fieldset className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+          <legend className="sr-only">{t("tool.billingLabel")}</legend>
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+          {(["free", "credits"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setBillingMode(option)}
+              aria-pressed={billingMode === option}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+            >
+              {t(option === "free" ? "tool.billingFree" : "tool.billingCredits")}
+            </button>
+          ))}
+        </fieldset>
       </form>
 
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.creditNotice")}</p>
@@ -242,7 +267,19 @@ export default function CommentViewerTool() {
       {result && !result.ok ? (
         <div role="alert" className="mx-auto mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">{t("tool.errorTitle")}</p>
-          <p className="mt-1">{result.error.message}</p>
+          <p className="mt-1">{errorMessage}</p>
+          {result.error.code === "FREE_COMMENT_DAILY_LIMIT_REACHED" || result.error.code === "FREE_COMMENT_BUDGET_REACHED" ? (
+            <button
+              type="button"
+              onClick={() => {
+                setBillingMode("credits");
+                setResult(null);
+              }}
+              className="mt-2 inline-flex font-semibold text-indigo-700"
+            >
+              {t("tool.useCredits")}
+            </button>
+          ) : null}
           {result.error.code === "AUTH_REQUIRED" ? <a href={signInHref} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a> : null}
           {result.error.actionUrl === "/pricing" ? <a href={localizedPath(locale, "/pricing")} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.pricing")}</a> : null}
         </div>

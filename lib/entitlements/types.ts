@@ -33,6 +33,16 @@ export type HighlightPassClaimResult =
       reason: "operation_in_progress" | "different_detail" | "expired" | "unauthorized";
     };
 
+export type CommentFreeAttemptReservation = {
+  accountKey: string;
+  ipKey: string;
+  requestId: string;
+};
+
+export type CommentFreeAttemptResult =
+  | { ok: true; reservation: CommentFreeAttemptReservation }
+  | { ok: false; reason: "account_limit" | "ip_limit" | "in_progress" };
+
 export interface UsageEntry {
   requestId: string;
   accountId: string | null;
@@ -57,6 +67,13 @@ export interface UsageEntry {
 export interface EntitlementStore {
   claimTurnstileToken(tokenHash: string): Promise<boolean>;
   incrementBaseRate(identityHash: string): Promise<number>;
+  claimCommentFreeAttempt(
+    accountId: string,
+    identityHash: string,
+    requestId: string,
+  ): Promise<CommentFreeAttemptResult>;
+  releaseCommentFreeAttempt(reservation: CommentFreeAttemptReservation): Promise<void>;
+  claimCommentFreeProviderCall(limit: number): Promise<boolean>;
   reserve(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reserveStory(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reservePass(

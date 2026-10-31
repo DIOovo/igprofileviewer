@@ -75,7 +75,11 @@ describe("CommentViewerTool", () => {
 
     expect(await screen.findByText("First public comment")).toBeTruthy();
     const firstBody = JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body));
-    expect(firstBody).toMatchObject({ sort: "recent", operationId: "22222222-2222-4222-8222-222222222222" });
+    expect(firstBody).toMatchObject({
+      sort: "recent",
+      billingMode: "free",
+      operationId: "22222222-2222-4222-8222-222222222222",
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     fireEvent.click(screen.getByRole("button", { name: "Load More — 5 Credits" }));
@@ -117,5 +121,56 @@ describe("CommentViewerTool", () => {
       "22222222-2222-4222-8222-222222222222",
       "22222222-2222-4222-8222-222222222222",
     ]);
+  });
+
+  it("requires an explicit user choice before retrying a used free preview with Credits", async () => {
+    vi.stubGlobal("crypto", {
+      randomUUID: vi.fn()
+        .mockReturnValueOnce("22222222-2222-4222-8222-222222222222")
+        .mockReturnValue("33333333-3333-4333-8333-333333333333"),
+    });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: false,
+        error: {
+          code: "FREE_COMMENT_DAILY_LIMIT_REACHED",
+          message: "Your daily free comment lookup has already been used. Choose 5 Credits to continue.",
+        },
+      }), { status: 429 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        ok: true,
+        postUrl: "https://www.instagram.com/p/ABC/",
+        sort: "top",
+        comments: [comment],
+        total: 1,
+        page: 1,
+        hasMore: false,
+        nextPageToken: null,
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CommentViewerTool />);
+
+    await screen.findByRole("button", { name: "Verify" });
+    fireEvent.change(screen.getByLabelText("Paste an Instagram post or Reel link"), {
+      target: { value: "https://www.instagram.com/p/ABC/" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+
+    const useCredits = await screen.findByRole("button", { name: "Use 5 Credits instead" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    fireEvent.click(useCredits);
+    expect(screen.getByRole("button", { name: "5 Credits" }).getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+    expect(await screen.findByText("First public comment")).toBeTruthy();
+
+    const freeBody = JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body));
+    const paidBody = JSON.parse(String((fetchMock.mock.calls[2][1] as RequestInit).body));
+    expect(freeBody).toMatchObject({ billingMode: "free" });
+    expect(paidBody).toMatchObject({ billingMode: "credits" });
+    expect(paidBody.operationId).not.toBe(freeBody.operationId);
   });
 });
