@@ -52,7 +52,7 @@ describe("homepage freemium copy", () => {
     const element = await WhyChooseUs({});
     render(element as any);
     expect(screen.getByRole("heading", { name: "Free to Start" })).toBeTruthy();
-    expect(screen.getByText(/Run up to 3 lookups a day/)).toBeTruthy();
+    expect(screen.getByText(/1 free lookup per tool per UTC day/)).toBeTruthy();
   });
 
   it("links the comparison price row to pricing", async () => {
@@ -68,7 +68,7 @@ describe("homepage freemium copy", () => {
   it("renders the updated CTA with a pricing link", () => {
     render(createElement(BottomCTA));
     expect(screen.getByRole("heading", { name: "Start free — no signup" })).toBeTruthy();
-    expect(screen.getByText("3 lookups a day, free · no card required")).toBeTruthy();
+    expect(screen.getByText("1 free lookup per tool per UTC day · Sign in required")).toBeTruthy();
     expect(screen.getByRole("link", { name: "See pricing →" }).getAttribute("href"))
       .toBe("/pricing");
   });

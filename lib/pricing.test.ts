@@ -35,7 +35,7 @@ describe("pricing plans", () => {
     expect(byId.pro.quota).toBe("3,000 credits per month");
     expect(byId.team.quota).toBe("8,000 credits per month");
     expect(byId.free.quota).toBe(
-      "3 standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day",
+      "1 free lookup per tool per UTC day · Requires ScanInsta sign-in",
     );
   });
 
@@ -52,14 +52,15 @@ describe("pricing plans", () => {
   it("keeps the free tier honest about its daily limit and no-signup offer", () => {
     const free = PLANS.find((p) => p.id === "free");
     expect(free?.quota).toBe(
-      "3 standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day",
+      "1 free lookup per tool per UTC day · Requires ScanInsta sign-in",
     );
     expect(free?.features).toEqual([
-      "3 standard viewer lookups a day",
-      "1 separate Story lookup a day",
-      "1 signed-in Comment Viewer lookup per UTC day",
-      "Additional comment pages use 5 Credits",
-      "No card required",
+      "Profile Viewer — 1 free lookup/day",
+      "Post Viewer — 1 free lookup/day",
+      "Anonymous Story Viewer — 1 free lookup/day",
+      "Highlights Viewer — 1 free list lookup/day",
+      "Comment Viewer — 1 free first-page lookup/day",
+      "No Instagram login required",
     ]);
   });
 });
@@ -67,6 +68,7 @@ describe("pricing plans", () => {
 describe("pricing comparison table", () => {
   it("includes every required feature row in order", () => {
     expect(COMPARISON_ROWS.map((r) => r.feature)).toEqual([
+      "Daily free lookups",
       "Batch limit per run",
       "CSV export",
       "Tracked profiles",
@@ -146,16 +148,17 @@ describe("pricing FAQ single source", () => {
       "Can I cancel anytime?",
       "Do you offer refunds?",
       "What payment methods do you accept?",
+      "How do per-tool free lookups work?",
     ]);
   });
 
   it("explains the independent Comment Viewer free lookup accurately", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
-    expect(freeFaq?.answer).toContain("3 standard free lookups per day");
-    expect(freeFaq?.answer).toContain("Profile Viewer, Post Viewer and Highlights Viewer share");
-    expect(freeFaq?.answer).toContain("1 separate free Story lookup per day");
-    expect(freeFaq?.answer).toContain("signed-in users receive 1 free Comment Viewer lookup per UTC day");
-    expect(freeFaq?.answer).toContain("No credit card is required");
+    expect(freeFaq?.answer).toContain("Each viewer tool offers 1 free lookup per UTC day");
+    expect(freeFaq?.answer).toContain("independent of the other tools");
+    expect(freeFaq?.answer).toContain("Free lookups require ScanInsta sign-in");
+    expect(freeFaq?.answer).toContain("Comment Viewer has always had its own free first-page lookup per day");
+    expect(freeFaq?.answer).toContain("paid plans use Credits or a supported One-Time Pass");
   });
 
   it("documents active and empty Story accounting without provider language", () => {
@@ -205,7 +208,7 @@ describe("pricing FAQ single source", () => {
 
   it("keeps all visible FAQ entries identical to FAQPage JSON-LD", () => {
     const schema = buildPricingFaqPageSchema(true);
-    expect(schema.mainEntity).toHaveLength(7);
+    expect(schema.mainEntity).toHaveLength(8);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
@@ -214,12 +217,12 @@ describe("pricing FAQ single source", () => {
 
   it("keeps the Comment Viewer free-plan FAQ in JSON-LD when the standard free tier is disabled", () => {
     const schema = buildPricingFaqPageSchema(false);
-    expect(schema.mainEntity).toHaveLength(7);
+    expect(schema.mainEntity).toHaveLength(8);
     const freeItem = schema.mainEntity.find(
       (item: { name: string }) => item.name === "Is there a free plan?",
     );
     expect(freeItem?.acceptedAnswer.text).toContain(
-      "one free Comment Viewer lookup per UTC day",
+      "1 free Comment Viewer lookup per UTC day",
     );
   });
 });
@@ -267,7 +270,7 @@ describe("static pricing content", () => {
       "Runs in your browser",
     ]);
     expect(USE_CASE_CARDS.map((u) => u.plan)).toEqual([
-      "Free — upgrade when you need more lookups",
+      "Free — 1 lookup per tool per day",
       "Plus / Pro",
       "Team",
     ]);
@@ -278,33 +281,33 @@ describe("getUseCaseCards", () => {
   it("returns Free recommendation when free tier is enabled", () => {
     const cards = getUseCaseCards(true);
     expect(cards).toHaveLength(3);
-    expect(cards[0].plan).toBe("Free — upgrade when you need more lookups");
-    expect(cards[0].scenario).toBe("Check public Instagram comments occasionally");
+    expect(cards[0].plan).toBe("Free — 1 lookup per tool per day");
+    expect(cards[0].scenario).toBe("Occasional checks of public Instagram profiles, posts and stories");
   });
 
   it("keeps the independent Comment Viewer Free recommendation when the standard free tier is disabled", () => {
     const cards = getUseCaseCards(false);
     expect(cards).toHaveLength(3);
-    expect(cards[0].plan).toBe("Free — upgrade when you need more lookups");
-    expect(cards[0].scenario).toBe("Check public Instagram comments occasionally");
+    expect(cards[0].plan).toBe("Free — sign in required");
+    expect(cards[0].scenario).toBe("Occasional checks of public Instagram profiles, posts and stories");
     expect(cards[1].plan).toBe("Plus / Pro");
     expect(cards[2].plan).toBe("Team");
   });
 });
 
 describe("getPricingFaqItems", () => {
-  it("returns all 7 items when free tier is enabled", () => {
+  it("returns all 8 items when free tier is enabled", () => {
     const items = getPricingFaqItems(true);
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(8);
     expect(items).toEqual(PRICING_FAQ_ITEMS);
   });
 
   it("keeps the Comment Viewer free FAQ and removes disabled standard-tool claims", () => {
     const items = getPricingFaqItems(false);
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(8);
 
     const freeItem = items.find((i) => i.question === "Is there a free plan?");
-    expect(freeItem?.answer).toContain("one free Comment Viewer lookup per UTC day");
+    expect(freeItem?.answer).toContain("1 free Comment Viewer lookup per UTC day");
     expect(freeItem?.answer).toContain("additional successful comment pages use 5 Credits");
     expect(freeItem?.answer).not.toContain("3 standard free lookups");
 

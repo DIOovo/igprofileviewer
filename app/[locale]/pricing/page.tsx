@@ -384,6 +384,7 @@ function buildComparisonRows(t: TranslationFn, currency: Currency) {
   const proMonthlyCredits = PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US");
 
   return [
+    { feature: t("comparison.dailyFree"), plus: t("comparison.useCredits"), pro: t("comparison.useCredits"), team: t("comparison.useCredits"), free: t("comparison.perToolFree") },
     { feature: t("comparison.batchLimit"), plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
     { feature: t("comparison.csvExport"), plus: "✓", pro: "✓", team: "✓", free: "—" },
     { feature: t("comparison.trackedProfiles"), plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
@@ -412,7 +413,7 @@ interface FaqItem {
   answer: string;
 }
 
-const PRICING_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as const;
+const PRICING_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"] as const;
 function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Currency): FaqItem[] {
   const keys = PRICING_FAQ_KEYS;
 
@@ -426,6 +427,8 @@ function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Cur
       answer = t("faq.a2Paid");
     } else if (!freeTierEnabled && key === "q4") {
       answer = t("faq.a4Paid");
+    } else if (!freeTierEnabled && key === "q8") {
+      answer = t("faq.a8Paid");
     } else if (key === "q1") {
       answer = t("faq.a1", pricingValues(currency));
     } else {

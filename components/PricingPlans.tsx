@@ -72,9 +72,7 @@ export default function PricingPlans({
           const planKey = plan.id as "plus" | "pro" | "team" | "free";
           const features = getPlanFeatures(planKey, t, freeTierEnabled);
           const quota = getPlanQuota(planKey, t, freeTierEnabled);
-          const tagline = plan.id === "free" && !freeTierEnabled
-            ? t("plans.free.taglineComment")
-            : t(`plans.${planKey}.tagline`);
+          const tagline = t(`plans.${planKey}.tagline`);
           const cta = t(`plans.${planKey}.cta`);
           const badge = plan.id === "pro" ? t("plans.pro.badge") : undefined;
 
@@ -129,10 +127,16 @@ export default function PricingPlans({
                 {quota}
               </p>
 
+              {plan.id === "free" && freeTierEnabled ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  {t("plans.free.signInNote")}
+                </p>
+              ) : null}
+
               <div className="mt-4">
                 {plan.id === "free" ? (
                   <Link
-                    href={localizedPath(locale, "/comment-viewer")}
+                    href={localizedPath(locale, "/")}
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
                   >
                     {cta}
@@ -194,21 +198,13 @@ function getPlanFeatures(
         t("plans.team.feature4", { count: PLAN_LIMITS.team.seats }),
       ];
     case "free":
-      if (!freeTierEnabled) {
-        return [
-          t("plans.free.commentFeature1"),
-          t("plans.free.commentFeature2"),
-          t("plans.free.commentFeature3"),
-          t("plans.free.commentFeature4"),
-          t("plans.free.commentFeature5"),
-        ];
-      }
       return [
-        t("plans.free.feature1", { count: PLAN_LIMITS.free.dailyLookups }),
+        t("plans.free.feature1"),
         t("plans.free.feature2"),
         t("plans.free.feature3"),
-        t("plans.free.commentFeature1"),
-        t("plans.free.commentFeature4"),
+        t("plans.free.feature4"),
+        t("plans.free.feature5"),
+        t("plans.free.feature6"),
       ];
   }
 }
@@ -226,8 +222,6 @@ function getPlanQuota(
     case "team":
       return t("plans.team.quota", { count: PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US") });
     case "free":
-      return freeTierEnabled
-        ? t("plans.free.quotaWithComments", { count: PLAN_LIMITS.free.dailyLookups })
-        : t("plans.free.commentQuota");
+      return t("plans.free.quota");
   }
 }

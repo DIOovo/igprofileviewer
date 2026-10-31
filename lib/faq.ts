@@ -23,7 +23,7 @@ export function getFilteredFaqKeys(freeTierEnabled: boolean) {
 }
 
 export const FREE_TIER_FAQ_ANSWER =
-  "Yes — you can run up to 3 lookups a day for free, with no signup. Paid plans start at $9/month.";
+  "Yes — each viewer tool includes 1 free lookup per UTC day after signing in to ScanInsta. Paid plans start at $9/month.";
 
 /**
  * Single source of truth for FAQ copy. Used by both the visible FAQ
@@ -72,7 +72,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Can I use this Instagram profile viewer online for free?",
     answer:
-      "Yes. ScanInsta is a browser-based Instagram profile viewer with a free tier — up to 3 lookups a day, no registration required. Paid plans start at $9/month.",
+      "Yes. ScanInsta is a browser-based Instagram profile viewer with a free tier — 1 free lookup per tool per UTC day after signing in. Paid plans start at $9/month.",
   },
   {
     question: "Do I need to download anything to view a profile?",

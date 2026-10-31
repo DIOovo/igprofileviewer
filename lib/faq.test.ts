@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildFaqPageSchema, FAQ_ITEMS, FREE_TIER_FAQ_ANSWER } from "./faq";
 
 const ONLINE_FREE_ANSWER =
-  "Yes. ScanInsta is a browser-based Instagram profile viewer with a free tier — up to 3 lookups a day, no registration required. Paid plans start at $9/month.";
+  "Yes. ScanInsta is a browser-based Instagram profile viewer with a free tier — 1 free lookup per tool per UTC day after signing in. Paid plans start at $9/month.";
 
 describe("FAQ data", () => {
   it("has exactly 10 visible FAQ items", () => {

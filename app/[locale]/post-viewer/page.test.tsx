@@ -87,7 +87,7 @@ describe("post viewer page", () => {
     ) as { postViewer: Record<string, string> };
     expect(english.postViewer.pricingHeading).toBe("Post Viewer Pricing");
     expect(english.postViewer.pricingBodyPaid).toBe(
-      "Paid plans start at $9/month. See pricing for available lookup options.",
+      "1 free Post Viewer lookup per UTC day. Additional lookups use Credits or a supported One-Time Pass. Paid plans start at $9/month.",
     );
   });
 

@@ -96,14 +96,14 @@ describe("Pricing page (free tier enabled)", () => {
   it("renders all pricing FAQ questions from the single source", async () => {
     await renderPage();
     const schema = buildPricingFaqPageSchema(true);
-    expect(PRICING_FAQ_ITEMS).toHaveLength(7);
+    expect(PRICING_FAQ_ITEMS).toHaveLength(8);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(screen.getByText(item.question)).toBeTruthy();
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
     });
     expect(
-      screen.getAllByText(/signed-in Comment Viewer lookup per UTC day/).length,
+      screen.getAllByText(/Each viewer tool offers 1 free lookup per UTC day/).length,
     ).toBeGreaterThan(0);
   });
 
@@ -188,9 +188,9 @@ describe("Pricing page (free tier enabled)", () => {
     expect((screen.getByRole("button", { name: "Get Team" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("links the Free plan to Comment Viewer and keeps the bottom CTA on Profile Viewer", async () => {
+  it("links the Free plan to home and keeps the bottom CTA on Profile Viewer", async () => {
     await renderPage();
-    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/comment-viewer");
+    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
 
@@ -236,9 +236,9 @@ describe("Pricing page (free tier disabled)", () => {
     await renderPage();
     const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(planHeadings).toEqual(["Plus", "Pro", "Team", "Free"]);
-    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/comment-viewer");
-    expect(screen.getByText("For occasional public Instagram comment checks.")).toBeTruthy();
-    expect(screen.getByText("One free Comment Viewer lookup per UTC day")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/");
+    expect(screen.getByText("For occasional checks of public Instagram accounts, posts and comments.")).toBeTruthy();
+    expect(screen.getByText("Comment Viewer — 1 free first-page lookup/day")).toBeTruthy();
     expect(screen.queryByText("3 standard viewer lookups a day")).toBeNull();
   });
 
@@ -270,14 +270,14 @@ describe("Pricing page (free tier disabled)", () => {
     expect(metadata.description).toContain("Paid plans");
   });
 
-  it("renders all 7 FAQ items with the independent Comment Viewer free answer", async () => {
+  it("renders all 8 FAQ items with the independent Comment Viewer free answer", async () => {
     await renderPage();
     const schema = buildPricingFaqPageSchema(false);
-    expect(schema.mainEntity).toHaveLength(7);
+    expect(schema.mainEntity).toHaveLength(8);
     expect(
       schema.mainEntity.find((item: { name: string }) => item.name === "Is there a free plan?")
         ?.acceptedAnswer.text,
-    ).toContain("one free Comment Viewer lookup per UTC day");
+    ).toContain("1 free Comment Viewer lookup per UTC day");
   });
 
   it("shows the bounded Comment Viewer preview subtitle and the existing bottom CTA", async () => {
@@ -289,8 +289,8 @@ describe("Pricing page (free tier disabled)", () => {
 
   it("recommends the independent Free Comment Viewer experience", async () => {
     await renderPage();
-    expect(screen.getByText("Recommended: Free — upgrade when you need more lookups")).toBeTruthy();
-    expect(screen.getByText("Check public Instagram comments occasionally")).toBeTruthy();
+    expect(screen.getByText("Recommended: Free — 1 lookup per tool per day")).toBeTruthy();
+    expect(screen.getByText("Occasional checks of public Instagram profiles, posts and stories")).toBeTruthy();
   });
 
   it("rewrites FAQ answers to remove free-plan references", async () => {

@@ -7,10 +7,10 @@ import {
 export type BillingPeriod = "monthly" | "yearly";
 
 export const PRICING_DESCRIPTION =
-  "Free to start with 3 standard viewer lookups a day, 1 separate Story lookup and 1 signed-in Comment Viewer lookup per UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
+  "Each viewer tool offers 1 free lookup per UTC day — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer, and Comment Viewer. Free lookups require ScanInsta sign-in. Paid plans add Credits, batch checks, CSV export and profile tracking — from $9/month.";
 
 export const PRICING_DESCRIPTION_PAID =
-  "Signed-in users can try one Comment Viewer lookup free each UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
+  "Signed-in users get 1 free lookup per tool per UTC day. Paid plans add Credits, batch checks, CSV export and profile tracking — from $9/month.";
 
 export interface PricingPlan {
   id: "plus" | "pro" | "team" | "free";
@@ -79,18 +79,19 @@ export const PLANS: PricingPlan[] = [
   {
     id: "free",
     name: "Free",
-    tagline: "For occasional public Instagram comment checks.",
+    tagline: "For occasional checks of public Instagram accounts, posts and comments.",
     monthlyPrice: 0,
     yearlyPrice: 0,
     cta: "Start free",
     features: [
-      `${PLAN_LIMITS.free.dailyLookups} standard viewer lookups a day`,
-      "1 separate Story lookup a day",
-      "1 signed-in Comment Viewer lookup per UTC day",
-      "Additional comment pages use 5 Credits",
-      "No card required",
+      "Profile Viewer — 1 free lookup/day",
+      "Post Viewer — 1 free lookup/day",
+      "Anonymous Story Viewer — 1 free lookup/day",
+      "Highlights Viewer — 1 free list lookup/day",
+      "Comment Viewer — 1 free first-page lookup/day",
+      "No Instagram login required",
     ],
-    quota: `${PLAN_LIMITS.free.dailyLookups} standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day`,
+    quota: "1 free lookup per tool per UTC day · Requires ScanInsta sign-in",
   },
 ];
 
@@ -109,6 +110,7 @@ export interface ComparisonRow {
  * credits, so that cell reads "No monthly credits".
  */
 export const COMPARISON_ROWS: ComparisonRow[] = [
+  { feature: "Daily free lookups", plus: "Use Credits", pro: "Use Credits", team: "Use Credits", free: "1 per tool/day" },
   { feature: "Batch limit per run", plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
   { feature: "CSV export", plus: "✓", pro: "✓", team: "✓", free: "—" },
   { feature: "Tracked profiles", plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
@@ -160,13 +162,13 @@ export interface UseCaseCard {
 }
 
 const USE_CASE_CARDS_FREE_ON: UseCaseCard[] = [
-  { scenario: "Check public Instagram comments occasionally", plan: "Free — upgrade when you need more lookups" },
+  { scenario: "Occasional checks of public Instagram profiles, posts and stories", plan: "Free — 1 lookup per tool per day" },
   { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
   { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
 ];
 
 const USE_CASE_CARDS_FREE_OFF: UseCaseCard[] = [
-  { scenario: "Check public Instagram comments occasionally", plan: "Free — upgrade when you need more lookups" },
+  { scenario: "Occasional checks of public Instagram profiles, posts and stories", plan: "Free — sign in required" },
   { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
   { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
 ];
@@ -191,12 +193,12 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "The free plan includes 3 standard viewer lookups per day, 1 separate Anonymous Story Viewer lookup per day and 1 signed-in Comment Viewer lookup per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — offers 1 free lookup per UTC day after signing in to ScanInsta. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day, Anonymous Story Viewer has 1 separate free Story lookup per day and signed-in users receive 1 free Comment Viewer lookup per UTC day. No credit card is required.",
+      "Yes. Each viewer tool offers 1 free lookup per UTC day, independent of the other tools. Free lookups require ScanInsta sign-in. The Comment Viewer has always had its own free first-page lookup per day. After the free lookup is used, paid plans use Credits or a supported One-Time Pass.",
   },
   {
     question: "How are Anonymous Story Viewer lookups charged?",
@@ -220,15 +222,22 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
     question: "What payment methods do you accept?",
     answer: `Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility. For payment questions, email ${site.email}.`,
   },
+  {
+    question: "How do per-tool free lookups work?",
+    answer:
+      "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — has its own independent free allowance of 1 lookup per UTC day. Using your free lookup in one tool does not affect the free allowance in another tool. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass.",
+  },
 ];
 
 const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
   "How much does ScanInsta cost?":
-    "Signed-in users can use one free Comment Viewer lookup per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+    "Signed-in users get 1 free lookup per tool per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   "Is there a free plan?":
-    "Yes. Signed-in users can use one free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
+    "Yes. Signed-in users get 1 free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
   "Do I need an account to pay?":
     "You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
+  "How do per-tool free lookups work?":
+    "Each viewer tool has its own independent free allowance of 1 lookup per UTC day. Free lookups require ScanInsta sign-in. After the daily free lookup is used, additional lookups use Credits or a supported One-Time Pass.",
 };
 
 export function getPricingFaqItems(freeTierEnabled: boolean): PricingFaqItem[] {
