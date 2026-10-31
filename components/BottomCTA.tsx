@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizedPath } from "@/lib/auth/paths";
 
 export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?: boolean } = {}) {
   const t = useTranslations("bottomCTA");
+  const locale = useLocale();
 
   function scrollToSearch() {
     document
@@ -33,7 +35,7 @@ export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?
         </button>
         <div className="mt-4">
           <Link
-            href="/pricing"
+            href={localizedPath(locale, "/pricing")}
             className="text-sm font-semibold text-indigo-100 underline-offset-4 hover:text-white hover:underline"
           >
             {t("seePricing")}

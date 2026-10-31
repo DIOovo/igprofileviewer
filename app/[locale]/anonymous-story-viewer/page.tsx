@@ -265,7 +265,7 @@ export default async function AnonymousStoryViewerPage() {
           <p className="mt-3 text-sm text-indigo-100">{t("bottomCtaSubheading")}</p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
             <a href="#story-search" className="rounded-xl bg-white px-7 py-3 font-semibold text-indigo-700 shadow-sm hover:bg-indigo-50">{t("bottomCtaButton")}</a>
-            <Link href="/pricing" className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link>
+            <Link href={localizedPath(locale, "/pricing")} className="rounded-xl border border-white/30 px-7 py-3 font-semibold text-white hover:bg-white/10">{t("bottomCtaPricingLink")}</Link>
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-slate-400">{t("publicDataStatement")}</p>

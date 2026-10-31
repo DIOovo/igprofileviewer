@@ -81,6 +81,14 @@ describe("pricing comparison table", () => {
   });
 
   it("fills in the confirmed plan limits in the comparison table", () => {
+    const dailyFree = COMPARISON_ROWS.find((r) => r.feature === "Daily free lookups");
+    expect(dailyFree).toMatchObject({
+      plus: "1 per tool/day",
+      pro: "1 per tool/day",
+      team: "1 per tool/day",
+      free: "1 per tool/day",
+    });
+
     const batch = COMPARISON_ROWS.find((r) => r.feature === "Batch limit per run");
     expect(batch).toMatchObject({ plus: "50", pro: "500", team: "5,000", free: "—" });
 
@@ -152,13 +160,19 @@ describe("pricing FAQ single source", () => {
     ]);
   });
 
-  it("explains the independent Comment Viewer free lookup accurately", () => {
+  it("explains the per-tool daily free lookup and the Comment Viewer Pass exclusion", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
-    expect(freeFaq?.answer).toContain("Each viewer tool offers 1 free lookup per UTC day");
-    expect(freeFaq?.answer).toContain("independent of the other tools");
-    expect(freeFaq?.answer).toContain("Free lookups require ScanInsta sign-in");
-    expect(freeFaq?.answer).toContain("Comment Viewer has always had its own free first-page lookup per day");
-    expect(freeFaq?.answer).toContain("paid plans use Credits or a supported One-Time Pass");
+    expect(freeFaq?.answer).toContain("After signing in to ScanInsta");
+    expect(freeFaq?.answer).toContain("one free lookup per tool per UTC day");
+    expect(freeFaq?.answer).toContain(
+      "Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer",
+    );
+    expect(freeFaq?.answer).toContain("free Highlights lookup covers the list only");
+    expect(freeFaq?.answer).toContain(
+      "free Comment Viewer lookup covers the first available comment page",
+    );
+    expect(freeFaq?.answer).toContain("Comment Viewer does not support One-Time Pass");
+    expect(freeFaq?.answer).toContain("additional comment pages use 5 Credits");
   });
 
   it("documents active and empty Story accounting without provider language", () => {
@@ -215,14 +229,14 @@ describe("pricing FAQ single source", () => {
     });
   });
 
-  it("keeps the Comment Viewer free-plan FAQ in JSON-LD when the standard free tier is disabled", () => {
+  it("keeps the unified per-tool free FAQ in JSON-LD when the standard free tier is disabled", () => {
     const schema = buildPricingFaqPageSchema(false);
     expect(schema.mainEntity).toHaveLength(8);
     const freeItem = schema.mainEntity.find(
       (item: { name: string }) => item.name === "Is there a free plan?",
     );
     expect(freeItem?.acceptedAnswer.text).toContain(
-      "1 free Comment Viewer lookup per UTC day",
+      "one free lookup per tool per UTC day",
     );
   });
 });
@@ -302,13 +316,14 @@ describe("getPricingFaqItems", () => {
     expect(items).toEqual(PRICING_FAQ_ITEMS);
   });
 
-  it("keeps the Comment Viewer free FAQ and removes disabled standard-tool claims", () => {
+  it("keeps the unified per-tool free FAQ and removes disabled standard-tool claims", () => {
     const items = getPricingFaqItems(false);
     expect(items).toHaveLength(8);
 
     const freeItem = items.find((i) => i.question === "Is there a free plan?");
-    expect(freeItem?.answer).toContain("1 free Comment Viewer lookup per UTC day");
-    expect(freeItem?.answer).toContain("additional successful comment pages use 5 Credits");
+    expect(freeItem?.answer).toContain("After signing in to ScanInsta");
+    expect(freeItem?.answer).toContain("one free lookup per tool per UTC day");
+    expect(freeItem?.answer).toContain("additional comment pages use 5 Credits");
     expect(freeItem?.answer).not.toContain("3 standard free lookups");
 
     const costItem = items.find((i) => i.question === "How much does ScanInsta cost?");

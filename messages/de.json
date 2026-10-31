@@ -56,7 +56,7 @@
     "h1": "Instagram Profile Viewer",
     "description": "Sehen Sie sich sofort jedes öffentliche Instagram-Profil an — Foto, Bio, Followerzahl und aktuelle Beiträge. Keine Anmeldung, kein Passwort, keine App. Kostenlos starten.",
     "descriptionPaid": "Sehen Sie sich sofort jedes öffentliche Instagram-Profil an — Foto, Bio, Followerzahl und aktuelle Beiträge. Keine Anmeldung, kein Passwort, keine App.",
-    "tagline": "Jedes öffentliche Instagram-Profil ansehen — Bio, Followerzahl und aktuelle Beiträge. Keine Anmeldung, kein Passwort, nichts zu installieren.",
+    "tagline": "Jedes öffentliche Instagram-Profil ansehen — Bio, Followerzahl und aktuelle Beiträge. Keine Instagram-Anmeldung, kein Passwort, keine App nötig.",
     "lookingUpOnePost": "Einen einzelnen Beitrag suchen?",
     "postViewerLink": "Instagram Beitrags-Viewer →",
     "exploringSavedStories": "Gespeicherte Stories entdecken?",
@@ -83,7 +83,7 @@
     "usePass": "Pass verwenden"
   },
   "trustBar": {
-    "noLogin": "Keine Anmeldung nötig",
+    "noLogin": "Keine Instagram-Anmeldung erforderlich",
     "noPassword": "Kein Passwort",
     "noInstall": "Nichts zu installieren"
   },
@@ -108,8 +108,8 @@
     "followerCountsDesc": "Überprüfen Sie schnell die Follower, das Following und die Gesamtbeiträge eines öffentlichen Kontos an einem Ort.",
     "recentPostsTitle": "Aktuelle Beiträge",
     "recentPostsDesc": "Durchsuchen Sie die aktuellen Beiträge eines öffentlichen Kontos als Miniaturbilder, ohne eine App zu öffnen.",
-    "noLoginTitle": "Keine Anmeldung nötig",
-    "noLoginDesc": "Keine Anmeldung, kein Passwort, nichts zu installieren. Führen Sie jede Suche direkt über Ihren Browser durch."
+    "noLoginTitle": "Keine Instagram-Anmeldung erforderlich",
+    "noLoginDesc": "Kein Instagram-Passwort und keine App-Installation nötig. Führen Sie jede Suche direkt über Ihren Browser durch."
   },
   "useCases": {
     "title": "Entwickelt für Recherchen — ein Instagram-Konto-Viewer, dem Sie vertrauen können",
@@ -190,8 +190,8 @@
     "a10": "Nein. ScanInsta funktioniert direkt in Ihrem Browser, es gibt keinen Download und keine Installation. Sie können ein öffentliches Instagram-Profil vollständig online nachschlagen, ohne eine App zu installieren."
   },
   "bottomCTA": {
-    "titleFree": "Kostenlos starten — keine Registrierung",
-    "titlePaid": "Loslegen — keine Registrierung",
+    "titleFree": "Kostenlos starten — bei ScanInsta anmelden",
+    "titlePaid": "Loslegen — bei ScanInsta anmelden",
     "subtitleFree": "1 kostenlose Abfrage pro Tool pro UTC-Tag · Anmeldung erforderlich",
     "subtitlePaid": "Öffentliche Profile sofort ansehen · keine Kreditkarte erforderlich",
     "viewProfile": "Profil ansehen",
@@ -291,7 +291,7 @@
     "feature3": "Aktuelle öffentliche Beiträge ansehen",
     "feature4": "Öffentliche Instagram-Beiträge ansehen",
     "feature5": "Öffentliche Instagram-Story-Highlights ansehen",
-    "feature6": "Keine Anmeldung oder Passwort erforderlich"
+    "feature6": "Keine Instagram-Anmeldung oder Passwort erforderlich"
   },
   "commentViewer": {
     "title": "Instagram Kommentar-Viewer — Öffentliche Kommentare online ansehen | ScanInsta",
@@ -360,7 +360,7 @@
     "description": "Sehen Sie sich jeden öffentlichen Instagram-Beitrag an — Foto oder Video, Bildunterschrift, Likes und Kommentare. Keine Anmeldung, keine App, nichts zu installieren. Kostenlos starten.",
     "descriptionPaid": "Sehen Sie sich jeden öffentlichen Instagram-Beitrag an — Foto oder Video, Bildunterschrift, Likes und Kommentare. Keine Anmeldung, keine App, nichts zu installieren.",
     "h1": "Instagram Post Viewer",
-    "subtitle": "Fügen Sie einen Beitragslink ein, um das Foto oder Video, die Bildunterschrift und die öffentlichen Engagement-Zahlen zu sehen — keine Anmeldung, keine App, nichts zu installieren.",
+    "subtitle": "Fügen Sie einen Beitragslink ein, um das Foto oder Video, die Bildunterschrift und die öffentlichen Engagement-Zahlen zu sehen — keine Instagram-Anmeldung oder App nötig.",
     "viewProfileLink": "Vollständiges Profil ansehen →",
     "exampleHeading": "Sehen Sie, was Sie erhalten",
     "exampleCaption": "Beispielausgabe für einen öffentlichen Beitrag.",
@@ -375,7 +375,7 @@
     "feature2Desc": "Lesen Sie die Bildunterschrift, die den öffentlichen Beitrag begleitet, wenn verfügbar.",
     "feature3Title": "Öffentliche Engagement-Zahlen",
     "feature3Desc": "Überprüfen Sie die öffentliche Like-Anzahl und Kommentaranzahl ohne Anzeige der liker- oder Kommentarlisten.",
-    "feature4Title": "Keine Anmeldung nötig",
+    "feature4Title": "Keine Instagram-Anmeldung erforderlich",
     "feature4Desc": "Verwenden Sie das browserbasierte Tool ohne Instagram-Anmeldung, Passwort oder installierte App.",
     "visibleFieldsHeading": "Was Sie auf einem öffentlichen Instagram-Beitrag sehen können",
     "visibleFieldsBody1": "Eine Abfrage kann den Autor, die Veröffentlichungszeit, die Bildunterschrift, das öffentliche Bild oder Video-Thumbnail, die Like-Anzahl und die Kommentaranzahl anzeigen, wenn Instagram diese Felder verfügbar macht. Sie bietet keine Beiträge von privaten Konten, gelöschte Beiträge, Beiträge nur für Follower oder andere nicht verfügbare Inhalte.",
@@ -411,8 +411,8 @@
     "pricingLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "faqGuidesLink": "Erfahren Sie mehr über Public-Data-Recherche in den ScanInsta-Ratgebern →",
-    "bottomCtaHeadingFree": "Kostenlos starten — keine Anmeldung",
-    "bottomCtaHeadingPaid": "Loslegen — keine Anmeldung",
+    "bottomCtaHeadingFree": "Kostenlos starten — bei ScanInsta anmelden",
+    "bottomCtaHeadingPaid": "Loslegen — bei ScanInsta anmelden",
     "bottomCtaSubheadingFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag · Anmeldung erforderlich",
     "bottomCtaSubheadingPaid": "1 kostenlose Abfrage pro Tag · Weitere Abfragen nutzen Credits",
     "bottomCtaButton": "Jetzt starten",
@@ -604,7 +604,7 @@
     "title": "Instagram-Stories anonym ansehen — Anonymer Story Viewer",
     "description": "Sehen Sie sich öffentliche Instagram-Stories anonym an — geben Sie einen Benutzernamen ein und sehen Sie sich aktuelle Stories direkt in Ihrem Browser an. Keine Anmeldung, keine App, und nichts ist mit Ihrem Instagram-Konto verbunden.",
     "h1": "Instagram-Stories anonym ansehen",
-    "subtitle": "Geben Sie einen öffentlichen Benutzernamen ein und sehen Sie sich aktuelle Stories in Ihrem Browser an — keine Anmeldung, kein Passwort, nichts installiert, und nichts ist mit Ihrem Instagram-Konto verbunden.",
+    "subtitle": "Geben Sie einen öffentlichen Benutzernamen ein und sehen Sie sich aktuelle Stories in Ihrem Browser an — keine Instagram-Anmeldung, kein Passwort, nichts installiert, und nichts ist mit Ihrem Instagram-Konto verbunden.",
     "exampleHeading": "Sehen Sie, was Sie erhalten",
     "exampleLabel": "Aufgenommenes Beispiel",
     "exampleTitle": "Beispielausgabe für ein öffentliches Konto",
@@ -621,7 +621,7 @@
     "canSee2Desc": "Sehen Sie die öffentlichen Bilder und Videos, die diesen Stories zugeordnet sind.",
     "canSee3Title": "Veröffentlichungszeit",
     "canSee3Desc": "Überprüfen Sie, wann jede verfügbare Story veröffentlicht wurde, wenn dieses Feld verfügbar ist.",
-    "canSee4Title": "Keine Anmeldung erforderlich",
+    "canSee4Title": "Keine Instagram-Anmeldung erforderlich",
     "canSee4Desc": "Schlagen Sie öffentliche Stories nach, ohne sich bei Instagram anzumelden oder ein Konto zu verbinden.",
     "howAnonymousHeading": "Wie der anonyme Teil funktioniert",
     "howAnonymous1": "ScanInsta erfordert nicht, dass Sie sich bei Instagram anmelden oder Ihr Instagram-Konto verbinden.",
@@ -723,10 +723,10 @@
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
     "description": "Jedes Viewer-Tool bietet 1 kostenlose Abfrage pro UTC-Tag — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer und Comment Viewer. Kostenlose Abfragen erfordern eine ScanInsta-Anmeldung. Bezahlte Pläne bieten Credits, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
-    "descriptionPaid": "Angemeldete Nutzer können pro UTC-Tag eine Comment-Viewer-Abfrage kostenlos testen. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
+    "descriptionPaid": "Erhalten Sie eine kostenlose tägliche Abfrage für jedes Tool — Instagram-Profil, Beitrag, Story, Highlight-Liste und Kommentare. Melden Sie sich bei ScanInsta an. Bezahlte Pläne ergänzen Credits und mehr.",
     "h1": "Preise",
     "subtitleFree": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
-    "subtitlePaid": "Testen Sie nach der Anmeldung pro UTC-Tag eine Comment-Viewer-Abfrage kostenlos. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
+    "subtitlePaid": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
     "trustNoSignup": "Keine Registrierung für die kostenlose Version",
     "trustPublicData": "Nur öffentliche Daten",
     "comparePlans": "Pläne vergleichen",
@@ -849,8 +849,8 @@
       "a1": "Jedes Viewer-Tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer — bietet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung bei ScanInsta. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "a1Paid": "Angemeldete Nutzer erhalten 1 kostenlose Abfrage pro Tool pro UTC-Tag. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "q2": "Gibt es einen kostenlosen Plan?",
-      "a2": "Ja. Jedes Viewer-Tool bietet 1 kostenlose Abfrage pro UTC-Tag, unabhängig von den anderen Tools. Kostenlose Abfragen erfordern eine ScanInsta-Anmeldung. Der Comment Viewer hatte bereits zuvor ein eigenes kostenloses Kontingent. Nach Verbrauch der kostenlosen Abfrage nutzen bezahlte Pläne Credits oder einen unterstützten One-Time Pass.",
-      "a2Paid": "Ja. Angemeldete Nutzer können pro UTC-Tag eine kostenlose Comment-Viewer-Abfrage verwenden. Sie umfasst die erste verfügbare Kommentarseite; jede weitere erfolgreiche Kommentarseite verwendet 5 Credits. Für andere Tools gelten eigene Zugangs- und Preisregeln.",
+      "a2": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits oder einen One-Time Pass, sofern unterstützt — der Comment Viewer unterstützt keinen One-Time Pass, daher kosten weitere Kommentarseiten jeweils 5 Credits.",
+      "a2Paid": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits oder einen One-Time Pass, sofern unterstützt — der Comment Viewer unterstützt keinen One-Time Pass, daher kosten weitere Kommentarseiten jeweils 5 Credits.",
       "q3": "Wie werden Abfragen des Anonymen Story-Viewers abgerechnet?",
       "a3": "Eine Story-Abfrage prüft die derzeit aktiven Stories eines öffentlichen Kontos. Das Durchsuchen aller von dieser Abfrage zurückgegebenen Stories verbraucht keine zusätzlichen Abfragen. Bezahlte Story-Abfragen mit aktiven Stories verbrauchen 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Story-Abfrage nicht belastet.",
       "q4": "Brauche ich ein Konto zum Bezahlen?",

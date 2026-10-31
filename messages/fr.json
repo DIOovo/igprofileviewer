@@ -56,7 +56,7 @@
     "h1": "Visionneuse de profils Instagram",
     "description": "Consultez instantanément n'importe quel profil Instagram public — photo, bio, nombre d'abonnés et publications récentes. Sans connexion, sans mot de passe, sans application. Commencez gratuitement.",
     "descriptionPaid": "Consultez instantanément n'importe quel profil Instagram public — photo, bio, nombre d'abonnés et publications récentes. Sans connexion, sans mot de passe, sans application.",
-    "tagline": "Consultez n'importe quel profil Instagram public — bio, nombre d'abonnés et publications récentes. Sans connexion, sans mot de passe, rien à installer.",
+    "tagline": "Consultez n'importe quel profil Instagram public — bio, nombre d'abonnés et publications récentes. Sans connexion à Instagram, sans mot de passe ni application.",
     "lookingUpOnePost": "Vous cherchez une publication en particulier ?",
     "postViewerLink": "Visionneuse de publications Instagram →",
     "exploringSavedStories": "Vous explorez des stories enregistrées ?",
@@ -83,7 +83,7 @@
     "usePass": "Utiliser un Pass"
   },
   "trustBar": {
-    "noLogin": "Aucune connexion nécessaire",
+    "noLogin": "Aucune connexion Instagram requise",
     "noPassword": "Aucun mot de passe",
     "noInstall": "Rien à installer"
   },
@@ -108,8 +108,8 @@
     "followerCountsDesc": "Consultez rapidement le nombre d'abonnés, d'abonnements et de publications d'un compte public, le tout au même endroit.",
     "recentPostsTitle": "Publications récentes",
     "recentPostsDesc": "Parcourez les publications récentes d'un compte public sous forme de miniatures, sans ouvrir d'application.",
-    "noLoginTitle": "Aucune connexion nécessaire",
-    "noLoginDesc": "Pas de connexion, pas de mot de passe, rien à installer. Effectuez chaque recherche directement depuis votre navigateur."
+    "noLoginTitle": "Aucune connexion Instagram requise",
+    "noLoginDesc": "Aucun mot de passe Instagram ni installation d'application. Effectuez chaque recherche directement depuis votre navigateur."
   },
   "useCases": {
     "title": "Conçu pour la recherche — une visionneuse de comptes Instagram fiable",
@@ -190,8 +190,8 @@
     "a10": "Non. ScanInsta fonctionne directement dans votre navigateur, il n'y a donc ni téléchargement ni installation. Vous pouvez consulter un profil Instagram public entièrement en ligne, sans installer d'application."
   },
   "bottomCTA": {
-    "titleFree": "Commencez gratuitement — sans inscription",
-    "titlePaid": "Lancez-vous — sans inscription",
+    "titleFree": "Commencez gratuitement — connectez-vous à ScanInsta",
+    "titlePaid": "Lancez-vous — connectez-vous à ScanInsta",
     "subtitleFree": "1 recherche gratuite par outil par jour UTC · Connexion requise",
     "subtitlePaid": "Consultez les profils publics instantanément · sans carte bancaire",
     "viewProfile": "Consulter un profil",
@@ -291,7 +291,7 @@
     "feature3": "Consulter les publications récentes d'un compte public",
     "feature4": "Consulter les publications publiques Instagram",
     "feature5": "Consulter les highlights de stories publiques Instagram",
-    "feature6": "Aucune connexion ni mot de passe requis"
+    "feature6": "Aucune connexion ni mot de passe Instagram requis"
   },
   "commentViewer": {
     "title": "Visionneuse de commentaires Instagram — Voir les commentaires publics en ligne | ScanInsta",
@@ -360,7 +360,7 @@
     "description": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer. Commencez gratuitement.",
     "descriptionPaid": "Consultez chaque publication Instagram publique — photo ou vidéo, légende, likes et commentaires. Sans connexion, sans application, rien à installer.",
     "h1": "Visionneuse de publications Instagram",
-    "subtitle": "Collez un lien de publication pour voir la photo ou la vidéo, la légende et les statistiques d'engagement publiques — sans connexion, sans application, rien à installer.",
+    "subtitle": "Collez un lien de publication pour voir la photo ou la vidéo, la légende et les statistiques d'engagement publiques — sans connexion à Instagram ni application.",
     "viewProfileLink": "Voir le profil complet →",
     "exampleHeading": "Voyez ce que vous obtenez",
     "exampleCaption": "Exemple de résultat pour une publication publique.",
@@ -375,7 +375,7 @@
     "feature2Desc": "Lisez la légende qui accompagne la publication publique, si disponible.",
     "feature3Title": "Statistiques d'engagement publiques",
     "feature3Desc": "Consultez le nombre public de likes et de commentaires sans afficher les listes de likes ou de commentaires.",
-    "feature4Title": "Aucune connexion nécessaire",
+    "feature4Title": "Aucune connexion Instagram requise",
     "feature4Desc": "Utilisez l'outil directement dans votre navigateur sans connexion Instagram, mot de passe ni application installée.",
     "visibleFieldsHeading": "Ce que vous pouvez voir sur une publication Instagram publique",
     "visibleFieldsBody1": "Une recherche peut afficher l'auteur, la date de publication, la légende, l'image publique ou la miniature vidéo, le nombre de likes et le nombre de commentaires lorsqu'Instagram rend ces champs disponibles. Elle ne fournit pas de publications de comptes privés, de publications supprimées, de publications réservées aux abonnés ou d'autres contenus non disponibles.",
@@ -411,8 +411,8 @@
     "pricingLink": "Voir les tarifs →",
     "faqHeading": "Questions fréquemment posées",
     "faqGuidesLink": "En savoir plus sur la recherche de données publiques dans les guides ScanInsta →",
-    "bottomCtaHeadingFree": "Commencez gratuitement — sans inscription",
-    "bottomCtaHeadingPaid": "Lancez-vous — sans inscription",
+    "bottomCtaHeadingFree": "Commencez gratuitement — connectez-vous à ScanInsta",
+    "bottomCtaHeadingPaid": "Lancez-vous — connectez-vous à ScanInsta",
     "bottomCtaSubheadingFree": "1 recherche Post Viewer gratuite par jour UTC · Connexion requise",
     "bottomCtaSubheadingPaid": "1 recherche gratuite par jour · Recherches supplémentaires avec crédits",
     "bottomCtaButton": "Commencer maintenant",
@@ -604,7 +604,7 @@
     "title": "Voir les stories Instagram anonymement — Visionneuse de stories anonyme",
     "description": "Consultez les stories Instagram publiques anonymement — saisissez un nom d'utilisateur et regardez les stories actuelles directement dans votre navigateur. Sans connexion, sans application, et rien n'est lié à votre compte Instagram.",
     "h1": "Voir les stories Instagram anonymement",
-    "subtitle": "Saisissez un nom d'utilisateur public et regardez les stories actuelles dans votre navigateur — sans connexion, sans mot de passe, rien d'installé, et rien n'est lié à votre compte Instagram.",
+    "subtitle": "Saisissez un nom d'utilisateur public et regardez les stories actuelles dans votre navigateur — sans connexion à Instagram, sans mot de passe, rien d'installé, et rien n'est lié à votre compte Instagram.",
     "exampleHeading": "Voyez ce que vous obtenez",
     "exampleLabel": "Exemple enregistré",
     "exampleTitle": "Exemple de résultat pour un compte public",
@@ -621,7 +621,7 @@
     "canSee2Desc": "Consultez les images et vidéos publiques associées à ces stories.",
     "canSee3Title": "Date de publication",
     "canSee3Desc": "Vérifiez quand chaque story disponible a été publiée, si ce champ est disponible.",
-    "canSee4Title": "Aucune connexion requise",
+    "canSee4Title": "Aucune connexion Instagram requise",
     "canSee4Desc": "Consultez des stories publiques sans vous connecter à Instagram ni associer un compte.",
     "howAnonymousHeading": "Comment fonctionne la partie anonyme",
     "howAnonymous1": "ScanInsta ne vous demande pas de vous connecter à Instagram ni d'associer votre compte Instagram.",
@@ -723,10 +723,10 @@
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
     "description": "Chaque outil de consultation offre 1 recherche gratuite par jour UTC — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer et Comment Viewer. Les recherches gratuites nécessitent une connexion à ScanInsta. Les forfaits payants ajoutent des crédits, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
-    "descriptionPaid": "Les utilisateurs connectés peuvent essayer gratuitement une recherche Comment Viewer par jour UTC. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
+    "descriptionPaid": "Obtenez une recherche gratuite par jour pour chaque outil : profil Instagram, publication, Story, liste de highlights et commentaires. Connectez-vous à ScanInsta. Les forfaits payants ajoutent des crédits et plus encore.",
     "h1": "Tarifs",
     "subtitleFree": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
-    "subtitlePaid": "Après connexion, essayez gratuitement une recherche Comment Viewer par jour UTC. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
+    "subtitlePaid": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
     "trustNoSignup": "Aucune inscription pour l'offre gratuite",
     "trustPublicData": "Données publiques uniquement",
     "comparePlans": "Comparer les forfaits",
@@ -849,8 +849,8 @@
       "a1": "Chaque outil de consultation — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer et Comment Viewer — offre 1 recherche gratuite par jour UTC après connexion à ScanInsta. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "a1Paid": "Les utilisateurs connectés obtiennent 1 recherche gratuite par outil par jour UTC. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "q2": "Existe-t-il un forfait gratuit ?",
-      "a2": "Oui. Chaque outil de consultation offre 1 recherche gratuite par jour UTC, indépendamment des autres outils. Les recherches gratuites nécessitent une connexion à ScanInsta. Le Comment Viewer disposait déjà de sa propre recherche gratuite de la première page par jour. Après utilisation de la recherche gratuite, les forfaits payants utilisent des crédits ou un One-Time Pass.",
-      "a2Paid": "Oui. Les utilisateurs connectés peuvent utiliser gratuitement une recherche Comment Viewer par jour UTC. Elle inclut la première page de commentaires disponible ; chaque page supplémentaire réussie utilise 5 crédits. Les autres outils suivent leurs propres règles d’accès et de tarification.",
+      "a2": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass lorsque celui-ci est pris en charge — le Comment Viewer ne prend pas en charge le One-Time Pass : les pages de commentaires supplémentaires utilisent 5 crédits chacune.",
+      "a2Paid": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass lorsque celui-ci est pris en charge — le Comment Viewer ne prend pas en charge le One-Time Pass : les pages de commentaires supplémentaires utilisent 5 crédits chacune.",
       "q3": "Comment les recherches de la Visionneuse de stories anonyme sont-elles facturées ?",
       "a3": "Une recherche de stories vérifie les stories actuellement actives d’un compte public. Parcourir toutes les stories retournées par cette recherche n’utilise pas de recherches supplémentaires. Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n’est trouvée, les comptes payants ne sont pas débités pour cette recherche de stories.",
       "q4": "Ai-je besoin d’un compte pour payer ?",

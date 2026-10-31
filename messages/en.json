@@ -56,7 +56,7 @@
     "h1": "Instagram Profile Viewer",
     "description": "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app. Free to start.",
     "descriptionPaid": "View any public Instagram profile instantly — photo, bio, follower count and recent posts. No login, no password, no app.",
-    "tagline": "View any public Instagram profile — bio, follower count and recent posts. No login, no password, nothing to install.",
+    "tagline": "View any public Instagram profile — bio, follower count and recent posts. No Instagram login, password, or app needed.",
     "lookingUpOnePost": "Looking up one post?",
     "postViewerLink": "Instagram Post Viewer →",
     "exploringSavedStories": "Exploring saved Stories?",
@@ -83,7 +83,7 @@
     "usePass": "Use Pass"
   },
   "trustBar": {
-    "noLogin": "No login needed",
+    "noLogin": "No Instagram login required",
     "noPassword": "No password",
     "noInstall": "Nothing to install"
   },
@@ -108,8 +108,8 @@
     "followerCountsDesc": "Quickly check a public account's followers, following, and total posts in one place.",
     "recentPostsTitle": "Recent Posts",
     "recentPostsDesc": "Browse a public account's recent posts as thumbnails without opening an app.",
-    "noLoginTitle": "No Login Needed",
-    "noLoginDesc": "No login, no password, nothing to install. Run every lookup straight from your browser."
+    "noLoginTitle": "No Instagram Login Required",
+    "noLoginDesc": "No Instagram password or app installation needed. Run every lookup straight from your browser."
   },
   "useCases": {
     "title": "Built for research — an instagram account viewer you can trust",
@@ -190,8 +190,8 @@
     "a10": "No. ScanInsta works right in your browser, so there is no download and no installation. You can look up a public Instagram profile entirely online without installing an app."
   },
   "bottomCTA": {
-    "titleFree": "Start free — no signup",
-    "titlePaid": "Get started — no signup",
+    "titleFree": "Start free — sign in to ScanInsta",
+    "titlePaid": "Get started — sign in to ScanInsta",
     "subtitleFree": "1 free lookup per tool per UTC day · Sign in required",
     "subtitlePaid": "View public profiles instantly · no card required",
     "viewProfile": "View a profile",
@@ -291,7 +291,7 @@
     "feature3": "View recent public posts",
     "feature4": "View public Instagram posts",
     "feature5": "View public Instagram story highlights",
-    "feature6": "No login or password required"
+    "feature6": "No Instagram login or password required"
   },
   "commentViewer": {
     "title": "Instagram Comment Viewer — View Public Comments Online | ScanInsta",
@@ -360,7 +360,7 @@
     "description": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install. Free to start.",
     "descriptionPaid": "View any public Instagram post — photo or video, caption, likes and comments. No login, no app, nothing to install.",
     "h1": "Instagram Post Viewer",
-    "subtitle": "Paste a post link to see the photo or video, the caption, and the public engagement numbers — no login, no app, nothing to install.",
+    "subtitle": "Paste a post link to see the photo or video, the caption, and the public engagement numbers — no Instagram login or app needed.",
     "viewProfileLink": "View a full profile →",
     "exampleHeading": "See what you get",
     "exampleCaption": "Example output for a public post.",
@@ -375,7 +375,7 @@
     "feature2Desc": "Read the caption that accompanies the public post when it is available.",
     "feature3Title": "Public Engagement Numbers",
     "feature3Desc": "Check the public like count and comment count without showing liker or comment lists.",
-    "feature4Title": "No Login Needed",
+    "feature4Title": "No Instagram Login Required",
     "feature4Desc": "Use the browser-based tool without an Instagram login, password, or installed app.",
     "visibleFieldsHeading": "What you can see on a public Instagram post",
     "visibleFieldsBody1": "A lookup can show the author, publish time, caption, public image or video thumbnail, like count, and comment count when Instagram exposes those fields. It does not provide posts from private accounts, deleted posts, followers-only posts, or other unavailable content.",
@@ -411,8 +411,8 @@
     "pricingLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "faqGuidesLink": "Learn more about public-data research in the ScanInsta guides →",
-    "bottomCtaHeadingFree": "Start free — no signup",
-    "bottomCtaHeadingPaid": "Get started — no signup",
+    "bottomCtaHeadingFree": "Start free — sign in to ScanInsta",
+    "bottomCtaHeadingPaid": "Get started — sign in to ScanInsta",
     "bottomCtaSubheadingFree": "1 free Post Viewer lookup per UTC day · Sign in required",
     "bottomCtaSubheadingPaid": "1 free lookup per day · Additional lookups use Credits",
     "bottomCtaButton": "Start now",
@@ -604,7 +604,7 @@
     "title": "Watch Instagram Stories Anonymously — Anonymous Story Viewer",
     "description": "Watch public Instagram stories anonymously — enter a username and view current stories right in your browser. No login, no app, and nothing is tied to your Instagram account.",
     "h1": "Watch Instagram Stories Anonymously",
-    "subtitle": "Enter a public username and view current stories in your browser — no login, no password, nothing installed, and nothing is tied to your Instagram account.",
+    "subtitle": "Enter a public username and view current stories in your browser — no Instagram login, no password, nothing installed, and nothing is tied to your Instagram account.",
     "exampleHeading": "See what you get",
     "exampleLabel": "Captured example",
     "exampleTitle": "Example output for a public account",
@@ -621,7 +621,7 @@
     "canSee2Desc": "View the public images and videos attached to those stories.",
     "canSee3Title": "Posted time",
     "canSee3Desc": "Check when each available story was posted, when that field is available.",
-    "canSee4Title": "No login required",
+    "canSee4Title": "No Instagram login required",
     "canSee4Desc": "Look up public stories without signing in to Instagram or connecting an account.",
     "howAnonymousHeading": "How the anonymous part works",
     "howAnonymous1": "ScanInsta does not require you to sign in to Instagram or connect your Instagram account.",
@@ -723,10 +723,10 @@
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
     "description": "Each viewer tool offers 1 free lookup per UTC day — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer, and Comment Viewer. Free lookups require ScanInsta sign-in. Paid plans add Credits, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
-    "descriptionPaid": "Signed-in users can try one Comment Viewer lookup free each UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
+    "descriptionPaid": "Get one free daily lookup for each Instagram profile, post, Story, Highlights list and comment tool. Sign in to ScanInsta. Paid plans add Credits and more.",
     "h1": "Pricing",
     "subtitleFree": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
-    "subtitlePaid": "Try one Comment Viewer lookup free each UTC day after signing in. Upgrade when you need more lookups.",
+    "subtitlePaid": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
     "trustNoSignup": "No signup for free tier",
     "trustPublicData": "Public data only",
     "comparePlans": "Compare plans",
@@ -849,8 +849,8 @@
       "a1": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — offers 1 free lookup per UTC day after signing in to ScanInsta. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "a1Paid": "Signed-in users get 1 free lookup per tool per UTC day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "q2": "Is there a free plan?",
-      "a2": "Yes. Each viewer tool offers 1 free lookup per UTC day, independent of the other tools. Free lookups require ScanInsta sign-in. The Comment Viewer has always had its own free first-page lookup per day. After the free lookup is used, paid plans use Credits or a supported One-Time Pass.",
-      "a2Paid": "Yes. Signed-in users get 1 free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
+      "a2": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits or a One-Time Pass where supported — the Comment Viewer does not support One-Time Pass, so additional comment pages use 5 Credits.",
+      "a2Paid": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits or a One-Time Pass where supported — the Comment Viewer does not support One-Time Pass, so additional comment pages use 5 Credits.",
       "q3": "How are Anonymous Story Viewer lookups charged?",
       "a3": "A Story lookup checks one public account's currently active Stories. Browsing all Stories returned by that lookup does not use additional lookups. Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that Story lookup.",
       "q4": "Do I need an account to pay?",

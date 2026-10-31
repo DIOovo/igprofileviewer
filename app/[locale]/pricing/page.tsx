@@ -384,7 +384,7 @@ function buildComparisonRows(t: TranslationFn, currency: Currency) {
   const proMonthlyCredits = PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US");
 
   return [
-    { feature: t("comparison.dailyFree"), plus: t("comparison.useCredits"), pro: t("comparison.useCredits"), team: t("comparison.useCredits"), free: t("comparison.perToolFree") },
+    { feature: t("comparison.dailyFree"), plus: t("comparison.perToolFree"), pro: t("comparison.perToolFree"), team: t("comparison.perToolFree"), free: t("comparison.perToolFree") },
     { feature: t("comparison.batchLimit"), plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
     { feature: t("comparison.csvExport"), plus: "✓", pro: "✓", team: "✓", free: "—" },
     { feature: t("comparison.trackedProfiles"), plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },

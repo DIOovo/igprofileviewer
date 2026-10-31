@@ -266,8 +266,9 @@ describe("Pricing page (free tier disabled)", () => {
   it("describes only the independent Comment Viewer free lookup when the standard free tier is disabled", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.description).not.toContain("Free to start");
-    expect(metadata.description).toContain("Comment Viewer lookup free each UTC day");
-    expect(metadata.description).toContain("Paid plans");
+    expect(metadata.description).toContain("Get one free daily lookup");
+    expect(metadata.description).toContain("Sign in to ScanInsta");
+    expect(metadata.description).toContain("Paid plans add Credits and more");
   });
 
   it("renders all 8 FAQ items with the independent Comment Viewer free answer", async () => {
@@ -277,12 +278,12 @@ describe("Pricing page (free tier disabled)", () => {
     expect(
       schema.mainEntity.find((item: { name: string }) => item.name === "Is there a free plan?")
         ?.acceptedAnswer.text,
-    ).toContain("1 free Comment Viewer lookup per UTC day");
+    ).toContain("one free lookup per tool per UTC day");
   });
 
-  it("shows the bounded Comment Viewer preview subtitle and the existing bottom CTA", async () => {
+  it("shows the per-tool daily free preview subtitle and the existing bottom CTA", async () => {
     await renderPage();
-    expect(screen.getByText("Try one Comment Viewer lookup free each UTC day after signing in. Upgrade when you need more lookups.")).toBeTruthy();
+    expect(screen.getByText("Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.")).toBeTruthy();
     expect(screen.getByText("Choose a plan")).toBeTruthy();
     expect(screen.getByText("Paid plans from $9/month.")).toBeTruthy();
   });

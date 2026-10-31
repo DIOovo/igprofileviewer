@@ -1,6 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { localizedPath } from "@/lib/auth/paths";
 
 const DEFAULT_ROW_KEYS = [
   { featureKey: "installFeature", browserKey: "installBrowser", appKey: "installApp" },
@@ -25,6 +26,7 @@ export default async function ComparisonTable({
   freeTierEnabled?: boolean;
 } = {}) {
   const t = await getTranslations("comparisonTable");
+  const locale = await getLocale();
 
   const resolvedTitle = title ?? t("title");
   const resolvedDescription = description !== undefined ? description : t("description");
@@ -88,7 +90,7 @@ export default async function ComparisonTable({
                         <span className="inline-flex items-center gap-2">
                           {row.browser !== t("seePlans") && <span>{row.browser}</span>}
                           <Link
-                            href="/pricing"
+                            href={localizedPath(locale, "/pricing")}
                             className="font-semibold text-indigo-600 hover:text-indigo-700"
                           >
                             {t("seePlans")}

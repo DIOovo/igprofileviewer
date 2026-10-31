@@ -67,7 +67,7 @@ describe("homepage freemium copy", () => {
 
   it("renders the updated CTA with a pricing link", () => {
     render(createElement(BottomCTA));
-    expect(screen.getByRole("heading", { name: "Start free — no signup" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Start free — sign in to ScanInsta" })).toBeTruthy();
     expect(screen.getByText("1 free lookup per tool per UTC day · Sign in required")).toBeTruthy();
     expect(screen.getByRole("link", { name: "See pricing →" }).getAttribute("href"))
       .toBe("/pricing");

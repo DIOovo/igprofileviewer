@@ -110,7 +110,7 @@ export interface ComparisonRow {
  * credits, so that cell reads "No monthly credits".
  */
 export const COMPARISON_ROWS: ComparisonRow[] = [
-  { feature: "Daily free lookups", plus: "Use Credits", pro: "Use Credits", team: "Use Credits", free: "1 per tool/day" },
+  { feature: "Daily free lookups", plus: "1 per tool/day", pro: "1 per tool/day", team: "1 per tool/day", free: "1 per tool/day" },
   { feature: "Batch limit per run", plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
   { feature: "CSV export", plus: "✓", pro: "✓", team: "✓", free: "—" },
   { feature: "Tracked profiles", plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
@@ -198,7 +198,7 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. Each viewer tool offers 1 free lookup per UTC day, independent of the other tools. Free lookups require ScanInsta sign-in. The Comment Viewer has always had its own free first-page lookup per day. After the free lookup is used, paid plans use Credits or a supported One-Time Pass.",
+      "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits or a One-Time Pass where supported — the Comment Viewer does not support One-Time Pass, so additional comment pages use 5 Credits.",
   },
   {
     question: "How are Anonymous Story Viewer lookups charged?",
@@ -233,7 +233,7 @@ const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
   "How much does ScanInsta cost?":
     "Signed-in users get 1 free lookup per tool per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   "Is there a free plan?":
-    "Yes. Signed-in users get 1 free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
+    "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits or a One-Time Pass where supported — the Comment Viewer does not support One-Time Pass, so additional comment pages use 5 Credits.",
   "Do I need an account to pay?":
     "You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
   "How do per-tool free lookups work?":
