@@ -163,7 +163,7 @@ export async function POST(request: Request) {
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
           claimed.reason === "in_progress"
             ? "A free Post Viewer lookup is already in progress."
-            : "Your daily free Post Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+            : "Your daily free Post Viewer lookup has been used. Choose Credits to continue.",
           "/pricing",
         ), requestId);
       }

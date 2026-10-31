@@ -54,8 +54,8 @@
   "home": {
     "title": "Visionneuse de profils Instagram — Consultez n'importe quel profil public",
     "h1": "Visionneuse de profils Instagram",
-    "description": "Consultez instantanément n'importe quel profil Instagram public — photo, bio, nombre d'abonnés et publications récentes. Sans connexion, sans mot de passe, sans application. Commencez gratuitement.",
-    "descriptionPaid": "Consultez instantanément n'importe quel profil Instagram public — photo, bio, nombre d'abonnés et publications récentes. Sans connexion, sans mot de passe, sans application.",
+    "description": "Consultez les profils Instagram publics, bios, abonnés et publications. Une recherche gratuite par jour après connexion à ScanInsta. Sans connexion Instagram.",
+    "descriptionPaid": "Consultez les profils Instagram publics, bios, abonnés et publications. Une recherche gratuite par jour après connexion à ScanInsta. Sans connexion Instagram.",
     "tagline": "Consultez n'importe quel profil Instagram public — bio, nombre d'abonnés et publications récentes. Sans connexion à Instagram, sans mot de passe ni application.",
     "lookingUpOnePost": "Vous cherchez une publication en particulier ?",
     "postViewerLink": "Visionneuse de publications Instagram →",
@@ -169,9 +169,9 @@
     "title": "Questions fréquemment posées",
     "subtitle": "Tout ce que vous devez savoir sur la consultation des profils Instagram publics avec ScanInsta.",
     "q1": "Comment consulter un profil Instagram ?",
-    "a1": "Saisissez un nom d'utilisateur Instagram dans le champ de recherche et appuyez sur Voir le profil. ScanInsta lit la page publique et affiche la photo de profil, la bio, le nombre d'abonnés et les publications récentes — aucune connexion requise. L'outil fonctionne comme une simple visionneuse de pages Instagram directement dans votre navigateur.",
-    "q2": "Puis-je consulter le profil Instagram de quelqu'un sans compte ?",
-    "a2": "Oui. ScanInsta fonctionne sans connexion Instagram. Vous pouvez consulter un profil public sans compte — il suffit d'ouvrir la page et de saisir un nom d'utilisateur.",
+    "a1": "Saisissez un nom d'utilisateur Instagram puis cliquez sur Voir le profil. Après connexion à ScanInsta, votre première recherche de profil du jour UTC est gratuite. Aucune connexion Instagram nécessaire.",
+    "q2": "Faut-il un compte Instagram pour consulter un profil ?",
+    "a2": "Non. Aucun compte Instagram n'est nécessaire. Connectez-vous à ScanInsta pour une recherche de profil gratuite par jour UTC. Aucun mot de passe Instagram requis.",
     "q3": "Puis-je consulter un profil Instagram privé ?",
     "a3": "Non. ScanInsta affiche uniquement les données de profil accessibles publiquement. Si un compte est configuré comme privé, il ne peut pas être consulté via cet outil, et ScanInsta n'accède pas aux comptes privés.",
     "q4": "Ai-je besoin de leur mot de passe ?",
@@ -193,7 +193,7 @@
     "titleFree": "Commencez gratuitement — connectez-vous à ScanInsta",
     "titlePaid": "Lancez-vous — connectez-vous à ScanInsta",
     "subtitleFree": "1 recherche gratuite par outil par jour UTC · Connexion requise",
-    "subtitlePaid": "Consultez les profils publics instantanément · sans carte bancaire",
+    "subtitlePaid": "Commencez gratuitement — 1 recherche de profil par jour UTC · Connexion ScanInsta requise · Sans carte bancaire",
     "viewProfile": "Consulter un profil",
     "seePricing": "Voir les tarifs →"
   },
@@ -246,7 +246,7 @@
     "BOT_VERIFICATION_UNAVAILABLE_TITLE": "La vérification est temporairement indisponible",
     "BOT_VERIFICATION_UNAVAILABLE_DESC": "La vérification est temporairement indisponible. Veuillez réessayer dans un instant.",
     "FREE_DAILY_LIMIT_REACHED_TITLE": "Recherche gratuite quotidienne utilisée",
-    "FREE_DAILY_LIMIT_REACHED_DESC": "Votre recherche gratuite quotidienne pour cet outil a été utilisée. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass.",
+    "FREE_DAILY_LIMIT_REACHED_DESC": "Votre recherche gratuite de cet outil a déjà été utilisée aujourd'hui. Les suivantes utilisent des crédits.",
     "MONTHLY_CREDIT_LIMIT_REACHED_TITLE": "Limite mensuelle de crédits atteinte",
     "MONTHLY_CREDIT_LIMIT_REACHED_DESC": "Vos crédits de recherche mensuels ont été épuisés. Consultez nos forfaits ou ajoutez des crédits supplémentaires pour continuer.",
     "NETWORK_TITLE": "Nous n'avons pas pu charger ce profil pour le moment.",
@@ -276,9 +276,9 @@
     "INVALID_PAYMENT_METHOD_TITLE": "Choisissez un mode de paiement valide",
     "INVALID_PAYMENT_METHOD_DESC": "Choisissez les crédits ou un Pass à usage unique puis réessayez.",
     "FREE_VIEWER_DAILY_LIMIT_REACHED_TITLE": "Recherche gratuite quotidienne utilisée",
-    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Votre recherche gratuite quotidienne pour cet outil a été utilisée. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass.",
+    "FREE_VIEWER_DAILY_LIMIT_REACHED_DESC": "Votre recherche gratuite de cet outil a déjà été utilisée aujourd'hui. Les suivantes utilisent des crédits.",
     "FREE_VIEWER_BUDGET_REACHED_TITLE": "Budget gratuit épuisé",
-    "FREE_VIEWER_BUDGET_REACHED_DESC": "Le budget gratuit du jour est épuisé. Veuillez réessayer demain ou utiliser des crédits ou un One-Time Pass."
+    "FREE_VIEWER_BUDGET_REACHED_DESC": "Le quota gratuit du jour est épuisé. Réessayez demain ou utilisez des crédits."
   },
   "creditBalance": {
     "credits": "Crédits",
@@ -406,8 +406,8 @@
     "comparisonLink2": "visionneuse de highlights Instagram",
     "appComparisonHeading": "Visionneuse de publications Instagram vs visionneuses basées sur des applications",
     "pricingHeading": "Tarifs de Post Viewer",
-    "pricingBodyFree": "1 recherche Post Viewer gratuite par jour UTC après connexion. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass. Les forfaits payants commencent à 9 $/mois.",
-    "pricingBodyPaid": "1 recherche Post Viewer par jour UTC. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass. Les forfaits payants commencent à 9 $/mois.",
+    "pricingBodyFree": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
+    "pricingBodyPaid": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
     "pricingLink": "Voir les tarifs →",
     "faqHeading": "Questions fréquemment posées",
     "faqGuidesLink": "En savoir plus sur la recherche de données publiques dans les guides ScanInsta →",
@@ -423,7 +423,7 @@
       "placeholder": "Collez un lien de publication Instagram",
       "buttonLoading": "Chargement...",
       "buttonReady": "Voir la publication",
-      "notice": "Une recherche Post Viewer gratuite par jour UTC. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass.",
+      "notice": "1 recherche Post Viewer gratuite par jour UTC après connexion à ScanInsta. Recherches supplémentaires avec crédits.",
       "verificationUnavailable": "La vérification est temporairement indisponible. Veuillez réessayer plus tard.",
       "errorTitle": "Publication non disponible",
       "errorPricingLink": "Voir les tarifs →",
@@ -455,7 +455,7 @@
       "q6": "Dois-je installer une application ?",
       "a6": "Non. ScanInsta fonctionne dans votre navigateur, vous pouvez donc consulter une publication publique sans installer d'application.",
       "q7": "ScanInsta est-il gratuit ?",
-      "a7": "Oui — le Post Viewer inclut 1 recherche gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass. Les forfaits payants commencent à 9 $/mois.",
+      "a7": "Oui. Après connexion à ScanInsta, 1 recherche Post Viewer est gratuite par jour UTC. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
       "q8": "Puis-je voir les commentaires d'une publication ?",
       "a8": "Oui. Utilisez le Comment Viewer distinct de ScanInsta pour parcourir les commentaires disponibles sur les publications et Reels Instagram publics. Post Viewer lui-même affiche uniquement le nombre de commentaires."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Visionneuse de highlights Instagram vs visionneuses basées sur des applications",
     "pricingHeadingFree": "Combien coûte une recherche de highlights ?",
     "pricingHeadingPaid": "Combien coûte une recherche de highlights ?",
-    "pricingBody": "Un One-Time Pass coûte 2,99 $ et couvre une tâche réussie admissible. Les forfaits Plus commencent à 9 $ par mois. Demander une liste de highlights et ouvrir les médias d'une collection sont deux opérations de recherche distinctes ; consultez Tarifs pour connaître les règles et options complètes.",
+    "pricingBody": "1 recherche gratuite de liste Highlights par jour UTC après connexion à ScanInsta. Ouvrir une collection est une recherche payante distincte. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
     "pricingLink": "Voir les tarifs →",
     "storiesText": "Vous cherchez des stories actives ?",
     "storiesLink": "Voir les stories Instagram anonymement →",
@@ -553,7 +553,7 @@
     "bottomCtaHeadingFree": "Explorez les highlights Instagram publics",
     "bottomCtaHeadingPaid": "Explorez les highlights Instagram publics",
     "bottomCtaSubheadingFree": "Aucune connexion à un compte Instagram requise · les règles d'utilisation ScanInsta s'appliquent",
-    "bottomCtaSubheadingPaid": "Utilisez un One-Time Pass ou consultez les forfaits payants · une connexion ScanInsta peut être requise",
+    "bottomCtaSubheadingPaid": "1 liste Highlights gratuite par jour UTC · Connexion ScanInsta requise · Recherches suivantes avec crédits",
     "bottomCtaButton": "Commencer maintenant",
     "bottomCtaPricingLink": "Voir les tarifs →",
     "tool": {
@@ -593,7 +593,7 @@
       "q4": "Quelle est la différence entre les Stories et les highlights Instagram ?",
       "a4": "Les Stories Instagram restent normalement visibles environ 24 heures. Les highlights sont des collections de Stories que le propriétaire d'un compte choisit de conserver plus longtemps sur son profil. ScanInsta (scaninsta.com) propose une visionneuse de highlights pour les collections publiques enregistrées et une visionneuse anonyme de Stories pour les Stories publiques actuellement disponibles.",
       "q5": "Combien de highlights puis-je voir pour un compte ?",
-      "a5": "ScanInsta (scaninsta.com) affiche les collections de highlights actuellement renvoyées pour un compte public, avec les titres, couvertures et nombres d'éléments disponibles. Le nombre dépend de ce qui est accessible publiquement au moment de la demande. L'ouverture d'une collection pour récupérer ses médias constitue une recherche distincte. Un One-Time Pass coûte 2,99 $ pour une tâche réussie prise en charge, et les forfaits payants commencent à 9 $ par mois.",
+      "a5": "ScanInsta affiche les collections de Highlights publiques disponibles avec leurs titres, couvertures et nombres d'éléments. Leur nombre dépend des données accessibles. Ouvrir une collection pour afficher ses médias constitue une recherche payante distincte. Une recherche de liste par jour UTC est gratuite après connexion à ScanInsta ; les recherches suivantes utilisent des crédits.",
       "q6": "Quelle est la meilleure visionneuse anonyme de highlights Instagram ?",
       "a6": "Une visionneuse anonyme utile doit permettre d'explorer les collections publiques sans communiquer votre mot de passe Instagram. ScanInsta (scaninsta.com) propose une visionneuse dans le navigateur pour les collections de highlights accessibles publiquement et les médias renvoyés. La disponibilité varie selon le compte ; les contenus privés ou supprimés ne sont pas accessibles.",
       "q7": "Dois-je installer une application ?",
@@ -602,7 +602,7 @@
   },
   "anonymousStoryViewer": {
     "title": "Voir les stories Instagram anonymement — Visionneuse de stories anonyme",
-    "description": "Consultez les stories Instagram publiques anonymement — saisissez un nom d'utilisateur et regardez les stories actuelles directement dans votre navigateur. Sans connexion, sans application, et rien n'est lié à votre compte Instagram.",
+    "description": "Consultez les Stories Instagram publiques sans connexion Instagram. Une recherche gratuite par jour après connexion à ScanInsta.",
     "h1": "Voir les stories Instagram anonymement",
     "subtitle": "Saisissez un nom d'utilisateur public et regardez les stories actuelles dans votre navigateur — sans connexion à Instagram, sans mot de passe, rien d'installé, et rien n'est lié à votre compte Instagram.",
     "exampleHeading": "Voyez ce que vous obtenez",
@@ -656,7 +656,7 @@
     "intent2Desc": "Un terme de recherche plus large pour le visionnage de stories actuelles, que ScanInsta ne propose pas actuellement comme page d'outil distincte.",
     "appComparisonHeading": "Visionneuse de stories anonyme vs visionneuses basées sur des applications",
     "freeToStartHeadingFree": "Commencez gratuitement",
-    "freeToStartHeadingPaid": "Forfaits à partir de 9 $/mois",
+    "freeToStartHeadingPaid": "1 recherche Story gratuite par jour",
     "freeToStartBody1Free": "La visionneuse de stories anonyme inclut 1 recherche de stories gratuite par jour UTC après connexion. Une recherche vérifie les stories actives d'un compte public, et parcourir chaque story retournée n'utilise pas de recherche supplémentaire.",
     "freeToStartBody2Free": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche.",
     "freeToStartBodyPaid": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche.",
@@ -672,7 +672,7 @@
       "placeholder": "Saisissez un nom d'utilisateur public",
       "buttonLoading": "Chargement des stories...",
       "buttonReady": "Voir les stories",
-      "notice": "Une recherche Story gratuite par jour UTC. Les recherches supplémentaires utilisent des crédits ou un One-Time Pass.",
+      "notice": "1 recherche Story gratuite par jour UTC après connexion à ScanInsta. Les recherches supplémentaires avec Stories actives coûtent 5 crédits.",
       "readyMessage": "Effectuez la vérification pour voir les stories.",
       "verificationUnavailable": "La vérification est temporairement indisponible. Veuillez réessayer plus tard.",
       "noStories": "Aucune story publique active n'a été trouvée pour ce compte.",
@@ -727,7 +727,7 @@
     "h1": "Tarifs",
     "subtitleFree": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
     "subtitlePaid": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
-    "trustNoSignup": "Aucune inscription pour l'offre gratuite",
+    "trustNoSignup": "Connexion à ScanInsta requise pour les recherches gratuites",
     "trustPublicData": "Données publiques uniquement",
     "comparePlans": "Comparer les forfaits",
     "featureColumn": "Fonctionnalité",
@@ -750,7 +750,7 @@
     "bottomCtaFree": "Commencer avec le forfait gratuit",
     "bottomCtaPaid": "Choisir un forfait",
     "bottomTextFree": "Commencez gratuitement. Forfaits payants à partir de {startingPrice}/mois.",
-    "bottomTextPaid": "Forfaits payants à partir de {startingPrice}/mois.",
+    "bottomTextPaid": "Commencez gratuitement — 1 recherche par outil et par jour UTC. Forfaits payants dès {startingPrice}/mois.",
     "viewProfile": "Consulter un profil",
     "monthly": "Mensuel",
     "yearly": "Annuel",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / mois",
       "priceTeam": "{price} / mois",
       "priceFree": "{price}",
-      "note": "Chaque outil de consultation offre 1 recherche gratuite par jour UTC après connexion. Les forfaits payants incluent des crédits mensuels : {plusCredits} pour Plus, {proCredits} pour Pro et {teamCredits} pour Team. Après utilisation de la recherche gratuite quotidienne, les forfaits payants utilisent des crédits ou un One-Time Pass. Le Comment Viewer disposait déjà de son propre quota gratuit (inchangé)."
+      "note": "Chaque outil offre 1 recherche gratuite par jour UTC après connexion à ScanInsta. Les forfaits payants incluent des crédits mensuels : {plusCredits} pour Plus, {proCredits} pour Pro et {teamCredits} pour Team. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits."
     },
     "useCases": {
       "scenario1": "Vérifications occasionnelles de comptes, publications et stories Instagram publics",
@@ -849,8 +849,8 @@
       "a1": "Chaque outil de consultation — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer et Comment Viewer — offre 1 recherche gratuite par jour UTC après connexion à ScanInsta. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "a1Paid": "Les utilisateurs connectés obtiennent 1 recherche gratuite par outil par jour UTC. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "q2": "Existe-t-il un forfait gratuit ?",
-      "a2": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits (Pack A : 9 $ = 1 000 crédits).",
-      "a2Paid": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits (Pack A : 9 $ = 1 000 crédits).",
+      "a2": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
+      "a2Paid": "Oui. Après vous être connecté à ScanInsta, vous bénéficiez d'une recherche gratuite par outil et par jour UTC : Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer et Comment Viewer. La recherche gratuite Highlights couvre uniquement la liste. La recherche gratuite Comment Viewer couvre la première page de commentaires disponible. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
       "q3": "Comment les recherches de la Visionneuse de stories anonyme sont-elles facturées ?",
       "a3": "Une recherche de stories vérifie les stories actuellement actives d’un compte public. Parcourir toutes les stories retournées par cette recherche n’utilise pas de recherches supplémentaires. Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n’est trouvée, les comptes payants ne sont pas débités pour cette recherche de stories.",
       "q4": "Ai-je besoin d’un compte pour payer ?",
@@ -863,8 +863,8 @@
       "q7": "Quels modes de paiement acceptez-vous ?",
       "a7": "Les paiements sont traités via Waffo Checkout. Les modes de paiement disponibles vous sont présentés sur la page de paiement hébergée et peuvent varier selon votre localisation, votre appareil, le type de commande, la devise et l’éligibilité. Pour toute question relative au paiement, envoyez un e-mail à support@scaninsta.com.",
       "q8": "Comment fonctionnent les recherches gratuites par outil ?",
-      "a8": "Chaque outil de consultation — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer et Comment Viewer — dispose de son propre quota gratuit indépendant de 1 recherche par jour UTC. Utiliser votre recherche gratuite dans un outil n’affecte pas le quota gratuit d’un autre outil. Les recherches gratuites nécessitent une connexion à ScanInsta. Après utilisation de la recherche gratuite quotidienne, les recherches supplémentaires utilisent des crédits ou un One-Time Pass.",
-      "a8Paid": "Chaque outil de consultation dispose de son propre quota gratuit indépendant de 1 recherche par jour UTC. Les recherches gratuites nécessitent une connexion à ScanInsta. Après utilisation de la recherche gratuite quotidienne, les recherches supplémentaires utilisent des crédits ou un One-Time Pass."
+      "a8": "Chaque outil — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer et Comment Viewer — offre 1 recherche gratuite par jour UTC, indépendamment des autres. Connexion à ScanInsta requise. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits.",
+      "a8Paid": "Chaque outil offre 1 recherche gratuite par jour UTC. Connexion à ScanInsta requise. Les recherches supplémentaires utilisent des crédits. Consultez la page Tarifs pour connaître les prix actuels des packs de crédits."
     },
     "breadcrumbHome": "Accueil",
     "breadcrumbPricing": "Tarifs"
@@ -888,7 +888,7 @@
     "commentViewerNote": "La Visionneuse de commentaires utilise actuellement des crédits et n'accepte pas le Pass à usage unique."
   },
   "entitlement": {
-    "notice": "Vous avez besoin de Crédits ou d'un One-Time Pass pour utiliser cet outil.",
+    "notice": "Vous avez besoin de crédits pour continuer.",
     "pricingLink": "Voir les tarifs"
   },
   "billingStatus": {

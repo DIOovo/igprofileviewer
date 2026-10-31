@@ -173,7 +173,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
           claimed.reason === "in_progress"
             ? "A free Highlights Viewer lookup is already in progress."
-            : "Your daily free Highlights Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+            : "Your daily free Highlights Viewer lookup has been used. Choose Credits to continue.",
           "/pricing",
         ), requestId);
       }

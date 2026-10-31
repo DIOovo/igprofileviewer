@@ -92,7 +92,7 @@ describe("HeroSearch", () => {
     expect((screen.getByRole("button", { name: "View Profile" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
     await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith(
-      "nasa", "fresh-token", "credits", "credits", undefined,
+      "nasa", "fresh-token", "free", "credits", undefined,
     ));
     await waitFor(() => expect((screen.getByRole("button", { name: "View Profile" }) as HTMLButtonElement).disabled).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));

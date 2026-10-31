@@ -4,10 +4,7 @@ import { getCurrentUser } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser, getAccountOverview } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
-import { localizedPath, normalizeToolReturnTo, signInPathForLocale } from "@/lib/auth/paths";
-import BillingCheckoutButton from "@/components/BillingCheckoutButton";
-import { resolveCurrency } from "@/lib/currency-server";
-import { formatBillingPrice } from "@/lib/currency";
+import { localizedPath, signInPathForLocale } from "@/lib/auth/paths";
 import { getTranslations } from "next-intl/server";
 
 export const metadata: Metadata = {
@@ -42,9 +39,8 @@ export default async function AccountPage({
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Account database is not configured");
   const accountId = await ensureAppUser(db, user);
-  const [account, currency, tPass] = await Promise.all([
+  const [account, tPass] = await Promise.all([
     getAccountOverview(db, accountId),
-    resolveCurrency(locale),
     getTranslations("oneTimePass"),
   ]);
   const allowance = account.plan === "free" || account.subscriptionStatus !== "active"
@@ -96,16 +92,6 @@ export default async function AccountPage({
             <p className="mt-2 text-2xl font-bold text-slate-900">
               {account.passesRemaining.toLocaleString("en-US")}
             </p>
-            <div className="mt-4">
-              <BillingCheckoutButton
-                sku="pass_1"
-                currency={currency}
-                returnTo={normalizeToolReturnTo(localizedPath(locale, "/"), locale)}
-                source="account"
-                label={tPass("buyFor", { price: formatBillingPrice("pass_1", currency) })}
-                className="inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-              />
-            </div>
           </div>
         </div>
 

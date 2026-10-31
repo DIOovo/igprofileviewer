@@ -171,7 +171,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   const [result, setResult] = useState<HighlightsListResponse | null>(null);
   const [selected, setSelected] = useState<InstagramHighlightSummary | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
-  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("credits");
+  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
@@ -274,7 +274,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       <fieldset className="mt-3 flex flex-wrap items-center gap-2">
         <legend className="sr-only">{t("tool.billingLabel")}</legend>
         <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
-        {(["free", "credits", "pass"] as const).map((option) => (
+        {(["free", "credits"] as const).map((option) => (
           <button
             key={option}
             type="button"
@@ -315,7 +315,6 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           <p className="mt-1">{result.error.message}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
-            <button type="button" onClick={() => { handleBillingModeChange("pass"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.usePass")}</button>
           </div>
         </div>
       ) : null}

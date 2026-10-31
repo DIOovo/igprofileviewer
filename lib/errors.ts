@@ -52,7 +52,7 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
   },
   FREE_VIEWER_DAILY_LIMIT_REACHED: {
     title: "Daily free lookup used",
-    description: "Your free lookup for this tool has been used today. Choose Credits or a One-Time Pass to continue.",
+    description: "Your free lookup for this tool has been used today. Choose Credits to continue.",
     retryable: false,
   },
   FREE_VIEWER_BUDGET_REACHED: {

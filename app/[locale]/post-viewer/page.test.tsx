@@ -77,9 +77,8 @@ describe("post viewer page", () => {
       expect(messages.postViewer.pricingHeading).toBeTruthy();
       expect(messages.postViewer.pricingBodyFree).toBeTruthy();
       expect(messages.postViewer.pricingBodyPaid).toBeTruthy();
-      expect(messages.postViewer.pricingBodyPaid).not.toMatch(
-        /free to (?:view|start)|kostenlos|gratuit|grátis/i,
-      );
+      expect(messages.postViewer.pricingBodyPaid).not.toMatch(/One-Time Pass|Einmal-Pass/i);
+      expect(messages.postViewer.pricingBodyPaid).toMatch(/Credits|crédits/i);
     }
 
     const english = JSON.parse(
@@ -87,7 +86,7 @@ describe("post viewer page", () => {
     ) as { postViewer: Record<string, string> };
     expect(english.postViewer.pricingHeading).toBe("Post Viewer Pricing");
     expect(english.postViewer.pricingBodyPaid).toBe(
-      "1 free Post Viewer lookup per UTC day. Additional lookups use Credits or a supported One-Time Pass. Paid plans start at $9/month.",
+      "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
     );
   });
 

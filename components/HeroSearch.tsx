@@ -38,7 +38,7 @@ export default function HeroSearch({
   const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
-  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("credits");
+  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -202,7 +202,7 @@ export default function HeroSearch({
         <fieldset className="flex flex-wrap items-center gap-2">
           <legend className="sr-only">{t("billingLabel")}</legend>
           <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("billingLabel")}</span>
-          {(["free", "credits", "pass"] as const).map((option) => (
+          {(["free", "credits"] as const).map((option) => (
             <button
               key={option}
               type="button"
@@ -219,7 +219,7 @@ export default function HeroSearch({
             value={billingMode === "pass" ? "pass" : "credits"}
             onChange={(method) => handleBillingModeChange(method)}
             currency={currency}
-            directPassCheckout
+            hideTryOnce
           />
         ) : null}
       </div>
@@ -286,16 +286,6 @@ export default function HeroSearch({
                 className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
               >
                 {t("useCredits")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleBillingModeChange("pass");
-                  setStatus({ type: "idle" });
-                }}
-                className="rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-50"
-              >
-                {t("usePass")}
               </button>
             </div>
           </div>
