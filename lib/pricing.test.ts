@@ -160,7 +160,7 @@ describe("pricing FAQ single source", () => {
     ]);
   });
 
-  it("explains the per-tool daily free lookup and Pack A Credits option", () => {
+  it("explains the per-tool daily free lookup and currency-neutral Credits option", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
     expect(freeFaq?.answer).toContain("After signing in to ScanInsta");
     expect(freeFaq?.answer).toContain("one free lookup per tool per UTC day");
@@ -171,7 +171,9 @@ describe("pricing FAQ single source", () => {
     expect(freeFaq?.answer).toContain(
       "free Comment Viewer lookup covers the first available comment page",
     );
-    expect(freeFaq?.answer).toContain("Additional lookups use Credits (Pack A: $9 = 1,000 credits)");
+    expect(freeFaq?.answer).toContain("Additional lookups use Credits");
+    expect(freeFaq?.answer).toContain("See Pricing for current Credit Pack prices");
+    expect(freeFaq?.answer).not.toContain("$9");
     expect(freeFaq?.answer).not.toContain("One-Time Pass");
   });
 
@@ -323,7 +325,9 @@ describe("getPricingFaqItems", () => {
     const freeItem = items.find((i) => i.question === "Is there a free plan?");
     expect(freeItem?.answer).toContain("After signing in to ScanInsta");
     expect(freeItem?.answer).toContain("one free lookup per tool per UTC day");
-    expect(freeItem?.answer).toContain("Additional lookups use Credits (Pack A: $9 = 1,000 credits)");
+    expect(freeItem?.answer).toContain("Additional lookups use Credits");
+    expect(freeItem?.answer).toContain("See Pricing for current Credit Pack prices");
+    expect(freeItem?.answer).not.toContain("$9");
     expect(freeItem?.answer).not.toContain("One-Time Pass");
     expect(freeItem?.answer).not.toContain("3 standard free lookups");
 

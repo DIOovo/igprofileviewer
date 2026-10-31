@@ -12,7 +12,7 @@ import LoadingState from "./LoadingState";
 import ErrorState from "./ErrorState";
 import ProfileResult from "./ProfileResult";
 import TurnstileWidget from "./TurnstileWidget";
-import {
+import PaymentMethodChoice, {
   createPassOperationId,
   notifyEntitlementsChanged,
 } from "./PaymentMethodChoice";
@@ -214,6 +214,14 @@ export default function HeroSearch({
             </button>
           ))}
         </fieldset>
+        {billingMode !== "free" ? (
+          <PaymentMethodChoice
+            value={billingMode === "pass" ? "pass" : "credits"}
+            onChange={(method) => handleBillingModeChange(method)}
+            currency={currency}
+            hideTryOnce
+          />
+        ) : null}
       </div>
 
       {!profileLookupEnabled ? (
@@ -279,7 +287,6 @@ export default function HeroSearch({
               >
                 {t("useCredits")}
               </button>
-              
             </div>
           </div>
         ) : null}

@@ -89,7 +89,7 @@ describe("Pricing page (free tier enabled)", () => {
 
   it("shows the trust bar and the all-plans-include section", async () => {
     await renderPage();
-    for (const text of ["No signup for free tier", "Public data only"]) {
+    for (const text of ["Sign in to ScanInsta for free lookups", "Public data only"]) {
       expect(screen.getAllByText(text).length).toBeGreaterThan(0);
     }
     expect(screen.queryByText("Secure checkout")).toBeNull();
@@ -131,10 +131,10 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.queryByText("Comment Viewer currently uses Credits and does not accept One-Time Pass.")).toBeNull();
   });
 
-  it("uses the Pack A Credits wording in both Pricing FAQs for all four languages", () => {
+  it("uses currency-neutral Credits wording in both Pricing FAQs for all four languages", () => {
     for (const messages of [en, de, fr, ptBr]) {
-      expect(messages.pricing.faq.a2).toMatch(/Pack A/);
-      expect(messages.pricing.faq.a2Paid).toMatch(/Pack A/);
+      expect(messages.pricing.faq.a2).not.toMatch(/\$9|9 \$|US\$ 9/);
+      expect(messages.pricing.faq.a2Paid).not.toMatch(/\$9|9 \$|US\$ 9/);
       expect(messages.pricing.faq.a2).not.toMatch(/One-Time Pass/);
       expect(messages.pricing.faq.a2Paid).not.toMatch(/One-Time Pass/);
     }
@@ -295,7 +295,7 @@ describe("Pricing page (free tier disabled)", () => {
     await renderPage();
     expect(screen.getByText("Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.")).toBeTruthy();
     expect(screen.getByText("Choose a plan")).toBeTruthy();
-    expect(screen.getByText("Paid plans from $9/month.")).toBeTruthy();
+    expect(screen.getByText(/1 lookup per tool per UTC day.*Paid plans from \$9\/month/)).toBeTruthy();
   });
 
   it("recommends the independent Free Comment Viewer experience", async () => {

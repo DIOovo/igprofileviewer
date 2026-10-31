@@ -58,6 +58,7 @@ describe("My Account page", () => {
     expect(html).toContain("1,325");
     expect(html).toContain("One-Time Passes");
     expect(html).toContain(">2<");
+    expect(html).not.toContain("Buy One-Time Pass");
     expect(html).toContain("1,000 credits per month");
     expect(html).toContain("No active credit packs.");
     expect(html).toContain("Using ScanInsta on another device?");

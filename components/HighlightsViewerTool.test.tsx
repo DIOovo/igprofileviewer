@@ -77,6 +77,7 @@ describe("HighlightsViewerTool", () => {
 
   it("uses the list Pass operation for the first detail instead of creating a second charge", async () => {
     render(<HighlightsViewerTool />);
+    fireEvent.click(screen.getByRole("button", { name: "Credits" }));
     fireEvent.click(screen.getByRole("button", { name: "Use pass" }));
     fireEvent.change(screen.getByLabelText("Enter an Instagram username"), { target: { value: "@NASA" } });
     fireEvent.click(await screen.findByRole("button", { name: "Verify highlights_viewer" }));

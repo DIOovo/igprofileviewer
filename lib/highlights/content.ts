@@ -45,7 +45,7 @@ export const HIGHLIGHTS_VIEWER_FAQ = [
   },
   {
     question: "How many highlights can I see for an account?",
-    answer: "ScanInsta (scaninsta.com) displays the Highlight collections currently returned for a public account, including available titles, covers and item counts. The number depends on what is publicly accessible at the time of the request. Opening a collection to retrieve its media is a separate lookup. A One-Time Pass costs $2.99 for one supported successful task, and paid plans start at $9 per month.",
+    answer: "ScanInsta displays the available public Highlight collections, including titles, covers and item counts. The number depends on what is publicly accessible. Opening a collection to load its media is a separate paid lookup. One Highlights list lookup per UTC day is free after signing in to ScanInsta; additional lookups use Credits.",
   },
   {
     question: "What is the best anonymous Instagram highlights viewer?",

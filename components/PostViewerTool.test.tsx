@@ -59,6 +59,7 @@ describe("PostViewerTool Pass retry", () => {
     render(<PostViewerTool />);
 
     await screen.findByRole("button", { name: "Verify" });
+    fireEvent.click(screen.getByRole("button", { name: "Credits" }));
     fireEvent.click(screen.getByRole("button", { name: "Use pass" }));
     fireEvent.change(screen.getByLabelText("Paste an Instagram post link"), {
       target: { value: "https://www.instagram.com/p/abc/" },

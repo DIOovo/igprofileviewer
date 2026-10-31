@@ -406,8 +406,8 @@
     "comparisonLink2": "visualizador de destaques do Instagram",
     "appComparisonHeading": "Instagram Post Viewer vs. visualizadores em app",
     "pricingHeading": "Preços do Post Viewer",
-    "pricingBodyFree": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits).",
-    "pricingBodyPaid": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits).",
+    "pricingBodyFree": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+    "pricingBodyPaid": "1 consulta grátis do Post Viewer por dia UTC após entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
     "pricingLink": "Ver planos →",
     "faqHeading": "Perguntas frequentes",
     "faqGuidesLink": "Saiba mais sobre pesquisa de dados públicos nos Guias do ScanInsta →",
@@ -455,7 +455,7 @@
       "q6": "Preciso instalar um app?",
       "a6": "Não. O ScanInsta é baseado no navegador, então você pode consultar uma publicação pública sem instalar um app.",
       "q7": "O ScanInsta é gratuito?",
-      "a7": "Sim. Após entrar no ScanInsta, você recebe 1 consulta grátis do Post Viewer por dia UTC. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits).",
+      "a7": "Sim. Após entrar no ScanInsta, você recebe 1 consulta grátis do Post Viewer por dia UTC. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
       "q8": "Posso ver os comentários de uma publicação?",
       "a8": "Sim. Use o Comment Viewer separado do ScanInsta para navegar pelos comentários disponíveis em publicações e Reels públicos do Instagram. O Post Viewer exibe apenas a contagem de comentários."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. visualizadores em app",
     "pricingHeadingFree": "Quanto custa uma consulta de Destaques?",
     "pricingHeadingPaid": "Quanto custa uma consulta de Destaques?",
-    "pricingBody": "1 consulta gratuita de lista de Destaques por dia UTC após entrar no ScanInsta. Abrir uma coleção é uma consulta paga separada. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits).",
+    "pricingBody": "1 consulta gratuita de lista de Destaques por dia UTC após entrar no ScanInsta. Abrir uma coleção é uma consulta paga separada. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
     "pricingLink": "Ver planos →",
     "storiesText": "Procurando Stories ativos?",
     "storiesLink": "Ver Stories do Instagram anonimamente →",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / mês",
       "priceTeam": "{price} / mês",
       "priceFree": "{price}",
-      "note": "Cada ferramenta oferece 1 consulta gratuita por dia UTC após entrar no ScanInsta. Os planos pagos incluem Credits mensais: {plusCredits} no Plus, {proCredits} no Pro e {teamCredits} no Team. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits)."
+      "note": "Cada ferramenta oferece 1 consulta gratuita por dia UTC após entrar no ScanInsta. Os planos pagos incluem Credits mensais: {plusCredits} no Plus, {proCredits} no Pro e {teamCredits} no Team. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits."
     },
     "useCases": {
       "scenario1": "Consultas ocasionais de contas, publicações e stories públicos do Instagram",
@@ -849,8 +849,8 @@
       "a1": "Cada ferramenta de consulta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — oferece 1 consulta gratuita por dia UTC após fazer login no ScanInsta. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "a1Paid": "Usuários conectados têm 1 consulta gratuita por ferramenta por dia UTC. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "q2": "Existe um plano gratuito?",
-      "a2": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos (Pack A: US$ 9 = 1.000 créditos).",
-      "a2Paid": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos (Pack A: US$ 9 = 1.000 créditos).",
+      "a2": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+      "a2Paid": "Sim. Após entrar no ScanInsta, você recebe uma consulta gratuita por ferramenta por dia UTC: Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer e Comment Viewer. A consulta gratuita de Highlights cobre apenas a lista. A consulta gratuita do Comment Viewer cobre a primeira página de comentários disponível. Consultas adicionais usam Créditos. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
       "q3": "Como são cobradas as consultas do Anonymous Story Viewer?",
       "a3": "Uma consulta de Stories verifica os Stories ativos atuais de uma conta pública. Navegar por todos os Stories retornados por essa consulta não usa consultas adicionais. Consultas pagas de Stories com Stories ativos usam 5 créditos. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta de Stories.",
       "q4": "Preciso de uma conta para pagar?",
@@ -863,8 +863,8 @@
       "q7": "Quais métodos de pagamento vocês aceitam?",
       "a7": "Os pagamentos são processados pelo Waffo Checkout. Os métodos de pagamento disponíveis para você são mostrados na página de checkout hospedada e podem variar conforme localização, dispositivo, tipo de pedido, moeda e elegibilidade. Para dúvidas sobre pagamento, envie um e-mail para support@scaninsta.com.",
       "q8": "Como funcionam as consultas gratuitas por ferramenta?",
-      "a8": "Cada ferramenta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — tem 1 consulta gratuita independente por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits).",
-      "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits (Pacote A: US$ 9 por 1.000 Credits)."
+      "a8": "Cada ferramenta — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer e Comment Viewer — tem 1 consulta gratuita independente por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits.",
+      "a8Paid": "Cada ferramenta tem 1 consulta gratuita por dia UTC. É necessário entrar no ScanInsta. Consultas adicionais usam Credits. Consulte a página de preços para ver os valores atuais dos pacotes de Credits."
     },
     "breadcrumbHome": "Início",
     "breadcrumbPricing": "Planos"

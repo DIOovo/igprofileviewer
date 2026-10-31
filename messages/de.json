@@ -406,8 +406,8 @@
     "comparisonLink2": "Instagram Highlights Viewer",
     "appComparisonHeading": "Instagram Post Viewer vs. app-basierte Viewer",
     "pricingHeading": "Preise für den Post Viewer",
-    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
-    "pricingBodyPaid": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
+    "pricingBodyFree": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+    "pricingBodyPaid": "1 kostenlose Post-Viewer-Abfrage pro UTC-Tag nach ScanInsta-Anmeldung. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
     "pricingLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "faqGuidesLink": "Erfahren Sie mehr über Public-Data-Recherche in den ScanInsta-Ratgebern →",
@@ -455,7 +455,7 @@
       "q6": "Muss ich eine App installieren?",
       "a6": "Nein. ScanInsta ist browserbasiert, sodass Sie einen öffentlichen Beitrag nachschlagen können, ohne eine App zu installieren.",
       "q7": "Ist ScanInsta kostenlos?",
-      "a7": "Ja. Nach der ScanInsta-Anmeldung ist 1 Post-Viewer-Abfrage pro UTC-Tag kostenlos. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
+      "a7": "Ja. Nach der ScanInsta-Anmeldung ist 1 Post-Viewer-Abfrage pro UTC-Tag kostenlos. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
       "q8": "Kann ich die Kommentare zu einem Beitrag sehen?",
       "a8": "Ja. Verwenden Sie den separaten Comment Viewer von ScanInsta, um verfügbare Kommentare zu öffentlichen Instagram-Beiträgen und Reels zu durchsuchen. Post Viewer selbst zeigt nur die Kommentaranzahl an."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Instagram Highlights Viewer vs. app-basierte Viewer",
     "pricingHeadingFree": "Was kostet eine Highlights-Abfrage?",
     "pricingHeadingPaid": "Was kostet eine Highlights-Abfrage?",
-    "pricingBody": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag nach ScanInsta-Anmeldung. Das Öffnen einer Sammlung ist eine separate kostenpflichtige Abfrage. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
+    "pricingBody": "1 kostenlose Highlights-Listenabfrage pro UTC-Tag nach ScanInsta-Anmeldung. Das Öffnen einer Sammlung ist eine separate kostenpflichtige Abfrage. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
     "pricingLink": "Preise ansehen →",
     "storiesText": "Suchen Sie aktive Stories?",
     "storiesLink": "Instagram-Stories anonym ansehen →",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / Monat",
       "priceTeam": "{price} / Monat",
       "priceFree": "{price}",
-      "note": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $)."
+      "note": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite."
     },
     "useCases": {
       "scenario1": "Gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Stories",
@@ -849,8 +849,8 @@
       "a1": "Jedes Viewer-Tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer — bietet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung bei ScanInsta. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "a1Paid": "Angemeldete Nutzer erhalten 1 kostenlose Abfrage pro Tool pro UTC-Tag. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "q2": "Gibt es einen kostenlosen Plan?",
-      "a2": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits (Pack A: 9 $ = 1.000 Credits).",
-      "a2Paid": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits (Pack A: 9 $ = 1.000 Credits).",
+      "a2": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+      "a2Paid": "Ja. Nach der Anmeldung bei ScanInsta erhalten Sie eine kostenlose Abfrage pro Tool und UTC-Tag für Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer und Comment Viewer. Die kostenlose Highlights-Abfrage umfasst nur die Liste. Die kostenlose Comment-Viewer-Abfrage umfasst die erste verfügbare Kommentarseite. Weitere Abfragen verwenden Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
       "q3": "Wie werden Abfragen des Anonymen Story-Viewers abgerechnet?",
       "a3": "Eine Story-Abfrage prüft die derzeit aktiven Stories eines öffentlichen Kontos. Das Durchsuchen aller von dieser Abfrage zurückgegebenen Stories verbraucht keine zusätzlichen Abfragen. Bezahlte Story-Abfragen mit aktiven Stories verbrauchen 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Story-Abfrage nicht belastet.",
       "q4": "Brauche ich ein Konto zum Bezahlen?",
@@ -863,8 +863,8 @@
       "q7": "Welche Zahlungsmethoden akzeptieren Sie?",
       "a7": "Zahlungen werden über Waffo Checkout abgewickelt. Die verfügbaren Zahlungsmethoden werden auf der gehosteten Checkout-Seite angezeigt und können je nach Standort, Gerät, Bestellart, Währung und Berechtigung variieren. Bei Zahlungsfragen senden Sie eine E-Mail an support@scaninsta.com.",
       "q8": "Wie funktionieren die kostenlosen Abfragen pro Tool?",
-      "a8": "Jedes Tool – Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer – hat ein eigenes Kontingent von 1 kostenlosen Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $).",
-      "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits (Paket A: 1.000 Credits für 9 $)."
+      "a8": "Jedes Tool – Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer und Comment Viewer – hat ein eigenes Kontingent von 1 kostenlosen Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite.",
+      "a8Paid": "Jedes Tool hat 1 kostenlose Abfrage pro UTC-Tag. Dafür ist eine ScanInsta-Anmeldung nötig. Weitere Abfragen nutzen Credits. Aktuelle Credit-Pack-Preise finden Sie auf der Preisseite."
     },
     "breadcrumbHome": "Startseite",
     "breadcrumbPricing": "Preise"

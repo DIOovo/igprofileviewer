@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
 import type { InstagramStoryItem, StoryLookupResponse, ViewerBillingMode } from "@/lib/types";
 import TurnstileWidget from "./TurnstileWidget";
-import {
+import PaymentMethodChoice, {
   createPassOperationId,
   notifyEntitlementsChanged,
 } from "./PaymentMethodChoice";
@@ -272,6 +272,14 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           </button>
         ))}
       </fieldset>
+      {billingMode !== "free" ? (
+        <PaymentMethodChoice
+          value={billingMode === "pass" ? "pass" : "credits"}
+          onChange={(method) => handleBillingModeChange(method)}
+          currency={currency}
+          hideTryOnce
+        />
+      ) : null}
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget
@@ -302,7 +310,6 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
             <p className="mt-1">{result.error.message}</p>
             <div className="mt-2 flex flex-wrap gap-3">
               <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
-              
             </div>
           </div>
         ) : null}

@@ -406,8 +406,8 @@
     "comparisonLink2": "Instagram highlights viewer",
     "appComparisonHeading": "Instagram post viewer vs. app-based viewers",
     "pricingHeading": "Post Viewer Pricing",
-    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. Pack A: $9 for 1,000 Credits.",
-    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. Pack A: $9 for 1,000 Credits.",
+    "pricingBodyFree": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
+    "pricingBodyPaid": "1 free Post Viewer lookup per UTC day after signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
     "pricingLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "faqGuidesLink": "Learn more about public-data research in the ScanInsta guides →",
@@ -455,7 +455,7 @@
       "q6": "Do I need to install an app?",
       "a6": "No. ScanInsta is browser-based, so you can look up a public post without installing an app.",
       "q7": "Is ScanInsta free?",
-      "a7": "Yes. Sign in to ScanInsta for 1 free Post Viewer lookup per UTC day. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
+      "a7": "Yes. Sign in to ScanInsta for 1 free Post Viewer lookup per UTC day. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
       "q8": "Can I see the comments on a post?",
       "a8": "Yes. Use ScanInsta's separate Comment Viewer to browse available comments on public Instagram posts and Reels. Post Viewer itself only shows the comment count."
     }
@@ -544,7 +544,7 @@
     "appComparisonHeading": "Instagram highlights viewer vs. app-based viewers",
     "pricingHeadingFree": "How much does a highlights lookup cost?",
     "pricingHeadingPaid": "How much does a highlights lookup cost?",
-    "pricingBody": "1 free Highlights list lookup per UTC day after signing in to ScanInsta. Opening a collection is a separate paid lookup. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
+    "pricingBody": "1 free Highlights list lookup per UTC day after signing in to ScanInsta. Opening a collection is a separate paid lookup. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
     "pricingLink": "See pricing →",
     "storiesText": "Looking for Stories that are still live?",
     "storiesLink": "Watch Instagram stories anonymously →",
@@ -833,7 +833,7 @@
       "pricePro": "{price} / month",
       "priceTeam": "{price} / month",
       "priceFree": "{price}",
-      "note": "Each viewer tool offers 1 free lookup per UTC day after signing in. Paid plans include monthly Credits: {plusCredits} for Plus, {proCredits} for Pro, and {teamCredits} for Team. Additional lookups use Credits (Pack A: $9 = 1,000 credits)."
+      "note": "Each viewer tool offers 1 free lookup per UTC day after signing in. Paid plans include monthly Credits: {plusCredits} for Plus, {proCredits} for Pro, and {teamCredits} for Team. Additional lookups use Credits. See Pricing for current Credit Pack prices."
     },
     "useCases": {
       "scenario1": "Occasional checks of public Instagram profiles, posts and stories",
@@ -849,8 +849,8 @@
       "a1": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer, and Comment Viewer — offers 1 free lookup per UTC day after signing in to ScanInsta. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "a1Paid": "Signed-in users get 1 free lookup per tool per UTC day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "q2": "Is there a free plan?",
-      "a2": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
-      "a2Paid": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
+      "a2": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
+      "a2Paid": "Yes. After signing in to ScanInsta, you get one free lookup per tool per UTC day across Profile Viewer, Post Viewer, Highlights Viewer, Anonymous Story Viewer, and Comment Viewer. The free Highlights lookup covers the list only. The free Comment Viewer lookup covers the first available comment page. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
       "q3": "How are Anonymous Story Viewer lookups charged?",
       "a3": "A Story lookup checks one public account's currently active Stories. Browsing all Stories returned by that lookup does not use additional lookups. Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that Story lookup.",
       "q4": "Do I need an account to pay?",
@@ -863,8 +863,8 @@
       "q7": "What payment methods do you accept?",
       "a7": "Payments are processed through Waffo Checkout. The payment methods available to you are shown on the hosted checkout page and may vary by location, device, order type, currency, and eligibility. For payment questions, email support@scaninsta.com.",
       "q8": "How do per-tool free lookups work?",
-      "a8": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer and Comment Viewer — has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits (Pack A: $9 = 1,000 credits).",
-      "a8Paid": "Each viewer tool has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits (Pack A: $9 = 1,000 credits)."
+      "a8": "Each viewer tool — Profile Viewer, Post Viewer, Anonymous Story Viewer, Highlights Viewer and Comment Viewer — has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices.",
+      "a8Paid": "Each viewer tool has its own free allowance of 1 lookup per UTC day. Free lookups require signing in to ScanInsta. Additional lookups use Credits. See Pricing for current Credit Pack prices."
     },
     "breadcrumbHome": "Home",
     "breadcrumbPricing": "Pricing"
