@@ -13,6 +13,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
 import { localizedPath } from "@/lib/auth/paths";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -75,12 +76,14 @@ export default async function AnonymousStoryViewerPage() {
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
+  const homeUrl = `${site.url}${localizedPath(locale, "/")}`;
+  const canonicalUrl = `${site.url}${localizedPath(locale, "/anonymous-story-viewer")}`;
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "ScanInsta Anonymous Story Viewer",
-    url: "https://scaninsta.com/anonymous-story-viewer",
+    url: canonicalUrl,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     offers: {
@@ -96,8 +99,8 @@ export default async function AnonymousStoryViewerPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://scaninsta.com/" },
-      { "@type": "ListItem", position: 2, name: "Anonymous Story Viewer", item: "https://scaninsta.com/anonymous-story-viewer" },
+      { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+      { "@type": "ListItem", position: 2, name: "Anonymous Story Viewer", item: canonicalUrl },
     ],
   };
 

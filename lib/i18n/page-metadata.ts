@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { localeLangTags, type Locale } from "@/i18n/config";
 import { site } from "@/lib/site";
+import { localizedPath } from "@/lib/auth/paths";
 import {
   isPagePublished,
   getPublishedLocalesForPage,
@@ -20,14 +21,14 @@ export function buildPageMetadata(options: {
   const published = isPagePublished(locale, path);
   const publishedLocales = getPublishedLocalesForPage(path);
 
-  const canonicalPath = path;
-  const canonicalUrl = `${site.url}${locale === "en" ? canonicalPath : `/${locale}${canonicalPath}`}`;
+  const canonicalPath = localizedPath(locale, path);
+  const canonicalUrl = `${site.url}${canonicalPath}`;
 
   const languages: Record<string, string> = {};
   if (published) {
-    languages["x-default"] = `${site.url}${canonicalPath}`;
+    languages["x-default"] = `${site.url}${localizedPath("en", path)}`;
     for (const altLocale of publishedLocales) {
-      const altPath = altLocale === "en" ? canonicalPath : `/${altLocale}${canonicalPath}`;
+      const altPath = localizedPath(altLocale, path);
       languages[localeLangTags[altLocale]] = `${site.url}${altPath}`;
     }
   }

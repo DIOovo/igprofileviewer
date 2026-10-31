@@ -12,6 +12,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
 import { localizedPath } from "@/lib/auth/paths";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -68,12 +69,13 @@ export default async function PostViewerPage() {
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
+  const canonicalUrl = `${site.url}${localizedPath(locale, "/post-viewer")}`;
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "ScanInsta Post Viewer",
-    url: "https://scaninsta.com/post-viewer",
+    url: canonicalUrl,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     offers: {

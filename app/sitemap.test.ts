@@ -11,9 +11,9 @@ describe("sitemap", () => {
     expect(paths).toContain("/comment-viewer");
     expect(paths).toContain("/highlights-viewer");
     expect(paths).toContain("/anonymous-story-viewer");
-    expect(paths).toContain("/de/");
-    expect(paths).toContain("/fr/");
-    expect(paths).toContain("/pt-br/");
+    expect(paths).toContain("/de");
+    expect(paths).toContain("/fr");
+    expect(paths).toContain("/pt-br");
     expect(paths).toContain("/de/post-viewer");
     expect(paths).toContain("/fr/post-viewer");
     expect(paths).toContain("/pt-br/post-viewer");
@@ -42,6 +42,7 @@ describe("sitemap", () => {
   it("includes all four locale alternates for viewer tools", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
     expect(entry?.alternates?.languages).toMatchObject({
+      "x-default": "https://scaninsta.com/post-viewer",
       en: "https://scaninsta.com/post-viewer",
       de: "https://scaninsta.com/de/post-viewer",
       fr: "https://scaninsta.com/fr/post-viewer",
@@ -52,6 +53,7 @@ describe("sitemap", () => {
   it("includes all four locale alternates for pricing", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/pricing");
     expect(entry?.alternates?.languages).toMatchObject({
+      "x-default": "https://scaninsta.com/pricing",
       en: "https://scaninsta.com/pricing",
       de: "https://scaninsta.com/de/pricing",
       fr: "https://scaninsta.com/fr/pricing",
@@ -62,10 +64,11 @@ describe("sitemap", () => {
   it("includes all four locale alternates for the homepage", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/");
     expect(entry?.alternates?.languages).toMatchObject({
+      "x-default": "https://scaninsta.com/",
       en: "https://scaninsta.com/",
-      de: "https://scaninsta.com/de/",
-      fr: "https://scaninsta.com/fr/",
-      "pt-br": "https://scaninsta.com/pt-br/",
+      de: "https://scaninsta.com/de",
+      fr: "https://scaninsta.com/fr",
+      "pt-br": "https://scaninsta.com/pt-br",
     });
   });
 
@@ -78,6 +81,7 @@ describe("sitemap", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/comment-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
     expect(entry?.alternates?.languages).toMatchObject({
+      "x-default": "https://scaninsta.com/comment-viewer",
       en: "https://scaninsta.com/comment-viewer",
       de: "https://scaninsta.com/de/comment-viewer",
       fr: "https://scaninsta.com/fr/comment-viewer",

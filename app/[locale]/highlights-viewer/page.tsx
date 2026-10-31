@@ -17,6 +17,8 @@ import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@/lib/currency-server";
 import ToolNavigation from "@/components/ToolNavigation";
+import { localizedPath } from "@/lib/auth/paths";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -68,12 +70,13 @@ export default async function HighlightsViewerPage() {
     ...faqItems,
     ...seoSections.map(({ question, answer }) => ({ question, answer })),
   ]);
+  const canonicalUrl = `${site.url}${localizedPath(locale, "/highlights-viewer")}`;
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: "ScanInsta Highlights Viewer",
-    url: "https://scaninsta.com/highlights-viewer",
+    url: canonicalUrl,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     offers: {

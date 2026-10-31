@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
-import { locales, defaultLocale, type Locale } from "@/i18n/config";
+import { locales, localeLangTags } from "@/i18n/config";
+import { localizedPath } from "@/lib/auth/paths";
 import {
   allPagePaths,
   isPagePublished,
@@ -15,13 +16,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const locale of locales) {
       if (!isPagePublished(locale, path)) continue;
 
-      const localePath = locale === defaultLocale ? path : `/${locale}${path}`;
+      const localePath = localizedPath(locale, path);
       const publishedLocales = getPublishedLocalesForPage(path);
-      const alternates: Record<string, string> = {};
+      const alternates: Record<string, string> = {
+        "x-default": `${site.url}${localizedPath("en", path)}`,
+      };
 
       for (const altLocale of publishedLocales) {
-        const altPath = altLocale === defaultLocale ? path : `/${altLocale}${path}`;
-        alternates[altLocale] = `${site.url}${altPath}`;
+        const altPath = localizedPath(altLocale, path);
+        alternates[localeLangTags[altLocale]] = `${site.url}${altPath}`;
       }
 
       sitemap.push({

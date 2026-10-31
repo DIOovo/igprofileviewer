@@ -21,6 +21,14 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/comments-viewer", destination: "/comment-viewer", permanent: true },
+      { source: "/de/comments-viewer", destination: "/de/comment-viewer", permanent: true },
+      { source: "/fr/comments-viewer", destination: "/fr/comment-viewer", permanent: true },
+      { source: "/pt-br/comments-viewer", destination: "/pt-br/comment-viewer", permanent: true },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);
