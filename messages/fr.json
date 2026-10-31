@@ -337,7 +337,7 @@
       "q2": "La visionneuse peut-elle ouvrir les publications privées ?",
       "a2": "Non. Elle fonctionne uniquement avec les commentaires qu’Instagram rend disponibles pour les publications et Reels publics.",
       "q3": "Affiche-t-elle tous les commentaires Instagram ?",
-      "a3": "Pas nécessairement. Instagram peut limiter, masquer ou supprimer des commentaires, le nombre de résultats par page peut varier et une session charge au maximum trois pages avec curseur.",
+      "a3": "Non. Instagram peut limiter, masquer ou supprimer des commentaires, la taille des pages varie, une session charge au maximum trois pages avec curseur et le texte des réponses n’est pas inclus dans cette vue.",
       "q4": "Quelle est la différence entre Populaires et Récents ?",
       "a4": "Populaires et Récents demandent des ordres différents à Instagram. Ils partagent la même limite gratuite quotidienne ; changer de tri ne lance donc pas une autre recherche gratuite ce jour-là."
     }
@@ -392,9 +392,9 @@
     "comparisonLink1": "Voir le profil complet →",
     "comparisonLink2": "visionneuse de highlights Instagram",
     "appComparisonHeading": "Visionneuse de publications Instagram vs visionneuses basées sur des applications",
-    "pricingHeadingFree": "Gratuit — 3 recherches par jour",
-    "pricingHeadingPaid": "Forfaits à partir de 9 $/mois",
-    "pricingBody": "Les forfaits payants commencent à 9 $/mois",
+    "pricingHeading": "Tarifs de Post Viewer",
+    "pricingBodyFree": "Commencez gratuitement. Les forfaits payants commencent à 9 $/mois. Consultez les tarifs pour connaître les options de recherche disponibles.",
+    "pricingBodyPaid": "Les forfaits payants commencent à 9 $/mois. Consultez les tarifs pour connaître les options de recherche disponibles.",
     "pricingLink": "Voir les tarifs →",
     "faqHeading": "Questions fréquemment posées",
     "faqGuidesLink": "En savoir plus sur la recherche de données publiques dans les guides ScanInsta →",
@@ -682,11 +682,11 @@
   },
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
-    "description": "Commencez gratuitement avec 3 recherches standard par jour plus 1 recherche de stories séparée. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
-    "descriptionPaid": "Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
+    "description": "Commencez gratuitement avec 3 recherches standard par jour, 1 recherche de stories séparée et 1 recherche Comment Viewer par jour UTC après connexion. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
+    "descriptionPaid": "Les utilisateurs connectés peuvent essayer gratuitement une recherche Comment Viewer par jour UTC. Les forfaits payants ajoutent plus de capacité, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
     "h1": "Tarifs",
-    "subtitleFree": "Commencez gratuitement. Passez à un forfait supérieur pour vérifier des profils en masse.",
-    "subtitlePaid": "Passez à un forfait supérieur pour vérifier des profils en masse.",
+    "subtitleFree": "Commencez gratuitement, avec une recherche Comment Viewer par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
+    "subtitlePaid": "Après connexion, essayez gratuitement une recherche Comment Viewer par jour UTC. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
     "trustNoSignup": "Aucune inscription pour l'offre gratuite",
     "trustPublicData": "Données publiques uniquement",
     "comparePlans": "Comparer les forfaits",
@@ -725,7 +725,7 @@
       "plus": {
         "tagline": "Pour les marques qui évaluent quelques créateurs par semaine.",
         "cta": "Choisir Plus",
-        "feature1": "Recherches unitaires illimitées",
+        "feature1": "Les recherches unitaires utilisent les crédits mensuels inclus",
         "feature2": "Vérification par lot jusqu'à {count} noms d'utilisateur",
         "feature3": "Export CSV",
         "quota": "{count} crédits par mois"
@@ -734,7 +734,7 @@
         "tagline": "Pour les MCN et agences qui mènent des campagnes à grande échelle.",
         "cta": "Choisir Pro",
         "badge": "Le plus populaire",
-        "feature1": "Recherches unitaires illimitées",
+        "feature1": "Les recherches unitaires utilisent les crédits mensuels inclus",
         "feature2": "Vérification par lot jusqu'à {count} noms d'utilisateur",
         "feature3": "Suivi de {count} profils",
         "feature4": "Traitement prioritaire",
@@ -753,11 +753,19 @@
       },
       "free": {
         "tagline": "Pour une vérification occasionnelle de profil.",
+        "taglineComment": "Pour consulter occasionnellement les commentaires Instagram publics.",
         "cta": "Commencer gratuitement",
         "feature1": "{count} recherches standard par jour",
         "feature2": "1 recherche de stories séparée par jour",
-        "feature3": "Aucune inscription, aucune carte bancaire",
-        "quota": "{count} recherches standard + 1 recherche de stories par jour"
+        "feature3": "Aucune inscription ni carte bancaire pour les outils gratuits standard",
+        "quota": "{count} recherches standard + 1 recherche de stories par jour",
+        "quotaWithComments": "{count} recherches standard + 1 recherche de stories + 1 recherche Comment Viewer par jour UTC",
+        "commentFeature1": "Une recherche Comment Viewer gratuite par jour UTC",
+        "commentFeature2": "Première page de commentaires disponible",
+        "commentFeature3": "Connexion à ScanInsta requise",
+        "commentFeature4": "Les pages de commentaires supplémentaires utilisent 5 crédits",
+        "commentFeature5": "Les autres outils suivent leurs propres règles d’accès et de tarification",
+        "commentQuota": "1 recherche Comment Viewer par jour UTC"
       }
     },
     "comparison": {
@@ -778,23 +786,24 @@
       "pricePro": "{price} / mois",
       "priceTeam": "{price} / mois",
       "priceFree": "{price}",
-      "note": "Les forfaits payants incluent des crédits mensuels — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. La Visionneuse de commentaires utilise 5 crédits par page réussie. Les coûts et limites de chaque recherche suivent les règles de chaque outil, et les quotas gratuits dépendent de l'activation actuelle de l'offre gratuite."
+      "note": "Les forfaits payants incluent des crédits mensuels : {plusCredits} pour Plus, {proCredits} pour Pro et {teamCredits} pour Team. Les utilisateurs connectés peuvent essayer gratuitement une recherche Comment Viewer par jour UTC. Chaque page de commentaires supplémentaire réussie utilise 5 crédits. Les autres outils suivent leurs propres règles d’accès et de crédits."
     },
     "useCases": {
-      "scenario1": "Consulter occasionnellement un seul compte public",
+      "scenario1": "Consulter occasionnellement les commentaires Instagram publics",
       "scenario2": "Marques évaluant un lot de candidats (50 à 500)",
       "scenario3": "Recherche en masse MCN / agence, connectée à votre propre système",
-      "planFree": "Free",
+      "planFree": "Free — passez à un forfait supérieur pour plus de recherches",
       "planPlus": "Plus",
       "planPlusPro": "Plus / Pro",
       "planTeam": "Team"
     },
     "faq": {
       "q1": "Combien coûte ScanInsta ?",
-      "a1": "Le forfait gratuit inclut 3 recherches standard par jour plus 1 recherche de visionneuse de stories anonyme séparée par jour. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
-      "a1Paid": "Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
+      "a1": "Le forfait gratuit inclut 3 recherches standard par jour, 1 recherche de stories anonyme séparée par jour et 1 recherche Comment Viewer par jour UTC après connexion. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
+      "a1Paid": "Les utilisateurs connectés peuvent utiliser gratuitement une recherche Comment Viewer par jour UTC. Plus coûte {plusMonthly} par mois ou {plusYearly} par an et inclut 1 000 crédits par mois. Pro coûte {proMonthly} par mois ou {proYearly} par an et inclut 3 000 crédits par mois. Team coûte {teamMonthly} par mois ou {teamYearly} par an et inclut 8 000 crédits par mois. Les packs de crédits supplémentaires coûtent {credits1000} pour 1 000 crédits ou {credits2500} pour 2 500 crédits.",
       "q2": "Existe-t-il un forfait gratuit ?",
-      "a2": "Oui. La Visionneuse de profils, la Visionneuse de publications et la Visionneuse de highlights partagent 3 recherches gratuites standard par jour. La Visionneuse de stories anonyme dispose de 1 recherche de stories gratuite séparée par jour. Aucune connexion ni carte bancaire n'est requise.",
+      "a2": "Oui. La Visionneuse de profils, la Visionneuse de publications et la Visionneuse de highlights partagent 3 recherches gratuites standard par jour, la Visionneuse de stories anonyme dispose de 1 recherche gratuite séparée par jour et les utilisateurs connectés reçoivent 1 recherche Comment Viewer gratuite par jour UTC. Aucune carte bancaire n’est requise.",
+      "a2Paid": "Oui. Les utilisateurs connectés peuvent utiliser gratuitement une recherche Comment Viewer par jour UTC. Elle inclut la première page de commentaires disponible ; chaque page supplémentaire réussie utilise 5 crédits. Les autres outils suivent leurs propres règles d’accès et de tarification.",
       "q3": "Comment les recherches de la Visionneuse de stories anonyme sont-elles facturées ?",
       "a3": "Une recherche de stories vérifie les stories actuellement actives d'un compte public. Parcourir toutes les stories retournées par cette recherche n'utilise pas de recherches supplémentaires. Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche de stories.",
       "q4": "Ai-je besoin d'un compte pour payer ?",

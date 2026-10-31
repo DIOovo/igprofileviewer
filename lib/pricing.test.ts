@@ -34,7 +34,9 @@ describe("pricing plans", () => {
     expect(byId.plus.quota).toBe("1,000 credits per month");
     expect(byId.pro.quota).toBe("3,000 credits per month");
     expect(byId.team.quota).toBe("8,000 credits per month");
-    expect(byId.free.quota).toBe("3 standard lookups + 1 Story lookup per day");
+    expect(byId.free.quota).toBe(
+      "3 standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day",
+    );
   });
 
   it("uses the required CTA copy", () => {
@@ -49,11 +51,15 @@ describe("pricing plans", () => {
 
   it("keeps the free tier honest about its daily limit and no-signup offer", () => {
     const free = PLANS.find((p) => p.id === "free");
-    expect(free?.quota).toBe("3 standard lookups + 1 Story lookup per day");
+    expect(free?.quota).toBe(
+      "3 standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day",
+    );
     expect(free?.features).toEqual([
       "3 standard viewer lookups a day",
       "1 separate Story lookup a day",
-      "No signup, no card",
+      "1 signed-in Comment Viewer lookup per UTC day",
+      "Additional comment pages use 5 Credits",
+      "No card required",
     ]);
   });
 });
@@ -143,12 +149,13 @@ describe("pricing FAQ single source", () => {
     ]);
   });
 
-  it("explains the free plan without login or card", () => {
+  it("explains the independent Comment Viewer free lookup accurately", () => {
     const freeFaq = PRICING_FAQ_ITEMS.find((i) => i.question === "Is there a free plan?");
     expect(freeFaq?.answer).toContain("3 standard free lookups per day");
     expect(freeFaq?.answer).toContain("Profile Viewer, Post Viewer and Highlights Viewer share");
     expect(freeFaq?.answer).toContain("1 separate free Story lookup per day");
-    expect(freeFaq?.answer).toContain("No login or credit card is required");
+    expect(freeFaq?.answer).toContain("signed-in users receive 1 free Comment Viewer lookup per UTC day");
+    expect(freeFaq?.answer).toContain("No credit card is required");
   });
 
   it("documents active and empty Story accounting without provider language", () => {
@@ -205,10 +212,15 @@ describe("pricing FAQ single source", () => {
     });
   });
 
-  it("filters out the free-plan FAQ from JSON-LD when free tier is disabled", () => {
+  it("keeps the Comment Viewer free-plan FAQ in JSON-LD when the standard free tier is disabled", () => {
     const schema = buildPricingFaqPageSchema(false);
-    expect(schema.mainEntity).toHaveLength(6);
-    expect(schema.mainEntity.every((item: { name: string }) => item.name !== "Is there a free plan?")).toBe(true);
+    expect(schema.mainEntity).toHaveLength(7);
+    const freeItem = schema.mainEntity.find(
+      (item: { name: string }) => item.name === "Is there a free plan?",
+    );
+    expect(freeItem?.acceptedAnswer.text).toContain(
+      "one free Comment Viewer lookup per UTC day",
+    );
   });
 });
 
@@ -232,10 +244,10 @@ describe("pricing structured data", () => {
     expect(schema.description).toBe(PRICING_DESCRIPTION_PAID);
     expect(schema.offers).toEqual({
       "@type": "AggregateOffer",
-      lowPrice: "9",
+      lowPrice: "0",
       highPrice: "79",
       priceCurrency: "USD",
-      offerCount: "3",
+      offerCount: "4",
     });
   });
 
@@ -255,7 +267,7 @@ describe("static pricing content", () => {
       "Runs in your browser",
     ]);
     expect(USE_CASE_CARDS.map((u) => u.plan)).toEqual([
-      "Free",
+      "Free — upgrade when you need more lookups",
       "Plus / Pro",
       "Team",
     ]);
@@ -266,15 +278,15 @@ describe("getUseCaseCards", () => {
   it("returns Free recommendation when free tier is enabled", () => {
     const cards = getUseCaseCards(true);
     expect(cards).toHaveLength(3);
-    expect(cards[0].plan).toBe("Free");
-    expect(cards[0].scenario).toContain("single public account");
+    expect(cards[0].plan).toBe("Free — upgrade when you need more lookups");
+    expect(cards[0].scenario).toBe("Check public Instagram comments occasionally");
   });
 
-  it("replaces Free with Plus when free tier is disabled", () => {
+  it("keeps the independent Comment Viewer Free recommendation when the standard free tier is disabled", () => {
     const cards = getUseCaseCards(false);
     expect(cards).toHaveLength(3);
-    expect(cards[0].plan).toBe("Plus");
-    expect(cards[0].scenario).toContain("single public account");
+    expect(cards[0].plan).toBe("Free — upgrade when you need more lookups");
+    expect(cards[0].scenario).toBe("Check public Instagram comments occasionally");
     expect(cards[1].plan).toBe("Plus / Pro");
     expect(cards[2].plan).toBe("Team");
   });
@@ -287,10 +299,14 @@ describe("getPricingFaqItems", () => {
     expect(items).toEqual(PRICING_FAQ_ITEMS);
   });
 
-  it("filters out 'Is there a free plan?' and rewrites free-referencing answers when disabled", () => {
+  it("keeps the Comment Viewer free FAQ and removes disabled standard-tool claims", () => {
     const items = getPricingFaqItems(false);
-    expect(items).toHaveLength(6);
-    expect(items.every((i) => i.question !== "Is there a free plan?")).toBe(true);
+    expect(items).toHaveLength(7);
+
+    const freeItem = items.find((i) => i.question === "Is there a free plan?");
+    expect(freeItem?.answer).toContain("one free Comment Viewer lookup per UTC day");
+    expect(freeItem?.answer).toContain("additional successful comment pages use 5 Credits");
+    expect(freeItem?.answer).not.toContain("3 standard free lookups");
 
     const costItem = items.find((i) => i.question === "How much does ScanInsta cost?");
     expect(costItem?.answer).not.toContain("free plan");

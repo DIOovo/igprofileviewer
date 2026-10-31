@@ -99,10 +99,12 @@ describe("Pricing page (free tier enabled)", () => {
     expect(PRICING_FAQ_ITEMS).toHaveLength(7);
     PRICING_FAQ_ITEMS.forEach((item, index) => {
       expect(screen.getByText(item.question)).toBeTruthy();
-      expect(screen.getByText(item.answer)).toBeTruthy();
       expect(schema.mainEntity[index].name).toBe(item.question);
       expect(schema.mainEntity[index].acceptedAnswer.text).toBe(item.answer);
     });
+    expect(
+      screen.getAllByText(/signed-in Comment Viewer lookup per UTC day/).length,
+    ).toBeGreaterThan(0);
   });
 
   it("renders parseable FAQPage, SoftwareApplication, and BreadcrumbList JSON-LD", async () => {
@@ -186,9 +188,9 @@ describe("Pricing page (free tier enabled)", () => {
     expect((screen.getByRole("button", { name: "Get Team" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("links the free plan and the bottom CTA back to the profile viewer", async () => {
+  it("links the Free plan to Comment Viewer and keeps the bottom CTA on Profile Viewer", async () => {
     await renderPage();
-    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/#search");
+    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/comment-viewer");
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
 
@@ -230,58 +232,65 @@ describe("Pricing page (free tier disabled)", () => {
     mockResolveCurrency.mockResolvedValue("USD");
   });
 
-  it("does not render the Free plan card or Start free button", async () => {
+  it("renders the Comment Viewer Free card and Start free link", async () => {
     await renderPage();
     const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(planHeadings).toEqual(["Plus", "Pro", "Team"]);
-    expect(planHeadings).not.toContain("Free");
-    expect(screen.queryByText("Start free")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Start free" })).toBeNull();
+    expect(planHeadings).toEqual(["Plus", "Pro", "Team", "Free"]);
+    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/comment-viewer");
+    expect(screen.getByText("For occasional public Instagram comment checks.")).toBeTruthy();
+    expect(screen.getByText("One free Comment Viewer lookup per UTC day")).toBeTruthy();
+    expect(screen.queryByText("3 standard viewer lookups a day")).toBeNull();
   });
 
-  it("omits the Free comparison column, free trust item, and free-tier FAQ", async () => {
+  it("keeps the Free comparison column and Comment Viewer FAQ without standard free-tier claims", async () => {
     await renderPage();
     expect(screen.queryByText("No signup for free tier")).toBeNull();
-    expect(screen.queryByText("Is there a free plan?")).toBeNull();
+    expect(screen.getByText("Is there a free plan?")).toBeTruthy();
+    expect(screen.getByText("No monthly credits")).toBeTruthy();
     expect(screen.queryByText("3 / day")).toBeNull();
   });
 
-  it("omits SoftwareApplication JSON-LD but keeps FAQPage and BreadcrumbList", async () => {
+  it("includes the Comment Viewer Free offer in SoftwareApplication JSON-LD", async () => {
     const { container } = await renderPage();
     const script = container.querySelector('script[type="application/ld+json"]');
     expect(script).toBeTruthy();
     const schemas = JSON.parse(script!.textContent ?? "") as Array<{ "@type": string }>;
     expect(schemas.map((schema) => schema["@type"])).toEqual([
       "FAQPage",
+      "SoftwareApplication",
       "Product",
       "BreadcrumbList",
     ]);
   });
 
-  it("strips the free-tier sentence from metadata description", async () => {
+  it("describes only the independent Comment Viewer free lookup when the standard free tier is disabled", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.description).not.toContain("Free to start");
+    expect(metadata.description).toContain("Comment Viewer lookup free each UTC day");
     expect(metadata.description).toContain("Paid plans");
   });
 
-  it("renders 6 FAQ items (Is there a free plan? removed)", async () => {
+  it("renders all 7 FAQ items with the independent Comment Viewer free answer", async () => {
     await renderPage();
     const schema = buildPricingFaqPageSchema(false);
-    expect(schema.mainEntity).toHaveLength(6);
-    expect(schema.mainEntity.every((item: { name: string }) => item.name !== "Is there a free plan?")).toBe(true);
+    expect(schema.mainEntity).toHaveLength(7);
+    expect(
+      schema.mainEntity.find((item: { name: string }) => item.name === "Is there a free plan?")
+        ?.acceptedAnswer.text,
+    ).toContain("one free Comment Viewer lookup per UTC day");
   });
 
-  it("shows paid-only subtitle and bottom CTA", async () => {
+  it("shows the bounded Comment Viewer preview subtitle and the existing bottom CTA", async () => {
     await renderPage();
-    expect(screen.getByText("Upgrade when you need to check profiles in bulk.")).toBeTruthy();
+    expect(screen.getByText("Try one Comment Viewer lookup free each UTC day after signing in. Upgrade when you need more lookups.")).toBeTruthy();
     expect(screen.getByText("Choose a plan")).toBeTruthy();
     expect(screen.getByText("Paid plans from $9/month.")).toBeTruthy();
   });
 
-  it("replaces 'Recommended: Free' with 'Recommended: Plus' in use-case cards", async () => {
+  it("recommends the independent Free Comment Viewer experience", async () => {
     await renderPage();
-    expect(screen.queryByText("Recommended: Free")).toBeNull();
-    expect(screen.getAllByText("Recommended: Plus").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Recommended: Free — upgrade when you need more lookups")).toBeTruthy();
+    expect(screen.getByText("Check public Instagram comments occasionally")).toBeTruthy();
   });
 
   it("rewrites FAQ answers to remove free-plan references", async () => {

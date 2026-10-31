@@ -62,6 +62,35 @@ describe("post viewer page", () => {
     expect(localizedPath("pt-br", "/comment-viewer")).toBe("/pt-br/comment-viewer");
   });
 
+  it("uses a neutral pricing heading and gates the free claim in every locale", () => {
+    for (const locale of ["en", "de", "fr", "pt-br"]) {
+      const messages = JSON.parse(
+        readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), "utf8"),
+      ) as {
+        postViewer: {
+          pricingHeading: string;
+          pricingBodyFree: string;
+          pricingBodyPaid: string;
+        };
+      };
+
+      expect(messages.postViewer.pricingHeading).toBeTruthy();
+      expect(messages.postViewer.pricingBodyFree).toBeTruthy();
+      expect(messages.postViewer.pricingBodyPaid).toBeTruthy();
+      expect(messages.postViewer.pricingBodyPaid).not.toMatch(
+        /free to (?:view|start)|kostenlos|gratuit|grátis/i,
+      );
+    }
+
+    const english = JSON.parse(
+      readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8"),
+    ) as { postViewer: Record<string, string> };
+    expect(english.postViewer.pricingHeading).toBe("Post Viewer Pricing");
+    expect(english.postViewer.pricingBodyPaid).toBe(
+      "Paid plans start at $9/month. See pricing for available lookup options.",
+    );
+  });
+
   it("publishes the required WebApplication offer", () => {
     const schema = buildPostViewerWebApplicationSchema(true);
     expect(schema.offers).toEqual({

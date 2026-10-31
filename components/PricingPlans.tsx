@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { PLANS, type BillingPeriod } from "@/lib/pricing";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { skuForPlan } from "@/lib/billing/products";
 import { formatPrice, getBillingPrice, type Currency } from "@/lib/currency";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
+import { localizedPath } from "@/lib/auth/paths";
 
 function getPrice(
   plan: (typeof PLANS)[number],
@@ -31,9 +33,8 @@ export default function PricingPlans({
   currency = "USD",
 }: { freeTierEnabled?: boolean; currency?: Currency } = {}) {
   const t = useTranslations("pricing");
+  const locale = useLocale();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
-
-  const visiblePlans = freeTierEnabled ? PLANS : PLANS.filter((plan) => plan.id !== "free");
 
   return (
     <div>
@@ -62,16 +63,18 @@ export default function PricingPlans({
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {visiblePlans.map((plan) => {
+        {PLANS.map((plan) => {
           const { amount, unit } = getPrice(plan, period, currency);
           const checkoutSku = plan.id === "free" ? null : skuForPlan(plan.id, period);
           const showSave =
             period === "yearly" && plan.yearlyPrice !== null && plan.id !== "free";
 
           const planKey = plan.id as "plus" | "pro" | "team" | "free";
-          const features = getPlanFeatures(planKey, t);
-          const quota = getPlanQuota(planKey, t);
-          const tagline = t(`plans.${planKey}.tagline`);
+          const features = getPlanFeatures(planKey, t, freeTierEnabled);
+          const quota = getPlanQuota(planKey, t, freeTierEnabled);
+          const tagline = plan.id === "free" && !freeTierEnabled
+            ? t("plans.free.taglineComment")
+            : t(`plans.${planKey}.tagline`);
           const cta = t(`plans.${planKey}.cta`);
           const badge = plan.id === "pro" ? t("plans.pro.badge") : undefined;
 
@@ -129,7 +132,7 @@ export default function PricingPlans({
               <div className="mt-4">
                 {plan.id === "free" ? (
                   <Link
-                    href="/#search"
+                    href={localizedPath(locale, "/comment-viewer")}
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
                   >
                     {cta}
@@ -162,7 +165,11 @@ export default function PricingPlans({
 type PlanKey = "plus" | "pro" | "team" | "free";
 type TranslationFn = ReturnType<typeof useTranslations<"pricing">>;
 
-function getPlanFeatures(planKey: PlanKey, t: TranslationFn): string[] {
+function getPlanFeatures(
+  planKey: PlanKey,
+  t: TranslationFn,
+  freeTierEnabled: boolean,
+): string[] {
   switch (planKey) {
     case "plus":
       return [
@@ -187,15 +194,30 @@ function getPlanFeatures(planKey: PlanKey, t: TranslationFn): string[] {
         t("plans.team.feature4", { count: PLAN_LIMITS.team.seats }),
       ];
     case "free":
+      if (!freeTierEnabled) {
+        return [
+          t("plans.free.commentFeature1"),
+          t("plans.free.commentFeature2"),
+          t("plans.free.commentFeature3"),
+          t("plans.free.commentFeature4"),
+          t("plans.free.commentFeature5"),
+        ];
+      }
       return [
         t("plans.free.feature1", { count: PLAN_LIMITS.free.dailyLookups }),
         t("plans.free.feature2"),
         t("plans.free.feature3"),
+        t("plans.free.commentFeature1"),
+        t("plans.free.commentFeature4"),
       ];
   }
 }
 
-function getPlanQuota(planKey: PlanKey, t: TranslationFn): string {
+function getPlanQuota(
+  planKey: PlanKey,
+  t: TranslationFn,
+  freeTierEnabled: boolean,
+): string {
   switch (planKey) {
     case "plus":
       return t("plans.plus.quota", { count: PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US") });
@@ -204,6 +226,8 @@ function getPlanQuota(planKey: PlanKey, t: TranslationFn): string {
     case "team":
       return t("plans.team.quota", { count: PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US") });
     case "free":
-      return t("plans.free.quota", { count: PLAN_LIMITS.free.dailyLookups });
+      return freeTierEnabled
+        ? t("plans.free.quotaWithComments", { count: PLAN_LIMITS.free.dailyLookups })
+        : t("plans.free.commentQuota");
   }
 }

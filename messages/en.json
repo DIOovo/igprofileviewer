@@ -337,7 +337,7 @@
       "q2": "Can Comment Viewer open private posts?",
       "a2": "No. It only works with comments Instagram makes available for public Posts and Reels.",
       "q3": "Does it show every Instagram comment?",
-      "a3": "Not necessarily. Instagram can limit, hide or remove comments, page sizes can vary, and a session loads at most three cursor-based pages.",
+      "a3": "No. Instagram can limit, hide or remove comments, page sizes vary, a session loads at most three cursor-based pages, and reply text is not included in this view.",
       "q4": "What is the difference between Top and Recent?",
       "a4": "Top and Recent request different orderings from Instagram. They share the same one-per-day free allowance, so changing the sort cannot start another free lookup that day."
     }
@@ -392,9 +392,9 @@
     "comparisonLink1": "View a full profile →",
     "comparisonLink2": "Instagram highlights viewer",
     "appComparisonHeading": "Instagram post viewer vs. app-based viewers",
-    "pricingHeadingFree": "Free — 3 lookups a day",
-    "pricingHeadingPaid": "Plans start at $9/month",
-    "pricingBody": "Paid plans start at $9/month",
+    "pricingHeading": "Post Viewer Pricing",
+    "pricingBodyFree": "Free to start. Paid plans start at $9/month. See pricing for available lookup options.",
+    "pricingBodyPaid": "Paid plans start at $9/month. See pricing for available lookup options.",
     "pricingLink": "See pricing →",
     "faqHeading": "Frequently asked questions",
     "faqGuidesLink": "Learn more about public-data research in the ScanInsta guides →",
@@ -682,11 +682,11 @@
   },
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
-    "description": "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
-    "descriptionPaid": "Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
+    "description": "Free to start with 3 standard viewer lookups a day, 1 separate Story lookup and 1 signed-in Comment Viewer lookup per UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
+    "descriptionPaid": "Signed-in users can try one Comment Viewer lookup free each UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
     "h1": "Pricing",
-    "subtitleFree": "Start free. Upgrade when you need to check profiles in bulk.",
-    "subtitlePaid": "Upgrade when you need to check profiles in bulk.",
+    "subtitleFree": "Start free, including one signed-in Comment Viewer lookup per UTC day. Upgrade when you need more lookups.",
+    "subtitlePaid": "Try one Comment Viewer lookup free each UTC day after signing in. Upgrade when you need more lookups.",
     "trustNoSignup": "No signup for free tier",
     "trustPublicData": "Public data only",
     "comparePlans": "Compare plans",
@@ -725,7 +725,7 @@
       "plus": {
         "tagline": "For brands screening a handful of creators a week.",
         "cta": "Get Plus",
-        "feature1": "Unlimited single lookups",
+        "feature1": "Single lookups use included monthly Credits",
         "feature2": "Batch up to {count} usernames",
         "feature3": "CSV export",
         "quota": "{count} credits per month"
@@ -734,7 +734,7 @@
         "tagline": "For MCNs and agencies running campaigns at scale.",
         "cta": "Get Pro",
         "badge": "Most Popular",
-        "feature1": "Unlimited single lookups",
+        "feature1": "Single lookups use included monthly Credits",
         "feature2": "Batch up to {count} usernames",
         "feature3": "Track {count} profiles",
         "feature4": "Priority processing",
@@ -753,11 +753,19 @@
       },
       "free": {
         "tagline": "For the occasional profile check.",
+        "taglineComment": "For occasional public Instagram comment checks.",
         "cta": "Start free",
         "feature1": "{count} standard viewer lookups a day",
         "feature2": "1 separate Story lookup a day",
-        "feature3": "No signup, no card",
-        "quota": "{count} standard lookups + 1 Story lookup per day"
+        "feature3": "No signup or card for standard free tools",
+        "quota": "{count} standard lookups + 1 Story lookup per day",
+        "quotaWithComments": "{count} standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day",
+        "commentFeature1": "One free Comment Viewer lookup per UTC day",
+        "commentFeature2": "First available comment page",
+        "commentFeature3": "ScanInsta sign-in required",
+        "commentFeature4": "Additional comment pages use 5 Credits",
+        "commentFeature5": "Other tools follow their own access and pricing rules",
+        "commentQuota": "1 Comment Viewer lookup per UTC day"
       }
     },
     "comparison": {
@@ -778,23 +786,24 @@
       "pricePro": "{price} / month",
       "priceTeam": "{price} / month",
       "priceFree": "{price}",
-      "note": "Paid plans include monthly Credits — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. The Comment Viewer uses 5 Credits per successful page. Per-lookup cost and limits follow each tool's own rules, and free allowances depend on the current free-tier setting."
+      "note": "Paid plans include monthly Credits: {plusCredits} for Plus, {proCredits} for Pro, and {teamCredits} for Team. Signed-in users can try one Comment Viewer lookup free each UTC day. Additional successful comment pages use 5 Credits. Other tools follow their own access and Credit rules."
     },
     "useCases": {
-      "scenario1": "Check a single public account occasionally",
+      "scenario1": "Check public Instagram comments occasionally",
       "scenario2": "Brands screening a batch of candidates (50–500)",
       "scenario3": "MCN / agency bulk research, connected to your own system",
-      "planFree": "Free",
+      "planFree": "Free — upgrade when you need more lookups",
       "planPlus": "Plus",
       "planPlusPro": "Plus / Pro",
       "planTeam": "Team"
     },
     "faq": {
       "q1": "How much does ScanInsta cost?",
-      "a1": "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
-      "a1Paid": "Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
+      "a1": "The free plan includes 3 standard viewer lookups per day, 1 separate Anonymous Story Viewer lookup per day, and 1 signed-in Comment Viewer lookup per UTC day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
+      "a1Paid": "Signed-in users can use one free Comment Viewer lookup per UTC day. Plus costs {plusMonthly} per month or {plusYearly} per year and includes 1,000 credits per month. Pro costs {proMonthly} per month or {proYearly} per year and includes 3,000 credits per month. Team costs {teamMonthly} per month or {teamYearly} per year and includes 8,000 credits per month. Extra credit packs cost {credits1000} for 1,000 credits or {credits2500} for 2,500 credits.",
       "q2": "Is there a free plan?",
-      "a2": "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day. Anonymous Story Viewer has 1 separate free Story lookup per day. No login or credit card is required.",
+      "a2": "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day, Anonymous Story Viewer has 1 separate free Story lookup per day, and signed-in users receive 1 free Comment Viewer lookup per UTC day. No credit card is required.",
+      "a2Paid": "Yes. Signed-in users can use one free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
       "q3": "How are Anonymous Story Viewer lookups charged?",
       "a3": "A Story lookup checks one public account's currently active Stories. Browsing all Stories returned by that lookup does not use additional lookups. Paid Story lookups with active Stories use 5 credits. If no active Stories are found, paid accounts are not charged for that Story lookup.",
       "q4": "Do I need an account to pay?",

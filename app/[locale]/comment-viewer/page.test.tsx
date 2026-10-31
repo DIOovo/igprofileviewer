@@ -50,6 +50,9 @@ describe("comment viewer page", () => {
       expect(Object.keys(messages.commentViewer.faq).filter((key) => key.startsWith("q"))).toHaveLength(4);
       expect(messages.commentViewer.tool.billingFree).toBeTruthy();
       expect(messages.commentViewer.tool.billingCredits).toBeTruthy();
+      expect(messages.commentViewer.faq.a3).toBeTruthy();
+      expect(messages.commentViewer.faq.a3).toMatch(/three|drei|trois|três/i);
+      expect(messages.commentViewer.faq.a3).toMatch(/reply|antwort|réponse|resposta/i);
       expect(content).not.toMatch(/unlimited free|all comments|24-hour free/i);
     }
   });

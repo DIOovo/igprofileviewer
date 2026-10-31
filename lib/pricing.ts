@@ -7,10 +7,10 @@ import {
 export type BillingPeriod = "monthly" | "yearly";
 
 export const PRICING_DESCRIPTION =
-  "Free to start with 3 standard viewer lookups a day plus 1 separate Story lookup. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
+  "Free to start with 3 standard viewer lookups a day, 1 separate Story lookup and 1 signed-in Comment Viewer lookup per UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
 
 export const PRICING_DESCRIPTION_PAID =
-  "Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
+  "Signed-in users can try one Comment Viewer lookup free each UTC day. Paid plans add more capacity, batch checks, CSV export and profile tracking — from $9/month.";
 
 export interface PricingPlan {
   id: "plus" | "pro" | "team" | "free";
@@ -40,7 +40,7 @@ export const PLANS: PricingPlan[] = [
     monthlyPrice: 9,
     yearlyPrice: 90,
     cta: "Get Plus",
-    features: ["Unlimited single lookups", `Batch up to ${PLAN_LIMITS.plus.batchSize} usernames`, "CSV export"],
+    features: ["Single lookups use included monthly Credits", `Batch up to ${PLAN_LIMITS.plus.batchSize} usernames`, "CSV export"],
     quota: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} credits per month`,
   },
   {
@@ -52,7 +52,7 @@ export const PLANS: PricingPlan[] = [
     cta: "Get Pro",
     badge: "Most Popular",
     features: [
-      "Unlimited single lookups",
+      "Single lookups use included monthly Credits",
       `Batch up to ${PLAN_LIMITS.pro.batchSize} usernames`,
       `Track ${PLAN_LIMITS.pro.trackingProfiles} profiles`,
       "Priority processing",
@@ -79,12 +79,18 @@ export const PLANS: PricingPlan[] = [
   {
     id: "free",
     name: "Free",
-    tagline: "For the occasional profile check.",
+    tagline: "For occasional public Instagram comment checks.",
     monthlyPrice: 0,
     yearlyPrice: 0,
     cta: "Start free",
-    features: [`${PLAN_LIMITS.free.dailyLookups} standard viewer lookups a day`, "1 separate Story lookup a day", "No signup, no card"],
-    quota: `${PLAN_LIMITS.free.dailyLookups} standard lookups + 1 Story lookup per day`,
+    features: [
+      `${PLAN_LIMITS.free.dailyLookups} standard viewer lookups a day`,
+      "1 separate Story lookup a day",
+      "1 signed-in Comment Viewer lookup per UTC day",
+      "Additional comment pages use 5 Credits",
+      "No card required",
+    ],
+    quota: `${PLAN_LIMITS.free.dailyLookups} standard lookups + 1 Story lookup + 1 Comment Viewer lookup per UTC day`,
   },
 ];
 
@@ -154,13 +160,13 @@ export interface UseCaseCard {
 }
 
 const USE_CASE_CARDS_FREE_ON: UseCaseCard[] = [
-  { scenario: "Check a single public account occasionally", plan: "Free" },
+  { scenario: "Check public Instagram comments occasionally", plan: "Free — upgrade when you need more lookups" },
   { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
   { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
 ];
 
 const USE_CASE_CARDS_FREE_OFF: UseCaseCard[] = [
-  { scenario: "Check a single public account occasionally", plan: "Plus" },
+  { scenario: "Check public Instagram comments occasionally", plan: "Free — upgrade when you need more lookups" },
   { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
   { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
 ];
@@ -185,12 +191,12 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   {
     question: "How much does ScanInsta cost?",
     answer:
-      "The free plan includes 3 standard viewer lookups per day plus 1 separate Anonymous Story Viewer lookup per day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+      "The free plan includes 3 standard viewer lookups per day, 1 separate Anonymous Story Viewer lookup per day and 1 signed-in Comment Viewer lookup per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
   },
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day. Anonymous Story Viewer has 1 separate free Story lookup per day. No login or credit card is required.",
+      "Yes. Profile Viewer, Post Viewer and Highlights Viewer share 3 standard free lookups per day, Anonymous Story Viewer has 1 separate free Story lookup per day and signed-in users receive 1 free Comment Viewer lookup per UTC day. No credit card is required.",
   },
   {
     question: "How are Anonymous Story Viewer lookups charged?",
@@ -216,13 +222,11 @@ export const PRICING_FAQ_ITEMS: PricingFaqItem[] = [
   },
 ];
 
-const PRICING_FREE_TIER_QUESTIONS = new Set([
-  "Is there a free plan?",
-]);
-
 const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
   "How much does ScanInsta cost?":
-    "Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+    "Signed-in users can use one free Comment Viewer lookup per UTC day. Plus costs $9 per month or $90 per year and includes 1,000 credits per month. Pro costs $29 per month or $290 per year and includes 3,000 credits per month. Team costs $79 per month or $790 per year and includes 8,000 credits per month. Extra credit packs cost $9 for 1,000 credits or $19 for 2,500 credits.",
+  "Is there a free plan?":
+    "Yes. Signed-in users can use one free Comment Viewer lookup per UTC day. It includes the first available comment page; additional successful comment pages use 5 Credits. Other tools follow their own access and pricing rules.",
   "Do I need an account to pay?":
     "You must sign in before buying a paid plan or credit pack so the purchase is linked to your ScanInsta account and remains available when you sign in on another device.",
 };
@@ -230,7 +234,6 @@ const PRICING_FAQ_PAID_ANSWERS: Record<string, string> = {
 export function getPricingFaqItems(freeTierEnabled: boolean): PricingFaqItem[] {
   if (freeTierEnabled) return PRICING_FAQ_ITEMS;
   return PRICING_FAQ_ITEMS
-    .filter((item) => !PRICING_FREE_TIER_QUESTIONS.has(item.question))
     .map((item) => {
       const paidAnswer = PRICING_FAQ_PAID_ANSWERS[item.question];
       return paidAnswer ? { ...item, answer: paidAnswer } : item;
@@ -264,10 +267,10 @@ export function buildPricingSoftwareApplicationSchema(freeTierEnabled: boolean) 
     description: freeTierEnabled ? PRICING_DESCRIPTION : PRICING_DESCRIPTION_PAID,
     offers: {
       "@type": "AggregateOffer",
-      lowPrice: freeTierEnabled ? "0" : "9",
+      lowPrice: "0",
       highPrice: "79",
       priceCurrency: "USD",
-      offerCount: freeTierEnabled ? "4" : "3",
+      offerCount: "4",
     },
   };
 }

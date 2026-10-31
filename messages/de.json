@@ -337,7 +337,7 @@
       "q2": "Kann der Kommentar-Viewer private Beiträge öffnen?",
       "a2": "Nein. Er funktioniert nur mit Kommentaren, die Instagram für öffentliche Beiträge und Reels bereitstellt.",
       "q3": "Werden alle Instagram-Kommentare angezeigt?",
-      "a3": "Nicht unbedingt. Instagram kann Kommentare begrenzen, ausblenden oder entfernen, die Seitengröße kann variieren und eine Sitzung lädt höchstens drei Cursor-Seiten.",
+      "a3": "Nein. Instagram kann Kommentare begrenzen, ausblenden oder entfernen, die Seitengröße variiert, eine Sitzung lädt höchstens drei Cursor-Seiten und Antworttexte sind in dieser Ansicht nicht enthalten.",
       "q4": "Was ist der Unterschied zwischen Top und Neueste?",
       "a4": "Top und Neueste fordern unterschiedliche Instagram-Sortierungen an. Beide teilen dasselbe tägliche Gratislimit, daher startet ein Sortierungswechsel keine weitere kostenlose Abfrage an diesem Tag."
     }
@@ -392,9 +392,9 @@
     "comparisonLink1": "Vollständiges Profil ansehen →",
     "comparisonLink2": "Instagram Highlights Viewer",
     "appComparisonHeading": "Instagram Post Viewer vs. app-basierte Viewer",
-    "pricingHeadingFree": "Kostenlos — 3 Abfragen pro Tag",
-    "pricingHeadingPaid": "Pläne ab $9/Monat",
-    "pricingBody": "Bezahlte Pläne beginnen bei $9/Monat",
+    "pricingHeading": "Preise für den Post Viewer",
+    "pricingBodyFree": "Kostenlos starten. Bezahlte Pläne beginnen bei $9/Monat. Verfügbare Abfrageoptionen finden Sie auf der Preisseite.",
+    "pricingBodyPaid": "Bezahlte Pläne beginnen bei $9/Monat. Verfügbare Abfrageoptionen finden Sie auf der Preisseite.",
     "pricingLink": "Preise ansehen →",
     "faqHeading": "Häufig gestellte Fragen",
     "faqGuidesLink": "Erfahren Sie mehr über Public-Data-Recherche in den ScanInsta-Ratgebern →",
@@ -682,11 +682,11 @@
   },
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
-    "description": "Kostenlos starten mit 3 Standard-Viewer-Abfragen pro Tag plus 1 separaten Story-Abfrage. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
-    "descriptionPaid": "Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
+    "description": "Kostenlos starten mit 3 Standard-Viewer-Abfragen pro Tag, 1 separaten Story-Abfrage und 1 Comment-Viewer-Abfrage pro UTC-Tag nach der Anmeldung. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
+    "descriptionPaid": "Angemeldete Nutzer können pro UTC-Tag eine Comment-Viewer-Abfrage kostenlos testen. Bezahlte Pläne bieten mehr Kapazität, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
     "h1": "Preise",
-    "subtitleFree": "Kostenlos starten. Upgraden, wenn Sie Profile in großen Mengen prüfen möchten.",
-    "subtitlePaid": "Upgraden, wenn Sie Profile in großen Mengen prüfen möchten.",
+    "subtitleFree": "Kostenlos starten, einschließlich einer Comment-Viewer-Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
+    "subtitlePaid": "Testen Sie nach der Anmeldung pro UTC-Tag eine Comment-Viewer-Abfrage kostenlos. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
     "trustNoSignup": "Keine Registrierung für die kostenlose Version",
     "trustPublicData": "Nur öffentliche Daten",
     "comparePlans": "Pläne vergleichen",
@@ -725,7 +725,7 @@
       "plus": {
         "tagline": "Für Marken, die wöchentlich eine Handvoll Creator prüfen.",
         "cta": "Plus wählen",
-        "feature1": "Unbegrenzte Einzelabfragen",
+        "feature1": "Einzelabfragen verwenden die enthaltenen monatlichen Credits",
         "feature2": "Batch bis zu {count} Benutzernamen",
         "feature3": "CSV-Export",
         "quota": "{count} Credits pro Monat"
@@ -734,7 +734,7 @@
         "tagline": "Für MCNs und Agenturen, die Kampagnen in großem Maßstab umsetzen.",
         "cta": "Pro wählen",
         "badge": "Am beliebtesten",
-        "feature1": "Unbegrenzte Einzelabfragen",
+        "feature1": "Einzelabfragen verwenden die enthaltenen monatlichen Credits",
         "feature2": "Batch bis zu {count} Benutzernamen",
         "feature3": "{count} Profile tracken",
         "feature4": "Priorisierte Verarbeitung",
@@ -753,11 +753,19 @@
       },
       "free": {
         "tagline": "Für gelegentliche Profilprüfungen.",
+        "taglineComment": "Für gelegentliche Prüfungen öffentlicher Instagram-Kommentare.",
         "cta": "Kostenlos starten",
         "feature1": "{count} Standard-Viewer-Abfragen pro Tag",
         "feature2": "1 separate Story-Abfrage pro Tag",
-        "feature3": "Keine Registrierung, keine Kreditkarte",
-        "quota": "{count} Standard-Abfragen + 1 Story-Abfrage pro Tag"
+        "feature3": "Keine Registrierung oder Kreditkarte für kostenlose Standard-Tools",
+        "quota": "{count} Standard-Abfragen + 1 Story-Abfrage pro Tag",
+        "quotaWithComments": "{count} Standard-Abfragen + 1 Story-Abfrage + 1 Comment-Viewer-Abfrage pro UTC-Tag",
+        "commentFeature1": "Eine kostenlose Comment-Viewer-Abfrage pro UTC-Tag",
+        "commentFeature2": "Erste verfügbare Kommentarseite",
+        "commentFeature3": "ScanInsta-Anmeldung erforderlich",
+        "commentFeature4": "Weitere Kommentarseiten verwenden 5 Credits",
+        "commentFeature5": "Für andere Tools gelten eigene Zugangs- und Preisregeln",
+        "commentQuota": "1 Comment-Viewer-Abfrage pro UTC-Tag"
       }
     },
     "comparison": {
@@ -778,23 +786,24 @@
       "pricePro": "{price} / Monat",
       "priceTeam": "{price} / Monat",
       "priceFree": "{price}",
-      "note": "Bezahlte Pläne enthalten monatliche Credits — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. Der Kommentar-Viewer verbraucht 5 Credits pro erfolgreiche Seite. Kosten und Limits einzelner Abfragen richten sich nach den Regeln des jeweiligen Tools; Gratis-Kontingente hängen von der aktuellen Einstellung der Gratis-Stufe ab."
+      "note": "Bezahlte Pläne enthalten monatliche Credits: {plusCredits} bei Plus, {proCredits} bei Pro und {teamCredits} bei Team. Angemeldete Nutzer können pro UTC-Tag eine Comment-Viewer-Abfrage kostenlos testen. Jede weitere erfolgreiche Kommentarseite verwendet 5 Credits. Für andere Tools gelten eigene Zugangs- und Credit-Regeln."
     },
     "useCases": {
-      "scenario1": "Gelegentlich ein einzelnes öffentliches Konto prüfen",
+      "scenario1": "Gelegentlich öffentliche Instagram-Kommentare prüfen",
       "scenario2": "Marken, die eine Gruppe von Kandidaten screenen (50–500)",
       "scenario3": "MCN-/Agentur-Bulk-Recherche, an Ihr eigenes System angeschlossen",
-      "planFree": "Free",
+      "planFree": "Free — upgraden, wenn Sie mehr Abfragen benötigen",
       "planPlus": "Plus",
       "planPlusPro": "Plus / Pro",
       "planTeam": "Team"
     },
     "faq": {
       "q1": "Wie viel kostet ScanInsta?",
-      "a1": "Der kostenlose Plan umfasst 3 Standard-Viewer-Abfragen pro Tag plus 1 separate Anonyme Story-Viewer-Abfrage pro Tag. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
-      "a1Paid": "Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
+      "a1": "Der kostenlose Plan umfasst 3 Standard-Viewer-Abfragen pro Tag, 1 separate Anonyme-Story-Viewer-Abfrage pro Tag und 1 Comment-Viewer-Abfrage pro UTC-Tag nach der Anmeldung. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
+      "a1Paid": "Angemeldete Nutzer können pro UTC-Tag eine kostenlose Comment-Viewer-Abfrage verwenden. Plus kostet {plusMonthly} pro Monat oder {plusYearly} pro Jahr und beinhaltet 1.000 Credits pro Monat. Pro kostet {proMonthly} pro Monat oder {proYearly} pro Jahr und beinhaltet 3.000 Credits pro Monat. Team kostet {teamMonthly} pro Monat oder {teamYearly} pro Jahr und beinhaltet 8.000 Credits pro Monat. Zusätzliche Credit-Pakete kosten {credits1000} für 1.000 Credits oder {credits2500} für 2.500 Credits.",
       "q2": "Gibt es einen kostenlosen Plan?",
-      "a2": "Ja. Profile Viewer, Post Viewer und Highlights Viewer teilen sich 3 kostenlose Standard-Abfragen pro Tag. Der Anonyme Story-Viewer hat 1 separate kostenlose Story-Abfrage pro Tag. Kein Login und keine Kreditkarte erforderlich.",
+      "a2": "Ja. Profile Viewer, Post Viewer und Highlights Viewer teilen sich 3 kostenlose Standard-Abfragen pro Tag, der Anonyme Story-Viewer hat 1 separate kostenlose Story-Abfrage pro Tag und angemeldete Nutzer erhalten 1 kostenlose Comment-Viewer-Abfrage pro UTC-Tag. Eine Kreditkarte ist nicht erforderlich.",
+      "a2Paid": "Ja. Angemeldete Nutzer können pro UTC-Tag eine kostenlose Comment-Viewer-Abfrage verwenden. Sie umfasst die erste verfügbare Kommentarseite; jede weitere erfolgreiche Kommentarseite verwendet 5 Credits. Für andere Tools gelten eigene Zugangs- und Preisregeln.",
       "q3": "Wie werden Abfragen des Anonymen Story-Viewers abgerechnet?",
       "a3": "Eine Story-Abfrage prüft die derzeit aktiven Stories eines öffentlichen Kontos. Das Durchsuchen aller von dieser Abfrage zurückgegebenen Stories verbraucht keine zusätzlichen Abfragen. Bezahlte Story-Abfragen mit aktiven Stories verbrauchen 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Story-Abfrage nicht belastet.",
       "q4": "Brauche ich ein Konto zum Bezahlen?",

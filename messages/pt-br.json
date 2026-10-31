@@ -337,7 +337,7 @@
       "q2": "O visualizador abre publicações privadas?",
       "a2": "Não. Ele funciona apenas com comentários que o Instagram disponibiliza para publicações e Reels públicos.",
       "q3": "Ele mostra todos os comentários do Instagram?",
-      "a3": "Não necessariamente. O Instagram pode limitar, ocultar ou remover comentários, a quantidade por página pode variar e uma sessão carrega no máximo três páginas por cursor.",
+      "a3": "Não. O Instagram pode limitar, ocultar ou remover comentários, o tamanho das páginas varia, uma sessão carrega no máximo três páginas com cursor e o texto das respostas não está incluído nesta visualização.",
       "q4": "Qual é a diferença entre Destaques e Recentes?",
       "a4": "Destaques e Recentes solicitam ordenações diferentes ao Instagram. Ambos compartilham o mesmo limite grátis diário, então trocar a ordenação não inicia outra consulta gratuita naquele dia."
     }
@@ -392,9 +392,9 @@
     "comparisonLink1": "Ver perfil completo →",
     "comparisonLink2": "visualizador de destaques do Instagram",
     "appComparisonHeading": "Instagram Post Viewer vs. visualizadores em app",
-    "pricingHeadingFree": "Grátis — 3 consultas por dia",
-    "pricingHeadingPaid": "Planos a partir de $9/mês",
-    "pricingBody": "Planos pagos começam em $9/mês",
+    "pricingHeading": "Preços do Post Viewer",
+    "pricingBodyFree": "Comece grátis. Os planos pagos começam em $9/mês. Consulte os preços para ver as opções de consulta disponíveis.",
+    "pricingBodyPaid": "Os planos pagos começam em $9/mês. Consulte os preços para ver as opções de consulta disponíveis.",
     "pricingLink": "Ver planos →",
     "faqHeading": "Perguntas frequentes",
     "faqGuidesLink": "Saiba mais sobre pesquisa de dados públicos nos Guias do ScanInsta →",
@@ -682,11 +682,11 @@
   },
   "pricing": {
     "title": "Planos — Planos do Visualizador de Perfil do Instagram | ScanInsta",
-    "description": "Comece grátis com 3 consultas padrão por dia mais 1 consulta separada de Stories. Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
-    "descriptionPaid": "Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
+    "description": "Comece grátis com 3 consultas padrão por dia, 1 consulta separada de Stories e 1 consulta do Comment Viewer por dia UTC após o login. Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
+    "descriptionPaid": "Usuários conectados podem testar gratuitamente uma consulta do Comment Viewer por dia UTC. Planos pagos adicionam mais capacidade, verificações em lote, exportação CSV e acompanhamento de perfis — a partir de {startingPrice}/mês.",
     "h1": "Planos",
-    "subtitleFree": "Comece grátis. Faça upgrade quando precisar verificar perfis em grande volume.",
-    "subtitlePaid": "Faça upgrade quando precisar verificar perfis em grande volume.",
+    "subtitleFree": "Comece grátis, incluindo uma consulta do Comment Viewer por dia UTC após o login. Faça upgrade quando precisar de mais consultas.",
+    "subtitlePaid": "Após entrar, teste gratuitamente uma consulta do Comment Viewer por dia UTC. Faça upgrade quando precisar de mais consultas.",
     "trustNoSignup": "Sem cadastro no plano gratuito",
     "trustPublicData": "Apenas dados públicos",
     "comparePlans": "Comparar planos",
@@ -725,7 +725,7 @@
       "plus": {
         "tagline": "Para marcas que avaliam alguns criadores por semana.",
         "cta": "Escolher Plus",
-        "feature1": "Consultas individuais ilimitadas",
+        "feature1": "Consultas individuais usam os créditos mensais incluídos",
         "feature2": "Lote de até {count} nomes de usuário",
         "feature3": "Exportação CSV",
         "quota": "{count} créditos por mês"
@@ -734,7 +734,7 @@
         "tagline": "Para MCNs e agências que executam campanhas em escala.",
         "cta": "Escolher Pro",
         "badge": "Mais Popular",
-        "feature1": "Consultas individuais ilimitadas",
+        "feature1": "Consultas individuais usam os créditos mensais incluídos",
         "feature2": "Lote de até {count} nomes de usuário",
         "feature3": "Acompanhe {count} perfis",
         "feature4": "Processamento prioritário",
@@ -753,11 +753,19 @@
       },
       "free": {
         "tagline": "Para consultas ocasionais de perfil.",
+        "taglineComment": "Para consultar ocasionalmente comentários públicos do Instagram.",
         "cta": "Comece grátis",
         "feature1": "{count} consultas padrão por dia",
         "feature2": "1 consulta separada de Stories por dia",
-        "feature3": "Sem cadastro, sem cartão",
-        "quota": "{count} consultas padrão + 1 consulta de Stories por dia"
+        "feature3": "Sem cadastro ou cartão para as ferramentas gratuitas padrão",
+        "quota": "{count} consultas padrão + 1 consulta de Stories por dia",
+        "quotaWithComments": "{count} consultas padrão + 1 consulta de Stories + 1 consulta do Comment Viewer por dia UTC",
+        "commentFeature1": "Uma consulta gratuita do Comment Viewer por dia UTC",
+        "commentFeature2": "Primeira página de comentários disponível",
+        "commentFeature3": "Login no ScanInsta obrigatório",
+        "commentFeature4": "Páginas adicionais de comentários usam 5 créditos",
+        "commentFeature5": "Outras ferramentas seguem suas próprias regras de acesso e preços",
+        "commentQuota": "1 consulta do Comment Viewer por dia UTC"
       }
     },
     "comparison": {
@@ -778,23 +786,24 @@
       "pricePro": "{price} / mês",
       "priceTeam": "{price} / mês",
       "priceFree": "{price}",
-      "note": "Os planos pagos incluem créditos mensais — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. O Visualizador de comentários usa 5 créditos por página bem-sucedida. Os custos e limites de cada consulta seguem as regras de cada ferramenta, e as cotas gratuitas dependem da configuração atual da oferta gratuita."
+      "note": "Os planos pagos incluem créditos mensais: {plusCredits} no Plus, {proCredits} no Pro e {teamCredits} no Team. Usuários conectados podem testar gratuitamente uma consulta do Comment Viewer por dia UTC. Cada página adicional de comentários concluída com sucesso usa 5 créditos. Outras ferramentas seguem suas próprias regras de acesso e créditos."
     },
     "useCases": {
-      "scenario1": "Verificar uma conta pública ocasionalmente",
+      "scenario1": "Consultar ocasionalmente comentários públicos do Instagram",
       "scenario2": "Marcas avaliando um lote de candidatos (50–500)",
       "scenario3": "Pesquisa em lote de MCN / agência, conectada ao seu próprio sistema",
-      "planFree": "Free",
+      "planFree": "Free — faça upgrade quando precisar de mais consultas",
       "planPlus": "Plus",
       "planPlusPro": "Plus / Pro",
       "planTeam": "Team"
     },
     "faq": {
       "q1": "Quanto custa o ScanInsta?",
-      "a1": "O plano gratuito inclui 3 consultas padrão por dia mais 1 consulta separada do Anonymous Story Viewer por dia. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
-      "a1Paid": "O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
+      "a1": "O plano gratuito inclui 3 consultas padrão por dia, 1 consulta separada do Anonymous Story Viewer por dia e 1 consulta do Comment Viewer por dia UTC após o login. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
+      "a1Paid": "Usuários conectados podem usar gratuitamente uma consulta do Comment Viewer por dia UTC. O Plus custa {plusMonthly} por mês ou {plusYearly} por ano e inclui 1.000 créditos por mês. O Pro custa {proMonthly} por mês ou {proYearly} por ano e inclui 3.000 créditos por mês. O Team custa {teamMonthly} por mês ou {teamYearly} por ano e inclui 8.000 créditos por mês. Pacotes de créditos extras custam {credits1000} por 1.000 créditos ou {credits2500} por 2.500 créditos.",
       "q2": "Existe um plano gratuito?",
-      "a2": "Sim. O Profile Viewer, o Post Viewer e o Highlights Viewer compartilham 3 consultas gratuitas padrão por dia. O Anonymous Story Viewer tem 1 consulta gratuita separada de Stories por dia. Não é necessário login nem cartão de crédito.",
+      "a2": "Sim. O Profile Viewer, o Post Viewer e o Highlights Viewer compartilham 3 consultas gratuitas padrão por dia, o Anonymous Story Viewer tem 1 consulta gratuita separada de Stories por dia e usuários conectados recebem 1 consulta gratuita do Comment Viewer por dia UTC. Não é necessário cartão de crédito.",
+      "a2Paid": "Sim. Usuários conectados podem usar gratuitamente uma consulta do Comment Viewer por dia UTC. Ela inclui a primeira página de comentários disponível; cada página adicional concluída com sucesso usa 5 créditos. Outras ferramentas seguem suas próprias regras de acesso e preços.",
       "q3": "Como são cobradas as consultas do Anonymous Story Viewer?",
       "a3": "Uma consulta de Stories verifica os Stories ativos atuais de uma conta pública. Navegar por todos os Stories retornados por essa consulta não usa consultas adicionais. Consultas pagas de Stories com Stories ativos usam 5 créditos. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta de Stories.",
       "q4": "Preciso de uma conta para pagar?",

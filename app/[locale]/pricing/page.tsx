@@ -97,7 +97,7 @@ export default async function PricingPage({
     { name: "Pack B", sku: "credits_2500" as const, credits: ENTITLEMENT_CREDIT_PACKS.pack_2500.credits },
   ];
   const creditPackNotes = [t("creditPackNote1"), t("creditPackNote2"), t("creditPackNote3")];
-  const useCaseCards = buildUseCaseCards(t, freeTierEnabled);
+  const useCaseCards = buildUseCaseCards(t);
   const faqItems = buildFaqItems(t, freeTierEnabled, currency);
 
   return (
@@ -105,7 +105,7 @@ export default async function PricingPage({
       <JsonLd
         data={[
           buildFaqPageSchema(faqItems),
-          freeTierEnabled ? buildSoftwareApplicationSchema(t, currency) : null,
+          buildSoftwareApplicationSchema(t, currency),
           buildOneTimePassSchema(tPass, currency),
           buildBreadcrumbSchema(t),
         ].filter(Boolean)}
@@ -168,11 +168,9 @@ export default async function PricingPage({
                 <th className="px-5 py-4 text-sm font-semibold text-slate-900">
                   Team
                 </th>
-                {freeTierEnabled ? (
-                  <th className="px-5 py-4 text-sm font-semibold text-slate-900">
-                    Free
-                  </th>
-                ) : null}
+                <th className="px-5 py-4 text-sm font-semibold text-slate-900">
+                  Free
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -193,11 +191,9 @@ export default async function PricingPage({
                   <td className="px-5 py-4 text-center">
                     <Cell value={row.team} includedLabel={t("included")} notIncludedLabel={t("notIncluded")} />
                   </td>
-                  {freeTierEnabled ? (
-                    <td className="px-5 py-4 text-center">
-                      <Cell value={row.free} includedLabel={t("included")} notIncludedLabel={t("notIncluded")} />
-                    </td>
-                  ) : null}
+                  <td className="px-5 py-4 text-center">
+                    <Cell value={row.free} includedLabel={t("included")} notIncludedLabel={t("notIncluded")} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -399,9 +395,9 @@ function buildComparisonRows(t: TranslationFn, currency: Currency) {
   ];
 }
 
-function buildUseCaseCards(t: TranslationFn, freeTierEnabled: boolean) {
+function buildUseCaseCards(t: TranslationFn) {
   const cards = [
-    { scenario: t("useCases.scenario1"), planKey: freeTierEnabled ? "planFree" : "planPlus" },
+    { scenario: t("useCases.scenario1"), planKey: "planFree" },
     { scenario: t("useCases.scenario2"), planKey: "planPlusPro" },
     { scenario: t("useCases.scenario3"), planKey: "planTeam" },
   ];
@@ -417,12 +413,8 @@ interface FaqItem {
 }
 
 const PRICING_FAQ_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7"] as const;
-const PRICING_FREE_TIER_FAQ_KEYS = new Set(["q2"]);
-
 function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Currency): FaqItem[] {
-  const keys = freeTierEnabled
-    ? PRICING_FAQ_KEYS
-    : PRICING_FAQ_KEYS.filter((k) => !PRICING_FREE_TIER_FAQ_KEYS.has(k));
+  const keys = PRICING_FAQ_KEYS;
 
   return keys.map((key) => {
     const questionKey = `faq.${key}` as any;
@@ -430,6 +422,8 @@ function buildFaqItems(t: TranslationFn, freeTierEnabled: boolean, currency: Cur
     let answer: string;
     if (!freeTierEnabled && key === "q1") {
       answer = t("faq.a1Paid", pricingValues(currency));
+    } else if (!freeTierEnabled && key === "q2") {
+      answer = t("faq.a2Paid");
     } else if (!freeTierEnabled && key === "q4") {
       answer = t("faq.a4Paid");
     } else if (key === "q1") {
