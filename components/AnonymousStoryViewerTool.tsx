@@ -221,7 +221,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
+      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} hideTryOnce />
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget

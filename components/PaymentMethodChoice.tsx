@@ -15,11 +15,13 @@ export default function PaymentMethodChoice({
   onChange,
   currency,
   directPassCheckout = false,
+  hideTryOnce = false,
 }: {
   value: PaymentMethod;
   onChange: (value: PaymentMethod) => void;
   currency: Currency;
   directPassCheckout?: boolean;
+  hideTryOnce?: boolean;
 }) {
   const t = useTranslations("oneTimePass");
   const locale = useLocale();
@@ -78,6 +80,10 @@ export default function PaymentMethodChoice({
         />
       </div>
     );
+  }
+
+  if (hideTryOnce) {
+    return null;
   }
 
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CirclePlay, Clock, Images, CircleUserRound } from "lucide-react";
+import TryOnceLink from "@/components/TryOnceLink";
 import AnonymousStoryViewerTool from "@/components/AnonymousStoryViewerTool";
 import ComparisonTable from "@/components/ComparisonTable";
 import JsonLd from "@/components/JsonLd";
@@ -231,7 +232,8 @@ export default async function AnonymousStoryViewerPage() {
           ) : (
             <p className="mt-3 text-slate-600">{t("freeToStartBodyPaid")}</p>
           )}
-          <Link href="/pricing" className="mt-5 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link>
+          <TryOnceLink locale={locale} currency={currency} toolPath="/anonymous-story-viewer" className="mt-5 inline-flex rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700" />
+          <div className="mt-4"><Link href="/pricing" className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link></div>
         </div>
       </section>
 

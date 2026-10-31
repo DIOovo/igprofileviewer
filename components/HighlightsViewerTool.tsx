@@ -230,7 +230,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} />
+      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} hideTryOnce />
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
