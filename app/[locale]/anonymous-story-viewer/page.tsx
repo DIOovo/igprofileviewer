@@ -236,7 +236,7 @@ export default async function AnonymousStoryViewerPage() {
             <p className="mt-3 text-slate-600">{t("freeToStartBodyPaid")}</p>
           )}
           <TryOnceLink locale={locale} currency={currency} toolPath="/anonymous-story-viewer" className="mt-5 inline-flex rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700" />
-          <div className="mt-4"><Link href="/pricing" className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link></div>
+          <div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link></div>
         </div>
       </section>
 
