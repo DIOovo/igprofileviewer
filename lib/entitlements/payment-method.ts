@@ -5,6 +5,7 @@ import type {
   ReserveResult,
   UsageEntry,
 } from "./types";
+import type { ViewerBillingMode } from "@/lib/types";
 
 export type PaymentMethod = "credits" | "pass";
 
@@ -13,6 +14,11 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 export function normalizePaymentMethod(value: unknown): PaymentMethod | null {
   if (value === undefined) return "credits";
   return value === "credits" || value === "pass" ? value : null;
+}
+
+export function normalizeViewerBillingMode(value: unknown): ViewerBillingMode | null {
+  if (value === undefined) return "credits";
+  return value === "free" || value === "credits" || value === "pass" ? value : null;
 }
 
 export function normalizePassOperationId(value: unknown): string | null {

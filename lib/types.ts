@@ -28,6 +28,8 @@ export type ProfileErrorCode =
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
   | "ONE_TIME_PASS_REQUIRED"
@@ -51,6 +53,7 @@ export type ProfileError = {
   upgradeUrl?: string;
   upgradePlan?: "pro" | "team" | null;
   extraCreditsAvailable?: boolean;
+  actionUrl?: string;
 };
 
 export type ProfileResponse =
@@ -80,6 +83,8 @@ export type PostLookupErrorCode =
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
   | "ONE_TIME_PASS_REQUIRED"
@@ -102,11 +107,14 @@ export type PostLookupResponse =
         code: PostLookupErrorCode;
         message: string;
         pricingUrl?: string;
+        actionUrl?: string;
       };
     };
 
 export type CommentSort = "top" | "recent";
 export type CommentBillingMode = "free" | "credits";
+export type ViewerBillingMode = "free" | "credits" | "pass";
+export type ViewerTool = "profile" | "post" | "highlights" | "story";
 
 export interface InstagramCommentAuthor {
   username: string;
@@ -199,6 +207,8 @@ export type HighlightsErrorCode =
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
   | "ONE_TIME_PASS_REQUIRED"
@@ -215,11 +225,11 @@ export type HighlightsErrorCode =
 
 export type HighlightsListResponse =
   | { ok: true; username: string; highlights: InstagramHighlightSummary[] }
-  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string } };
+  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string; actionUrl?: string } };
 
 export type HighlightDetailResponse =
   | { ok: true; highlightId: string; items: InstagramHighlightItem[] }
-  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string } };
+  | { ok: false; error: { code: HighlightsErrorCode; message: string; pricingUrl?: string; actionUrl?: string } };
 
 export interface InstagramStoryAuthor {
   username: string;
@@ -247,6 +257,8 @@ export type StoryLookupErrorCode =
   | "BOT_VERIFICATION_REQUIRED"
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_STORY_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
   | "ONE_TIME_PASS_REQUIRED"
@@ -274,5 +286,6 @@ export type StoryLookupResponse =
         code: StoryLookupErrorCode;
         message: string;
         pricingUrl?: string;
+        actionUrl?: string;
       };
     };

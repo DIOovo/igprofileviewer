@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
-import { resolveBillingIdentity } from "@/lib/entitlements/identity";
+import { resolveBillingIdentity, resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
 import { nextUpgradePlan, paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
-import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import type { BillingIdentity, Reservation, ViewerFreeAttemptReservation } from "@/lib/entitlements/types";
 import {
   isPassReservationFailure,
   normalizePassOperationId,
   normalizePaymentMethod,
+  normalizeViewerBillingMode,
   reservePayment,
 } from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
@@ -24,6 +25,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 4_096;
+const FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const PROVIDER_FAILURES = new Set<PostLookupErrorCode>([
   "UPSTREAM_TIMEOUT", "UPSTREAM_ERROR", "UPSTREAM_UNAVAILABLE", "NETWORK_ERROR",
   "INSUFFICIENT_CREDITS", "CONFIGURATION_ERROR", "INTERNAL",
@@ -37,6 +39,8 @@ const STATUS: Record<PostLookupErrorCode, number> = {
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
   ONE_TIME_PASS_REQUIRED: 402,
@@ -52,8 +56,8 @@ const STATUS: Record<PostLookupErrorCode, number> = {
   INTERNAL: 500,
 };
 
-function error(code: PostLookupErrorCode, message: string, pricingUrl?: string): PostLookupResponse {
-  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}) } };
+function error(code: PostLookupErrorCode, message: string, pricingUrl?: string, actionUrl?: string): PostLookupResponse {
+  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}), ...(actionUrl ? { actionUrl } : {}) } };
 }
 
 function respond(payload: PostLookupResponse, requestId: string, status?: number) {
@@ -105,11 +109,14 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as {
     input?: unknown;
     turnstileToken?: unknown;
+    billingMode?: unknown;
     paymentMethod?: unknown;
     operationId?: unknown;
   } | null;
-  const paymentMethod = normalizePaymentMethod(body?.paymentMethod);
-  if (!paymentMethod) return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
+  const billingMode = normalizeViewerBillingMode(body?.billingMode);
+  if (!billingMode) return respond(error("INVALID_PAYMENT_METHOD", "Choose free, credits, or a One-Time Pass."), requestId);
+  const paymentMethod = billingMode === "free" ? "credits" : normalizePaymentMethod(body?.paymentMethod);
+  if (billingMode !== "free" && !paymentMethod) return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
   const passOperationId = paymentMethod === "pass" ? normalizePassOperationId(body?.operationId) : null;
   if (paymentMethod === "pass" && !passOperationId) {
     return respond(error("INVALID_PAYMENT_METHOD", "This Pass request is invalid."), requestId);
@@ -142,18 +149,90 @@ export async function POST(request: Request) {
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(identityHash, paymentMethod);
+    const targetHash = hash(normalized.shortcode, secret);
+
+    if (billingMode === "free") {
+      const identity = await resolveAuthenticatedBillingIdentity();
+      if (!identity) {
+        return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Post Viewer lookup.", undefined, "/auth/sign-in?returnTo=/post-viewer"), requestId);
+      }
+
+      const claimed = await store.claimViewerFreeAttempt(identity.accountId, identityHash, "post", requestId);
+      if (!claimed.ok) {
+        return respond(error(
+          "FREE_VIEWER_DAILY_LIMIT_REACHED",
+          claimed.reason === "in_progress"
+            ? "A free Post Viewer lookup is already in progress."
+            : "Your daily free Post Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+          "/pricing",
+        ), requestId);
+      }
+      const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
+
+      let providerCalled = false;
+      let lookup: Awaited<ReturnType<typeof getPostWithCache>>;
+      try {
+        lookup = await getPostWithCache(normalized.shortcode, {
+          cache,
+          fetchPost: async () => {
+            if (!(await store.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+              await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+              return {
+                ok: false as const,
+                error: {
+                  code: "FREE_VIEWER_BUDGET_REACHED" as const,
+                  message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+                  pricingUrl: "/pricing",
+                },
+              };
+            }
+            providerCalled = true;
+            return fetchSocialCrawlPost(normalized.url, requestId);
+          },
+        });
+      } catch (cause) {
+        console.error("Post service threw", { requestId, cause });
+        await store.recordUsage({
+          requestId, accountId: identity.accountId, anonymousIdentityHash: null,
+          usernameHash: targetHash, credits: 0, operation: "post_lookup",
+          cacheHit: false, plan: identity.plan, allocations: [],
+          providerCallPerformed: providerCalled, providerCreditsUsed: 0, outcome: "provider_error",
+        });
+        return respond(error("INTERNAL", "Post lookup failed."), requestId);
+      }
+
+      if (!lookup.response.ok && lookup.response.error.code === "FREE_VIEWER_BUDGET_REACHED") {
+        await store.recordUsage({
+          requestId, accountId: identity.accountId, anonymousIdentityHash: null,
+          usernameHash: targetHash, credits: 0, operation: "post_lookup",
+          cacheHit: false, plan: identity.plan, allocations: [],
+          providerCallPerformed: false, providerCreditsUsed: 0, outcome: "limit_reached",
+        });
+        return respond(lookup.response, requestId);
+      }
+
+      await store.recordUsage({
+        requestId, accountId: identity.accountId, anonymousIdentityHash: null,
+        usernameHash: targetHash, credits: 0, operation: "post_lookup",
+        cacheHit: lookup.cacheHit, plan: identity.plan, allocations: [],
+        providerCallPerformed: providerCalled,
+        providerCreditsUsed: providerCalled ? null : 0,
+        outcome: lookup.response.ok ? "success" : "business_error",
+      });
+      return respond(lookup.response, requestId);
+    }
+
+    const identity = await resolveBillingIdentity(identityHash, paymentMethod!);
     if (paymentMethod === "pass" && identity.kind !== "account") {
       return respond(error("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", "/pricing#one-time-pass"), requestId);
     }
     if (await isFreeTierBlocked(identity)) {
       return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const targetHash = hash(normalized.shortcode, secret);
     const reserved = await reservePayment({
       store,
       identity,
-      paymentMethod,
+      paymentMethod: paymentMethod!,
       requestId,
       operationId: passOperationId,
       operation: "post_lookup",

@@ -29,6 +29,9 @@ vi.mock("./PaymentMethodChoice", () => ({
     : undefined,
   notifyEntitlementsChanged: () => undefined,
 }));
+vi.mock("@/lib/auth/client", () => ({
+  authClient: { useSession: () => ({ data: null }) },
+}));
 
 import HighlightsViewerTool from "./HighlightsViewerTool";
 

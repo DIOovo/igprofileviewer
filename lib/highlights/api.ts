@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
-import { resolveBillingIdentity } from "@/lib/entitlements/identity";
+import { resolveBillingIdentity, resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
-import type { BillingIdentity, UsageEntry } from "@/lib/entitlements/types";
+import type { BillingIdentity, UsageEntry, ViewerFreeAttemptReservation } from "@/lib/entitlements/types";
 import {
   isPassReservationFailure,
   normalizePassOperationId,
   normalizePaymentMethod,
+  normalizeViewerBillingMode,
   reservePayment,
 } from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
@@ -33,6 +34,8 @@ const PROVIDER_FAILURES = new Set<HighlightsErrorCode>([
   "INTERNAL",
 ]);
 
+const FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY = 100;
+
 const STATUS: Record<HighlightsErrorCode, number> = {
   INVALID_USERNAME: 400,
   INVALID_HIGHLIGHT_ID: 400,
@@ -43,6 +46,8 @@ const STATUS: Record<HighlightsErrorCode, number> = {
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
   ONE_TIME_PASS_REQUIRED: 402,
@@ -58,8 +63,8 @@ const STATUS: Record<HighlightsErrorCode, number> = {
   INTERNAL: 500,
 };
 
-export function highlightsError(code: HighlightsErrorCode, message: string, pricingUrl?: string): HighlightsResponse {
-  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}) } };
+export function highlightsError(code: HighlightsErrorCode, message: string, pricingUrl?: string, actionUrl?: string): HighlightsResponse {
+  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}), ...(actionUrl ? { actionUrl } : {}) } };
 }
 
 export function highlightsResponse(payload: HighlightsResponse, requestId: string, status?: number) {
@@ -104,6 +109,7 @@ function quotaError(identity: BillingIdentity): HighlightsResponse {
 export async function runHighlightsLookup<T extends HighlightsResponse>(options: {
   request: Request;
   turnstileToken: unknown;
+  billingMode?: unknown;
   paymentMethod: unknown;
   operationId: unknown;
   passFlow:
@@ -112,11 +118,15 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
   expectedAction: string;
   target: string;
   operation: HighlightsOperation;
-  perform: (requestId: string, markProviderCalled: () => void) => Promise<{ response: T; cacheHit: boolean }>;
+  perform: (requestId: string, markProviderCalled: () => void, checkBudget: () => Promise<boolean>) => Promise<{ response: T; cacheHit: boolean }>;
 }): Promise<Response> {
   const requestId = randomUUID();
-  const paymentMethod = normalizePaymentMethod(options.paymentMethod);
-  if (!paymentMethod) {
+  const billingMode = normalizeViewerBillingMode(options.billingMode);
+  if (!billingMode) {
+    return highlightsResponse(highlightsError("INVALID_PAYMENT_METHOD", "Choose free, credits, or a One-Time Pass."), requestId);
+  }
+  const paymentMethod = billingMode === "free" ? "credits" : normalizePaymentMethod(options.paymentMethod);
+  if (billingMode !== "free" && !paymentMethod) {
     return highlightsResponse(highlightsError("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
   }
   const passOperationId = paymentMethod === "pass"
@@ -149,14 +159,99 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       return highlightsResponse(highlightsError("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(identityHash, paymentMethod);
+    const targetHash = hash(options.target, secret);
+
+    if (billingMode === "free" && options.operation === "highlights_list_lookup") {
+      const identity = await resolveAuthenticatedBillingIdentity();
+      if (!identity) {
+        return highlightsResponse(highlightsError("AUTH_REQUIRED", "Sign in to use the daily free Highlights Viewer lookup.", undefined, "/auth/sign-in?returnTo=/highlights-viewer"), requestId);
+      }
+
+      const claimed = await store.claimViewerFreeAttempt(identity.accountId, identityHash, "highlights", requestId);
+      if (!claimed.ok) {
+        return highlightsResponse(highlightsError(
+          "FREE_VIEWER_DAILY_LIMIT_REACHED",
+          claimed.reason === "in_progress"
+            ? "A free Highlights Viewer lookup is already in progress."
+            : "Your daily free Highlights Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+          "/pricing",
+        ), requestId);
+      }
+      const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
+
+      const checkBudget = async (): Promise<boolean> => {
+        if (!(await store.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+          await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+          return false;
+        }
+        return true;
+      };
+
+      let providerCalled = false;
+      let lookup: { response: T; cacheHit: boolean };
+      try {
+        lookup = await options.perform(requestId, () => { providerCalled = true; }, checkBudget);
+      } catch (cause) {
+        console.error("Highlights service threw", { requestId, operation: options.operation, cause });
+        await store.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash: targetHash,
+          credits: 0,
+          operation: options.operation,
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: providerCalled,
+          providerCreditsUsed: 0,
+          outcome: "provider_error",
+        });
+        return highlightsResponse(highlightsError("INTERNAL", "Highlights lookup failed."), requestId);
+      }
+
+      if (!lookup.response.ok && lookup.response.error.code === "FREE_VIEWER_BUDGET_REACHED") {
+        await store.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash: targetHash,
+          credits: 0,
+          operation: options.operation,
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: false,
+          providerCreditsUsed: 0,
+          outcome: "limit_reached",
+        });
+        return highlightsResponse(lookup.response, requestId);
+      }
+
+      await store.recordUsage({
+        requestId,
+        accountId: identity.accountId,
+        anonymousIdentityHash: null,
+        usernameHash: targetHash,
+        credits: 0,
+        operation: options.operation,
+        cacheHit: lookup.cacheHit,
+        plan: identity.plan,
+        allocations: [],
+        providerCallPerformed: providerCalled,
+        providerCreditsUsed: providerCalled ? null : 0,
+        outcome: lookup.response.ok ? "success" : "business_error",
+      });
+      return highlightsResponse(lookup.response, requestId);
+    }
+
+    const identity = await resolveBillingIdentity(identityHash, paymentMethod!);
     if (paymentMethod === "pass" && identity.kind !== "account") {
       return highlightsResponse(highlightsError("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", "/pricing#one-time-pass"), requestId);
     }
     if (await isFreeTierBlocked(identity)) {
       return highlightsResponse(highlightsError("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const targetHash = hash(options.target, secret);
     const passClaim = paymentMethod === "pass" && options.passFlow.kind === "detail"
       ? await store.claimHighlightPass(
           (identity as Extract<BillingIdentity, { kind: "account" }>).accountId,
@@ -183,7 +278,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       : await reservePayment({
           store,
           identity,
-          paymentMethod,
+          paymentMethod: paymentMethod!,
           requestId,
           operationId: passOperationId,
           operation: options.operation,
@@ -221,7 +316,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
     let providerCalled = false;
     let lookup: { response: T; cacheHit: boolean };
     try {
-      lookup = await options.perform(requestId, () => { providerCalled = true; });
+      lookup = await options.perform(requestId, () => { providerCalled = true; }, async () => true);
     } catch (cause) {
       await store.release(reserved.reservation);
       console.error("Highlights service threw", { requestId, operation: options.operation, cause });

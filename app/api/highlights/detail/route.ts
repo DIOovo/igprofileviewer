@@ -5,6 +5,7 @@ import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { getHighlightDetailWithCache } from "@/lib/highlights/service";
 import { fetchSocialCrawlHighlightDetail } from "@/lib/highlights/socialcrawl";
 import { TURNSTILE_HIGHLIGHT_DETAIL_ACTION } from "@/lib/security/turnstile-shared";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
   return runHighlightsLookup({
     request,
     turnstileToken: body?.turnstileToken,
+    billingMode: "credits",
     paymentMethod: body?.paymentMethod,
     operationId: body?.operationId,
     expectedAction: TURNSTILE_HIGHLIGHT_DETAIL_ACTION,
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
     passFlow: paymentMethod === "pass"
       ? { kind: "detail", listTarget: username! }
       : { kind: "detail", listTarget: "" },
-    perform: (requestId, markProviderCalled) => getHighlightDetailWithCache(highlightId, {
+    perform: (requestId, markProviderCalled, _checkBudget) => getHighlightDetailWithCache(highlightId, {
       cache,
       fetchDetail: () => {
         markProviderCalled();
@@ -57,4 +59,3 @@ export async function POST(request: Request) {
     }),
   });
 }
-import { randomUUID } from "node:crypto";

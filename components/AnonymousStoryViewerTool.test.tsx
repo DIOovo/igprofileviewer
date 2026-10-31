@@ -63,7 +63,7 @@ describe("AnonymousStoryViewerTool", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[2][0]).toBe("/api/stories");
     expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({
-      username: "@NASA", turnstileToken: "fresh-token", paymentMethod: "credits",
+      username: "@NASA", turnstileToken: "fresh-token", billingMode: "credits", paymentMethod: "credits",
     });
     expect(screen.getByRole("img", { name: "Public Instagram Story image from @nasa" })).toBeTruthy();
   });

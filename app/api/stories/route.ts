@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { resolveBillingIdentity } from "@/lib/entitlements/identity";
+import { resolveBillingIdentity, resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
 import { paidCreditLimit } from "@/lib/entitlements/plans";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
-import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import type { BillingIdentity, Reservation, ViewerFreeAttemptReservation } from "@/lib/entitlements/types";
 import {
   isPassReservationFailure,
   normalizePassOperationId,
   normalizePaymentMethod,
+  normalizeViewerBillingMode,
   reservePayment,
 } from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
@@ -25,6 +26,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 4_096;
 const PAID_STORY_CREDITS = 5;
+const FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const PROVIDER_FAILURES = new Set<StoryLookupErrorCode>([
   "UPSTREAM_TIMEOUT",
   "PROVIDER_ERROR",
@@ -45,6 +47,8 @@ const STATUS: Record<StoryLookupErrorCode, number> = {
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_STORY_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
   ONE_TIME_PASS_REQUIRED: 402,
@@ -60,8 +64,8 @@ const STATUS: Record<StoryLookupErrorCode, number> = {
   INTERNAL: 500,
 };
 
-function error(code: StoryLookupErrorCode, message: string, pricingUrl?: string): StoryLookupResponse {
-  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}) } };
+function error(code: StoryLookupErrorCode, message: string, pricingUrl?: string, actionUrl?: string): StoryLookupResponse {
+  return { ok: false, error: { code, message, ...(pricingUrl ? { pricingUrl } : {}), ...(actionUrl ? { actionUrl } : {}) } };
 }
 
 function respond(payload: StoryLookupResponse, requestId?: string, status?: number) {
@@ -104,7 +108,6 @@ function quotaError(identity: BillingIdentity): StoryLookupResponse {
 }
 
 export async function POST(request: Request) {
-  // Fail closed before parsing, verification, Redis, reservations, or provider work.
   if (process.env.STORY_LOOKUP_ENABLED !== "true") {
     return respond(error("STORY_LOOKUP_DISABLED", "Story lookup is temporarily unavailable."));
   }
@@ -118,11 +121,14 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as {
     username?: unknown;
     turnstileToken?: unknown;
+    billingMode?: unknown;
     paymentMethod?: unknown;
     operationId?: unknown;
   } | null;
-  const paymentMethod = normalizePaymentMethod(body?.paymentMethod);
-  if (!paymentMethod) return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
+  const billingMode = normalizeViewerBillingMode(body?.billingMode);
+  if (!billingMode) return respond(error("INVALID_PAYMENT_METHOD", "Choose free, credits, or a One-Time Pass."), requestId);
+  const paymentMethod = billingMode === "free" ? "credits" : normalizePaymentMethod(body?.paymentMethod);
+  if (billingMode !== "free" && !paymentMethod) return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
   const passOperationId = paymentMethod === "pass" ? normalizePassOperationId(body?.operationId) : null;
   if (paymentMethod === "pass" && !passOperationId) {
     return respond(error("INVALID_PAYMENT_METHOD", "This Pass request is invalid."), requestId);
@@ -157,7 +163,114 @@ export async function POST(request: Request) {
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(identityHash, paymentMethod);
+    const targetHash = hash(username, secret);
+
+    if (billingMode === "free") {
+      const identity = await resolveAuthenticatedBillingIdentity();
+      if (!identity) {
+        return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Story Viewer lookup.", undefined, "/auth/sign-in?returnTo=/anonymous-story-viewer"), requestId);
+      }
+
+      const claimed = await store.claimViewerFreeAttempt(identity.accountId, identityHash, "story", requestId);
+      if (!claimed.ok) {
+        return respond(error(
+          "FREE_VIEWER_DAILY_LIMIT_REACHED",
+          claimed.reason === "in_progress"
+            ? "A free Story Viewer lookup is already in progress."
+            : "Your daily free Story Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+          "/pricing",
+        ), requestId);
+      }
+      const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
+
+      let providerCallPerformed = false;
+      let lookup: Awaited<ReturnType<typeof getStoriesWithCache>>;
+      try {
+        lookup = await getStoriesWithCache(username, {
+          cache,
+          fetchStories: async () => {
+            if (!(await store.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+              await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+              return {
+                response: {
+                  ok: false as const,
+                  error: {
+                    code: "FREE_VIEWER_BUDGET_REACHED" as const,
+                    message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+                    pricingUrl: "/pricing",
+                  },
+                } as StoryLookupResponse & { ok: false },
+                providerCreditsUsed: 0,
+                diagnostics: { dropped: 0, hasMore: false, total: null, pageSize: null },
+              };
+            }
+            providerCallPerformed = true;
+            return fetchSocialCrawlStories(username, requestId);
+          },
+        });
+      } catch (cause) {
+        console.error("Story lookup service error", { requestId, cause });
+        await store.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash: targetHash,
+          credits: 0,
+          operation: "story_lookup",
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: false,
+          providerCreditsUsed: 0,
+          outcome: "provider_error",
+        });
+        return respond(error("INTERNAL", "We couldn't load the stories right now. Please try again."), requestId);
+      }
+
+      if (!lookup.response.ok && lookup.response.error.code === "FREE_VIEWER_BUDGET_REACHED") {
+        await store.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash: targetHash,
+          credits: 0,
+          operation: "story_lookup",
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: false,
+          providerCreditsUsed: 0,
+          outcome: "limit_reached",
+        });
+        return respond(lookup.response, requestId);
+      }
+
+      await store.recordUsage({
+        requestId,
+        accountId: identity.accountId,
+        anonymousIdentityHash: null,
+        usernameHash: targetHash,
+        credits: 0,
+        operation: "story_lookup",
+        cacheHit: lookup.cacheHit,
+        plan: identity.plan,
+        allocations: [],
+        providerCallPerformed,
+        providerCreditsUsed: providerCallPerformed ? lookup.providerCreditsUsed : 0,
+        outcome: lookup.response.ok ? "success" : "business_error",
+      });
+
+      console.info("Story free lookup completed", {
+        requestId,
+        status: lookup.response.ok ? lookup.response.status : lookup.response.error.code,
+        cacheHit: lookup.cacheHit,
+        storyCount: lookup.response.ok ? lookup.response.stories.length : 0,
+        latencyMs: Date.now() - startedAt,
+      });
+      return respond(lookup.response, requestId);
+    }
+
+    const identity = await resolveBillingIdentity(identityHash, paymentMethod!);
     if (paymentMethod === "pass" && identity.kind !== "account") {
       return respond(error("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", "/pricing#one-time-pass"), requestId);
     }
@@ -165,11 +278,10 @@ export async function POST(request: Request) {
       return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
     const creditsToReserve = identity.kind === "account" ? PAID_STORY_CREDITS : 1;
-    const targetHash = hash(username, secret);
     const reserved = await reservePayment({
       store,
       identity,
-      paymentMethod,
+      paymentMethod: paymentMethod!,
       requestId,
       operationId: passOperationId,
       operation: "story_lookup",

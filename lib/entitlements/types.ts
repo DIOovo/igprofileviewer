@@ -1,4 +1,5 @@
 import type { PlanId } from "./plans";
+import type { ViewerTool } from "@/lib/types";
 
 export type BillingIdentity =
   | { kind: "anonymous"; identityHash: string; plan: "free" }
@@ -43,6 +44,17 @@ export type CommentFreeAttemptResult =
   | { ok: true; reservation: CommentFreeAttemptReservation }
   | { ok: false; reason: "account_limit" | "ip_limit" | "in_progress" };
 
+export type ViewerFreeAttemptReservation = {
+  accountKey: string;
+  ipKey: string;
+  requestId: string;
+  tool: ViewerTool;
+};
+
+export type ViewerFreeAttemptResult =
+  | { ok: true; reservation: ViewerFreeAttemptReservation }
+  | { ok: false; reason: "account_limit" | "ip_limit" | "in_progress" };
+
 export interface UsageEntry {
   requestId: string;
   accountId: string | null;
@@ -74,6 +86,14 @@ export interface EntitlementStore {
   ): Promise<CommentFreeAttemptResult>;
   releaseCommentFreeAttempt(reservation: CommentFreeAttemptReservation): Promise<void>;
   claimCommentFreeProviderCall(limit: number): Promise<boolean>;
+  claimViewerFreeAttempt(
+    accountId: string,
+    identityHash: string,
+    tool: ViewerTool,
+    requestId: string,
+  ): Promise<ViewerFreeAttemptResult>;
+  releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
+  claimViewerFreeProviderCall(limit: number): Promise<boolean>;
   reserve(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reserveStory(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reservePass(

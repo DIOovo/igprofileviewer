@@ -50,6 +50,16 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
     description: "You've used today's 3 free lookups. Upgrade for unlimited lookups — plans from $9/month.",
     retryable: false,
   },
+  FREE_VIEWER_DAILY_LIMIT_REACHED: {
+    title: "Daily free lookup used",
+    description: "Your free lookup for this tool has been used today. Choose Credits or a One-Time Pass to continue.",
+    retryable: false,
+  },
+  FREE_VIEWER_BUDGET_REACHED: {
+    title: "Free viewer budget exhausted",
+    description: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+    retryable: false,
+  },
   MONTHLY_CREDIT_LIMIT_REACHED: {
     title: "Monthly credit limit reached",
     description: "Your monthly lookup credits have been used. View plans or add extra credits to continue.",

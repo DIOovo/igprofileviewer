@@ -23,7 +23,10 @@ import type {
   Reservation,
   ReserveResult,
   UsageEntry,
+  ViewerFreeAttemptReservation,
+  ViewerFreeAttemptResult,
 } from "./types";
+import type { ViewerTool } from "@/lib/types";
 
 type RedisReply<T> = { result: T };
 
@@ -137,6 +140,63 @@ export class RedisEntitlementStore implements EntitlementStore {
       script,
       1,
       `comments-free-provider-calls:${day}`,
+      limit,
+      ttl,
+    ]);
+    return count > 0;
+  }
+
+  async claimViewerFreeAttempt(
+    accountId: string,
+    identityHash: string,
+    tool: ViewerTool,
+    requestId: string,
+  ): Promise<ViewerFreeAttemptResult> {
+    const { day, ttl } = this.utcDayWindow();
+    const accountKey = `viewer-free-account:${accountId}:${tool}:${day}`;
+    const ipKey = `viewer-free-ip:${identityHash}:${tool}:${day}`;
+    const script =
+      'local account = redis.call("get", KEYS[1]); local ip = redis.call("get", KEYS[2]); if account == ARGV[1] or ip == ARGV[1] then return -2 end; if account then return 0 end; if ip then return -1 end; redis.call("set", KEYS[1], ARGV[1], "EX", ARGV[2]); redis.call("set", KEYS[2], ARGV[1], "EX", ARGV[2]); return 1';
+    const result = await this.redis<number>([
+      "EVAL",
+      script,
+      2,
+      accountKey,
+      ipKey,
+      requestId,
+      ttl,
+    ]);
+    if (result === 1) {
+      return { ok: true, reservation: { accountKey, ipKey, requestId, tool } };
+    }
+    return {
+      ok: false,
+      reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit",
+    };
+  }
+
+  async releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void> {
+    const script =
+      'if redis.call("get", KEYS[1]) == ARGV[1] then redis.call("del", KEYS[1]) end; if redis.call("get", KEYS[2]) == ARGV[1] then redis.call("del", KEYS[2]) end; return 1';
+    await this.redis([
+      "EVAL",
+      script,
+      2,
+      reservation.accountKey,
+      reservation.ipKey,
+      reservation.requestId,
+    ]);
+  }
+
+  async claimViewerFreeProviderCall(limit: number): Promise<boolean> {
+    const { day, ttl } = this.utcDayWindow();
+    const script =
+      'local current = tonumber(redis.call("get", KEYS[1]) or "0"); if current >= tonumber(ARGV[1]) then return 0 end; current = redis.call("incr", KEYS[1]); if current == 1 then redis.call("expire", KEYS[1], ARGV[2]) end; return current';
+    const count = await this.redis<number>([
+      "EVAL",
+      script,
+      1,
+      `viewer-free-provider-calls:${day}`,
       limit,
       ttl,
     ]);

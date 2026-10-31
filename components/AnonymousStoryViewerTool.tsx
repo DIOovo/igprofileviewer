@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
-import type { InstagramStoryItem, StoryLookupResponse } from "@/lib/types";
+import type { InstagramStoryItem, StoryLookupResponse, ViewerBillingMode } from "@/lib/types";
 import TurnstileWidget from "./TurnstileWidget";
 import PaymentMethodChoice, {
   createPassOperationId,
@@ -14,6 +14,8 @@ import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 import MediaImage from "./MediaImage";
 import MediaVideo from "./MediaVideo";
 import EntitlementNotice from "./EntitlementNotice";
+import { authClient } from "@/lib/auth/client";
+import { localizedPath } from "@/lib/auth/paths";
 import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
 
 function formatDuration(seconds: number) {
@@ -128,6 +130,8 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   const t = useTranslations("anonymousStoryViewer");
   const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
+  const { data: session } = authClient.useSession();
+  const isSignedIn = Boolean(session?.user);
   const [username, setUsername] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -135,11 +139,18 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<StoryLookupResponse | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
+  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("credits");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
   const entitlement = useEntitlementSummary();
   const [entitlementMissing, setEntitlementMissing] = useState(false);
+
+  useEffect(() => {
+    if (isSignedIn) {
+      setBillingMode("free");
+    }
+  }, [isSignedIn]);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -159,7 +170,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       setResult({ ok: false, error: { code: "INVALID_USERNAME", message: "Enter a valid Instagram username." } });
       return;
     }
-    if (isEntitlementMissing(entitlement)) {
+    if (billingMode !== "free" && isEntitlementMissing(entitlement)) {
       setEntitlementMissing(true);
       return;
     }
@@ -170,7 +181,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
 
     setLoading(true);
     const target = username.trim().toLowerCase();
-    if (paymentMethod === "pass") {
+    if (billingMode === "pass") {
       if (!operationIdRef.current || operationTargetRef.current !== target) {
         operationIdRef.current = createPassOperationId(paymentMethod);
         operationTargetRef.current = target;
@@ -184,14 +195,20 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       const response = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, turnstileToken: token, paymentMethod, operationId }),
+        body: JSON.stringify({
+          username,
+          turnstileToken: token,
+          billingMode,
+          paymentMethod: billingMode === "free" ? undefined : paymentMethod,
+          operationId,
+        }),
       });
       const next = await response.json() as StoryLookupResponse;
       setResult(next);
       if (
         next.ok
         && next.status === "ACTIVE_STORIES"
-        && paymentMethod === "pass"
+        && billingMode === "pass"
       ) {
         operationIdRef.current = undefined;
         operationTargetRef.current = undefined;
@@ -208,6 +225,15 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       setWidgetGeneration((value) => value + 1);
     }
   }
+
+  function handleBillingModeChange(mode: ViewerBillingMode) {
+    setBillingMode(mode);
+    if (mode === "credits" || mode === "pass") {
+      setPaymentMethod(mode);
+    }
+  }
+
+  const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/anonymous-story-viewer"))}`;
 
   return (
     <div id="story-search" className="mx-auto max-w-3xl scroll-mt-24">
@@ -231,7 +257,29 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} hideTryOnce />
+      <fieldset className="mt-3 flex flex-wrap items-center gap-2">
+        <legend className="sr-only">{t("tool.billingLabel")}</legend>
+        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        {(["free", "credits", "pass"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => handleBillingModeChange(option)}
+            aria-pressed={billingMode === option}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+          >
+            {t(option === "free" ? "tool.billingFree" : option === "credits" ? "tool.billingCredits" : "tool.billingPass")}
+          </button>
+        ))}
+      </fieldset>
+      {billingMode !== "free" ? (
+        <PaymentMethodChoice
+          value={billingMode === "pass" ? "pass" : "credits"}
+          onChange={(method) => handleBillingModeChange(method)}
+          currency={currency}
+          hideTryOnce
+        />
+      ) : null}
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget
@@ -244,16 +292,37 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         />
       ) : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
-      {entitlementMissing ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
+      {entitlementMissing && billingMode !== "free" ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
       <div aria-live="polite">
         {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">{t("tool.buttonLoading")}</p> : null}
-        {result && !result.ok ? (
+
+        {result && !result.ok && result.error.code === "AUTH_REQUIRED" ? (
+          <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">{t("tool.errorTitle")}</p>
+            <p className="mt-1">{result.error.message}</p>
+            <a href={result.error.actionUrl ?? signInHref} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a>
+          </div>
+        ) : null}
+
+        {result && !result.ok && (result.error.code === "FREE_VIEWER_DAILY_LIMIT_REACHED" || result.error.code === "FREE_VIEWER_BUDGET_REACHED") ? (
+          <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">{t("tool.errorTitle")}</p>
+            <p className="mt-1">{result.error.message}</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
+              <button type="button" onClick={() => { handleBillingModeChange("pass"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.usePass")}</button>
+            </div>
+          </div>
+        ) : null}
+
+        {result && !result.ok && result.error.code !== "AUTH_REQUIRED" && result.error.code !== "FREE_VIEWER_DAILY_LIMIT_REACHED" && result.error.code !== "FREE_VIEWER_BUDGET_REACHED" ? (
           <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
             {result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
           </div>
         ) : null}
+
         {result?.ok ? <StoryResult result={result} t={t} locale={locale} /> : null}
       </div>
     </div>

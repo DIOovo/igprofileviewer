@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import TurnstileWidget from "./TurnstileWidget";
 import { TURNSTILE_POST_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
-import type { InstagramPostDetail, PostLookupResponse } from "@/lib/types";
+import type { InstagramPostDetail, PostLookupResponse, ViewerBillingMode } from "@/lib/types";
 import PaymentMethodChoice, {
   createPassOperationId,
   notifyEntitlementsChanged,
@@ -14,6 +14,8 @@ import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 import MediaImage from "./MediaImage";
 import MediaVideo from "./MediaVideo";
 import EntitlementNotice from "./EntitlementNotice";
+import { authClient } from "@/lib/auth/client";
+import { localizedPath } from "@/lib/auth/paths";
 import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
 
 function Result({ post, t, locale }: { post: InstagramPostDetail; t: (key: string) => string; locale: string }) {
@@ -60,17 +62,26 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
   const t = useTranslations("postViewer");
   const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
+  const { data: session } = authClient.useSession();
+  const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PostLookupResponse | null>(null);
+  const [billingMode, setBillingMode] = useState<ViewerBillingMode>("credits");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
   const entitlement = useEntitlementSummary();
   const [entitlementMissing, setEntitlementMissing] = useState(false);
+
+  useEffect(() => {
+    if (isSignedIn) {
+      setBillingMode("free");
+    }
+  }, [isSignedIn]);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -90,7 +101,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       setResult({ ok: false, error: { code: "INVALID_POST_URL", message: "Enter a valid Instagram post or Reel URL." } });
       return;
     }
-    if (isEntitlementMissing(entitlement)) {
+    if (billingMode !== "free" && isEntitlementMissing(entitlement)) {
       setEntitlementMissing(true);
       return;
     }
@@ -101,7 +112,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
 
     setLoading(true);
     const target = input.trim();
-    if (paymentMethod === "pass") {
+    if (billingMode === "pass") {
       if (!operationIdRef.current || operationTargetRef.current !== target) {
         operationIdRef.current = createPassOperationId(paymentMethod);
         operationTargetRef.current = target;
@@ -115,11 +126,17 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       const response = await fetch("/api/post", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, turnstileToken: token, paymentMethod, operationId }),
+        body: JSON.stringify({
+          input,
+          turnstileToken: token,
+          billingMode,
+          paymentMethod: billingMode === "free" ? undefined : paymentMethod,
+          operationId,
+        }),
       });
       const next = await response.json() as PostLookupResponse;
       setResult(next);
-      if (next.ok && paymentMethod === "pass") {
+      if (next.ok && billingMode === "pass") {
         operationIdRef.current = undefined;
         operationTargetRef.current = undefined;
         notifyEntitlementsChanged();
@@ -132,6 +149,15 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
     }
   }
 
+  function handleBillingModeChange(mode: ViewerBillingMode) {
+    setBillingMode(mode);
+    if (mode === "credits" || mode === "pass") {
+      setPaymentMethod(mode);
+    }
+  }
+
+  const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/post-viewer"))}`;
+
   return (
     <div id="post-search" className="mx-auto max-w-3xl scroll-mt-24">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
@@ -141,12 +167,61 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
-      <PaymentMethodChoice value={paymentMethod} onChange={setPaymentMethod} currency={currency} hideTryOnce />
+      <fieldset className="mt-3 flex flex-wrap items-center gap-2">
+        <legend className="sr-only">{t("tool.billingLabel")}</legend>
+        <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        {(["free", "credits", "pass"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => handleBillingModeChange(option)}
+            aria-pressed={billingMode === option}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+          >
+            {t(option === "free" ? "tool.billingFree" : option === "credits" ? "tool.billingCredits" : "tool.billingPass")}
+          </button>
+        ))}
+      </fieldset>
+      {billingMode !== "free" ? (
+        <PaymentMethodChoice
+          value={billingMode === "pass" ? "pass" : "credits"}
+          onChange={(method) => handleBillingModeChange(method)}
+          currency={currency}
+          hideTryOnce
+        />
+      ) : null}
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? <TurnstileWidget siteKey={siteKey} action={TURNSTILE_POST_VIEWER_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} /> : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
-      {entitlementMissing ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
-      {result && !result.ok ? <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p className="font-semibold">{t("tool.errorTitle")}</p><p className="mt-1">{result.error.message}</p>{result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}</div> : null}
+      {entitlementMissing && billingMode !== "free" ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
+
+      {result && !result.ok && result.error.code === "AUTH_REQUIRED" ? (
+        <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">{t("tool.errorTitle")}</p>
+          <p className="mt-1">{result.error.message}</p>
+          <a href={result.error.actionUrl ?? signInHref} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.signIn")}</a>
+        </div>
+      ) : null}
+
+      {result && !result.ok && (result.error.code === "FREE_VIEWER_DAILY_LIMIT_REACHED" || result.error.code === "FREE_VIEWER_BUDGET_REACHED") ? (
+        <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">{t("tool.errorTitle")}</p>
+          <p className="mt-1">{result.error.message}</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
+            <button type="button" onClick={() => { handleBillingModeChange("pass"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.usePass")}</button>
+          </div>
+        </div>
+      ) : null}
+
+      {result && !result.ok && result.error.code !== "AUTH_REQUIRED" && result.error.code !== "FREE_VIEWER_DAILY_LIMIT_REACHED" && result.error.code !== "FREE_VIEWER_BUDGET_REACHED" ? (
+        <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-semibold">{t("tool.errorTitle")}</p>
+          <p className="mt-1">{result.error.message}</p>
+          {result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
+        </div>
+      ) : null}
+
       {result?.ok ? <Result post={result.post} t={t} locale={locale} /> : null}
     </div>
   );

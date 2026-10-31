@@ -7,13 +7,14 @@ import { getProfileWithCache } from "@/lib/profile/service";
 import { fetchSocialCrawlProfile } from "@/lib/profile/socialcrawl";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
-import { resolveBillingIdentity } from "@/lib/entitlements/identity";
+import { resolveBillingIdentity, resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
 import { nextUpgradePlan, paidCreditLimit, PLAN_LIMITS } from "@/lib/entitlements/plans";
-import type { BillingIdentity, Reservation } from "@/lib/entitlements/types";
+import type { BillingIdentity, Reservation, ViewerFreeAttemptReservation } from "@/lib/entitlements/types";
 import {
   isPassReservationFailure,
   normalizePassOperationId,
   normalizePaymentMethod,
+  normalizeViewerBillingMode,
   reservePayment,
 } from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
@@ -25,6 +26,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 4_096;
+const FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const PROVIDER_FAILURE_CODES = new Set<ProfileErrorCode>([
   "UPSTREAM_TIMEOUT", "UPSTREAM_ERROR", "UPSTREAM_UNAVAILABLE",
   "NETWORK", "NETWORK_ERROR", "INTERNAL", "INSUFFICIENT_CREDITS",
@@ -39,6 +41,8 @@ const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
   BOT_VERIFICATION_REQUIRED: 403,
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
   ONE_TIME_PASS_REQUIRED: 402,
@@ -108,7 +112,6 @@ function quotaError(identity: BillingIdentity): ProfileResponse {
 }
 
 export async function POST(request: Request) {
-  // Keep this first: disabled requests do no parsing, verification, quota, or provider work.
   if (process.env.PROFILE_LOOKUP_ENABLED !== "true") {
     return NextResponse.json(
       error("PROFILE_LOOKUP_DISABLED", "Profile lookup is temporarily unavailable."),
@@ -125,8 +128,12 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const input = isRecord(body) ? body.input : undefined;
   const turnstileToken = isRecord(body) ? body.turnstileToken : undefined;
-  const paymentMethod = normalizePaymentMethod(isRecord(body) ? body.paymentMethod : undefined);
-  if (!paymentMethod) {
+  const billingMode = normalizeViewerBillingMode(isRecord(body) ? body.billingMode : undefined);
+  if (!billingMode) {
+    return respond(error("INVALID_PAYMENT_METHOD", "Choose free, credits, or a One-Time Pass."), requestId);
+  }
+  const paymentMethod = billingMode === "free" ? "credits" : normalizePaymentMethod(isRecord(body) ? body.paymentMethod : undefined);
+  if (billingMode !== "free" && !paymentMethod) {
     return respond(error("INVALID_PAYMENT_METHOD", "Choose credits or a One-Time Pass."), requestId);
   }
   const passOperationId = paymentMethod === "pass"
@@ -172,18 +179,126 @@ export async function POST(request: Request) {
       return respond(error("RATE_LIMITED", "Too many requests."), requestId);
     }
 
-    const identity = await resolveBillingIdentity(anonymousIdentityHash, paymentMethod);
+    const usernameHash = hashValue(username, hashSecret);
+
+    if (billingMode === "free") {
+      const identity = await resolveAuthenticatedBillingIdentity();
+      if (!identity) {
+        return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Profile Viewer lookup.", {
+          actionUrl: "/auth/sign-in?returnTo=/",
+        }), requestId);
+      }
+
+      const claimed = await entitlementStore.claimViewerFreeAttempt(
+        identity.accountId,
+        anonymousIdentityHash,
+        "profile",
+        requestId,
+      );
+      if (!claimed.ok) {
+        return respond(error(
+          "FREE_VIEWER_DAILY_LIMIT_REACHED",
+          claimed.reason === "in_progress"
+            ? "A free Profile Viewer lookup is already in progress."
+            : "Your daily free Profile Viewer lookup has been used. Choose Credits or a One-Time Pass to continue.",
+          { pricingUrl: "/pricing" },
+        ), requestId);
+      }
+      const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
+
+      let cacheHit = false;
+      let providerCallPerformed = false;
+      let result: ProfileResponse;
+      try {
+        result = await getProfileWithCache(username, {
+          cache: profileCache,
+          fetchProfile: async (handle, generation, cachedAbout) => {
+            if (!(await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+              await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+              return {
+                ok: false as const,
+                error: {
+                  code: "FREE_VIEWER_BUDGET_REACHED" as const,
+                  message: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",
+                  pricingUrl: "/pricing",
+                },
+              };
+            }
+            providerCallPerformed = true;
+            return mockEnabled
+              ? getMockProfile(handle)
+              : fetchSocialCrawlProfile(handle, generation, {}, cachedAbout);
+          },
+          onCacheEvent: (cacheEvent) => {
+            if (["hit", "in_flight", "hit_after_lock", "about_hit"].includes(cacheEvent)) cacheHit = true;
+            console.info("Profile cache event", { requestId, cacheEvent });
+          },
+        });
+      } catch (cause) {
+        console.error("Profile service threw", { requestId, cause });
+        await entitlementStore.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash,
+          credits: 0,
+          operation: "profile_lookup",
+          cacheHit,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed,
+          providerCreditsUsed: 0,
+          outcome: "provider_error",
+        });
+        return respond(error("INTERNAL", "Profile lookup failed."), requestId);
+      }
+
+      if (!result.ok && result.error.code === "FREE_VIEWER_BUDGET_REACHED") {
+        await entitlementStore.recordUsage({
+          requestId,
+          accountId: identity.accountId,
+          anonymousIdentityHash: null,
+          usernameHash,
+          credits: 0,
+          operation: "profile_lookup",
+          cacheHit: false,
+          plan: identity.plan,
+          allocations: [],
+          providerCallPerformed: false,
+          providerCreditsUsed: 0,
+          outcome: "limit_reached",
+        });
+        return respond(result, requestId);
+      }
+
+      await entitlementStore.recordUsage({
+        requestId,
+        accountId: identity.accountId,
+        anonymousIdentityHash: null,
+        usernameHash,
+        credits: 0,
+        operation: "profile_lookup",
+        cacheHit,
+        plan: identity.plan,
+        allocations: [],
+        providerCallPerformed,
+        providerCreditsUsed: providerCallPerformed ? null : 0,
+        outcome: result.ok ? "success" : "business_error",
+      });
+      return respond(result, requestId);
+    }
+
+    const identity = await resolveBillingIdentity(anonymousIdentityHash, paymentMethod!);
     if (paymentMethod === "pass" && identity.kind !== "account") {
       return respond(error("AUTH_REQUIRED", "Sign in before using a One-Time Pass.", { pricingUrl: "/pricing#one-time-pass" }), requestId);
     }
     if (await isFreeTierBlocked(identity)) {
       return respond(error("FREE_TIER_DISABLED", "Free tier is currently disabled. Please try again later."), requestId);
     }
-    const usernameHash = hashValue(username, hashSecret);
     const reserved = await reservePayment({
       store: entitlementStore,
       identity,
-      paymentMethod,
+      paymentMethod: paymentMethod!,
       requestId,
       operationId: passOperationId,
       operation: "profile_lookup",

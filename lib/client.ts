@@ -1,4 +1,4 @@
-import type { ProfileResponse } from "./types";
+import type { ProfileResponse, ViewerBillingMode } from "./types";
 import type { PaymentMethod } from "./entitlements/payment-method";
 
 /**
@@ -9,13 +9,20 @@ import type { PaymentMethod } from "./entitlements/payment-method";
 export async function fetchProfile(
   input: string,
   turnstileToken: string,
+  billingMode: ViewerBillingMode = "credits",
   paymentMethod: PaymentMethod = "credits",
   operationId?: string,
 ): Promise<ProfileResponse> {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input, turnstileToken, paymentMethod, operationId }),
+    body: JSON.stringify({
+      input,
+      turnstileToken,
+      billingMode,
+      paymentMethod: billingMode === "free" ? undefined : paymentMethod,
+      operationId,
+    }),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as ProfileResponse | null;
