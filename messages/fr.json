@@ -837,6 +837,10 @@
     "tryOnce": "Essayer une fois — {price}",
     "commentViewerNote": "La Visionneuse de commentaires utilise actuellement des crédits et n'accepte pas le Pass à usage unique."
   },
+  "entitlement": {
+    "notice": "Vous avez besoin de Crédits ou d'un One-Time Pass pour utiliser cet outil.",
+    "pricingLink": "Voir les tarifs"
+  },
   "billingStatus": {
     "resumeTitle": "Redirection vers le paiement sécurisé",
     "resumeStoppedTitle": "Le paiement n’a pas été lancé",

@@ -24,6 +24,9 @@ vi.mock("./PaymentMethodChoice", () => ({
   createPassOperationId: (...args: unknown[]) => passMocks.create(...args),
   notifyEntitlementsChanged: () => undefined,
 }));
+vi.mock("@/lib/auth/client", () => ({
+  authClient: { useSession: () => ({ data: null }) },
+}));
 
 import PostViewerTool from "./PostViewerTool";
 
@@ -48,6 +51,7 @@ describe("PostViewerTool Pass retry", () => {
       },
     };
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockRejectedValueOnce(new Error("response lost"))
       .mockResolvedValueOnce(new Response(JSON.stringify(success), { status: 200 }));
@@ -77,6 +81,7 @@ describe("PostViewerTool Pass retry", () => {
 
   it("plays returned video media and optimizes its poster", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({
         ok: true,
@@ -105,6 +110,7 @@ describe("PostViewerTool Pass retry", () => {
 
   it("uses original image media ahead of its thumbnail", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({
         ok: true,

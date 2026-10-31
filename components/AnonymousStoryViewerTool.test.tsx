@@ -23,6 +23,9 @@ vi.mock("./PaymentMethodChoice", () => ({
     : undefined,
   notifyEntitlementsChanged: () => undefined,
 }));
+vi.mock("@/lib/auth/client", () => ({
+  authClient: { useSession: () => ({ data: null }) },
+}));
 
 import AnonymousStoryViewerTool from "./AnonymousStoryViewerTool";
 
@@ -45,6 +48,7 @@ describe("AnonymousStoryViewerTool", () => {
 
   it("uses a fresh Turnstile token and loads the whole Story tray once", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(active), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -56,9 +60,9 @@ describe("AnonymousStoryViewerTool", () => {
     fireEvent.click(screen.getByRole("button", { name: "View Stories" }));
 
     await screen.findByText("1 of 2");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[1][0]).toBe("/api/stories");
-    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls[2][0]).toBe("/api/stories");
+    expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({
       username: "@NASA", turnstileToken: "fresh-token", paymentMethod: "credits",
     });
     expect(screen.getByRole("img", { name: "Public Instagram Story image from @nasa" })).toBeTruthy();
@@ -66,6 +70,7 @@ describe("AnonymousStoryViewerTool", () => {
 
   it("switches image and video Stories locally without another API request", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(active), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -78,11 +83,12 @@ describe("AnonymousStoryViewerTool", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next Story" }));
     expect(await screen.findByText("2 of 2")).toBeTruthy();
     expect(screen.getByLabelText("Public Instagram Story video from @nasa")).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("renders the friendly empty state", async () => {
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ freeTierEnabled: true }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ siteKey: "site-key" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, status: "NO_ACTIVE_STORIES", account: { username: "instagram" }, stories: [] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

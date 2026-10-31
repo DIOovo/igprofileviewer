@@ -837,6 +837,10 @@
     "tryOnce": "Experimentar uma vez — {price}",
     "commentViewerNote": "O Visualizador de comentários usa créditos no momento e não aceita o Passe de uso único."
   },
+  "entitlement": {
+    "notice": "Você precisa de Créditos ou de um One-Time Pass para usar esta ferramenta.",
+    "pricingLink": "Ver preços"
+  },
   "billingStatus": {
     "resumeTitle": "Continuando para o checkout seguro",
     "resumeStoppedTitle": "O checkout não foi iniciado",

@@ -837,6 +837,10 @@
     "tryOnce": "Try Once — {price}",
     "commentViewerNote": "Comment Viewer currently uses Credits and does not accept One-Time Pass."
   },
+  "entitlement": {
+    "notice": "You need Credits or a One-Time Pass to use this tool.",
+    "pricingLink": "View pricing"
+  },
   "billingStatus": {
     "resumeTitle": "Continuing to secure checkout",
     "resumeStoppedTitle": "Checkout was not started",

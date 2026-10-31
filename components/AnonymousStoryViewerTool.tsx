@@ -13,6 +13,8 @@ import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 import MediaImage from "./MediaImage";
 import MediaVideo from "./MediaVideo";
+import EntitlementNotice from "./EntitlementNotice";
+import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
 
 function formatDuration(seconds: number) {
   return `${Math.round(seconds)}s`;
@@ -135,6 +137,8 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
+  const entitlement = useEntitlementSummary();
+  const [entitlementMissing, setEntitlementMissing] = useState(false);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -149,8 +153,13 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   async function submit(event: FormEvent) {
     event.preventDefault();
     setResult(null);
+    setEntitlementMissing(false);
     if (!username.trim()) {
       setResult({ ok: false, error: { code: "INVALID_USERNAME", message: "Enter a valid Instagram username." } });
+      return;
+    }
+    if (isEntitlementMissing(entitlement)) {
+      setEntitlementMissing(true);
       return;
     }
     if (!token) {
@@ -215,7 +224,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         />
         <button
           type="submit"
-          disabled={loading || !siteKey || !token || verificationUnavailable}
+          disabled={loading || !siteKey || verificationUnavailable}
           className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40"
         >
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
@@ -234,6 +243,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         />
       ) : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
+      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
       <div aria-live="polite">
         {loading ? <p role="status" className="mt-6 text-center text-sm text-slate-600">{t("tool.buttonLoading")}</p> : null}
         {result && !result.ok ? (

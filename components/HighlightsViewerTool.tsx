@@ -20,6 +20,8 @@ import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 import MediaImage from "./MediaImage";
 import MediaVideo from "./MediaVideo";
+import EntitlementNotice from "./EntitlementNotice";
+import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
 
 function messageFor(response: HighlightsListResponse | HighlightDetailResponse) {
   return response.ok ? null : response.error.message;
@@ -167,6 +169,8 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
   const operationConsumedRef = useRef(false);
+  const entitlement = useEntitlementSummary();
+  const [entitlementMissing, setEntitlementMissing] = useState(false);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -182,6 +186,15 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
     event.preventDefault();
     setResult(null);
     setSelected(null);
+    setEntitlementMissing(false);
+    if (!input.trim()) {
+      setResult({ ok: false, error: { code: "INVALID_USERNAME", message: "Enter a valid Instagram username." } });
+      return;
+    }
+    if (isEntitlementMissing(entitlement)) {
+      setEntitlementMissing(true);
+      return;
+    }
     if (!token) {
       setResult({ ok: false, error: { code: "BOT_VERIFICATION_REQUIRED", message: "Complete the verification before viewing highlights." } });
       return;
@@ -226,7 +239,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="highlights-username" className="sr-only">{t("tool.label")}</label>
         <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
-        <button type="submit" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
+        <button type="submit" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
@@ -236,6 +249,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
       ) : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
+      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
       {result && !result.ok ? <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p> : null}
       {result?.ok ? (
         <div className="mt-8">

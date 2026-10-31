@@ -13,6 +13,8 @@ import type { Currency } from "@/lib/currency";
 import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 import MediaImage from "./MediaImage";
 import MediaVideo from "./MediaVideo";
+import EntitlementNotice from "./EntitlementNotice";
+import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
 
 function Result({ post, t, locale }: { post: InstagramPostDetail; t: (key: string) => string; locale: string }) {
   const imageUrl = post.mediaUrl ?? post.thumbnailUrl;
@@ -66,6 +68,8 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
+  const entitlement = useEntitlementSummary();
+  const [entitlementMissing, setEntitlementMissing] = useState(false);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -80,8 +84,13 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
   async function submit(event: FormEvent) {
     event.preventDefault();
     setResult(null);
+    setEntitlementMissing(false);
     if (!/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?(?:\?.*)?$/.test(input.trim())) {
       setResult({ ok: false, error: { code: "INVALID_POST_URL", message: "Enter a valid Instagram post or Reel URL." } });
+      return;
+    }
+    if (isEntitlementMissing(entitlement)) {
+      setEntitlementMissing(true);
       return;
     }
     if (!token) {
@@ -127,7 +136,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="post-url" className="sr-only">{t("tool.label")}</label>
         <input id="post-url" value={input} onChange={(event) => setInput(event.target.value)} type="url" inputMode="url" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
-        <button type="submit" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-32">
+        <button type="submit" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-32">
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
@@ -135,6 +144,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
       {siteKey && !verificationUnavailable ? <TurnstileWidget siteKey={siteKey} action={TURNSTILE_POST_VIEWER_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} /> : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
+      {entitlementMissing ? <EntitlementNotice notice={t("tool.entitlementNotice")} pricingLink={t("tool.entitlementPricingLink")} /> : null}
       {result && !result.ok ? <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><p className="font-semibold">{t("tool.errorTitle")}</p><p className="mt-1">{result.error.message}</p>{result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}</div> : null}
       {result?.ok ? <Result post={result.post} t={t} locale={locale} /> : null}
     </div>
