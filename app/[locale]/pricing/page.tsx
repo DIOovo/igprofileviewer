@@ -145,6 +145,13 @@ export default async function PricingPage({
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("comparePlans")}
         </h2>
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-slate-600">
+          {t("comparison.note", {
+            plusCredits: PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US"),
+            proCredits: PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US"),
+            teamCredits: PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US"),
+          })}
+        </p>
         <div className="relative mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
@@ -236,6 +243,7 @@ export default async function PricingPage({
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-xs text-slate-500">{tPass("commentViewerNote")}</p>
           <div className="mt-6">
             <BillingCheckoutButton
               sku="pass_1"
@@ -353,7 +361,9 @@ export default async function PricingPage({
           </h2>
           <p className="mt-3 text-sm text-indigo-100">
             {freeTierEnabled
-              ? t("bottomTextFree")
+              ? t("bottomTextFree", {
+                  startingPrice: formatBillingPrice("plus_monthly", currency),
+                })
               : t("bottomTextPaid", {
                   startingPrice: formatBillingPrice("plus_monthly", currency),
                 })}
@@ -378,7 +388,6 @@ function buildComparisonRows(t: TranslationFn, currency: Currency) {
   const proMonthlyCredits = PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US");
 
   return [
-    { feature: t("comparison.allowance"), plus: t("comparison.unlimited"), pro: t("comparison.unlimited"), team: `${teamMonthlyCredits} ${t("comparison.perMonth")}`, free: `${PLAN_LIMITS.free.dailyLookups} ${t("comparison.perDay")}` },
     { feature: t("comparison.batchLimit"), plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
     { feature: t("comparison.csvExport"), plus: "✓", pro: "✓", team: "✓", free: "—" },
     { feature: t("comparison.trackedProfiles"), plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },

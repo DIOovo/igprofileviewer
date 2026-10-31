@@ -703,8 +703,8 @@
     "faqHeading": "Pricing FAQ",
     "bottomCtaFree": "Start with the free plan",
     "bottomCtaPaid": "Choose a plan",
-    "bottomTextFree": "3 standard lookups plus 1 Story lookup a day — no signup.",
-    "bottomTextPaid": "Plans start at {startingPrice}/month. No signup needed to browse.",
+    "bottomTextFree": "Free to start. Paid plans from {startingPrice}/month.",
+    "bottomTextPaid": "Paid plans from {startingPrice}/month.",
     "viewProfile": "View a profile",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -771,7 +771,8 @@
       "pricePlus": "{price} / month",
       "pricePro": "{price} / month",
       "priceTeam": "{price} / month",
-      "priceFree": "{price}"
+      "priceFree": "{price}",
+      "note": "Paid plans include monthly Credits — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. The Comment Viewer uses 5 Credits per successful page. Per-lookup cost and limits follow each tool's own rules, and free allowances depend on the current free-tier setting."
     },
     "useCases": {
       "scenario1": "Check a single public account occasionally",
@@ -818,7 +819,8 @@
     "paymentLegend": "Payment method",
     "useCredits": "Use credits or free allowance",
     "usePass": "Use 1 Pass ({count} remaining)",
-    "tryOnce": "Try Once — {price}"
+    "tryOnce": "Try Once — {price}",
+    "commentViewerNote": "Comment Viewer currently uses Credits and does not accept One-Time Pass."
   },
   "billingStatus": {
     "resumeTitle": "Continuing to secure checkout",

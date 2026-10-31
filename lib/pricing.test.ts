@@ -61,7 +61,6 @@ describe("pricing plans", () => {
 describe("pricing comparison table", () => {
   it("includes every required feature row in order", () => {
     expect(COMPARISON_ROWS.map((r) => r.feature)).toEqual([
-      "Daily / monthly lookup allowance",
       "Batch limit per run",
       "CSV export",
       "Tracked profiles",
@@ -74,14 +73,6 @@ describe("pricing comparison table", () => {
   });
 
   it("fills in the confirmed plan limits in the comparison table", () => {
-    const daily = COMPARISON_ROWS.find((r) => r.feature === "Daily / monthly lookup allowance");
-    expect(daily).toMatchObject({
-      plus: "Unlimited",
-      pro: "Unlimited",
-      team: "8,000 / month",
-      free: "3 / day",
-    });
-
     const batch = COMPARISON_ROWS.find((r) => r.feature === "Batch limit per run");
     expect(batch).toMatchObject({ plus: "50", pro: "500", team: "5,000", free: "—" });
 
@@ -111,10 +102,8 @@ describe("pricing comparison table", () => {
     });
   });
 
-  it("keeps the free daily allowance out of the monthly credits row", () => {
-    const daily = COMPARISON_ROWS.find((r) => r.feature === "Daily / monthly lookup allowance");
+  it("keeps the free plan out of the monthly credits row", () => {
     const credits = COMPARISON_ROWS.find((r) => r.feature === "Monthly credits");
-    expect(daily?.free).toBe("3 / day");
     expect(credits?.free).toBe("No monthly credits");
     expect(credits?.free).not.toMatch(/\d/);
   });

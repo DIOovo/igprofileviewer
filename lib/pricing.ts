@@ -98,15 +98,11 @@ export interface ComparisonRow {
 
 /**
  * Feature comparison table. Column order is Plus, Pro, Team, Free.
- * A "—" means the plan does not include the feature. Team's single-lookup
- * allowance follows its 8,000 monthly credits (1 lookup = 1 credit); Plus and
- * Pro have no daily cap. The "Monthly credits" row covers paid-plan monthly
- * credits only; the Free plan has no monthly credits, so that cell reads
- * "No monthly credits" and its separate daily allowance is shown in the
- * "Daily / monthly lookup allowance" row.
+ * A "—" means the plan does not include the feature. The "Monthly credits"
+ * row covers paid-plan monthly credits only; the Free plan has no monthly
+ * credits, so that cell reads "No monthly credits".
  */
 export const COMPARISON_ROWS: ComparisonRow[] = [
-  { feature: "Daily / monthly lookup allowance", plus: "Unlimited", pro: "Unlimited", team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: `${PLAN_LIMITS.free.dailyLookups} / day` },
   { feature: "Batch limit per run", plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
   { feature: "CSV export", plus: "✓", pro: "✓", team: "✓", free: "—" },
   { feature: "Tracked profiles", plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },

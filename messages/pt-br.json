@@ -703,8 +703,8 @@
     "faqHeading": "Perguntas frequentes sobre planos",
     "bottomCtaFree": "Comece com o plano gratuito",
     "bottomCtaPaid": "Escolha um plano",
-    "bottomTextFree": "3 consultas padrão mais 1 consulta de Stories por dia — sem cadastro.",
-    "bottomTextPaid": "Planos a partir de {startingPrice}/mês. Sem necessidade de cadastro para navegar.",
+    "bottomTextFree": "Comece grátis. Planos pagos a partir de {startingPrice}/mês.",
+    "bottomTextPaid": "Planos pagos a partir de {startingPrice}/mês.",
     "viewProfile": "Ver um perfil",
     "monthly": "Mensal",
     "yearly": "Anual",
@@ -771,7 +771,8 @@
       "pricePlus": "{price} / mês",
       "pricePro": "{price} / mês",
       "priceTeam": "{price} / mês",
-      "priceFree": "{price}"
+      "priceFree": "{price}",
+      "note": "Os planos pagos incluem créditos mensais — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. O Visualizador de comentários usa 5 créditos por página bem-sucedida. Os custos e limites de cada consulta seguem as regras de cada ferramenta, e as cotas gratuitas dependem da configuração atual da oferta gratuita."
     },
     "useCases": {
       "scenario1": "Verificar uma conta pública ocasionalmente",
@@ -818,7 +819,8 @@
     "paymentLegend": "Forma de pagamento",
     "useCredits": "Usar créditos ou cota gratuita",
     "usePass": "Usar 1 Passe ({count} restante(s))",
-    "tryOnce": "Experimentar uma vez — {price}"
+    "tryOnce": "Experimentar uma vez — {price}",
+    "commentViewerNote": "O Visualizador de comentários usa créditos no momento e não aceita o Passe de uso único."
   },
   "billingStatus": {
     "resumeTitle": "Continuando para o checkout seguro",

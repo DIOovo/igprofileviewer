@@ -703,8 +703,8 @@
     "faqHeading": "FAQ Tarifs",
     "bottomCtaFree": "Commencer avec le forfait gratuit",
     "bottomCtaPaid": "Choisir un forfait",
-    "bottomTextFree": "3 recherches standard plus 1 recherche de stories par jour — sans inscription.",
-    "bottomTextPaid": "Les forfaits commencent à {startingPrice}/mois. Aucune inscription nécessaire pour parcourir le site.",
+    "bottomTextFree": "Commencez gratuitement. Forfaits payants à partir de {startingPrice}/mois.",
+    "bottomTextPaid": "Forfaits payants à partir de {startingPrice}/mois.",
     "viewProfile": "Consulter un profil",
     "monthly": "Mensuel",
     "yearly": "Annuel",
@@ -771,7 +771,8 @@
       "pricePlus": "{price} / mois",
       "pricePro": "{price} / mois",
       "priceTeam": "{price} / mois",
-      "priceFree": "{price}"
+      "priceFree": "{price}",
+      "note": "Les forfaits payants incluent des crédits mensuels — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. La Visionneuse de commentaires utilise 5 crédits par page réussie. Les coûts et limites de chaque recherche suivent les règles de chaque outil, et les quotas gratuits dépendent de l'activation actuelle de l'offre gratuite."
     },
     "useCases": {
       "scenario1": "Consulter occasionnellement un seul compte public",
@@ -818,7 +819,8 @@
     "paymentLegend": "Mode de paiement",
     "useCredits": "Utiliser les crédits ou le quota gratuit",
     "usePass": "Utiliser 1 Pass ({count} restant(s))",
-    "tryOnce": "Essayer une fois — {price}"
+    "tryOnce": "Essayer une fois — {price}",
+    "commentViewerNote": "La Visionneuse de commentaires utilise actuellement des crédits et n'accepte pas le Pass à usage unique."
   },
   "billingStatus": {
     "resumeTitle": "Redirection vers le paiement sécurisé",

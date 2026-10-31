@@ -703,8 +703,8 @@
     "faqHeading": "Preis-FAQ",
     "bottomCtaFree": "Mit dem kostenlosen Plan starten",
     "bottomCtaPaid": "Plan auswählen",
-    "bottomTextFree": "3 Standard-Abfragen plus 1 Story-Abfrage pro Tag — keine Registrierung.",
-    "bottomTextPaid": "Pläne ab {startingPrice}/Monat. Keine Registrierung zum Stöbern nötig.",
+    "bottomTextFree": "Kostenlos starten. Bezahlte Pläne ab {startingPrice}/Monat.",
+    "bottomTextPaid": "Bezahlte Pläne ab {startingPrice}/Monat.",
     "viewProfile": "Profil ansehen",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
@@ -771,7 +771,8 @@
       "pricePlus": "{price} / Monat",
       "pricePro": "{price} / Monat",
       "priceTeam": "{price} / Monat",
-      "priceFree": "{price}"
+      "priceFree": "{price}",
+      "note": "Bezahlte Pläne enthalten monatliche Credits — Plus {plusCredits}, Pro {proCredits}, Team {teamCredits}. Der Kommentar-Viewer verbraucht 5 Credits pro erfolgreiche Seite. Kosten und Limits einzelner Abfragen richten sich nach den Regeln des jeweiligen Tools; Gratis-Kontingente hängen von der aktuellen Einstellung der Gratis-Stufe ab."
     },
     "useCases": {
       "scenario1": "Gelegentlich ein einzelnes öffentliches Konto prüfen",
@@ -818,7 +819,8 @@
     "paymentLegend": "Zahlungsart",
     "useCredits": "Credits oder Gratis-Kontingent nutzen",
     "usePass": "1 Pass nutzen ({count} übrig)",
-    "tryOnce": "Einmal testen — {price}"
+    "tryOnce": "Einmal testen — {price}",
+    "commentViewerNote": "Der Kommentar-Viewer verwendet derzeit Credits und akzeptiert keinen Einmal-Pass."
   },
   "billingStatus": {
     "resumeTitle": "Weiter zum sicheren Checkout",

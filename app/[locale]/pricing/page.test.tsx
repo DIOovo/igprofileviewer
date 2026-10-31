@@ -221,7 +221,6 @@ describe("Pricing page (free tier enabled)", () => {
   it("shows the Free monthly-credits cell as text, not a dash icon", async () => {
     await renderPage();
     expect(screen.getByText("No monthly credits")).toBeTruthy();
-    expect(screen.getByText("3 / day")).toBeTruthy();
   });
 });
 
@@ -276,7 +275,7 @@ describe("Pricing page (free tier disabled)", () => {
     await renderPage();
     expect(screen.getByText("Upgrade when you need to check profiles in bulk.")).toBeTruthy();
     expect(screen.getByText("Choose a plan")).toBeTruthy();
-    expect(screen.getByText("Plans start at $9/month. No signup needed to browse.")).toBeTruthy();
+    expect(screen.getByText("Paid plans from $9/month.")).toBeTruthy();
   });
 
   it("replaces 'Recommended: Free' with 'Recommended: Plus' in use-case cards", async () => {
