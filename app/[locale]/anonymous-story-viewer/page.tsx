@@ -61,7 +61,7 @@ export default async function AnonymousStoryViewerPage() {
     };
     const linkInfo = STORY_FAQ_WITH_LINKS[key];
     if (linkInfo) {
-      item.links = [{ href: linkInfo.href, label: t(`faq.${linkInfo.labelKey}` as any) }];
+      item.links = [{ href: localizedPath(locale, linkInfo.href), label: t(`faq.${linkInfo.labelKey}` as any) }];
     }
     return item;
   });
@@ -189,9 +189,9 @@ export default async function AnonymousStoryViewerPage() {
       <section data-section="related-tools" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("relatedToolsHeading")}</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p><Link href="/highlights-viewer" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link></article>
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2Desc")}</p><Link href="/post-viewer" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link></article>
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related3Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related3Desc")}</p><Link href="/" className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related3Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p><Link href={localizedPath(locale, "/highlights-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2Desc")}</p><Link href={localizedPath(locale, "/post-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link></article>
+          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related3Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related3Desc")}</p><Link href={localizedPath(locale, "/")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related3Link")}</Link></article>
         </div>
       </section>
 
