@@ -8,7 +8,7 @@ describe("InstaPV alternative page", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe("InstaPV Down? What Happened & 5 Working Alternatives");
     expect(metadata.description).toBe(
-      "instapv.com no longer loads. Here's what happened to InstaPV, which domain is official, and 5 working alternatives — free, no Instagram login.",
+      "instapv.com no longer loads. Here's what happened to InstaPV, which domains claim to be official, and 5 working alternatives — free, no Instagram login.",
     );
     expect(metadata.alternates).toEqual({
       canonical: "https://scaninsta.com/instapv-alternative",
@@ -34,9 +34,22 @@ describe("InstaPV alternative page", () => {
     expect(paths).not.toContain("/pt-br/instapv-alternative");
   });
 
-  it("includes the FAQ schema, cautious domain claims, and localized internal links", () => {
+  it("keeps the required H2 order and the FAQ schema with localized internal links", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    const h2s = [...source.matchAll(/<SectionTitle>([\s\S]*?)<\/SectionTitle>/g)].map((m) => m[1]);
+    expect(h2s).toEqual([
+      "What Happened to InstaPV?",
+      "Which InstaPV Domain Is Official? Three Claims, One Timeline",
+      "Does InstaPV Still Work in 2026? (Tested 2026-11-01)",
+      "5 Working Alternatives Compared",
+      "Why Anonymous IG Viewers Keep Changing Domains",
+      "Is It Safe to Use InstaPV or Its Copies?",
+      "FAQ",
+    ]);
     expect(source).toContain('"@type": "FAQPage"');
+    expect(source).toContain("Which InstaPV website is real?");
+    expect(source).toContain("Is PV Story the real InstaPV?");
+    expect(source).toContain("Can I see private accounts with these tools?");
     expect(source).toContain("competing claims");
     expect(source).toContain('localizedPath(locale, "/")');
     expect(source).toContain('localizedPath(locale, "/anonymous-story-viewer")');
@@ -45,17 +58,36 @@ describe("InstaPV alternative page", () => {
     expect(source).toContain("ScanInsta Pricing");
   });
 
-  it("lists all four competing domains with claims separated from observations", () => {
+  it("lists all four domains with registration dates, sourced claims, and the required conclusion", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     for (const domain of ["instapv.com", "instapv.ai", "pvstory.com", "instapviewer.com"]) {
       expect(source).toContain(domain);
     }
-    expect(source).toContain("What the website claims");
-    expect(source).toContain("What was observed");
+    for (const date of ["2024-01-21", "2026-02-10", "2026-05-04", "2026-07-03"]) {
+      expect(source).toContain(date);
+    }
+    expect(source).toContain("rdap.verisign.com");
+    expect(source).toContain("rdap.identitydigital.services");
+    expect(source).toContain("ipaddress.com/website/instapv.com");
+    expect(source).toContain("hypestat.com/info/pvstory.com");
+    expect(source).toContain("scamadviser.com/check-website/instapv.ai");
+    expect(source).toContain("instapv.ai/support/faq");
+    expect(source).toContain("blog.dolphinradar.com/instagram-tracking-blog");
+    expect(source).toContain("Multiple websites currently use the InstaPV name");
+    expect(source).toContain("due to circumstances beyond our control");
     expect(source).toContain(
-      "We do not judge which party is the &quot;real official InstaPV&quot;; we only list each party&apos;s public claims and our observed results.",
+      "We do not judge which party is the &quot;real official InstaPV&quot;; we only list their public statements, domain registration dates, and observed availability so you can make your own assessment.",
     );
-    expect(source).not.toContain("February 11");
+  });
+
+  it("keeps the domain status table with the eight required columns", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    for (const header of ["Domain", "Registered", "HTTP status", "Stories", "Profiles", "Highlights", "Follower tracking", "Login required"]) {
+      expect(source).toContain(`"${header}"`);
+    }
+    expect(source).toContain("Unavailable / Not tested");
+    expect(source).toContain("Not assessed");
+    expect(source).toContain("Login and subscription system");
   });
 
   it("keeps the comparison table to ten columns with verified and Not verified cells", () => {
@@ -64,6 +96,7 @@ describe("InstaPV alternative page", () => {
     expect(source).toContain("Followers & Following");
     expect(source).toContain("Not verified");
     expect(source).toContain("Not supported");
+    expect(source).toContain("List order does not establish follow dates");
     expect(source).not.toContain("AnonyIG");
     expect(source).not.toContain("Picuki");
   });
