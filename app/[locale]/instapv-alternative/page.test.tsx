@@ -108,4 +108,13 @@ describe("InstaPV alternative page", () => {
     expect(source).not.toContain("AnonyIG");
     expect(source).not.toContain("Picuki");
   });
+
+  it("matches Inflact free limits to its 2026-11-01 pricing table", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).not.toContain("3 content views");
+    expect(source).toContain("Published: 1 profile view/day (7 total); 7 content views/day; no downloads");
+    expect(source).toContain("capped at 7 free profile views in total");
+    expect(source).toContain("content downloads are not included in the free tier");
+    expect(source).toContain("Premium plans lift those limits to Unlimited, are listed at $7.8/month");
+  });
 });

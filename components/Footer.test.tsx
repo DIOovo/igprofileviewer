@@ -49,4 +49,15 @@ describe("Footer", () => {
       screen.getByRole("link", { name: "support@scaninsta.com" }).getAttribute("href"),
     ).toBe("mailto:support@scaninsta.com");
   });
+
+  it("gives the ToolPilot and SubmitAITools badges explicit width and height", async () => {
+    const element = await Footer();
+    const { container } = render(element as any);
+    const toolPilot = container.querySelector('img[src="/badges/toolpilot-badge.png"]');
+    const submitAiTools = container.querySelector('img[src*="submitaitools"]');
+    expect(toolPilot?.getAttribute("width")).toBe("175");
+    expect(toolPilot?.getAttribute("height")).toBe("39");
+    expect(submitAiTools?.getAttribute("width")).toBe("200");
+    expect(submitAiTools?.getAttribute("height")).toBe("60");
+  });
 });
