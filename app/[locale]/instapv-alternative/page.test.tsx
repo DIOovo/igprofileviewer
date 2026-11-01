@@ -7,6 +7,9 @@ describe("InstaPV alternative page", () => {
   it("publishes English metadata with a self-canonical and no localized alternates", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.title).toBe("InstaPV Down? What Happened & 5 Working Alternatives");
+    expect(metadata.description).toBe(
+      "instapv.com no longer loads. Here's what happened to InstaPV, which domain is official, and 5 working alternatives — free, no Instagram login.",
+    );
     expect(metadata.alternates).toEqual({
       canonical: "https://scaninsta.com/instapv-alternative",
       languages: {
@@ -35,7 +38,33 @@ describe("InstaPV alternative page", () => {
     const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
     expect(source).toContain('"@type": "FAQPage"');
     expect(source).toContain("competing claims");
+    expect(source).toContain('localizedPath(locale, "/")');
     expect(source).toContain('localizedPath(locale, "/anonymous-story-viewer")');
+    expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
     expect(source).toContain('localizedPath(locale, "/pricing")');
+    expect(source).toContain("ScanInsta Pricing");
+  });
+
+  it("lists all four competing domains with claims separated from observations", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    for (const domain of ["instapv.com", "instapv.ai", "pvstory.com", "instapviewer.com"]) {
+      expect(source).toContain(domain);
+    }
+    expect(source).toContain("What the website claims");
+    expect(source).toContain("What was observed");
+    expect(source).toContain(
+      "We do not judge which party is the &quot;real official InstaPV&quot;; we only list each party&apos;s public claims and our observed results.",
+    );
+    expect(source).not.toContain("February 11");
+  });
+
+  it("keeps the comparison table to ten columns with verified and Not verified cells", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain("Recent followed");
+    expect(source).toContain("Followers & Following");
+    expect(source).toContain("Not verified");
+    expect(source).toContain("Not supported");
+    expect(source).not.toContain("AnonyIG");
+    expect(source).not.toContain("Picuki");
   });
 });

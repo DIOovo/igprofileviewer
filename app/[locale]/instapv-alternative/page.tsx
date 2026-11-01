@@ -7,49 +7,49 @@ import { ogImage, site } from "@/lib/site";
 
 const title = "InstaPV Down? What Happened & 5 Working Alternatives";
 const description =
-  "InstaPV.com is unavailable. Review what happened, the competing domain claims, and five public Instagram viewer alternatives that still have accessible websites.";
+  "instapv.com no longer loads. Here's what happened to InstaPV, which domain is official, and 5 working alternatives — free, no Instagram login.";
 const path = "/instapv-alternative" as const;
 
 const faqItems = [
   {
     question: "Does InstaPV still work?",
     answer:
-      "The original instapv.com returned HTTP 530 with Error 1016 in a November 1, 2026 check. Other websites, including instapv.ai and pvstory.com, have accessible public pages advertising Instagram viewing. Their existence does not establish that either is the verified successor to the original service.",
+      "instapv.com returned HTTP 530 with error code 1016 in a November 1, 2026 check, so the original address was unavailable at that moment. Other sites using the name had accessible pages, but that alone does not establish which site, if any, is the verified successor.",
   },
   {
     question: "Is InstaPV safe?",
     answer:
-      "Safety depends on the exact domain, its current behavior, and the information it requests. Do not enter your Instagram password or authentication code into a third-party public viewer. Check the privacy policy, payment terms, and website address before using paid features.",
+      "That depends on the exact domain and its current behavior, and we cannot promise any third-party viewer is safe. Never give your Instagram password or authentication codes to a public viewer; check a site's privacy policy and payment terms before paying.",
   },
   {
     question: "What happened to InstaPV?",
     answer:
-      "The original domain was unavailable during the documented check. Instapv.ai claims to be the only official InstaPV site, while pvstory.com published a notice stating that PV Story was formerly InstaPV. There is not enough independent evidence here to explain the original domain's failure or verify either exclusive claim.",
+      "The documented observation is that instapv.com returned HTTP 530 and showed error code 1016 on November 1, 2026. That does not establish why, and we are not claiming the service closed or changed domains.",
   },
   {
-    question: "InstaPV new website — which one is real?",
+    question: "Is there a new InstaPV website?",
     answer:
-      "Both instapv.ai and pvstory.com make competing claims. Their own announcements should not be treated as independent proof. If you need to recover a previous purchase, consult the original transaction records instead of assuming the sites share accounts.",
+      "Several websites make competing claims about the InstaPV name: instapv.ai says it is the only official domain, pvstory.com states a historical relationship with the earlier InstaPV, and instapviewer.com uses the name on a different domain. Ownership is not independently verified.",
   },
   {
     question: "Does InstaPV show who viewed my profile?",
     answer:
-      "No public Instagram viewer can show a verified list of everyone who visited your Instagram profile. That is different from Instagram's story viewer lists, which concern individual stories and their viewers.",
+      "No. Instagram does not give ordinary profile owners a verified list of everyone who visited their profile, and no public viewer can produce one. Story viewer lists cover individual stories, not profile visits.",
   },
   {
-    question: "Can InstaPV see private accounts?",
+    question: "Is instapviewer.com the same as InstaPV?",
     answer:
-      "No. If an Instagram account is private, its restricted content is available only to authorized followers through Instagram's access controls. Public viewing tools cannot bypass those restrictions.",
+      "instapviewer.com uses the InstaPV name and describes itself as an InstaPV-style viewer on a different domain than instapv.com. It is not confirmed as the original service, and we are not calling it a scam.",
   },
   {
-    question: "Is there a free InstaPV alternative without an Instagram login?",
+    question: "Can I see private accounts with these tools?",
     answer:
-      "Yes. Several independent viewers advertise browsing of public Instagram content without Instagram credentials. ScanInsta offers one free lookup per tool per UTC day after you sign in to ScanInsta by email. Other services advertise different free limits, so check each one before relying on it.",
+      "No. Private Instagram content is restricted to authorized followers through Instagram's own access controls. Public viewers cannot bypass those restrictions.",
   },
   {
     question: "Why is InstaPV showing Error 1016?",
     answer:
-      "Error 1016 is commonly associated with an origin DNS resolution problem. It means the website is not being reached normally at that moment. It does not, by itself, tell you whether the problem will be fixed or whether the operator intentionally moved domains.",
+      "Error 1016 is commonly associated with an origin DNS resolution problem at Cloudflare. It means the site was not being reached normally at that moment, and it does not, by itself, explain the cause or predict whether the site will return.",
   },
 ] as const;
 
@@ -82,6 +82,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
   const canonicalUrl = `${site.url}${localizedPath(locale, path)}`;
   const profilePath = localizedPath(locale, "/");
   const storyPath = localizedPath(locale, "/anonymous-story-viewer");
+  const highlightsPath = localizedPath(locale, "/highlights-viewer");
   const pricingPath = localizedPath(locale, "/pricing");
 
   const articleSchema = {
@@ -126,128 +127,110 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
               InstaPV Is Down — What Happened and What Still Works
             </h1>
             <p className="mt-6 text-lg leading-8 text-slate-600">
-              If you&apos;re trying to open instapv.com and getting an error, you&apos;re not alone in looking for another way to view public Instagram content. On November 1, 2026, a check of instapv.com returned HTTP 530, showing only &quot;error code: 1016&quot; instead of the viewer. That means the original address was unavailable during that check, not necessarily that the service has permanently closed.
+              If you&apos;re trying to open instapv.com and getting an error, you&apos;re not alone in looking for another way to view public Instagram content. On November 1, 2026, a check of instapv.com returned HTTP 530, showing only &quot;error code: 1016&quot; instead of the viewer. The original address was unavailable during that check — not necessarily that the service has permanently closed.
             </p>
             <p className="mt-4 text-base leading-7 text-slate-600">
-              Meanwhile, instapv.ai and pvstory.com are accessible websites making competing claims about InstaPV&apos;s identity. Here&apos;s what you can verify, what remains uncertain, and which alternatives you can try.
+              Meanwhile, several websites connected to the InstaPV name are accessible, and they make competing claims about which one is official.
             </p>
           </header>
 
           <div className="mt-12 space-y-14 text-base leading-7 text-slate-600">
             <section>
               <SectionTitle>What Happened to InstaPV?</SectionTitle>
-              <Paragraph>InstaPV was known as a browser-based viewer for public Instagram profiles, stories, posts, and follower information. If you previously used instapv.com, you may remember entering a public username and browsing available content without opening the Instagram app.</Paragraph>
-              <Paragraph>The situation changed for visitors using the original domain. During the November 1, 2026 check, instapv.com returned:</Paragraph>
-              <ul className="mt-4 list-disc space-y-2 pl-6">
-                <li><strong className="text-slate-900">HTTP status:</strong> 530</li>
-                <li><strong className="text-slate-900">Displayed message:</strong> error code: 1016</li>
-                <li><strong className="text-slate-900">Viewer availability:</strong> The normal website interface did not load.</li>
-              </ul>
-              <Paragraph>Error 1016 commonly indicates an origin DNS resolution problem at Cloudflare. The service&apos;s origin address may be missing, incorrectly configured, or temporarily unresolvable.</Paragraph>
-              <Paragraph>But the error alone doesn&apos;t explain why it happened. It doesn&apos;t prove the operators shut down the business, changed domains, lost ownership of the address, or permanently discontinued the product.</Paragraph>
+              <Paragraph>InstaPV was a browser-based viewer for public Instagram profiles, stories, posts, and follower information. If you used instapv.com, you may remember entering a public username and browsing content without opening the Instagram app.</Paragraph>
+              <Paragraph>During the November 1, 2026 check, instapv.com returned HTTP 530 and showed &quot;error code: 1016&quot;; the normal site did not load.</Paragraph>
+              <Paragraph>Error 1016 commonly indicates an origin DNS resolution problem at Cloudflare. But the error alone doesn&apos;t explain why: it doesn&apos;t prove the operators shut down, changed domains, or discontinued the product.</Paragraph>
             </section>
 
             <section>
               <SectionTitle>Which InstaPV Domain Is the Official One?</SectionTitle>
-              <Paragraph>This is the confusing part, because two accessible websites make incompatible claims.</Paragraph>
-              <Paragraph><ExternalLink href="https://www.instapv.ai/">instapv.ai</ExternalLink> presents itself as InstaPV. Its FAQ says that instapv.ai is the only official domain. The site advertises public profile previews, stories, posts, reels, highlights, and additional features under paid plans.</Paragraph>
-              <Paragraph><ExternalLink href="https://pvstory.com/">pvstory.com</ExternalLink> publishes a different explanation. Its February 11, 2026 notice says the service changed domains and identifies PV Story as formerly InstaPV. That notice presents pvstory.com as its official address.</Paragraph>
-              <Paragraph>Both statements cannot establish the same exclusive identity without further evidence.</Paragraph>
-              <ResponsiveTable headers={["Website", "What it says"]} rows={[
-                ["instapv.com", "Returned HTTP 530 / Error 1016 in the November 1 check"],
-                ["instapv.ai", "Claims to be the only official InstaPV domain"],
-                ["pvstory.com", "Claims PV Story was formerly InstaPV and moved domains on February 11, 2026"],
+              <Paragraph>Several websites now use the InstaPV name. Here is what each site claims and what we observed on November 1, 2026.</Paragraph>
+              <Paragraph><ExternalLink href="https://instapv.com/">instapv.com</ExternalLink> is the domain most associated with the original InstaPV name. On November 1, 2026, a request returned HTTP 530 and the page showed only &quot;error code: 1016.&quot; We are not interpreting that result as a permanent shutdown or a deliberate domain change.</Paragraph>
+              <Paragraph><ExternalLink href="https://www.instapv.ai/">instapv.ai</ExternalLink> is accessible and presents itself as InstaPV, with the homepage headline &quot;InstaPV View Instagram Stories, Posts &amp; Followers Anonymously.&quot; It lists story, post, reel, highlight, DP, and follower/following viewing tools. Its FAQ says instapv.ai is the only official domain — that is instapv.ai&apos;s own claim, not independently verified by us.</Paragraph>
+              <Paragraph><ExternalLink href="https://pvstory.com/">pvstory.com</ExternalLink> is accessible and presents &quot;Story and followers viewer&quot; as its headline, with four feature areas: Stories Explorer, Followers Tracker, Post Insights, and Profile Viewer. It states a historical relationship with the earlier InstaPV that we cannot independently verify.</Paragraph>
+              <Paragraph><ExternalLink href="https://www.instapviewer.com/">instapviewer.com</ExternalLink> is accessible and uses the InstaPV name, with the title &quot;InstaPV – Free Instagram Profile Viewer | IG Story Viewer.&quot; It describes itself as an InstaPV-style anonymous viewer on a domain that is not instapv.com; we neither treat it as official nor call it a scam.</Paragraph>
+              <ResponsiveTable headers={["Domain", "What the website claims", "What was observed"]} rows={[
+                ["instapv.com", "The domain long associated with the InstaPV name", "HTTP 530 with error code 1016 on Nov 1, 2026; the viewer did not load"],
+                ["instapv.ai", "Says in its FAQ that instapv.ai is the only official domain", "Site accessible; presents multiple tools including story, profile, and follower viewers"],
+                ["pvstory.com", "States a historical relationship with the earlier InstaPV", "Site accessible; presents four tool areas"],
+                ["instapviewer.com", "Uses the InstaPV name and describes itself as an InstaPV-style viewer", "Site accessible; separate domain from instapv.com"],
               ]} />
-              <Paragraph>You shouldn&apos;t treat either website&apos;s self-description as independent proof of ownership or succession. Conflicting claims aren&apos;t enough to establish that either website is fraudulent.</Paragraph>
-              <Paragraph>If you&apos;re returning to InstaPV because you previously paid for something, use extra care. Check your original receipt, purchase confirmation, and support correspondence before assuming that an account or subscription transfers between domains.</Paragraph>
+              <Paragraph>In an expert-provided search snapshot for &quot;instapv,&quot; pvstory.com ranked first and instapviewer.com second — one moment, not a permanent ranking.</Paragraph>
+              <Paragraph>If you previously paid for InstaPV, check your original receipt before assuming an account or subscription transfers between domains.</Paragraph>
+              <Paragraph><strong className="text-slate-900">We do not judge which party is the &quot;real official InstaPV&quot;; we only list each party&apos;s public claims and our observed results.</strong></Paragraph>
             </section>
 
             <section>
               <SectionTitle>Does InstaPV Still Work in 2026?</SectionTitle>
-              <Paragraph>The answer depends on which domain you mean.</Paragraph>
-              <Paragraph><strong className="text-slate-900">The original instapv.com:</strong> It failed the November 1, 2026 check with HTTP 530 and Error 1016. Its future availability isn&apos;t established by that result.</Paragraph>
-              <Paragraph><strong className="text-slate-900">instapv.ai:</strong> Its website is accessible and advertises an active InstaPV viewing service. It describes free public previews and paid access for additional functionality. That confirms the website is presenting a service, but it doesn&apos;t establish continuity with the original domain.</Paragraph>
-              <Paragraph><strong className="text-slate-900">pvstory.com:</strong> Its website is accessible and advertises Instagram story, profile, follower, and post-related tools. It also publishes the February 11 domain-change notice. Again, the notice is the website&apos;s own claim.</Paragraph>
-              <Paragraph>An available homepage doesn&apos;t guarantee that every Instagram query or feature will work. Choose the tool that supports your task and verify its current limits before paying.</Paragraph>
+              <Paragraph><strong className="text-slate-900">instapv.com:</strong> failed the November 1, 2026 check with HTTP 530 and error code 1016; its future availability isn&apos;t established by that result.</Paragraph>
+              <Paragraph><strong className="text-slate-900">instapv.ai, pvstory.com, and instapviewer.com:</strong> each had an accessible website advertising a viewing service — that confirms they present services, not continuity with instapv.com. An available homepage doesn&apos;t guarantee that every Instagram query will work, so verify current limits before paying.</Paragraph>
             </section>
 
             <section>
               <SectionTitle>5 Working InstaPV Alternatives Compared</SectionTitle>
-              <Paragraph>The five websites below have accessible public pages describing Instagram viewing functionality. The comparison reflects published capabilities and limits, not a guarantee that every live Instagram lookup will succeed.</Paragraph>
+              <Paragraph>The five websites below have accessible public pages describing Instagram viewing functionality. HTTP 200 is not the same as a successful Instagram lookup, so anything we could not verify from the published pages is marked Not verified.</Paragraph>
               <ResponsiveTable
-                headers={["Tool", "Login required", "Free daily limit", "Stories", "Profiles", "Highlights", "Comments", "Private accounts"]}
+                headers={["Tool", "Login required", "Free daily limit", "Stories", "Profiles", "Highlights", "Comments", "Followers & Following", "Recent followed", "Private accounts"]}
                 rows={[
-                  ["ScanInsta", "ScanInsta email sign-in; no Instagram login", "1 free lookup per tool/day", "Yes", "Yes", "Free list; detail paid", "Free first page; more with Credits", "No"],
-                  ["InstaPV.ai", "No Instagram login", "Limited free previews; exact daily cap unclear", "Paid full viewing", "Yes", "Premium viewing", "Counts; text not yet supported", "No"],
-                  ["PV Story", "No account claimed", "Not clearly published", "Advertised", "Advertised", "Feature availability varies", "Post insights advertised", "No"],
-                  ["StoriesIG", "No login claimed", "No fixed limit claimed", "Yes", "Public lookup", "Yes", "Not clearly stated", "No"],
-                  ["AnonyIG", "No login claimed", "Free use claimed; no exact cap stated", "Yes", "Public lookup", "Yes", "Not clearly stated", "No"],
+                  ["ScanInsta", "ScanInsta email sign-in", "1 free lookup per tool per UTC day", "Supported", "Supported", "Supported; free list only, detail uses Credits", "Supported; free first page", "Not supported", "Not supported", "Not supported"],
+                  ["Dumpor", "No login claimed", "No published cap; advertises free use", "Yes", "Yes", "Yes", "Not verified", "Advertised (ratio analysis)", "Not verified", "No"],
+                  ["DolphinRadar", "No login for some tools; account for tracking", "Not verified", "Yes", "Yes", "Yes", "Advertised", "Yes", "Advertised (changes across check-ins)", "Not verified"],
+                  ["Inflact", "No Instagram login; Inflact account for more", "Published: 1 profile & 3 content views/day", "Yes", "Yes", "Yes", "Advertised (in paid plans)", "Advertised (paid plans)", "Not verified", "No"],
+                  ["StoriesIG", "No login claimed", "No limit claimed", "Yes", "Yes", "Yes", "Not verified", "Not verified", "Not verified", "No"],
                 ]}
               />
+              <Paragraph>Two columns are easy to confuse. Followers &amp; Following means browsing the account lists of a public profile; Recent followed means detecting newly followed accounts over time. ScanInsta shows follower and following counts, but not full lists or recent-followed tracking, so both stay Not supported.</Paragraph>
 
               <Alternative number="1" title="ScanInsta — for predictable free daily lookups">
-                <Paragraph><Link href={profilePath} className="font-semibold text-indigo-600 hover:text-indigo-700">ScanInsta</Link> is an independent Instagram viewing service and the publisher of this guide.</Paragraph>
-                <Paragraph>If you want to check more than stories, ScanInsta offers separate tools for public profiles, posts, active stories, highlight collections, and comments.</Paragraph>
-                <Paragraph>After signing in to ScanInsta with your email, you receive one free lookup per tool per UTC day. This is a ScanInsta sign-in; you don&apos;t have to connect your Instagram account or share your Instagram password.</Paragraph>
-                <Paragraph>The free Highlights lookup covers the collection list. Opening an individual highlight is a separate paid lookup. The free Comment Viewer lookup covers the first available comment page, with additional pages charged in Credits.</Paragraph>
+                <Paragraph><Link href={profilePath} className="font-semibold text-indigo-600 hover:text-indigo-700">ScanInsta</Link> is an independent Instagram viewing service and the publisher of this guide, with separate tools for public profiles, posts, active stories, highlights, and comments.</Paragraph>
+                <Paragraph>After signing in with your email — not your Instagram account — you get one free lookup per tool per UTC day. The free Highlights lookup covers the list (opening a highlight is a separate paid lookup) and the free Comment Viewer lookup covers the first page, with extra pages charged in Credits. ScanInsta does not browse follower lists or track recent follows.</Paragraph>
               </Alternative>
 
-              <Alternative number="2" title="InstaPV.ai — for a familiar InstaPV-style experience">
-                <Paragraph>If you specifically want a website using the InstaPV name, instapv.ai is an obvious place to examine.</Paragraph>
-                <Paragraph>Its published materials describe free recent-content previews, profile browsing, and premium features for fuller story playback, highlights, deeper post exploration, and downloads.</Paragraph>
-                <Paragraph>Remember that instapv.ai&apos;s official-domain claim remains disputed by pvstory.com&apos;s separate announcement.</Paragraph>
+              <Alternative number="2" title="Dumpor — for a free, no-login story and profile browser">
+                <Paragraph><ExternalLink href="https://dumpor.io/">Dumpor</ExternalLink> advertises a no-login viewer for public stories, reels, profiles, and highlights, plus follower/following ratio analysis; its FAQ says only public profiles are supported. It advertises free use without a published cap, using absolute-sounding phrases. Those are Dumpor&apos;s own claims, which we have not verified — no tool can guarantee complete anonymity — and we found no clearly published comment tool, so Comments says Not verified.</Paragraph>
               </Alternative>
 
-              <Alternative number="3" title="PV Story — for a service claiming continuity with InstaPV">
-                <Paragraph>The site promotes public story viewing, follower-related information, post insights, and profile viewing. Its February 11 notice explicitly connects its branding to InstaPV.</Paragraph>
-                <Paragraph>That makes its history relevant to your search, but the published claim doesn&apos;t independently resolve which domain is official.</Paragraph>
-                <Paragraph>Review its current features and any payment requirements directly rather than assuming that an old InstaPV account, purchase, or feature is automatically available.</Paragraph>
+              <Alternative number="3" title="DolphinRadar — for follower tracking and analysis">
+                <Paragraph><ExternalLink href="https://www.dolphinradar.com/">DolphinRadar</ExternalLink> positions itself as an Instagram tracker and analyzer. Its pages advertise story viewing without login, profile search, downloading, comment browsing, and follower and following viewers, plus account-based plans for continuous tracking. It advertises recent follows and unfollows from public data check-ins — changes between observations, not a verified record of the exact follow moment. Its free daily limits were not clearly published, so that column says Not verified.</Paragraph>
               </Alternative>
 
-              <Alternative number="4" title="StoriesIG — for straightforward public story viewing">
-                <Paragraph><ExternalLink href="https://storiesig.com/en">StoriesIG</ExternalLink> emphasizes public Instagram stories, highlights, posts, and downloadable media.</Paragraph>
-                <Paragraph>Its website describes access without an Instagram account and advertises free browsing without a fixed daily allowance for ordinary personal use.</Paragraph>
-                <Paragraph>However, its published information doesn&apos;t clearly establish a dedicated comment-reading tool comparable to ScanInsta&apos;s Comment Viewer.</Paragraph>
+              <Alternative number="4" title="Inflact — for a published free daily limit">
+                <Paragraph><ExternalLink href="https://inflact.com/instagram-profile-viewer/">Inflact&apos;s Instagram Profile Viewer</ExternalLink> advertises viewing any public account&apos;s posts, reels, stories, and highlights without an Instagram account, with a published free daily limit of 1 profile and 3 content views; it states that private profiles cannot be accessed. Premium plans lift those limits and add story tracking plus follower, likes, and comments analytics; we have not verified those tracking features, so related columns say Advertised or Not verified.</Paragraph>
               </Alternative>
 
-              <Alternative number="5" title="AnonyIG — for browser-based stories and highlights">
-                <Paragraph><ExternalLink href="https://anonyig.com/en2/">AnonyIG</ExternalLink> advertises public story, highlight, and reel viewing without registration.</Paragraph>
-                <Paragraph>It presents its service as free to view and download and focuses primarily on browsing public Instagram media.</Paragraph>
-                <Paragraph>As with other tools, confirm the actual result for the public account you&apos;re searching. A website&apos;s availability or advertised feature list doesn&apos;t guarantee that every account or media item will load.</Paragraph>
+              <Alternative number="5" title="StoriesIG — for straightforward story and highlight viewing">
+                <Paragraph><ExternalLink href="https://storiesig.com/en">StoriesIG</ExternalLink> advertises watching and downloading public stories, reels, and highlights without any Instagram login; its FAQ says it is completely free, with no published limit and no signup, and it advertises profile pictures and bios. Its pages don&apos;t clearly establish a comment tool, follower lists, or recent-followed tracking, so those columns say Not verified.</Paragraph>
               </Alternative>
 
               <p className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 text-slate-700">
-                <strong className="text-slate-900">Which should you choose?</strong> For a known free daily allowance across several content types, start with ScanInsta. For a familiar InstaPV-branded interface, compare instapv.ai and PV Story while keeping their conflicting claims in mind. For story-focused browsing without a published signup requirement, investigate StoriesIG or AnonyIG.
+                <strong className="text-slate-900">Which should you choose?</strong> For a known free daily allowance, start with ScanInsta. For a no-login story and profile browser, investigate Dumpor or StoriesIG. For follower analysis, compare DolphinRadar&apos;s tracking plans with Inflact&apos;s published free limits.
               </p>
             </section>
 
             <section>
               <SectionTitle>Why Anonymous IG Viewers Keep Changing Domains</SectionTitle>
-              <Paragraph>Anonymous Instagram viewers operate in an environment where access to publicly available content can change. A public Instagram post being visible in the Instagram app doesn&apos;t necessarily mean every third-party website can retrieve it reliably. Requests may fail because of access restrictions, rate limits, expired content, provider issues, or technical changes.</Paragraph>
-              <Paragraph>Website operators can also encounter domain, hosting, and DNS problems. That&apos;s why you may see a familiar viewing tool become unreachable, reappear under another address, or have multiple similarly named websites competing for the same search terms.</Paragraph>
-              <Paragraph>But don&apos;t jump from that general pattern to a specific explanation for InstaPV. The documented 530/1016 error is evidence of a failed request to instapv.com, not proof of an intentional domain migration. Likewise, the February 11 announcement on PV Story is evidence that PV Story made that claim, not independent verification of its ownership history.</Paragraph>
-              <Paragraph>You can reduce confusion by bookmarking a website only after confirming that it performs the task you need. If you use a paid service, retain your receipt and note the exact domain where you purchased access.</Paragraph>
-              <Paragraph>And when a site changes addresses, check whether its support information, payment arrangements, and access instructions remain consistent before assuming that your previous purchase still applies.</Paragraph>
+              <Paragraph>Anonymous Instagram viewers operate where access to public content can change. A post visible in the Instagram app doesn&apos;t necessarily mean every third-party site can retrieve it reliably; requests may fail because of access restrictions, rate limits, expired content, provider issues, or technical changes.</Paragraph>
+              <Paragraph>Website operators also encounter domain, hosting, and DNS problems, which is why a familiar tool may become unreachable, reappear under another address, or face similarly named sites competing for the same search terms.</Paragraph>
+              <Paragraph>But don&apos;t jump from that general pattern to a specific explanation for InstaPV. The documented 530/1016 error is evidence of a failed request to instapv.com, not proof of an intentional domain migration, and each site&apos;s statements about the InstaPV name are evidence that the site made them, not independent verification of ownership or history. Bookmark a website only after it performs the task you need, and keep your receipt noting the exact domain where you paid.</Paragraph>
             </section>
 
             <section>
               <SectionTitle>Is It Safe to Use InstaPV or Its Copies?</SectionTitle>
-              <Paragraph>You should evaluate the behavior of a viewer rather than relying on its name or claims of being official.</Paragraph>
+              <Paragraph>Evaluate a viewer&apos;s behavior rather than relying on its name or claims of being official.</Paragraph>
               <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 font-semibold text-slate-900">
                 Do not provide your Instagram password, authentication code, recovery code, or session cookie to an unrelated public-content viewer.
               </p>
-              <Paragraph>If a site says it only reads publicly available content, it normally doesn&apos;t need your Instagram credentials to perform that task. A separate email sign-in for the viewer&apos;s own account is different. For example, ScanInsta requires its own email-based login for free daily allowances, but doesn&apos;t require your Instagram login.</Paragraph>
+              <Paragraph>If a site only reads publicly available content, it normally doesn&apos;t need your Instagram credentials. A separate email sign-in for the viewer&apos;s own account is different — ScanInsta requires its own email login for free daily allowances, but not your Instagram login.</Paragraph>
               <p className="mt-4">Before using any viewer:</p>
               <ul className="mt-4 list-disc space-y-2 pl-6">
                 <li>Check the precise domain in your address bar.</li>
                 <li>Understand whether you&apos;re using a free allowance, paid Credits, or a subscription.</li>
-                <li>Read relevant cancellation and refund conditions before purchasing.</li>
-                <li>Avoid downloads that require unnecessary browser extensions or unusual device permissions.</li>
+                <li>Read cancellation and refund conditions before purchasing.</li>
                 <li>Don&apos;t assume a website guarantees complete privacy just because it uses the word &quot;anonymous.&quot;</li>
               </ul>
-              <Paragraph>There are also limits no tool can legitimately remove. An anonymous public viewer cannot unlock a private Instagram account, reveal restricted Close Friends stories, or show who visited your Instagram profile.</Paragraph>
-              <Paragraph>Instagram does not provide ordinary profile owners with a general list of everyone who viewed their profile. A third-party site claiming to expose that list shouldn&apos;t be treated as providing verified information.</Paragraph>
-              <Paragraph>Privacy is more than whether your Instagram username appears in a story viewer list. A service may still process your IP address, browser information, search requests, or payment data. Check its published privacy policy if those details matter to you.</Paragraph>
+              <Paragraph>No tool can legitimately remove certain limits: an anonymous public viewer cannot unlock a private Instagram account, reveal restricted Close Friends stories, or show who visited your Instagram profile.</Paragraph>
+              <Paragraph>Instagram does not provide ordinary profile owners with a general list of everyone who viewed their profile, and a site claiming to expose that list is not providing verified information.</Paragraph>
+              <Paragraph>Privacy is more than whether your username appears in a story viewer list; a service may still process your IP address, browser information, search requests, or payment data. Check its published privacy policy.</Paragraph>
             </section>
 
             <section>
@@ -264,13 +247,14 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
 
             <section className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-10 text-white sm:px-10">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Try It Now</h2>
-              <p className="mt-4 leading-7 text-indigo-100">If instapv.com isn&apos;t loading and you simply want to look up a public Instagram account, you can start with an independent viewer instead of trying to determine which disputed domain is official.</p>
-              <p className="mt-4 leading-7 text-indigo-100">Visit ScanInsta, sign in with your email, and choose the public-content tool that matches your task. You can use your daily free lookup to explore a public profile, examine a public post, check active stories, list public Highlights, or read the first available page of public comments, subject to each tool&apos;s allowance and content availability.</p>
-              <p className="mt-4 leading-7 text-indigo-100">For additional lookups, ScanInsta publishes its Credits and plan prices before you purchase. You don&apos;t need to install an app, and you don&apos;t need to connect your personal Instagram account.</p>
+              <p className="mt-4 leading-7 text-indigo-100">If instapv.com isn&apos;t loading and you just want to look up a public Instagram account, start with an independent viewer instead of determining which disputed domain is official.</p>
+              <p className="mt-4 leading-7 text-indigo-100">Visit ScanInsta, sign in with your email, and pick the tool that matches your task. Your daily free lookup covers a public profile, post, active stories, highlights list, or first comment page.</p>
+              <p className="mt-4 leading-7 text-indigo-100">Additional lookups use Credits, with plan prices published before you purchase. No app install and no Instagram connection needed.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href={storyPath} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">View public Instagram Stories anonymously</Link>
-                <Link href={profilePath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Explore the Instagram Profile Viewer</Link>
-                <Link href={pricingPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Compare free lookups and Credits pricing</Link>
+                <Link href={profilePath} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">Instagram Profile Viewer</Link>
+                <Link href={storyPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Anonymous Instagram Story Viewer</Link>
+                <Link href={highlightsPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Instagram Highlights Viewer</Link>
+                <Link href={pricingPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">ScanInsta Pricing</Link>
               </div>
             </section>
           </div>
