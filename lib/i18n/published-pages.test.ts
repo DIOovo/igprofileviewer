@@ -7,9 +7,9 @@ import {
 } from "@/lib/i18n/published-pages";
 
 describe("published pages configuration", () => {
-  it("publishes all 13 pages for English", () => {
+  it("publishes all 14 pages for English", () => {
     const enPages = getPublishedPagesForLocale("en");
-    expect(enPages).toHaveLength(13);
+    expect(enPages).toHaveLength(14);
     expect(enPages).toEqual(allPagePaths);
   });
 
@@ -23,11 +23,13 @@ describe("published pages configuration", () => {
   it("correctly reports page publication status", () => {
     expect(isPagePublished("en", "/")).toBe(true);
     expect(isPagePublished("en", "/pricing")).toBe(true);
+    expect(isPagePublished("en", "/instapv-alternative")).toBe(true);
     expect(isPagePublished("de", "/")).toBe(true);
     expect(isPagePublished("fr", "/")).toBe(true);
     expect(isPagePublished("pt-br", "/")).toBe(true);
     expect(isPagePublished("de", "/pricing")).toBe(true);
     expect(isPagePublished("fr", "/about")).toBe(false);
+    expect(isPagePublished("de", "/instapv-alternative")).toBe(false);
     expect(isPagePublished("pt-br", "/post-viewer")).toBe(true);
     expect(isPagePublished("de", "/comment-viewer")).toBe(true);
     expect(isPagePublished("de", "/highlights-viewer")).toBe(true);

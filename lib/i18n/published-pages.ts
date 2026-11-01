@@ -11,6 +11,7 @@ export type PagePath =
   | "/comment-viewer"
   | "/highlights-viewer"
   | "/anonymous-story-viewer"
+  | "/instapv-alternative"
   | "/guides"
   | "/guides/public-instagram-profile-data"
   | "/guides/instagram-profile-research";
@@ -26,6 +27,7 @@ export const allPagePaths: PagePath[] = [
   "/comment-viewer",
   "/highlights-viewer",
   "/anonymous-story-viewer",
+  "/instapv-alternative",
   "/guides",
   "/guides/public-instagram-profile-data",
   "/guides/instagram-profile-research",

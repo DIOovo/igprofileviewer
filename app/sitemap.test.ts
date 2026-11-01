@@ -11,6 +11,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/comment-viewer");
     expect(paths).toContain("/highlights-viewer");
     expect(paths).toContain("/anonymous-story-viewer");
+    expect(paths).toContain("/instapv-alternative");
     expect(paths).toContain("/de");
     expect(paths).toContain("/fr");
     expect(paths).toContain("/pt-br");
@@ -34,9 +35,9 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/pt-br/about");
   });
 
-  it("includes exactly 31 URLs (13 English + 6 each for de, fr, pt-br)", () => {
+  it("includes exactly 32 URLs (14 English + 6 each for de, fr, pt-br)", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toHaveLength(31);
+    expect(paths).toHaveLength(32);
   });
 
   it("includes all four locale alternates for viewer tools", () => {
