@@ -54,6 +54,8 @@ describe("InstaPV alternative page", () => {
     expect(source).toContain('localizedPath(locale, "/")');
     expect(source).toContain('localizedPath(locale, "/anonymous-story-viewer")');
     expect(source).toContain('localizedPath(locale, "/highlights-viewer")');
+    expect(source).toContain('localizedPath(locale, "/comment-viewer")');
+    expect(source).toContain('localizedPath(locale, "/post-viewer")');
     expect(source).toContain('localizedPath(locale, "/pricing")');
     expect(source).toContain("ScanInsta Pricing");
   });
@@ -63,9 +65,11 @@ describe("InstaPV alternative page", () => {
     for (const domain of ["instapv.com", "instapv.ai", "pvstory.com", "instapviewer.com"]) {
       expect(source).toContain(domain);
     }
-    for (const date of ["2024-01-21", "2026-02-10", "2026-05-04", "2026-07-03"]) {
+    for (const date of ["2024-01-21", "2026-02-10", "2026-05-04", "2030-01-21"]) {
       expect(source).toContain(date);
     }
+    expect(source).not.toContain("2026-07-03");
+    expect(source).toContain("registration date not verifiable via public WHOIS");
     expect(source).toContain("rdap.verisign.com");
     expect(source).toContain("rdap.identitydigital.services");
     expect(source).toContain("ipaddress.com/website/instapv.com");
