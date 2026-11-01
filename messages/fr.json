@@ -13,6 +13,7 @@
     "commentViewer": "Visionneuse de commentaires",
     "highlightsViewer": "Visionneuse de highlights",
     "anonymousStoryViewer": "Visionneuse de stories anonyme",
+    "instapvAlternative": "InstaPV est-il hors service ? Ce qui fonctionne encore",
     "features": "Fonctionnalités",
     "howItWorks": "Comment ça marche",
     "pricing": "Tarifs",
@@ -27,6 +28,7 @@
     "privacy": "Confidentialité",
     "terms": "Conditions",
     "guides": "Guides",
+    "instapvAlternative": "InstaPV est-il hors service ? Ce qui fonctionne encore",
     "contact": "Contact",
     "featuredOn": "Mentionné sur",
     "siteDescription": "Un outil en ligne pour consulter les informations publiques des profils Instagram.",
@@ -165,7 +167,8 @@
     "section2Body": "Ces trois chiffres sont mieux compris comme des indicateurs de contexte, pas comme des verdicts définitifs. Le nombre d'abonnés donne une estimation approximative de la taille de l'audience et du potentiel de portée, ce qui en fait un point de départ utile pour l'évaluation d'influenceurs et l'étude de marques. Le nombre d'abonnements suggère la manière dont le compte interagit avec les autres, révélant un réseau social ou un schéma d'engagement qu'il peut être utile de noter. Le nombre de publications reflète la fréquence à laquelle le compte publie du contenu. Ensemble, ces chiffres facilitent l'étude de créateurs et l'analyse concurrentielle en offrant un aperçu public rapide. ScanInsta n'en fait pas un score de qualité, un score de fiabilité, ni aucune déclaration définitive sur l'influence d'un compte — ce sont simplement des chiffres publics que vous pouvez interpréter en contexte.",
     "section3Title": "Comptes publics et comptes privés sur Instagram",
     "section3Body": "ScanInsta ne peut afficher que les données accessibles publiquement. Si un compte est configuré comme public, ses informations de profil et ses publications récentes publiques sont visibles par l'outil. Si un compte est configuré comme privé, son contenu interne n'est pas accessible publiquement — il ne peut donc pas être affiché via ScanInsta. Ce n'est pas une limite technique à contourner ; cela reflète simplement le fait que les données d'un compte privé ne sont pas des informations publiques. ScanInsta ne contourne jamais les paramètres de confidentialité et ne peut pas être utilisé pour voir des publications privées, des abonnés privés ou tout autre contenu non public. C'est une visionneuse destinée exclusivement aux profils publics.",
-    "exploreGuides": "Explorer les guides sur les profils Instagram →"
+    "exploreGuides": "Explorer les guides sur les profils Instagram →",
+    "instapvAlternativeLink": "Si instapv.com ne charge pas, voyez ce qui fonctionne encore"
   },
   "faq": {
     "title": "Questions fréquemment posées",
@@ -372,6 +375,9 @@
     "h1": "Visionneuse de publications Instagram",
     "subtitle": "Collez un lien de publication pour voir la photo ou la vidéo, la légende et les statistiques d'engagement publiques — sans connexion à Instagram ni application.",
     "viewProfileLink": "Voir le profil complet →",
+    "instapvBefore": "Si vous ",
+    "instapvLink": "êtes venu ici en cherchant InstaPV",
+    "instapvAfter": ", découvrez quelles alternatives à InstaPV sont encore accessibles et ce qui est arrivé au domaine d'origine.",
     "exampleHeading": "Voyez ce que vous obtenez",
     "exampleCaption": "Exemple de résultat pour une publication publique.",
     "howItWorksHeading": "Comment ça marche",
@@ -499,6 +505,9 @@
     "howHighlightsWorkBody1": "Les stories Instagram sont des publications conçues pour le partage temporaire. Un compte peut les utiliser pour des mises à jour rapides, des moments d'événements, des annonces de campagnes, des coulisses ou d'autres contenus qui n'ont pas besoin d'une place permanente dans la grille principale de publications. Une story et une photo, un Reel ou un carrousel classique remplissent des objectifs différents, même s'ils traitent du même sujet.",
     "howHighlightsWorkBody2": "Un highlight est une collection d'éléments de stories que le propriétaire du compte a choisi de conserver sur son profil. Chaque collection a un titre et une couverture, ce qui aide les visiteurs à comprendre son thème avant de l'ouvrir. Une marque pourrait regrouper les lancements de produits, les questions clients, les événements ou les lieux dans des highlights séparés. Un créateur pourrait organiser les voyages, les projets, les recommandations ou les thèmes récurrents de la même manière.",
     "howHighlightsWorkBody3": "Cette visionneuse commence par ces collections publiques. La liste vous permet d'identifier les thèmes disponibles, tandis que l'ouverture d'une collection montre ses éléments images et vidéos disponibles en séquence. Les éléments individuels peuvent inclure une date de publication et peuvent contenir du texte, mais ces champs ne sont pas présents dans tous les cas. La visionneuse fonctionne uniquement avec les informations actuellement accessibles publiquement. Si un compte est privé, si une collection a été supprimée ou si un élément n'est plus accessible publiquement, ScanInsta ne peut pas l'afficher.",
+    "instapvBefore": "Si une visionneuse que vous utilisiez ne charge plus, découvrez ",
+    "instapvLink": "ce qui est arrivé à InstaPV",
+    "instapvAfter": " pour un état actuel des domaines qui utilisent ce nom.",
     "seoSections": {
       "fullList": {
         "title": "Comment voir la liste complète des highlights",
@@ -673,6 +682,9 @@
     "freeToStartBody2Free": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
     "freeToStartBodyPaid": "Les recherches de stories payantes avec des stories actives utilisent 5 crédits. Si aucune story active n'est trouvée, les comptes payants ne sont pas débités pour cette recherche. Packs supplémentaires : Pack A — {credits1000} pour 1 000 crédits ; Pack B — {credits2500} pour 2 500 crédits.",
     "freeToStartLink": "Voir les tarifs →",
+    "instapvBefore": "Si votre visionneuse habituelle ne fonctionne plus, nous avons aussi comparé ",
+    "instapvLink": "d'autres visionneuses qui fonctionnent encore en 2026",
+    "instapvAfter": ".",
     "faqHeading": "Questions fréquemment posées",
     "bottomCtaHeading": "Voir les stories Instagram publiques",
     "bottomCtaSubheading": "Aucune connexion Instagram requise",

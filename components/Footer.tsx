@@ -12,6 +12,7 @@ const FOOTER_LINK_KEYS = [
   { href: "/privacy", key: "privacy" },
   { href: "/terms", key: "terms" },
   { href: "/guides", key: "guides" },
+  { href: "/instapv-alternative", key: "instapvAlternative" },
   { href: "/contact", key: "contact" },
 ];
 

@@ -20,10 +20,12 @@ describe("InstaPV alternative page", () => {
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 
-  it("keeps untranslated locale routes out of the index", async () => {
-    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "de" }) });
-    expect(metadata.robots).toEqual({ index: false, follow: true });
-    expect(metadata.alternates?.languages).toBeUndefined();
+  it("keeps untranslated locale routes out of the index with the English canonical", async () => {
+    for (const locale of ["de", "fr", "pt-br"]) {
+      const metadata = await generateMetadata({ params: Promise.resolve({ locale }) });
+      expect(metadata.robots).toEqual({ index: false, follow: true });
+      expect(metadata.alternates).toEqual({ canonical: "https://scaninsta.com/instapv-alternative" });
+    }
   });
 
   it("adds only the English URL to the sitemap", () => {
@@ -58,6 +60,8 @@ describe("InstaPV alternative page", () => {
     expect(source).toContain('localizedPath(locale, "/post-viewer")');
     expect(source).toContain('localizedPath(locale, "/pricing")');
     expect(source).toContain("ScanInsta Pricing");
+    expect(source).toContain("check what a free lookup includes");
+    expect(source).toContain('mainEntityOfPage: `${site.url}${path}`');
   });
 
   it("lists all four domains with registration dates, sourced claims, and the required conclusion", () => {

@@ -47,6 +47,7 @@ vi.mock("@/components/WhyChooseUs", () => ({
 }));
 vi.mock("@/components/ContentSections", () => ({
   default: () => createElement("section", null,
+    createElement("a", { href: "/instapv-alternative" }, "If instapv.com won't load, see what still works"),
     createElement("a", { href: "/guides" }, "Explore Guides"),
   ),
 }));
@@ -130,6 +131,7 @@ describe("home page ISR shell", () => {
     expect(html).not.toContain("Advertisement");
     expect(html).not.toContain('class="mt-10"');
     expect(html).toContain('href="/guides"');
+    expect(html).toContain('href="/instapv-alternative"');
     expect(html).toContain('href="/post-viewer"');
     expect(html).toContain('href="/highlights-viewer"');
     expect(html).toContain("view Instagram highlights");

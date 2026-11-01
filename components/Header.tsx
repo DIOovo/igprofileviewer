@@ -19,6 +19,7 @@ const NAV_LINK_KEYS = [
   { href: "/comment-viewer", key: "commentViewer" },
   { href: "/highlights-viewer", key: "highlightsViewer" },
   { href: "/anonymous-story-viewer", key: "anonymousStoryViewer" },
+  { href: "/instapv-alternative", key: "instapvAlternative" },
   { href: "/#features", key: "features" },
   { href: "/#how-it-works", key: "howItWorks" },
   { href: "/pricing", key: "pricing" },

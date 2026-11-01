@@ -70,6 +70,14 @@ describe("post viewer page", () => {
     expect(localizedPath("pt-br", "/comment-viewer")).toBe("/pt-br/comment-viewer");
   });
 
+  it("links the InstaPV alternative page from the visible-fields section", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('localizedPath(locale, "/instapv-alternative")');
+    expect(source).toContain('t("instapvLink")');
+    expect(source).toContain('t("instapvBefore")');
+    expect(source).toContain('t("instapvAfter")');
+  });
+
   it("uses a neutral pricing heading and gates the free claim in every locale", () => {
     for (const locale of ["en", "de", "fr", "pt-br"]) {
       const messages = JSON.parse(

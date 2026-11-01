@@ -151,4 +151,12 @@ describe("Highlights Viewer page", () => {
     expect(source).not.toContain("TryOnceLink");
     expect(source).toContain('localizedPath(locale, "/pricing")');
   });
+
+  it("links the InstaPV alternative page inside the how-highlights-work section", () => {
+    const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
+    expect(source).toContain('localizedPath(locale, "/instapv-alternative")');
+    expect(source).toContain('t("instapvLink")');
+    expect(source).toContain('t("instapvBefore")');
+    expect(source).toContain('t("instapvAfter")');
+  });
 });

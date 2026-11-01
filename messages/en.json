@@ -13,6 +13,7 @@
     "commentViewer": "Comment Viewer",
     "highlightsViewer": "Highlights Viewer",
     "anonymousStoryViewer": "Anonymous Story Viewer",
+    "instapvAlternative": "Is InstaPV down? What still works",
     "features": "Features",
     "howItWorks": "How it works",
     "pricing": "Pricing",
@@ -27,6 +28,7 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "guides": "Guides",
+    "instapvAlternative": "Is InstaPV down? What still works",
     "contact": "Contact",
     "featuredOn": "Featured on",
     "siteDescription": "A browser tool for viewing publicly available Instagram profile information.",
@@ -165,7 +167,8 @@
     "section2Body": "These three numbers are best read as background signals, not final verdicts. Follower count is a rough reference for audience size and potential reach, which makes it a useful starting point for influencer screening and brand research. Following count suggests how the account engages with others, hinting at a social network or engagement pattern worth noting. Post count reflects how actively the account publishes content. Together these figures support creator research and competitor research by giving you a quick public snapshot. ScanInsta does not turn them into a quality score, a reliability score, or any final statement about an account's influence — they are simply public numbers you can interpret in context.",
     "section3Title": "Public vs private accounts on Instagram",
     "section3Body": "ScanInsta can only display data that is publicly available. If an account is set to public, its profile information and recent public posts are visible to the tool. If an account is set to private, its internal content is not publicly available — so it cannot be shown through ScanInsta. This is not a technical limit to work around; it simply reflects that private account data is not public information. ScanInsta never bypasses privacy settings and cannot be used to view private posts, private followers, or any other non-public content. It is a viewer for public profiles only.",
-    "exploreGuides": "Explore Instagram Profile Guides →"
+    "exploreGuides": "Explore Instagram Profile Guides →",
+    "instapvAlternativeLink": "If instapv.com won't load, see what still works"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -372,6 +375,9 @@
     "h1": "Instagram Post Viewer",
     "subtitle": "Paste a post link to see the photo or video, the caption, and the public engagement numbers — no Instagram login or app needed.",
     "viewProfileLink": "View a full profile →",
+    "instapvBefore": "If you ",
+    "instapvLink": "came here looking for InstaPV",
+    "instapvAfter": ", see which InstaPV alternatives are still accessible and what happened to the original domain.",
     "exampleHeading": "See what you get",
     "exampleCaption": "Example output for a public post.",
     "howItWorksHeading": "How it works",
@@ -499,6 +505,9 @@
     "howHighlightsWorkBody1": "Instagram Stories are posts designed for temporary sharing. An account may use them for quick updates, event moments, campaign announcements, behind-the-scenes clips, or other content that does not need a permanent place in the main post grid. A Story and a regular photo, Reel, or carousel serve different purposes, even when they cover the same subject.",
     "howHighlightsWorkBody2": "A Highlight is a collection of Story items that the account owner has chosen to keep on the Profile. Each collection has a title and cover, which helps visitors understand its theme before opening it. A brand might group product launches, customer questions, events, or locations into separate Highlights. A creator might organize travel, projects, recommendations, or recurring topics in the same way.",
     "howHighlightsWorkBody3": "This viewer begins with those public collections. The list lets you identify the available themes, while opening one collection shows its available image and video items in sequence. Individual items may include a publish time and may include text, but those fields are not present in every case. The viewer only works with information currently available to the public. If an account is private, a collection has been removed, or an item can no longer be accessed publicly, ScanInsta cannot display it.",
+    "instapvBefore": "If a viewer you used before stopped loading, see ",
+    "instapvLink": "what happened to InstaPV",
+    "instapvAfter": " for a current status check of the domains using that name.",
     "seoSections": {
       "fullList": {
         "title": "How to See the Full Highlights List",
@@ -673,6 +682,9 @@
     "freeToStartBody2Free": "Paid Story lookups with active Stories use 5 Credits. If no active Stories are found, paid accounts are not charged for that lookup. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     "freeToStartBodyPaid": "Paid Story lookups with active Stories use 5 Credits. If no active Stories are found, paid accounts are not charged for that lookup. Extra credit packs: Pack A — {credits1000} for 1,000 Credits; Pack B — {credits2500} for 2,500 Credits.",
     "freeToStartLink": "See pricing →",
+    "instapvBefore": "If your usual viewer stopped working, we also compared ",
+    "instapvLink": "other viewers that still load in 2026",
+    "instapvAfter": ".",
     "faqHeading": "Frequently asked questions",
     "bottomCtaHeading": "View public Instagram Stories",
     "bottomCtaSubheading": "No Instagram login required",
