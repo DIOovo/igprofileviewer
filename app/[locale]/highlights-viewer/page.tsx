@@ -169,7 +169,7 @@ export default async function HighlightsViewerPage() {
           <div className="mt-5 space-y-4 leading-8 text-slate-600">
             <p>{t("howHighlightsWorkBody1")}</p>
             <p>{t("howHighlightsWorkBody2")}</p>
-            <p>{t("howHighlightsWorkBody3")}</p>
+            <p>{t("howHighlightsWorkBody3")}{" "}{t("instapvBefore")}<Link href={localizedPath(locale, "/instapv-alternative")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("instapvLink")}</Link>{t("instapvAfter")}</p>
           </div>
         </article>
       </section>

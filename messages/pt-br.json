@@ -13,6 +13,7 @@
     "commentViewer": "Comentários",
     "highlightsViewer": "Destaques",
     "anonymousStoryViewer": "Stories Anônimos",
+    "instapvAlternative": "O InstaPV está fora do ar? O que ainda funciona",
     "features": "Recursos",
     "howItWorks": "Como funciona",
     "pricing": "Planos",
@@ -27,6 +28,7 @@
     "privacy": "Privacidade",
     "terms": "Termos",
     "guides": "Guias",
+    "instapvAlternative": "O InstaPV está fora do ar? O que ainda funciona",
     "contact": "Contato",
     "featuredOn": "Destacado em",
     "siteDescription": "Uma ferramenta no navegador para visualizar informações de perfis públicos do Instagram.",
@@ -165,7 +167,8 @@
     "section2Body": "Esses três números são melhores interpretados como indicadores gerais, não como veredictos finais. O número de seguidores é uma referência aproximada do tamanho do público e do alcance potencial, o que o torna um ponto de partida útil para a análise de influenciadores e pesquisa de marcas. O número de contas seguidas sugere como a conta interage com outras pessoas, indicando uma rede social ou padrão de engajamento que vale a pena observar. O número de publicações reflete o quão ativamente a conta publica conteúdo. Juntos, esses dados apoiam a pesquisa de criadores e a pesquisa de concorrentes, oferecendo um panorama público rápido. O ScanInsta não os transforma em pontuação de qualidade, pontuação de confiabilidade ou qualquer afirmação final sobre a influência de uma conta — são simplesmente números públicos que você pode interpretar dentro do contexto.",
     "section3Title": "Contas públicas versus privadas no Instagram",
     "section3Body": "O ScanInsta só exibe dados que estão disponíveis publicamente. Se uma conta está configurada como pública, suas informações de perfil e publicações públicas recentes ficam visíveis para a ferramenta. Se uma conta está configurada como privada, seu conteúdo interno não está disponível publicamente — portanto, não pode ser exibido pelo ScanInsta. Isso não é uma limitação técnica a ser contornada; simplesmente reflete o fato de que dados de contas privadas não são informações públicas. O ScanInsta nunca ignora configurações de privacidade e não pode ser usado para visualizar publicações privadas, seguidores privados ou qualquer outro conteúdo não público. É um visualizador apenas para perfis públicos.",
-    "exploreGuides": "Explorar Guias de Perfil do Instagram →"
+    "exploreGuides": "Explorar Guias de Perfil do Instagram →",
+    "instapvAlternativeLink": "Se o instapv.com não carregar, veja o que ainda funciona"
   },
   "faq": {
     "title": "Perguntas frequentes",
@@ -372,6 +375,9 @@
     "h1": "Instagram Post Viewer",
     "subtitle": "Cole um link de publicação para ver a foto ou vídeo, a legenda e os números públicos de engajamento — sem login do Instagram e sem app.",
     "viewProfileLink": "Ver perfil completo →",
+    "instapvBefore": "Se você ",
+    "instapvLink": "veio aqui procurando o InstaPV",
+    "instapvAfter": ", veja quais alternativas ao InstaPV ainda estão acessíveis e o que aconteceu com o domínio original.",
     "exampleHeading": "Veja o que você obtém",
     "exampleCaption": "Exemplo de resultado para uma publicação pública.",
     "howItWorksHeading": "Como funciona",
@@ -499,6 +505,9 @@
     "howHighlightsWorkBody1": "Stories do Instagram são publicações feitas para compartilhamento temporário. Uma conta pode usá-los para atualizações rápidas, momentos de eventos, anúncios de campanhas, bastidores ou outros conteúdos que não precisam de um lugar permanente na grade principal de publicações. Um Story e uma foto, Reel ou carrossel regular têm propósitos diferentes, mesmo que tratem do mesmo tema.",
     "howHighlightsWorkBody2": "Um destaque é uma coleção de itens de Stories que o dono da conta escolheu manter no perfil. Cada coleção tem um título e uma capa, ajudando os visitantes a entender o tema antes de abri-la. Uma marca pode agrupar lançamentos de produtos, perguntas de clientes, eventos ou locais em destaques separados. Um criador pode organizar viagens, projetos, recomendações ou temas recorrentes da mesma forma.",
     "howHighlightsWorkBody3": "Este visualizador começa com essas coleções públicas. A lista permite identificar os temas disponíveis, enquanto abrir uma coleção mostra seus itens de imagem e vídeo disponíveis em sequência. Itens individuais podem ter uma data de publicação e podem conter texto, mas esses campos não estão presentes em todos os casos. O visualizador funciona apenas com informações atualmente disponíveis publicamente. Se uma conta é privada, uma coleção foi removida ou um item não pode mais ser acessado publicamente, o ScanInsta não pode exibi-lo.",
+    "instapvBefore": "Se um visualizador que você usava parou de carregar, veja ",
+    "instapvLink": "o que aconteceu com o InstaPV",
+    "instapvAfter": " para uma verificação atual do status dos domínios com esse nome.",
     "seoSections": {
       "fullList": {
         "title": "Como ver a lista completa de destaques",
@@ -673,6 +682,9 @@
     "freeToStartBody2Free": "Consultas pagas com Stories ativos usam 5 Credits. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "freeToStartBodyPaid": "Consultas pagas com Stories ativos usam 5 Credits. Se nenhum Story ativo for encontrado, contas pagas não são cobradas por essa consulta. Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "freeToStartLink": "Ver planos →",
+    "instapvBefore": "Se o seu visualizador habitual parou de funcionar, também comparamos ",
+    "instapvLink": "outros visualizadores que ainda funcionam em 2026",
+    "instapvAfter": ".",
     "faqHeading": "Perguntas frequentes",
     "bottomCtaHeading": "Ver Stories públicos do Instagram",
     "bottomCtaSubheading": "Sem necessidade de login no Instagram",

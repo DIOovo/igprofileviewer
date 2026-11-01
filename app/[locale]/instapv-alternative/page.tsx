@@ -63,7 +63,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return buildPageMetadata({
+  const metadata = await buildPageMetadata({
     locale: locale as any,
     path,
     title,
@@ -71,6 +71,10 @@ export async function generateMetadata({
     openGraph: { type: "article", images: [ogImage] },
     twitter: { images: [ogImage.url] },
   });
+  if (locale !== "en") {
+    metadata.alternates = { canonical: `${site.url}${path}` };
+  }
+  return metadata;
 }
 
 export default function InstaPvAlternativePage({
@@ -98,7 +102,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
     description,
     datePublished: "2026-11-01",
     dateModified: "2026-11-01",
-    mainEntityOfPage: canonicalUrl,
+    mainEntityOfPage: `${site.url}${path}`,
     author: { "@type": "Organization", name: site.name, url: site.url },
     publisher: { "@type": "Organization", name: site.name, url: site.url },
   };
@@ -259,6 +263,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Try It Now</h2>
               <p className="mt-4 leading-7 text-indigo-100">If instapv.com isn&apos;t loading and you just want to look up a public Instagram account, start with an independent viewer.</p>
               <p className="mt-4 leading-7 text-indigo-100">Visit ScanInsta, sign in with your email, and pick the tool that matches your task; your daily free lookup covers a public profile, post, active stories, highlights list, or first comment page. Additional lookups use Credits, with prices published before purchase.</p>
+              <p className="mt-4 leading-7 text-indigo-100">New here? <Link href={pricingPath} className="font-semibold text-white underline decoration-indigo-300 underline-offset-4 hover:decoration-white">check what a free lookup includes</Link> first.</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={profilePath} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">Instagram Profile Viewer</Link>
                 <Link href={storyPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Anonymous Instagram Story Viewer</Link>

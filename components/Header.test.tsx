@@ -57,6 +57,14 @@ describe("Header account navigation", () => {
     expect(screen.getAllByText("Menu")).toHaveLength(2);
   });
 
+  it("links to the InstaPV alternative page in all three navigation layouts", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    render(<Header />);
+    const links = screen.getAllByRole("link", { name: "Is InstaPV down? What still works" });
+    expect(links).toHaveLength(3);
+    expect(links.every((link) => link.getAttribute("href") === "/instapv-alternative")).toBe(true);
+  });
+
   it("keeps a branded Pricing link directly visible in the mobile header", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);

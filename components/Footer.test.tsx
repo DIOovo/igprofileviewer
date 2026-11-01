@@ -32,6 +32,7 @@ describe("Footer", () => {
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
       ["Guides", "/guides"],
+      ["Is InstaPV down? What still works", "/instapv-alternative"],
       ["Post Viewer", "/post-viewer"],
       ["Comment Viewer", "/comment-viewer"],
       ["Highlights Viewer", "/highlights-viewer"],

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Link as LocalizedLink } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 
 export default async function ContentSections() {
@@ -35,6 +36,14 @@ export default async function ContentSections() {
         </div>
 
         <div className="pt-2 text-center">
+          <p className="mb-4 text-sm leading-relaxed text-slate-600">
+            <LocalizedLink
+              href="/instapv-alternative"
+              className="font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+            >
+              {t("instapvAlternativeLink")}
+            </LocalizedLink>
+          </p>
           <Link
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700"

@@ -13,6 +13,7 @@
     "commentViewer": "Kommentar-Viewer",
     "highlightsViewer": "Highlights-Viewer",
     "anonymousStoryViewer": "Anonymer Story-Viewer",
+    "instapvAlternative": "Ist InstaPV down? Was noch funktioniert",
     "features": "Funktionen",
     "howItWorks": "So funktioniert's",
     "pricing": "Preise",
@@ -27,6 +28,7 @@
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
     "guides": "Ratgeber",
+    "instapvAlternative": "Ist InstaPV down? Was noch funktioniert",
     "contact": "Kontakt",
     "featuredOn": "Bekannt aus",
     "siteDescription": "Ein Browser-Tool zum Ansehen öffentlich verfügbarer Instagram-Profilinformationen.",
@@ -165,7 +167,8 @@
     "section2Body": "Diese drei Zahlen sind am besten als Orientierungswerte zu verstehen, nicht als endgültige Urteile. Die Followerzahl ist ein grober Anhaltspunkt für die Zielgrößengröße und potenzielle Reichweite und damit ein nützlicher Ausgangspunkt für Influencer-Screening und Markenrecherche. Die Following-Zahl gibt Hinweise darauf, wie das Konto mit anderen interagiert, und deutet auf ein soziales Netzwerk oder Interaktionsmuster hin, das es zu beachten gilt. Die Beitragsanzahl spiegelt wider, wie aktiv das Konto Inhalte veröffentlicht. Zusammen unterstützen diese Zahlen die Creator-Recherche und Wettbewerbsrecherche, indem sie Ihnen einen schnellen öffentlichen Überblick bieten. ScanInsta macht daraus keine Qualitätsbewertung, keine Zuverlässigkeitsbewertung und keine endgültige Aussage über den Einfluss eines Kontos — es sind einfach öffentliche Zahlen, die Sie im Kontext interpretieren können.",
     "section3Title": "Öffentliche vs. private Konten auf Instagram",
     "section3Body": "ScanInsta kann nur Daten anzeigen, die öffentlich verfügbar sind. Wenn ein Konto auf öffentlich eingestellt ist, sind die Profilinformationen und aktuellen öffentlichen Beiträge für das Tool sichtbar. Wenn ein Konto auf privat eingestellt ist, sind die internen Inhalte nicht öffentlich verfügbar — sie können daher nicht über ScanInsta angezeigt werden. Das ist keine technische Einschränkung, die umgangen werden müsste; es spiegelt einfach wider, dass private Kontodaten keine öffentlichen Informationen sind. ScanInsta umgeht niemals Datenschutzeinstellungen und kann nicht zum Ansehen privater Beiträge, privater Follower oder anderer nicht-öffentlicher Inhalte verwendet werden. Es ist ein Viewer ausschließlich für öffentliche Profile.",
-    "exploreGuides": "Instagram-Profil-Ratgeber entdecken →"
+    "exploreGuides": "Instagram-Profil-Ratgeber entdecken →",
+    "instapvAlternativeLink": "Lädt instapv.com nicht? Sehen Sie, was noch funktioniert"
   },
   "faq": {
     "title": "Häufig gestellte Fragen",
@@ -372,6 +375,9 @@
     "h1": "Instagram Post Viewer",
     "subtitle": "Fügen Sie einen Beitragslink ein, um das Foto oder Video, die Bildunterschrift und die öffentlichen Engagement-Zahlen zu sehen — keine Instagram-Anmeldung oder App nötig.",
     "viewProfileLink": "Vollständiges Profil ansehen →",
+    "instapvBefore": "Wenn Sie ",
+    "instapvLink": "auf der Suche nach InstaPV hierhergekommen sind",
+    "instapvAfter": ", sehen Sie, welche InstaPV-Alternativen noch erreichbar sind und was mit der ursprünglichen Domain passiert ist.",
     "exampleHeading": "Sehen Sie, was Sie erhalten",
     "exampleCaption": "Beispielausgabe für einen öffentlichen Beitrag.",
     "howItWorksHeading": "So funktioniert's",
@@ -499,6 +505,9 @@
     "howHighlightsWorkBody1": "Instagram-Stories sind Beiträge, die für das vorübergehende Teilen konzipiert sind. Ein Konto kann sie für schnelle Updates, Ereignismomente, Kampagnenankündigungen, Behind-the-Scenes-Clips oder andere Inhalte verwenden, die keinen dauerhaften Platz im Hauptbeitragsraster benötigen. Ein Story und ein reguläres Foto, Reel oder Karussell erfüllen unterschiedliche Zwecke, auch wenn sie dasselbe Thema behandeln.",
     "howHighlightsWorkBody2": "Ein Highlight ist eine Sammlung von Story-Elementen, die der Kontoinhaber ausgewählt hat, um sie auf dem Profil zu behalten. Jede Sammlung hat einen Titel und ein Cover, was Besuchern hilft, ihr Thema zu verstehen, bevor sie sie öffnen. Eine Marke könnte Produktstarts, Kundenfragen, Ereignisse oder Orte in separate Highlights gruppieren. Ein Creator könnte Reisen, Projekte, Empfehlungen oder wiederkehrende Themen auf dieselbe Weise organisieren.",
     "howHighlightsWorkBody3": "Dieser Viewer beginnt mit diesen öffentlichen Sammlungen. Die Liste lässt Sie die verfügbaren Themen identifizieren, während das Öffnen einer Sammlung ihre verfügbaren Bild- und Video-Elemente in Sequenz zeigt. Einzelne Elemente können eine Veröffentlichungszeit enthalten und können Text enthalten, aber diese Felder sind nicht in jedem Fall vorhanden. Der Viewer funktioniert nur mit Informationen, die derzeit öffentlich verfügbar sind. Wenn ein Konto privat ist, eine Sammlung entfernt wurde oder auf ein Element nicht mehr öffentlich zugegriffen werden kann, kann ScanInsta es nicht anzeigen.",
+    "instapvBefore": "Wenn ein Viewer, den Sie zuvor verwendet haben, nicht mehr lädt, erfahren Sie, ",
+    "instapvLink": "was mit InstaPV passiert ist",
+    "instapvAfter": " — ein aktueller Status-Check der Domains mit diesem Namen.",
     "seoSections": {
       "fullList": {
         "title": "So sehen Sie die vollständige Highlights-Liste",
@@ -673,6 +682,9 @@
     "freeToStartBody2Free": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
     "freeToStartBodyPaid": "Bezahlte Story-Abfragen mit aktiven Stories verwenden 5 Credits. Wenn keine aktiven Stories gefunden werden, werden bezahlte Konten für diese Abfrage nicht belastet. Zusätzliche Credit-Pakete: Pack A — {credits1000} für 1.000 Credits; Pack B — {credits2500} für 2.500 Credits.",
     "freeToStartLink": "Preise ansehen →",
+    "instapvBefore": "Wenn Ihr bisheriger Viewer nicht mehr funktioniert, haben wir auch ",
+    "instapvLink": "andere Viewer verglichen, die 2026 noch laden",
+    "instapvAfter": ".",
     "faqHeading": "Häufig gestellte Fragen",
     "bottomCtaHeading": "Öffentliche Instagram-Stories ansehen",
     "bottomCtaSubheading": "Keine Instagram-Anmeldung erforderlich",

@@ -232,6 +232,7 @@ export default async function AnonymousStoryViewerPage() {
             <p className="mt-3 text-slate-600">{t("freeToStartBodyPaid", packPrices)}</p>
           )}
           <div className="mt-4"><Link href={localizedPath(locale, "/pricing")} className="inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("freeToStartLink")}</Link></div>
+          <p className="mt-4 text-sm text-slate-600">{t("instapvBefore")}<Link href={localizedPath(locale, "/instapv-alternative")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("instapvLink")}</Link>{t("instapvAfter")}</p>
         </div>
       </section>
 
