@@ -131,7 +131,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
         <div className="mx-auto max-w-4xl">
           <header className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">
-              Updated November 1, 2026
+              Updated November 2, 2026
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               InstaPV Is Down — What Happened and What Still Works
@@ -190,7 +190,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
                   ["ScanInsta", "ScanInsta email sign-in", "1 free lookup per tool per UTC day", "Supported", "Supported", "Supported; free list only, detail uses Credits", "Supported; free first page", "Not supported", "Not supported", "Not supported"],
                   ["Dumpor", "No login claimed", "No published cap; advertises free use", "Yes", "Yes", "Yes", "Not verified", "Advertised (ratio analysis)", "Not verified", "No"],
                   ["DolphinRadar", "No login for some tools; account for tracking", "Not verified", "Yes", "Yes", "Yes", "Advertised", "Yes", "Advertised (changes across check-ins)", "Not verified"],
-                  ["Inflact", "No Instagram login; Inflact account for more", "Published: 1 profile & 3 content views/day", "Yes", "Yes", "Yes", "Advertised (in paid plans)", "Advertised (paid plans)", "Not verified", "No"],
+                  ["Inflact", "No Instagram login; Inflact account for more", "Published: 1 profile view/day (7 total); 7 content views/day; no downloads", "Yes", "Yes", "Yes", "Advertised (in paid plans)", "Advertised (paid plans)", "Not verified", "No"],
                   ["StoriesIG", "No login claimed", "No limit claimed", "Yes", "Yes", "Yes", "Not verified", "Not verified", "Not verified", "No"],
                 ]}
               />
@@ -211,7 +211,7 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
               </Alternative>
 
               <Alternative number="4" title="Inflact — for a published free daily limit">
-                <Paragraph><ExternalLink href="https://inflact.com/instagram-profile-viewer/">Inflact&apos;s Instagram Profile Viewer</ExternalLink> advertises viewing any public account&apos;s posts, reels, stories, and highlights without an Instagram account, with a published free daily limit of 1 profile and 3 content views. Premium plans lift those limits and add story tracking plus follower, likes, and comments analytics; we have not verified those features, so related columns say Advertised or Not verified.</Paragraph>
+                <Paragraph><ExternalLink href="https://inflact.com/instagram-profile-viewer/">Inflact&apos;s Instagram Profile Viewer</ExternalLink> advertises viewing any public account&apos;s posts, reels, stories, and highlights without an Instagram account, with a free daily limit published in its pricing table (checked November 2, 2026) as 1 profile view per day, capped at 7 free profile views in total, and 7 content views per day; content downloads are not included in the free tier. Premium plans lift those limits to Unlimited, are listed at $7.8/month, and add story tracking plus follower, likes, and comments analytics; we have not verified those features, so related columns say Advertised or Not verified.</Paragraph>
               </Alternative>
 
               <Alternative number="5" title="StoriesIG — for straightforward story and highlight viewing">

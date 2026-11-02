@@ -84,6 +84,7 @@ export default async function Footer() {
               src="/badges/toolpilot-badge.png"
               alt={t("featuredToolPilot")}
               width="175"
+              height="39"
               className="h-auto"
               loading="lazy"
               decoding="async"
@@ -109,6 +110,8 @@ export default async function Footer() {
             <img
               src="https://submitaitools.org/static_submitaitools/images/submitaitools.png"
               alt={t("featuredSubmitAITools")}
+              width="200"
+              height="60"
               style={{ borderRadius: "10px", width: "200px", height: "60px" }}
             />
           </a>
