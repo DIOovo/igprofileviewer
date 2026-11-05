@@ -15,6 +15,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/de");
     expect(paths).toContain("/fr");
     expect(paths).toContain("/pt-br");
+    expect(paths).toContain("/es");
     expect(paths).toContain("/de/post-viewer");
     expect(paths).toContain("/fr/post-viewer");
     expect(paths).toContain("/pt-br/post-viewer");
@@ -33,11 +34,13 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/de/about");
     expect(paths).not.toContain("/fr/about");
     expect(paths).not.toContain("/pt-br/about");
+    expect(paths).not.toContain("/es/pricing");
+    expect(paths).not.toContain("/es/post-viewer");
   });
 
-  it("includes exactly 32 URLs (14 English + 6 each for de, fr, pt-br)", () => {
+  it("includes exactly 33 URLs (14 English, 6 each for de, fr, pt-br, and the Spanish homepage)", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toHaveLength(32);
+    expect(paths).toHaveLength(33);
   });
 
   it("includes all four locale alternates for viewer tools", () => {
@@ -70,6 +73,7 @@ describe("sitemap", () => {
       de: "https://scaninsta.com/de",
       fr: "https://scaninsta.com/fr",
       "pt-br": "https://scaninsta.com/pt-br",
+      es: "https://scaninsta.com/es",
     });
   });
 

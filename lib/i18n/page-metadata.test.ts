@@ -39,7 +39,7 @@ describe("buildPageMetadata", () => {
     const en = buildPageMetadata({ ...base, locale: "en", path: "/" });
     expect(en.alternates?.canonical).toBe("https://scaninsta.com/");
 
-    for (const locale of ["de", "fr", "pt-br"] as const) {
+    for (const locale of ["de", "fr", "pt-br", "es"] as const) {
       const metadata = buildPageMetadata({ ...base, locale, path: "/" });
       expect(metadata.alternates?.canonical).toBe(`https://scaninsta.com/${locale}`);
       expect(metadata.openGraph).toMatchObject({ url: `https://scaninsta.com/${locale}` });
@@ -49,6 +49,7 @@ describe("buildPageMetadata", () => {
         de: "https://scaninsta.com/de",
         fr: "https://scaninsta.com/fr",
         "pt-br": "https://scaninsta.com/pt-br",
+        es: "https://scaninsta.com/es",
       });
     }
   });
@@ -61,7 +62,7 @@ describe("buildPageMetadata", () => {
   });
 
   it("non-EN locales get noindex for pages not in their published list", () => {
-    for (const locale of ["de", "fr", "pt-br"] as const) {
+    for (const locale of ["de", "fr", "pt-br", "es"] as const) {
       for (const path of allPagePaths) {
         const metadata = buildPageMetadata({ ...base, locale, path });
         if (isPagePublished(locale, path)) {

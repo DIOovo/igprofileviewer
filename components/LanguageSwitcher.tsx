@@ -10,6 +10,7 @@ const localeFlags: Record<Locale, string> = {
   de: "🇩🇪",
   fr: "🇫🇷",
   "pt-br": "🇧🇷",
+  es: "🇪🇸",
 };
 
 const localeCodes: Record<Locale, string> = {
@@ -17,6 +18,7 @@ const localeCodes: Record<Locale, string> = {
   de: "DE",
   fr: "FR",
   "pt-br": "PT-BR",
+  es: "ES",
 };
 
 export default function LanguageSwitcher() {

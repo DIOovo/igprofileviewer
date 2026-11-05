@@ -38,6 +38,7 @@ const publishedPages: Record<Locale, PagePath[]> = {
   de: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
   fr: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
   "pt-br": ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  es: ["/"],
 };
 
 export function isPagePublished(locale: Locale, path: PagePath): boolean {

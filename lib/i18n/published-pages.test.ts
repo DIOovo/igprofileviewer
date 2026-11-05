@@ -20,6 +20,12 @@ describe("published pages configuration", () => {
     expect(getPublishedPagesForLocale("pt-br")).toEqual(publishedPages);
   });
 
+  it("publishes only the completed Spanish homepage", () => {
+    expect(getPublishedPagesForLocale("es")).toEqual(["/"]);
+    expect(isPagePublished("es", "/")).toBe(true);
+    expect(isPagePublished("es", "/pricing")).toBe(false);
+  });
+
   it("correctly reports page publication status", () => {
     expect(isPagePublished("en", "/")).toBe(true);
     expect(isPagePublished("en", "/pricing")).toBe(true);
@@ -36,8 +42,8 @@ describe("published pages configuration", () => {
     expect(isPagePublished("fr", "/anonymous-story-viewer")).toBe(true);
   });
 
-  it("returns all four locales for the homepage, viewer tools, and pricing, English only for other pages", () => {
-    expect(getPublishedLocalesForPage("/")).toEqual(["en", "de", "fr", "pt-br"]);
+  it("adds Spanish only to the homepage alternates", () => {
+    expect(getPublishedLocalesForPage("/")).toEqual(["en", "de", "fr", "pt-br", "es"]);
     expect(getPublishedLocalesForPage("/pricing")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/post-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/comment-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
