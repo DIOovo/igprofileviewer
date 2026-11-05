@@ -1,7 +1,7 @@
 {
   "common": {
     "siteName": "ScanInsta",
-    "siteTagline": "Un outil en ligne pour consulter les informations publiques des profils Instagram.",
+    "siteTagline": "Consultez les profils, publications, Stories, Highlights et commentaires Instagram publics dans votre navigateur.",
     "allRightsReserved": "Tous droits réservés.",
     "disclaimer": "{name} est un outil indépendant, non affilié à Instagram ni à Meta, et n'a reçu aucun agrément ni sponsoring de leur part.",
     "email": "support@scaninsta.com",
@@ -31,7 +31,7 @@
     "instapvAlternative": "InstaPV est-il hors service ? Ce qui fonctionne encore",
     "contact": "Contact",
     "featuredOn": "Mentionné sur",
-    "siteDescription": "Un outil en ligne pour consulter les informations publiques des profils Instagram.",
+    "siteDescription": "Consultez les profils, publications, Stories, Highlights et commentaires Instagram publics dans votre navigateur.",
     "copyright": "© {year} {name}. Tous droits réservés.",
     "independentTool": "{name} est un outil indépendant, non affilié à Instagram ni à Meta, et n'a reçu aucun agrément ni sponsoring de leur part.",
     "featuredFindly": "Mentionné sur Findly.tools",
@@ -44,8 +44,8 @@
     "signOut": "Se déconnecter",
     "signInTitle": "Connectez-vous à votre compte",
     "signInSubtitle": "Nous vous enverrons un code de vérification par e-mail. Aucun mot de passe nécessaire.",
-    "welcomePassTitle": "Connectez-vous et recevez 1 pass gratuit",
-    "welcomePassDescription": "Obtenez une consultation Instagram gratuite après vous être connecté. Aucune carte bancaire requise.",
+    "welcomePassTitle": "Connectez-vous et recevez 1 pass de bienvenue",
+    "welcomePassDescription": "Utilisez votre pass de bienvenue une fois dans les outils Profile, Post, Story ou Highlights compatibles. Comment Viewer utilise des crédits. Aucune carte bancaire requise.",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "vous@exemple.com",
     "sendCode": "Envoyer le code",
@@ -85,7 +85,7 @@
     "usePass": "Utiliser un Pass"
   },
   "trustBar": {
-    "noLogin": "Aucune connexion Instagram requise",
+    "noLogin": "Aucun compte Instagram requis",
     "noPassword": "Aucun mot de passe",
     "noInstall": "Rien à installer"
   },
@@ -110,8 +110,8 @@
     "followerCountsDesc": "Consultez rapidement le nombre d'abonnés, d'abonnements et de publications d'un compte public, le tout au même endroit.",
     "recentPostsTitle": "Publications récentes",
     "recentPostsDesc": "Parcourez les publications récentes d'un compte public sous forme de miniatures, sans ouvrir d'application.",
-    "noLoginTitle": "Aucune connexion Instagram requise",
-    "noLoginDesc": "Aucun mot de passe Instagram ni installation d'application. Effectuez chaque recherche directement depuis votre navigateur."
+    "noLoginTitle": "Aucun compte Instagram requis",
+    "noLoginDesc": "Vous ne connectez aucun compte Instagram et ne fournissez aucun mot de passe Instagram. La connexion à ScanInsta est requise pour les recherches gratuites et les achats."
   },
   "useCases": {
     "title": "Conçu pour la recherche — une visionneuse de comptes Instagram fiable",
@@ -747,8 +747,8 @@
   },
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
-    "description": "Chaque outil de consultation offre 1 recherche gratuite par jour UTC — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer et Comment Viewer. Les recherches gratuites nécessitent une connexion à ScanInsta. Les forfaits payants ajoutent des crédits, des vérifications en lot, l'export CSV et le suivi de profils — à partir de {startingPrice}/mois.",
-    "descriptionPaid": "Obtenez une recherche gratuite par jour pour chaque outil : profil Instagram, publication, Story, liste de highlights et commentaires. Connectez-vous à ScanInsta. Les forfaits payants ajoutent des crédits et plus encore.",
+    "description": "Chaque outil offre 1 recherche gratuite par jour UTC après connexion à ScanInsta. Les forfaits payants ajoutent des crédits mensuels pour les recherches compatibles dans Profile, Post, Story, Highlights et Comment Viewer — à partir de {startingPrice}/mois.",
+    "descriptionPaid": "Après connexion à ScanInsta, profitez chaque jour d'une recherche gratuite dans chaque outil compatible. Les forfaits payants ajoutent des crédits mensuels pour les recherches supplémentaires.",
     "h1": "Tarifs",
     "subtitleFree": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
     "subtitlePaid": "Chaque outil de consultation inclut 1 recherche gratuite par jour UTC après connexion. Passez à un forfait supérieur lorsque vous avez besoin de plus de recherches.",
@@ -788,44 +788,44 @@
     "checkoutError": "Nous n’avons pas pu lancer le paiement. Veuillez réessayer.",
     "plans": {
       "plus": {
-        "tagline": "Pour les marques qui évaluent quelques créateurs par semaine.",
+        "tagline": "Pour des recherches Instagram publiques régulières.",
         "cta": "Choisir Plus",
-        "feature1": "Les recherches unitaires utilisent les crédits mensuels inclus",
-        "feature2": "Vérification par lot jusqu'à {count} noms d'utilisateur",
-        "feature3": "Export CSV",
+        "feature1": "1 000 crédits mensuels",
+        "feature2": "Utilisez les crédits dans les outils compatibles",
+        "feature3": "Achetez des packs de crédits supplémentaires si nécessaire",
         "quota": "{count} crédits par mois"
       },
       "pro": {
-        "tagline": "Pour les MCN et agences qui mènent des campagnes à grande échelle.",
+        "tagline": "Pour des recherches Instagram publiques fréquentes.",
         "cta": "Choisir Pro",
         "badge": "Le plus populaire",
-        "feature1": "Les recherches unitaires utilisent les crédits mensuels inclus",
-        "feature2": "Vérification par lot jusqu'à {count} noms d'utilisateur",
-        "feature3": "Suivi de {count} profils",
-        "feature4": "Traitement prioritaire",
-        "feature5": "Export CSV",
-        "feature6": "Téléchargement des résultats par lot",
+        "feature1": "3 000 crédits mensuels",
+        "feature2": "Utilisez les crédits dans les outils compatibles",
+        "feature3": "Achetez des packs de crédits supplémentaires si nécessaire",
+        "feature4": "Les crédits mensuels sont renouvelés avec un abonnement actif",
+        "feature5": "Profile, Post, Story, Highlights et Comment Viewer",
+        "feature6": "Les recherches supplémentaires utilisent les tarifs en crédits publiés",
         "quota": "{count} crédits par mois"
       },
       "team": {
-        "tagline": "Pour les équipes qui intègrent les données de profils dans leur propre infrastructure.",
+        "tagline": "Pour le plus grand volume de recherches Instagram publiques.",
         "cta": "Choisir Team",
-        "feature1": "Vérification par lot jusqu'à {count} noms d'utilisateur",
-        "feature2": "Suivi de {count} profils",
-        "feature3": "Accès API",
-        "feature4": "{count} sièges",
+        "feature1": "8 000 crédits mensuels",
+        "feature2": "Utilisez les crédits dans les outils compatibles",
+        "feature3": "Achetez des packs de crédits supplémentaires si nécessaire",
+        "feature4": "Les crédits mensuels sont renouvelés avec un abonnement actif",
         "quota": "{count} crédits par mois"
       },
       "free": {
         "tagline": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
         "taglineComment": "Pour consulter gratuitement et ponctuellement les profils, publications, Stories, listes de highlights et commentaires Instagram publics.",
-        "cta": "Commencer gratuitement",
+        "cta": "Commencer avec Profile Viewer",
         "feature1": "Profile Viewer — 1 recherche gratuite/jour",
         "feature2": "Post Viewer — 1 recherche gratuite/jour",
         "feature3": "Anonymous Story Viewer — 1 recherche gratuite/jour",
         "feature4": "Highlights Viewer — 1 recherche de liste gratuite/jour",
         "feature5": "Comment Viewer — 1 recherche de première page gratuite/jour",
-        "feature6": "Aucune connexion Instagram requise",
+        "feature6": "Aucun compte Instagram requis",
         "quota": "1 recherche gratuite par outil par jour UTC",
         "quotaWithComments": "1 recherche gratuite par outil par jour UTC",
         "signInNote": "Les recherches gratuites nécessitent une connexion à ScanInsta",
@@ -838,16 +838,8 @@
       }
     },
     "comparison": {
-      "allowance": "Quota quotidien / mensuel de recherches",
-      "batchLimit": "Limite de lot par exécution",
-      "csvExport": "Export CSV",
-      "trackedProfiles": "Profils suivis",
-      "history": "Historique",
-      "api": "API",
-      "seats": "Sièges",
       "monthlyCredits": "Crédits mensuels",
       "price": "Prix",
-      "unlimited": "Illimité",
       "noMonthlyCredits": "Aucun crédit mensuel",
       "perMonth": "/ mois",
       "perDay": "/ jour",
@@ -862,12 +854,12 @@
     },
     "useCases": {
       "scenario1": "Vérifications occasionnelles de comptes, publications et stories Instagram publics",
-      "scenario2": "Marques évaluant un lot de candidats (50 à 500)",
-      "scenario3": "Recherche en masse MCN / agence, connectée à votre propre système",
+      "scenario2": "Recherches Instagram publiques régulières",
+      "scenario3": "Recherches Instagram publiques fréquentes ou à volume élevé",
       "planFree": "Free — 1 recherche par outil par jour",
       "planPlus": "Plus",
-      "planPlusPro": "Plus / Pro",
-      "planTeam": "Team"
+      "planPlusPro": "Plus — 1 000 crédits par mois",
+      "planTeam": "Pro ou Team — 3 000 ou 8 000 crédits par mois"
     },
     "faq": {
       "q1": "Combien coûte ScanInsta ?",

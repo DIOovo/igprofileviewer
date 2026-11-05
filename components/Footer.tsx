@@ -41,6 +41,8 @@ export default async function Footer() {
             <Link
               key={link.href}
               href={link.href}
+              data-plausible-click={`footer_${link.key}`}
+              data-plausible-section="footer_navigation"
               className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
             >
               {link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
@@ -65,6 +67,8 @@ export default async function Footer() {
             href="https://findly.tools/scaninsta?utm_source=scaninsta"
             target="_blank"
             rel="noopener noreferrer"
+            data-plausible-click="outbound_findly"
+            data-plausible-section="footer_badges"
           >
             <img
               src="https://findly.tools/badges/findly-tools-badge-light.svg"
@@ -79,6 +83,8 @@ export default async function Footer() {
             href="https://www.toolpilot.ai/"
             target="_blank"
             rel="noopener noreferrer"
+            data-plausible-click="outbound_toolpilot"
+            data-plausible-section="footer_badges"
           >
             <img
               src="/badges/toolpilot-badge.png"
@@ -94,6 +100,8 @@ export default async function Footer() {
             href="https://wired.business"
             target="_blank"
             rel="noopener noreferrer"
+            data-plausible-click="outbound_wired_business"
+            data-plausible-section="footer_badges"
           >
             <img
               src="https://wired.business/badge0-white.svg"
@@ -106,6 +114,8 @@ export default async function Footer() {
             href="https://submitaitools.org"
             target="_blank"
             rel="noopener noreferrer"
+            data-plausible-click="outbound_submitaitools"
+            data-plausible-section="footer_badges"
           >
             <img
               src="https://submitaitools.org/static_submitaitools/images/submitaitools.png"

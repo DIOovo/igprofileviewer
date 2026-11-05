@@ -267,7 +267,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="highlights-username" className="sr-only">{t("tool.label")}</label>
         <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
-        <button type="submit" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
+        <button type="submit" data-plausible-click="highlights_lookup_submit" data-plausible-section="highlights_tool" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
@@ -279,6 +279,8 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
             key={option}
             type="button"
             onClick={() => handleBillingModeChange(option)}
+            data-plausible-click={`highlights_billing_${option}`}
+            data-plausible-section="highlights_tool"
             aria-pressed={billingMode === option}
             className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
           >
@@ -331,7 +333,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           </div>
           <div className="mt-5 flex gap-5 overflow-x-auto pb-3">
             {result.highlights.map((highlight) => (
-              <button key={highlight.id} type="button" onClick={() => setSelected(highlight)} className="group w-28 shrink-0 text-center">
+              <button key={highlight.id} type="button" data-plausible-click="highlight_detail_open" data-plausible-section="highlights_results" onClick={() => setSelected(highlight)} className="group w-28 shrink-0 text-center">
                 <span className="relative mx-auto block h-24 w-24 overflow-hidden rounded-full border-2 border-indigo-200 bg-slate-100 p-1 transition group-hover:border-indigo-500">
                   <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-200">
                     {highlight.coverUrl ? (

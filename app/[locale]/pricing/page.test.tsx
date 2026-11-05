@@ -203,7 +203,7 @@ describe("Pricing page (free tier enabled)", () => {
 
   it("links the Free plan to home and keeps the bottom CTA on Profile Viewer", async () => {
     await renderPage();
-    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Start with Profile Viewer" }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
 
@@ -227,10 +227,13 @@ describe("Pricing page (free tier enabled)", () => {
     expect(metadata.robots).toEqual({ index: true, follow: true });
   });
 
-  it("gives icon-only comparison cells screen-reader text", async () => {
+  it("does not advertise unavailable comparison features", async () => {
     await renderPage();
-    expect(screen.getAllByText("Included")).toHaveLength(4);
-    expect(screen.getAllByText("Not included")).toHaveLength(10);
+    expect(screen.queryByText("Batch limit per run")).toBeNull();
+    expect(screen.queryByText("CSV export")).toBeNull();
+    expect(screen.queryByText("Tracked profiles")).toBeNull();
+    expect(screen.queryByText("API")).toBeNull();
+    expect(screen.queryByText("Seats")).toBeNull();
   });
 
   it("shows the Free monthly-credits cell as text, not a dash icon", async () => {
@@ -245,11 +248,11 @@ describe("Pricing page (free tier disabled)", () => {
     mockResolveCurrency.mockResolvedValue("USD");
   });
 
-  it("renders the Comment Viewer Free card and Start free link", async () => {
+  it("renders the Free card with an explicit Profile Viewer destination", async () => {
     await renderPage();
     const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(planHeadings).toEqual(["Plus", "Pro", "Team", "Free"]);
-    expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Start with Profile Viewer" }).getAttribute("href")).toBe("/");
     expect(screen.getByText("For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.")).toBeTruthy();
     expect(screen.getByText("Comment Viewer — 1 free first-page lookup/day")).toBeTruthy();
     expect(screen.queryByText("3 standard viewer lookups a day")).toBeNull();
@@ -279,8 +282,8 @@ describe("Pricing page (free tier disabled)", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
     expect(metadata.description).not.toContain("Free to start");
     expect(metadata.description).toContain("Get one free daily lookup");
-    expect(metadata.description).toContain("Sign in to ScanInsta");
-    expect(metadata.description).toContain("Paid plans add Credits and more");
+    expect(metadata.description).toContain("signing in to ScanInsta");
+    expect(metadata.description).toContain("Paid plans add monthly Credits");
   });
 
   it("renders all 8 FAQ items with the independent Comment Viewer free answer", async () => {

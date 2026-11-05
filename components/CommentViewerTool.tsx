@@ -214,7 +214,7 @@ export default function CommentViewerTool() {
             placeholder={t("tool.placeholder")}
             className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2"
           />
-          <button type="submit" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
+          <button type="submit" data-plausible-click="comment_lookup_submit" data-plausible-section="comment_tool" disabled={loading || !siteKey || !token || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
             {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
           </button>
         </div>
@@ -226,6 +226,8 @@ export default function CommentViewerTool() {
               key={option}
               type="button"
               onClick={() => setSort(option)}
+              data-plausible-click={`comment_sort_${option}`}
+              data-plausible-section="comment_tool"
               aria-pressed={sort === option}
               className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${sort === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
             >
@@ -242,6 +244,8 @@ export default function CommentViewerTool() {
               key={option}
               type="button"
               onClick={() => setBillingMode(option)}
+              data-plausible-click={`comment_billing_${option}`}
+              data-plausible-section="comment_tool"
               aria-pressed={billingMode === option}
               className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
             >
@@ -312,6 +316,8 @@ export default function CommentViewerTool() {
               <button
                 type="button"
                 onClick={loadMore}
+                data-plausible-click="comment_load_more"
+                data-plausible-section="comment_results"
                 disabled={loadingMore || !token}
                 className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
               >

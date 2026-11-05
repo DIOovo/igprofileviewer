@@ -30,7 +30,7 @@ describe("pricing plans", () => {
     expect(byId.team.monthlyPrice).toBe(79);
     expect(byId.team.yearlyPrice).toBe(790);
     expect(byId.free.monthlyPrice).toBe(0);
-    expect(byId.free.cta).toBe("Start free");
+    expect(byId.free.cta).toBe("Start with Profile Viewer");
     expect(byId.plus.quota).toBe("1,000 credits per month");
     expect(byId.pro.quota).toBe("3,000 credits per month");
     expect(byId.team.quota).toBe("8,000 credits per month");
@@ -45,7 +45,7 @@ describe("pricing plans", () => {
       plus: "Get Plus",
       pro: "Get Pro",
       team: "Get Team",
-      free: "Start free",
+      free: "Start with Profile Viewer",
     });
   });
 
@@ -60,20 +60,15 @@ describe("pricing plans", () => {
       "Anonymous Story Viewer — 1 free lookup/day",
       "Highlights Viewer — 1 free list lookup/day",
       "Comment Viewer — 1 free first-page lookup/day",
-      "No Instagram login required",
+      "No Instagram account required",
     ]);
   });
 });
 
 describe("pricing comparison table", () => {
-  it("includes every required feature row in order", () => {
+  it("shows only the pricing features that are currently available", () => {
     expect(COMPARISON_ROWS.map((r) => r.feature)).toEqual([
       "Daily free lookups",
-      "Batch limit per run",
-      "CSV export",
-      "Tracked profiles",
-      "API",
-      "Seats",
       "Monthly credits",
       "Price",
     ]);
@@ -87,18 +82,6 @@ describe("pricing comparison table", () => {
       team: "1 per tool/day",
       free: "1 per tool/day",
     });
-
-    const batch = COMPARISON_ROWS.find((r) => r.feature === "Batch limit per run");
-    expect(batch).toMatchObject({ plus: "50", pro: "500", team: "5,000", free: "—" });
-
-    const tracking = COMPARISON_ROWS.find((r) => r.feature === "Tracked profiles");
-    expect(tracking).toMatchObject({ plus: "—", pro: "20", team: "100", free: "—" });
-
-    const api = COMPARISON_ROWS.find((r) => r.feature === "API");
-    expect(api).toMatchObject({ plus: "—", pro: "—", team: "✓", free: "—" });
-
-    const seats = COMPARISON_ROWS.find((r) => r.feature === "Seats");
-    expect(seats).toMatchObject({ plus: "—", pro: "—", team: "5", free: "—" });
 
     const credits = COMPARISON_ROWS.find((r) => r.feature === "Monthly credits");
     expect(credits).toMatchObject({
@@ -294,8 +277,8 @@ describe("static pricing content", () => {
     ]);
     expect(USE_CASE_CARDS.map((u) => u.plan)).toEqual([
       "Free — 1 lookup per tool per day",
-      "Plus / Pro",
-      "Team",
+      "Plus — 1,000 Credits per month",
+      "Pro or Team — 3,000 or 8,000 Credits per month",
     ]);
   });
 });
@@ -313,8 +296,8 @@ describe("getUseCaseCards", () => {
     expect(cards).toHaveLength(3);
     expect(cards[0].plan).toBe("Free — sign in required");
     expect(cards[0].scenario).toBe("Occasional checks of public Instagram profiles, posts and stories");
-    expect(cards[1].plan).toBe("Plus / Pro");
-    expect(cards[2].plan).toBe("Team");
+    expect(cards[1].plan).toBe("Plus — 1,000 Credits per month");
+    expect(cards[2].plan).toBe("Pro or Team — 3,000 or 8,000 Credits per month");
   });
 });
 

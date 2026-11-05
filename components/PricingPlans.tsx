@@ -49,6 +49,8 @@ export default function PricingPlans({
               key={option}
               type="button"
               onClick={() => setPeriod(option)}
+              data-plausible-click={`pricing_period_${option}`}
+              data-plausible-section="pricing_period"
               aria-pressed={period === option}
               className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
                 period === option
@@ -137,6 +139,8 @@ export default function PricingPlans({
                 {plan.id === "free" ? (
                   <Link
                     href={localizedPath(locale, "/")}
+                    data-plausible-click="pricing_plan_free"
+                    data-plausible-section="pricing_plans"
                     className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
                   >
                     {cta}
@@ -178,24 +182,20 @@ function getPlanFeatures(
     case "plus":
       return [
         t("plans.plus.feature1"),
-        t("plans.plus.feature2", { count: PLAN_LIMITS.plus.batchSize }),
+        t("plans.plus.feature2"),
         t("plans.plus.feature3"),
       ];
     case "pro":
       return [
         t("plans.pro.feature1"),
-        t("plans.pro.feature2", { count: PLAN_LIMITS.pro.batchSize }),
-        t("plans.pro.feature3", { count: PLAN_LIMITS.pro.trackingProfiles }),
-        t("plans.pro.feature4"),
-        t("plans.pro.feature5"),
-        t("plans.pro.feature6"),
+        t("plans.pro.feature2"),
+        t("plans.pro.feature3"),
       ];
     case "team":
       return [
-        t("plans.team.feature1", { count: PLAN_LIMITS.team.batchSize.toLocaleString("en-US") }),
-        t("plans.team.feature2", { count: PLAN_LIMITS.team.trackingProfiles }),
+        t("plans.team.feature1"),
+        t("plans.team.feature2"),
         t("plans.team.feature3"),
-        t("plans.team.feature4", { count: PLAN_LIMITS.team.seats }),
       ];
     case "free":
       return [

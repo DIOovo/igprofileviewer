@@ -65,6 +65,8 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
+                data-plausible-click={`nav_${link.key}`}
+                data-plausible-section="header_desktop"
                 className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
               >
                 {t(link.key as any)}
@@ -80,6 +82,8 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  data-plausible-click={`nav_${link.key}`}
+                  data-plausible-section="header_menu"
                   className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   {t(link.key as any)}
@@ -90,6 +94,8 @@ export default function Header() {
           <CreditBalance />
           <Link
             href="/pricing"
+            data-plausible-click="nav_pricing"
+            data-plausible-section="header_mobile"
             className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 sm:hidden"
           >
             {t("pricing")}
@@ -104,6 +110,8 @@ export default function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    data-plausible-click={`nav_${link.key}`}
+                    data-plausible-section="header_mobile_menu"
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     {t(link.key as any)}
@@ -112,6 +120,8 @@ export default function Header() {
                 <Link
                   href={accountHref}
                   onClick={() => trackLoginClick("mobile_menu")}
+                  data-plausible-click="nav_account"
+                  data-plausible-section="header_mobile_menu"
                   className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   {t("myAccount")}
@@ -126,6 +136,8 @@ export default function Header() {
           <Link
             href={accountHref}
             onClick={() => trackLoginClick("header")}
+            data-plausible-click="nav_account"
+            data-plausible-section="header_desktop"
             className="hidden h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 sm:flex"
             aria-label={t("myAccount")}
           >
@@ -133,6 +145,8 @@ export default function Header() {
           </Link>
           <Link
             href="/#search"
+            data-plausible-click="cta_view_profile"
+            data-plausible-section="header_desktop"
             className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 sm:inline-flex"
           >
             {t("viewProfile")}

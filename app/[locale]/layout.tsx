@@ -7,6 +7,7 @@ import { locales, type Locale } from "@/i18n/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FeedLogWidget from "@/components/FeedLogWidget";
+import PlausibleClickTracker from "@/components/PlausibleClickTracker";
 import { ogImage, site } from "@/lib/site";
 import {
   isPagePublished,
@@ -72,6 +73,7 @@ export default async function LocaleLayout({
         <Footer />
 
         <FeedLogWidget />
+        <PlausibleClickTracker />
       </NextIntlClientProvider>
 
       {/* Plausible Analytics */}

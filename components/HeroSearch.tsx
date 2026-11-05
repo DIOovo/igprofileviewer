@@ -186,6 +186,8 @@ export default function HeroSearch({
         </div>
         <button
           type="submit"
+          data-plausible-click="profile_lookup_submit"
+          data-plausible-section="profile_tool"
           disabled={
             !profileLookupEnabled ||
             status.type === "loading" ||
@@ -207,6 +209,8 @@ export default function HeroSearch({
               key={option}
               type="button"
               onClick={() => handleBillingModeChange(option)}
+              data-plausible-click={`profile_billing_${option}`}
+              data-plausible-section="profile_tool"
               aria-pressed={billingMode === option}
               className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
             >

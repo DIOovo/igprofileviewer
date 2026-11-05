@@ -27,6 +27,8 @@ export default function ToolNavigation({ active }: { active: ToolNavigationKey }
           <Link
             key={key}
             href={localizedPath(locale, href)}
+            data-plausible-click={`tool_nav_${key}`}
+            data-plausible-section="tool_navigation"
             aria-current={selected ? "page" : undefined}
             className={`flex min-h-14 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold leading-4 transition-colors sm:text-sm ${
               selected

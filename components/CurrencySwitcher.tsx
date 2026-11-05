@@ -32,6 +32,8 @@ export default function CurrencySwitcher({
           key={option}
           type="button"
           onClick={() => select(option)}
+          data-plausible-click={`pricing_currency_${option.toLowerCase()}`}
+          data-plausible-section="pricing_currency"
           aria-pressed={currency === option}
           className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
             currency === option

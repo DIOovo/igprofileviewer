@@ -88,7 +88,7 @@ function quotaError(identity: BillingIdentity): ProfileResponse {
   if (identity.kind === "anonymous") {
     return error(
       "FREE_DAILY_LIMIT_REACHED",
-      `You've used today's ${PLAN_LIMITS.free.dailyLookups} free lookups. Upgrade for unlimited lookups — plans from $9/month.`,
+      "Sign in for the daily free Profile Viewer lookup or use Credits for additional lookups.",
       { pricingUrl: "/pricing" },
     );
   }

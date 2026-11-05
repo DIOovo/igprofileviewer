@@ -1,7 +1,7 @@
 {
   "common": {
     "siteName": "ScanInsta",
-    "siteTagline": "A browser tool for viewing publicly available Instagram profile information.",
+    "siteTagline": "View public Instagram profiles, posts, Stories, Highlights and comments in your browser.",
     "allRightsReserved": "All rights reserved.",
     "disclaimer": "{name} is an independent tool and is not affiliated with, endorsed by, or sponsored by Instagram or Meta.",
     "email": "support@scaninsta.com",
@@ -31,7 +31,7 @@
     "instapvAlternative": "Is InstaPV down? What still works",
     "contact": "Contact",
     "featuredOn": "Featured on",
-    "siteDescription": "A browser tool for viewing publicly available Instagram profile information.",
+    "siteDescription": "View public Instagram profiles, posts, Stories, Highlights and comments in your browser.",
     "copyright": "© {year} {name}. All rights reserved.",
     "independentTool": "{name} is an independent tool and is not affiliated with, endorsed by, or sponsored by Instagram or Meta.",
     "featuredFindly": "Featured on Findly.tools",
@@ -44,8 +44,8 @@
     "signOut": "Sign out",
     "signInTitle": "Sign in to your account",
     "signInSubtitle": "We'll email you a verification code. No password needed.",
-    "welcomePassTitle": "Sign in and get 1 free pass",
-    "welcomePassDescription": "Get one free Instagram lookup after signing in. No credit card required.",
+    "welcomePassTitle": "Sign in and get 1 welcome Pass",
+    "welcomePassDescription": "Use your welcome Pass once in a supported Profile, Post, Story or Highlights Viewer. Comment Viewer uses Credits. No credit card required.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendCode": "Send code",
@@ -85,7 +85,7 @@
     "usePass": "Use Pass"
   },
   "trustBar": {
-    "noLogin": "No Instagram login required",
+    "noLogin": "No Instagram account required",
     "noPassword": "No password",
     "noInstall": "Nothing to install"
   },
@@ -110,8 +110,8 @@
     "followerCountsDesc": "Quickly check a public account's followers, following, and total posts in one place.",
     "recentPostsTitle": "Recent Posts",
     "recentPostsDesc": "Browse a public account's recent posts as thumbnails without opening an app.",
-    "noLoginTitle": "No Instagram Login Required",
-    "noLoginDesc": "No Instagram password or app installation needed. Run every lookup straight from your browser."
+    "noLoginTitle": "No Instagram Account Required",
+    "noLoginDesc": "Never connect an Instagram account or provide an Instagram password. ScanInsta sign-in is required for free lookups and purchases."
   },
   "useCases": {
     "title": "Built for research — an instagram account viewer you can trust",
@@ -747,8 +747,8 @@
   },
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
-    "description": "Each viewer tool offers 1 free lookup per UTC day — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer, and Comment Viewer. Free lookups require ScanInsta sign-in. Paid plans add Credits, batch checks, CSV export and profile tracking — from {startingPrice}/month.",
-    "descriptionPaid": "Get one free daily lookup for each Instagram profile, post, Story, Highlights list and comment tool. Sign in to ScanInsta. Paid plans add Credits and more.",
+    "description": "Each viewer tool offers 1 free lookup per UTC day after ScanInsta sign-in. Paid plans add monthly Credits for supported Profile, Post, Story, Highlights and Comment Viewer lookups — from {startingPrice}/month.",
+    "descriptionPaid": "Get one free daily lookup in each supported viewer after signing in to ScanInsta. Paid plans add monthly Credits for additional lookups.",
     "h1": "Pricing",
     "subtitleFree": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
     "subtitlePaid": "Each viewer tool includes 1 free lookup per UTC day after signing in. Upgrade when you need more lookups.",
@@ -788,44 +788,44 @@
     "checkoutError": "We couldn’t start checkout. Please try again.",
     "plans": {
       "plus": {
-        "tagline": "For brands screening a handful of creators a week.",
+        "tagline": "For regular public Instagram lookups.",
         "cta": "Get Plus",
-        "feature1": "Single lookups use included monthly Credits",
-        "feature2": "Batch up to {count} usernames",
-        "feature3": "CSV export",
+        "feature1": "1,000 monthly Credits",
+        "feature2": "Use Credits across supported viewer tools",
+        "feature3": "Buy extra Credit Packs when needed",
         "quota": "{count} credits per month"
       },
       "pro": {
-        "tagline": "For MCNs and agencies running campaigns at scale.",
+        "tagline": "For frequent public Instagram lookups.",
         "cta": "Get Pro",
         "badge": "Most Popular",
-        "feature1": "Single lookups use included monthly Credits",
-        "feature2": "Batch up to {count} usernames",
-        "feature3": "Track {count} profiles",
-        "feature4": "Priority processing",
-        "feature5": "CSV export",
-        "feature6": "Batch result package download",
+        "feature1": "3,000 monthly Credits",
+        "feature2": "Use Credits across supported viewer tools",
+        "feature3": "Buy extra Credit Packs when needed",
+        "feature4": "Monthly Credits renew with an active subscription",
+        "feature5": "Profile, Post, Story, Highlights and Comment Viewers",
+        "feature6": "Additional lookups use the published Credit rates",
         "quota": "{count} credits per month"
       },
       "team": {
-        "tagline": "For teams that plug profile data into their own stack.",
+        "tagline": "For the highest volume of public Instagram lookups.",
         "cta": "Get Team",
-        "feature1": "Batch up to {count} usernames",
-        "feature2": "Track {count} profiles",
-        "feature3": "API access",
-        "feature4": "{count} seats",
+        "feature1": "8,000 monthly Credits",
+        "feature2": "Use Credits across supported viewer tools",
+        "feature3": "Buy extra Credit Packs when needed",
+        "feature4": "Monthly Credits renew with an active subscription",
         "quota": "{count} credits per month"
       },
       "free": {
         "tagline": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
         "taglineComment": "For occasional free checks of public Instagram profiles, posts, Stories, Highlights lists and comments.",
-        "cta": "Start free",
+        "cta": "Start with Profile Viewer",
         "feature1": "Profile Viewer — 1 free lookup/day",
         "feature2": "Post Viewer — 1 free lookup/day",
         "feature3": "Anonymous Story Viewer — 1 free lookup/day",
         "feature4": "Highlights Viewer — 1 free list lookup/day",
         "feature5": "Comment Viewer — 1 free first-page lookup/day",
-        "feature6": "No Instagram login required",
+        "feature6": "No Instagram account required",
         "quota": "1 free lookup per tool per UTC day",
         "quotaWithComments": "1 free lookup per tool per UTC day",
         "signInNote": "Free lookups require ScanInsta sign-in",
@@ -838,16 +838,8 @@
       }
     },
     "comparison": {
-      "allowance": "Daily / monthly lookup allowance",
-      "batchLimit": "Batch limit per run",
-      "csvExport": "CSV export",
-      "trackedProfiles": "Tracked profiles",
-      "history": "History",
-      "api": "API",
-      "seats": "Seats",
       "monthlyCredits": "Monthly credits",
       "price": "Price",
-      "unlimited": "Unlimited",
       "noMonthlyCredits": "No monthly credits",
       "perMonth": "/ month",
       "perDay": "/ day",
@@ -862,12 +854,12 @@
     },
     "useCases": {
       "scenario1": "Occasional checks of public Instagram profiles, posts and stories",
-      "scenario2": "Brands screening a batch of candidates (50–500)",
-      "scenario3": "MCN / agency bulk research, connected to your own system",
+      "scenario2": "Regular public Instagram lookups",
+      "scenario3": "Frequent or high-volume public Instagram lookups",
       "planFree": "Free — 1 lookup per tool per day",
       "planPlus": "Plus",
-      "planPlusPro": "Plus / Pro",
-      "planTeam": "Team"
+      "planPlusPro": "Plus — 1,000 Credits per month",
+      "planTeam": "Pro or Team — 3,000 or 8,000 Credits per month"
     },
     "faq": {
       "q1": "How much does ScanInsta cost?",

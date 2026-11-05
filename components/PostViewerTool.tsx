@@ -163,7 +163,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="post-url" className="sr-only">{t("tool.label")}</label>
         <input id="post-url" value={input} onChange={(event) => setInput(event.target.value)} type="url" inputMode="url" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
-        <button type="submit" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-32">
+        <button type="submit" data-plausible-click="post_lookup_submit" data-plausible-section="post_tool" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-32">
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
@@ -175,6 +175,8 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
             key={option}
             type="button"
             onClick={() => handleBillingModeChange(option)}
+            data-plausible-click={`post_billing_${option}`}
+            data-plausible-section="post_tool"
             aria-pressed={billingMode === option}
             className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
           >

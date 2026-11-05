@@ -7,11 +7,11 @@ vi.mock("@/components/auth/EmailOtpSignIn", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async ({ locale }: { locale: string }) => (key: string) => ({
     welcomePassTitle: locale === "de"
-      ? "Anmelden und 1 kostenlosen Pass erhalten"
-      : "Sign in and get 1 free pass",
+      ? "Anmelden und 1 Willkommens-Pass erhalten"
+      : "Sign in and get 1 welcome Pass",
     welcomePassDescription: locale === "de"
-      ? "Nach der Anmeldung erhalten Sie eine kostenlose Instagram-Abfrage. Keine Kreditkarte erforderlich."
-      : "Get one free Instagram lookup after signing in. No credit card required.",
+      ? "Nutzen Sie den Willkommens-Pass einmal im unterstützten Profile, Post, Story oder Highlights Viewer. Der Comment Viewer verwendet Credits. Keine Kreditkarte erforderlich."
+      : "Use your welcome Pass once in a supported Profile, Post, Story or Highlights Viewer. Comment Viewer uses Credits. No credit card required.",
   })[key] ?? key),
 }));
 
@@ -27,7 +27,8 @@ describe("Sign in account recovery guidance", () => {
     expect(html).toContain("same email");
     expect(html).toContain("not this device");
     expect(html).not.toContain("Restore Purchase");
-    expect(html).toContain("Sign in and get 1 free pass");
+    expect(html).toContain("Sign in and get 1 welcome Pass");
+    expect(html).toContain("Comment Viewer uses Credits.");
     expect(html).toContain("No credit card required.");
   });
 
@@ -46,7 +47,7 @@ describe("Sign in account recovery guidance", () => {
       searchParams: Promise.resolve({ returnTo: "/de/account" }),
     }));
     expect(html).toContain("Email OTP form: /de/account");
-    expect(html).toContain("Anmelden und 1 kostenlosen Pass erhalten");
+    expect(html).toContain("Anmelden und 1 Willkommens-Pass erhalten");
   });
 
   it("passes the dedicated checkout resume target into the OTP flow", async () => {

@@ -47,7 +47,7 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
   },
   FREE_DAILY_LIMIT_REACHED: {
     title: "Daily lookup limit reached",
-    description: "You've used today's 3 free lookups. Upgrade for unlimited lookups — plans from $9/month.",
+    description: "Sign in for the daily free lookup or use Credits for additional lookups.",
     retryable: false,
   },
   FREE_VIEWER_DAILY_LIMIT_REACHED: {

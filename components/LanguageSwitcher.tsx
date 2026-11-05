@@ -80,6 +80,8 @@ export default function LanguageSwitcher() {
               key={l}
               type="button"
               onClick={() => handleLocaleChange(l)}
+              data-plausible-click={`language_${l}`}
+              data-plausible-section="language_switcher"
               className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50 ${
                 l === locale ? "bg-slate-50 font-semibold text-slate-900" : "text-slate-700"
               }`}

@@ -7,10 +7,10 @@ import {
 export type BillingPeriod = "monthly" | "yearly";
 
 export const PRICING_DESCRIPTION =
-  "Each viewer tool offers 1 free lookup per UTC day — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer, and Comment Viewer. Free lookups require ScanInsta sign-in. Paid plans add Credits, batch checks, CSV export and profile tracking — from $9/month.";
+  "Each viewer tool offers 1 free lookup per UTC day after ScanInsta sign-in. Paid plans add monthly Credits for supported Profile, Post, Story, Highlights and Comment Viewer lookups — from $9/month.";
 
 export const PRICING_DESCRIPTION_PAID =
-  "Signed-in users get 1 free lookup per tool per UTC day. Paid plans add Credits, batch checks, CSV export and profile tracking — from $9/month.";
+  "Get one free daily lookup in each supported viewer after signing in to ScanInsta. Paid plans add monthly Credits for additional lookups.";
 
 export interface PricingPlan {
   id: "plus" | "pro" | "team" | "free";
@@ -29,50 +29,45 @@ export interface PricingPlan {
 
 /**
  * Pricing plans in the exact display order: Plus, Pro, Team, Free.
- * Prices, limits, tracking counts, seats, credits, and CTA copy match the
- * confirmed product specification and must not be changed here.
+ * Prices, monthly Credits, and CTA copy match the live billing products.
  */
 export const PLANS: PricingPlan[] = [
   {
     id: "plus",
     name: "Plus",
-    tagline: "For brands screening a handful of creators a week.",
+    tagline: "For regular public Instagram lookups.",
     monthlyPrice: 9,
     yearlyPrice: 90,
     cta: "Get Plus",
-    features: ["Single lookups use included monthly Credits", `Batch up to ${PLAN_LIMITS.plus.batchSize} usernames`, "CSV export"],
+    features: ["1,000 monthly Credits", "Use Credits across supported viewer tools", "Buy extra Credit Packs when needed"],
     quota: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} credits per month`,
   },
   {
     id: "pro",
     name: "Pro",
-    tagline: "For MCNs and agencies running campaigns at scale.",
+    tagline: "For frequent public Instagram lookups.",
     monthlyPrice: 29,
     yearlyPrice: 290,
     cta: "Get Pro",
     badge: "Most Popular",
     features: [
-      "Single lookups use included monthly Credits",
-      `Batch up to ${PLAN_LIMITS.pro.batchSize} usernames`,
-      `Track ${PLAN_LIMITS.pro.trackingProfiles} profiles`,
-      "Priority processing",
-      "CSV export",
-      "Batch result package download",
+      "3,000 monthly Credits",
+      "Use Credits across supported viewer tools",
+      "Buy extra Credit Packs when needed",
     ],
     quota: `${PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US")} credits per month`,
   },
   {
     id: "team",
     name: "Team",
-    tagline: "For teams that plug profile data into their own stack.",
+    tagline: "For the highest volume of public Instagram lookups.",
     monthlyPrice: 79,
     yearlyPrice: 790,
     cta: "Get Team",
     features: [
-      `Batch up to ${PLAN_LIMITS.team.batchSize.toLocaleString("en-US")} usernames`,
-      `Track ${PLAN_LIMITS.team.trackingProfiles} profiles`,
-      "API access",
-      `${PLAN_LIMITS.team.seats} seats`,
+      "8,000 monthly Credits",
+      "Use Credits across supported viewer tools",
+      "Buy extra Credit Packs when needed",
     ],
     quota: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} credits per month`,
   },
@@ -82,14 +77,14 @@ export const PLANS: PricingPlan[] = [
     tagline: "For occasional checks of public Instagram accounts, posts and comments.",
     monthlyPrice: 0,
     yearlyPrice: 0,
-    cta: "Start free",
+    cta: "Start with Profile Viewer",
     features: [
       "Profile Viewer — 1 free lookup/day",
       "Post Viewer — 1 free lookup/day",
       "Anonymous Story Viewer — 1 free lookup/day",
       "Highlights Viewer — 1 free list lookup/day",
       "Comment Viewer — 1 free first-page lookup/day",
-      "No Instagram login required",
+      "No Instagram account required",
     ],
     quota: "1 free lookup per tool per UTC day · Requires ScanInsta sign-in",
   },
@@ -111,11 +106,6 @@ export interface ComparisonRow {
  */
 export const COMPARISON_ROWS: ComparisonRow[] = [
   { feature: "Daily free lookups", plus: "1 per tool/day", pro: "1 per tool/day", team: "1 per tool/day", free: "1 per tool/day" },
-  { feature: "Batch limit per run", plus: String(PLAN_LIMITS.plus.batchSize), pro: String(PLAN_LIMITS.pro.batchSize), team: PLAN_LIMITS.team.batchSize.toLocaleString("en-US"), free: "—" },
-  { feature: "CSV export", plus: "✓", pro: "✓", team: "✓", free: "—" },
-  { feature: "Tracked profiles", plus: "—", pro: String(PLAN_LIMITS.pro.trackingProfiles), team: String(PLAN_LIMITS.team.trackingProfiles), free: "—" },
-  { feature: "API", plus: "—", pro: "—", team: PLAN_LIMITS.team.apiAccess ? "✓" : "—", free: "—" },
-  { feature: "Seats", plus: "—", pro: "—", team: String(PLAN_LIMITS.team.seats), free: "—" },
   { feature: "Monthly credits", plus: `${PLAN_LIMITS.plus.monthlyCredits.toLocaleString("en-US")} / month`, pro: `${PLAN_LIMITS.pro.monthlyCredits.toLocaleString("en-US")} / month`, team: `${PLAN_LIMITS.team.monthlyCredits.toLocaleString("en-US")} / month`, free: "No monthly credits" },
   { feature: "Price", plus: "$9 / month", pro: "$29 / month", team: "$79 / month", free: "$0" },
 ];
@@ -162,14 +152,14 @@ export interface UseCaseCard {
 
 const USE_CASE_CARDS_FREE_ON: UseCaseCard[] = [
   { scenario: "Occasional checks of public Instagram profiles, posts and stories", plan: "Free — 1 lookup per tool per day" },
-  { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
-  { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
+  { scenario: "Regular public Instagram lookups", plan: "Plus — 1,000 Credits per month" },
+  { scenario: "Frequent or high-volume public Instagram lookups", plan: "Pro or Team — 3,000 or 8,000 Credits per month" },
 ];
 
 const USE_CASE_CARDS_FREE_OFF: UseCaseCard[] = [
   { scenario: "Occasional checks of public Instagram profiles, posts and stories", plan: "Free — sign in required" },
-  { scenario: "Brands screening a batch of candidates (50–500)", plan: "Plus / Pro" },
-  { scenario: "MCN / agency bulk research, connected to your own system", plan: "Team" },
+  { scenario: "Regular public Instagram lookups", plan: "Plus — 1,000 Credits per month" },
+  { scenario: "Frequent or high-volume public Instagram lookups", plan: "Pro or Team — 3,000 or 8,000 Credits per month" },
 ];
 
 export function getUseCaseCards(freeTierEnabled: boolean): UseCaseCard[] {

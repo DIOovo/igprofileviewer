@@ -13,8 +13,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const freeTierEnabled = await isFreeTierEnabled();
   const description = freeTierEnabled
-    ? "ScanInsta is a free-to-start browser tool for viewing publicly available Instagram profile information."
-    : "ScanInsta is a browser tool for viewing publicly available Instagram profile information.";
+    ? "ScanInsta is a free-to-start browser suite for viewing public Instagram profiles, posts, Stories, Highlights and comments."
+    : "ScanInsta is a browser suite for viewing public Instagram profiles, posts, Stories, Highlights and comments.";
 
   return buildPageMetadata({
     locale: locale as any,
@@ -41,26 +41,24 @@ export default function AboutPage() {
 
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
           <p>
-            {site.name} is a browser tool for viewing publicly available
-            Instagram profile information. It gathers the details anyone can
-            already see on a public profile into one simple, readable view — no
-            login, no password, nothing to install. Because the information is
-            public, the tool works the same way opening a profile page does: it
-            shows what is already visible, just organized clearly in one place.
+            {site.name} is a browser suite for viewing publicly available
+            Instagram profiles, posts, Stories, Highlights and comments. It
+            organizes public information into focused Viewer tools without
+            requiring an Instagram account, Instagram password or app install.
+            Free lookups and purchases use a ScanInsta account so allowances,
+            Credits and purchases remain attached to the right user.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
             What {site.name} does
           </h2>
           <p>
-            You enter a username, and {site.name} shows the public information
-            attached to that account: the profile photo, display name, bio,
-            follower count, following count, post count, and verification
-            status, along with a short list of recent public posts when the
-            public page makes them available. The whole experience runs in your
-            browser, so there is no app to download and no account to create.
-            The goal is speed and simplicity: one lookup returns the key public
-            fields, without asking you to log in or granting any special access.
+            Profile Viewer shows public account details and recent posts. Post
+            Viewer focuses on one public Post or Reel. Anonymous Story Viewer
+            checks currently active public Stories, Highlights Viewer opens
+            public saved Story collections, and Comment Viewer loads available
+            public comment pages. Each tool runs in the browser and follows the
+            access and Credit rules shown beside its lookup form.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
@@ -99,13 +97,12 @@ export default function AboutPage() {
             What {site.name} does not do
           </h2>
           <p>
-            {site.name} shows public profiles only. It cannot view a private
+            {site.name} shows public content only. It cannot view a private
             account, and it does not attempt to access private content, private
-            followers, or any information behind privacy settings. It does not
-            ask for or store passwords, and it is not affiliated with, endorsed
-            by, or sponsored by Instagram or Meta. The tool also does not assign
-            quality scores, reliability ratings, or influence rankings — it
-            simply reports the public numbers as they appear.
+            followers, or information behind privacy settings. It does not ask
+            for or store Instagram passwords, and it is not affiliated with,
+            endorsed by, or sponsored by Instagram or Meta. It does not promise
+            that every public field or comment will always be available.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
@@ -129,8 +126,9 @@ export default function AboutPage() {
           </h2>
           <p>
             {site.name} is designed around public information and responsible
-            use. It never requires a login or password and does not access
-            private accounts. If you are using the tool for research, treat
+            use. It never requires an Instagram login or password and does not
+            access private accounts. ScanInsta sign-in is used for free lookup
+            allowances, Credits and purchases. If you are using the tool for research, treat
             public data the way you would treat any public content: accurately
             and in context, without implying facts the numbers do not support.
             For more detail, see our Privacy Policy and Terms of Service.

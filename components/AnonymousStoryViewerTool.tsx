@@ -251,6 +251,8 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         />
         <button
           type="submit"
+          data-plausible-click="story_lookup_submit"
+          data-plausible-section="story_tool"
           disabled={loading || !siteKey || verificationUnavailable}
           className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40"
         >
@@ -265,6 +267,8 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
             key={option}
             type="button"
             onClick={() => handleBillingModeChange(option)}
+            data-plausible-click={`story_billing_${option}`}
+            data-plausible-section="story_tool"
             aria-pressed={billingMode === option}
             className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
           >

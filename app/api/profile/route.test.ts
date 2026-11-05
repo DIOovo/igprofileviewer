@@ -159,7 +159,7 @@ describe("POST /api/profile", () => {
       ok: false,
       error: {
         code: "FREE_DAILY_LIMIT_REACHED",
-        message: "You've used today's 3 free lookups. Upgrade for unlimited lookups — plans from $9/month.",
+        message: "Sign in for the daily free Profile Viewer lookup or use Credits for additional lookups.",
         pricingUrl: "/pricing",
       },
     });

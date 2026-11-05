@@ -1,7 +1,8 @@
 import type { BillingSku } from "@/lib/billing/products";
 
 /**
- * Client-side Plausible event tracking for the pricing / checkout funnel.
+ * Client-side Plausible event tracking for key navigation, tool, and checkout
+ * interactions.
  *
  * The Plausible script is already loaded once in the root layout (with a queue
  * shim so calls before load are buffered), so this module only wraps
@@ -9,6 +10,7 @@ import type { BillingSku } from "@/lib/billing/products";
  */
 
 export const TRACKING_EVENTS = {
+  uiClick: "UI: Click",
   pricingClick: "Pricing: Click",
   loginRequired: "Checkout: Login Required",
   opened: "Checkout: Opened",

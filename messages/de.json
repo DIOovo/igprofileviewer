@@ -1,7 +1,7 @@
 {
   "common": {
     "siteName": "ScanInsta",
-    "siteTagline": "Ein Browser-Tool zum Ansehen öffentlich verfügbarer Instagram-Profilinformationen.",
+    "siteTagline": "Öffentliche Instagram-Profile, Beiträge, Stories, Highlights und Kommentare im Browser ansehen.",
     "allRightsReserved": "Alle Rechte vorbehalten.",
     "disclaimer": "{name} ist ein unabhängiges Tool und steht in keiner Verbindung zu Instagram oder Meta, wurde nicht von diesen bestätigt und nicht von ihnen gesponsert.",
     "email": "support@scaninsta.com",
@@ -31,7 +31,7 @@
     "instapvAlternative": "Ist InstaPV down? Was noch funktioniert",
     "contact": "Kontakt",
     "featuredOn": "Bekannt aus",
-    "siteDescription": "Ein Browser-Tool zum Ansehen öffentlich verfügbarer Instagram-Profilinformationen.",
+    "siteDescription": "Öffentliche Instagram-Profile, Beiträge, Stories, Highlights und Kommentare im Browser ansehen.",
     "copyright": "© {year} {name}. Alle Rechte vorbehalten.",
     "independentTool": "{name} ist ein unabhängiges Tool und steht in keiner Verbindung zu Instagram oder Meta, wurde nicht von diesen bestätigt und nicht von ihnen gesponsert.",
     "featuredFindly": "Vorgestellt auf Findly.tools",
@@ -44,8 +44,8 @@
     "signOut": "Abmelden",
     "signInTitle": "Bei Ihrem Konto anmelden",
     "signInSubtitle": "Wir senden Ihnen einen Bestätigungscode per E-Mail. Kein Passwort erforderlich.",
-    "welcomePassTitle": "Anmelden und 1 kostenlosen Pass erhalten",
-    "welcomePassDescription": "Nach der Anmeldung erhalten Sie eine kostenlose Instagram-Abfrage. Keine Kreditkarte erforderlich.",
+    "welcomePassTitle": "Anmelden und 1 Willkommens-Pass erhalten",
+    "welcomePassDescription": "Nutzen Sie den Willkommens-Pass einmal im unterstützten Profile, Post, Story oder Highlights Viewer. Der Comment Viewer verwendet Credits. Keine Kreditkarte erforderlich.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "sie@beispiel.de",
     "sendCode": "Code senden",
@@ -85,7 +85,7 @@
     "usePass": "Pass verwenden"
   },
   "trustBar": {
-    "noLogin": "Keine Instagram-Anmeldung erforderlich",
+    "noLogin": "Kein Instagram-Konto erforderlich",
     "noPassword": "Kein Passwort",
     "noInstall": "Nichts zu installieren"
   },
@@ -110,8 +110,8 @@
     "followerCountsDesc": "Überprüfen Sie schnell die Follower, das Following und die Gesamtbeiträge eines öffentlichen Kontos an einem Ort.",
     "recentPostsTitle": "Aktuelle Beiträge",
     "recentPostsDesc": "Durchsuchen Sie die aktuellen Beiträge eines öffentlichen Kontos als Miniaturbilder, ohne eine App zu öffnen.",
-    "noLoginTitle": "Keine Instagram-Anmeldung erforderlich",
-    "noLoginDesc": "Kein Instagram-Passwort und keine App-Installation nötig. Führen Sie jede Suche direkt über Ihren Browser durch."
+    "noLoginTitle": "Kein Instagram-Konto erforderlich",
+    "noLoginDesc": "Sie verbinden kein Instagram-Konto und geben kein Instagram-Passwort ein. Für kostenlose Abfragen und Käufe ist eine ScanInsta-Anmeldung erforderlich."
   },
   "useCases": {
     "title": "Entwickelt für Recherchen — ein Instagram-Konto-Viewer, dem Sie vertrauen können",
@@ -747,8 +747,8 @@
   },
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
-    "description": "Jedes Viewer-Tool bietet 1 kostenlose Abfrage pro UTC-Tag — Profile Viewer, Post Viewer, Story Viewer, Highlights Viewer und Comment Viewer. Kostenlose Abfragen erfordern eine ScanInsta-Anmeldung. Bezahlte Pläne bieten Credits, Batch-Prüfungen, CSV-Export und Profil-Tracking — ab {startingPrice}/Monat.",
-    "descriptionPaid": "Erhalten Sie eine kostenlose tägliche Abfrage für jedes Tool — Instagram-Profil, Beitrag, Story, Highlight-Liste und Kommentare. Melden Sie sich bei ScanInsta an. Bezahlte Pläne ergänzen Credits und mehr.",
+    "description": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits für unterstützte Profile-, Post-, Story-, Highlights- und Comment-Viewer-Abfragen — ab {startingPrice}/Monat.",
+    "descriptionPaid": "Nach der ScanInsta-Anmeldung erhalten Sie täglich eine kostenlose Abfrage in jedem unterstützten Viewer. Bezahlte Pläne enthalten monatliche Credits für weitere Abfragen.",
     "h1": "Preise",
     "subtitleFree": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
     "subtitlePaid": "Jedes Viewer-Tool beinhaltet 1 kostenlose Abfrage pro UTC-Tag nach der Anmeldung. Upgraden Sie, wenn Sie mehr Abfragen benötigen.",
@@ -788,44 +788,44 @@
     "checkoutError": "Checkout konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
     "plans": {
       "plus": {
-        "tagline": "Für Marken, die wöchentlich eine Handvoll Creator prüfen.",
+        "tagline": "Für regelmäßige öffentliche Instagram-Abfragen.",
         "cta": "Plus wählen",
-        "feature1": "Einzelabfragen verwenden die enthaltenen monatlichen Credits",
-        "feature2": "Batch bis zu {count} Benutzernamen",
-        "feature3": "CSV-Export",
+        "feature1": "1.000 monatliche Credits",
+        "feature2": "Credits in allen unterstützten Viewer-Tools verwenden",
+        "feature3": "Bei Bedarf zusätzliche Credit-Pakete kaufen",
         "quota": "{count} Credits pro Monat"
       },
       "pro": {
-        "tagline": "Für MCNs und Agenturen, die Kampagnen in großem Maßstab umsetzen.",
+        "tagline": "Für häufige öffentliche Instagram-Abfragen.",
         "cta": "Pro wählen",
         "badge": "Am beliebtesten",
-        "feature1": "Einzelabfragen verwenden die enthaltenen monatlichen Credits",
-        "feature2": "Batch bis zu {count} Benutzernamen",
-        "feature3": "{count} Profile tracken",
-        "feature4": "Priorisierte Verarbeitung",
-        "feature5": "CSV-Export",
-        "feature6": "Download von Batch-Ergebnispaketen",
+        "feature1": "3.000 monatliche Credits",
+        "feature2": "Credits in allen unterstützten Viewer-Tools verwenden",
+        "feature3": "Bei Bedarf zusätzliche Credit-Pakete kaufen",
+        "feature4": "Monatliche Credits werden bei aktivem Abonnement erneuert",
+        "feature5": "Profile, Post, Story, Highlights und Comment Viewer",
+        "feature6": "Weitere Abfragen nutzen die veröffentlichten Credit-Sätze",
         "quota": "{count} Credits pro Monat"
       },
       "team": {
-        "tagline": "Für Teams, die Profildaten in ihr eigenes System integrieren.",
+        "tagline": "Für das höchste Volumen öffentlicher Instagram-Abfragen.",
         "cta": "Team wählen",
-        "feature1": "Batch bis zu {count} Benutzernamen",
-        "feature2": "{count} Profile tracken",
-        "feature3": "API-Zugang",
-        "feature4": "{count} Arbeitsplätze",
+        "feature1": "8.000 monatliche Credits",
+        "feature2": "Credits in allen unterstützten Viewer-Tools verwenden",
+        "feature3": "Bei Bedarf zusätzliche Credit-Pakete kaufen",
+        "feature4": "Monatliche Credits werden bei aktivem Abonnement erneuert",
         "quota": "{count} Credits pro Monat"
       },
       "free": {
         "tagline": "Für gelegentliche kostenlose Abfragen öffentlicher Instagram-Profile, Beiträge, Stories, Highlights-Listen und Kommentare.",
         "taglineComment": "Für gelegentliche kostenlose Abfragen öffentlicher Instagram-Profile, Beiträge, Stories, Highlights-Listen und Kommentare.",
-        "cta": "Kostenlos starten",
+        "cta": "Mit dem Profile Viewer starten",
         "feature1": "Profile Viewer — 1 kostenlose Abfrage/Tag",
         "feature2": "Post Viewer — 1 kostenlose Abfrage/Tag",
         "feature3": "Anonymous Story Viewer — 1 kostenlose Abfrage/Tag",
         "feature4": "Highlights Viewer — 1 kostenlose Listen-Abfrage/Tag",
         "feature5": "Comment Viewer — 1 kostenlose erste Seiten-Abfrage/Tag",
-        "feature6": "Keine Instagram-Anmeldung erforderlich",
+        "feature6": "Kein Instagram-Konto erforderlich",
         "quota": "1 kostenlose Abfrage pro Tool pro UTC-Tag",
         "quotaWithComments": "1 kostenlose Abfrage pro Tool pro UTC-Tag",
         "signInNote": "Für kostenlose Abfragen ist eine ScanInsta-Anmeldung erforderlich",
@@ -838,16 +838,8 @@
       }
     },
     "comparison": {
-      "allowance": "Tägliches / monatliches Abfragekontingent",
-      "batchLimit": "Batch-Limit pro Durchgang",
-      "csvExport": "CSV-Export",
-      "trackedProfiles": "Getrackte Profile",
-      "history": "Verlauf",
-      "api": "API",
-      "seats": "Arbeitsplätze",
       "monthlyCredits": "Monatliche Credits",
       "price": "Preis",
-      "unlimited": "Unbegrenzt",
       "noMonthlyCredits": "Keine monatlichen Credits",
       "perMonth": "/ Monat",
       "perDay": "/ Tag",
@@ -862,12 +854,12 @@
     },
     "useCases": {
       "scenario1": "Gelegentliche Prüfungen öffentlicher Instagram-Konten, Beiträge und Stories",
-      "scenario2": "Marken, die eine Gruppe von Kandidaten screenen (50–500)",
-      "scenario3": "MCN-/Agentur-Bulk-Recherche, an Ihr eigenes System angeschlossen",
+      "scenario2": "Regelmäßige öffentliche Instagram-Abfragen",
+      "scenario3": "Häufige oder umfangreiche öffentliche Instagram-Abfragen",
       "planFree": "Free — 1 Abfrage pro Tool pro Tag",
       "planPlus": "Plus",
-      "planPlusPro": "Plus / Pro",
-      "planTeam": "Team"
+      "planPlusPro": "Plus — 1.000 Credits pro Monat",
+      "planTeam": "Pro oder Team — 3.000 oder 8.000 Credits pro Monat"
     },
     "faq": {
       "q1": "Wie viel kostet ScanInsta?",

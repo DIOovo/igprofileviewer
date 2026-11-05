@@ -29,6 +29,8 @@ export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?
         <button
           type="button"
           onClick={scrollToSearch}
+          data-plausible-click="cta_view_profile"
+          data-plausible-section="home_bottom_cta"
           className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3 text-base font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
         >
           {t("viewProfile")}
@@ -36,6 +38,8 @@ export default function BottomCTA({ freeTierEnabled = true }: { freeTierEnabled?
         <div className="mt-4">
           <Link
             href={localizedPath(locale, "/pricing")}
+            data-plausible-click="cta_pricing"
+            data-plausible-section="home_bottom_cta"
             className="text-sm font-semibold text-indigo-100 underline-offset-4 hover:text-white hover:underline"
           >
             {t("seePricing")}
