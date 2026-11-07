@@ -24,6 +24,9 @@ import {
   buildStoryViewerWebApplicationSchema,
 } from "@/lib/stories/content";
 import en from "@/messages/en.json";
+import de from "@/messages/de.json";
+import fr from "@/messages/fr.json";
+import ptBr from "@/messages/pt-br.json";
 
 describe("Anonymous Story Viewer page", () => {
   it("renders the page with the required title and description", async () => {
@@ -31,6 +34,45 @@ describe("Anonymous Story Viewer page", () => {
     expect(metadata.title).toBe(STORY_VIEWER_TITLE);
     expect(metadata.title).toBe("Watch Instagram Stories Anonymously — Anonymous Story Viewer");
     expect(metadata.description).toBe(en.anonymousStoryViewer.description);
+    expect(en.anonymousStoryViewer.h1).toBe("Instagram Anonymous Story Viewer");
+    expect(en.anonymousStoryViewer.description.length).toBeLessThanOrEqual(160);
+    expect(en.anonymousStoryViewer.description.toLowerCase()).toContain("instagram anonymous story viewer");
+  });
+
+  it("uses the page-specific social sharing image", async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
+    expect(metadata.openGraph).toMatchObject({
+      images: [{
+        url: "https://scaninsta.com/og/anonymous-story-viewer.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Instagram Anonymous Story Viewer",
+      }],
+    });
+    expect(metadata.twitter).toMatchObject({
+      images: [{
+        url: "https://scaninsta.com/og/anonymous-story-viewer.jpg",
+        alt: "Instagram Anonymous Story Viewer",
+      }],
+    });
+  });
+
+  it("keeps localized Story metadata aligned with the updated focus", () => {
+    for (const messages of [de, fr, ptBr]) {
+      expect(messages.anonymousStoryViewer.h1).toBe("Instagram Anonymous Story Viewer");
+      expect(messages.anonymousStoryViewer.description.length).toBeLessThanOrEqual(160);
+      expect(messages.anonymousStoryViewer.description).toContain("Instagram Anonymous Story Viewer");
+    }
+  });
+
+  it("uses the complete focus phrase four times in visible English page copy", () => {
+    const copy = [
+      en.anonymousStoryViewer.h1,
+      en.anonymousStoryViewer.howAnonymous4,
+      en.anonymousStoryViewer.cannotSeeExplanation,
+      en.anonymousStoryViewer.intentComparisonBody,
+    ].join(" ");
+    expect(copy.match(/instagram anonymous story viewer/gi)).toHaveLength(4);
   });
 
   it("self-references the canonical URL and is indexable after P0", async () => {

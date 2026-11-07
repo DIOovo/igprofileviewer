@@ -35,12 +35,24 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("anonymousStoryViewer");
+  const imageUrl = `${site.url}/og/anonymous-story-viewer.jpg`;
 
   return buildPageMetadata({
     locale: locale as any,
     path: "/anonymous-story-viewer",
     title: t("title"),
     description: t("description"),
+    openGraph: {
+      images: [{
+        url: imageUrl,
+        width: 1200,
+        height: 630,
+        alt: t("h1"),
+      }],
+    },
+    twitter: {
+      images: [{ url: imageUrl, alt: t("h1") }],
+    },
   });
 }
 
@@ -177,6 +189,7 @@ export default async function AnonymousStoryViewerPage() {
             <p>{t("howAnonymous1")}</p>
             <p>{t("howAnonymous2")}</p>
             <p>{t("howAnonymous3")}</p>
+            <p>{t("howAnonymous4")}</p>
           </div>
         </article>
       </section>
@@ -187,6 +200,7 @@ export default async function AnonymousStoryViewerPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {[t("cannotSee1"), t("cannotSee2"), t("cannotSee3"), t("cannotSee4"), t("cannotSee5")].map((item) => <li key={item} className={cardClass}><h3 className="font-semibold text-slate-900">{item}</h3></li>)}
           </ul>
+          <p className="mt-6 leading-relaxed text-slate-600">{t("cannotSeeExplanation")}</p>
         </div>
       </section>
 
@@ -202,12 +216,18 @@ export default async function AnonymousStoryViewerPage() {
       <section data-section="use-cases" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("useCasesHeading")}</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {[t("useCase1"), t("useCase2"), t("useCase3"), t("useCase4")].map((title) => <article key={title} className={cardClass}><h3 className="font-semibold text-slate-900">{title}</h3></article>)}
+          {[
+            { title: t("useCase1"), description: t("useCase1Desc") },
+            { title: t("useCase2"), description: t("useCase2Desc") },
+            { title: t("useCase3"), description: t("useCase3Desc") },
+            { title: t("useCase4"), description: t("useCase4Desc") },
+          ].map((item) => <article key={item.title} className={cardClass}><h3 className="font-semibold text-slate-900">{item.title}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{item.description}</p></article>)}
         </div>
       </section>
 
       <section data-section="intent-comparison" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("intentComparisonHeading")}</h2>
+        <p className="mx-auto mt-5 max-w-3xl leading-relaxed text-slate-600">{t("intentComparisonBody")}</p>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("intent1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("intent1Desc")}</p></article>
           <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("intent2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("intent2Desc")}</p></article>
