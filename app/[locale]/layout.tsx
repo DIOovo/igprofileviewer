@@ -115,6 +115,15 @@ export default async function LocaleLayout({
         data-website-id="d818e323-3d2d-46ac-af18-e742483bf5e6"
         strategy="afterInteractive"
       />
+
+      {/* PVUV Analytics */}
+      <Script
+        defer
+        src="https://www.pvuv.ai/f.js"
+        data-site="Nii4tPaP"
+        data-api="https://in.pvuv.ai"
+        strategy="afterInteractive"
+      />
     </>
   );
 }
