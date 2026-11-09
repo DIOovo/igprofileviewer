@@ -94,11 +94,12 @@ export default async function AnonymousStoryViewerPage() {
   };
   const homeUrl = `${site.url}${localizedPath(locale, "/")}`;
   const canonicalUrl = `${site.url}${localizedPath(locale, "/anonymous-story-viewer")}`;
+  const isSpanish = locale === "es";
 
   const webAppSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "ScanInsta Anonymous Story Viewer",
+    name: isSpanish ? "ScanInsta Visor anónimo de Stories" : "ScanInsta Anonymous Story Viewer",
     url: canonicalUrl,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
@@ -115,8 +116,8 @@ export default async function AnonymousStoryViewerPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
-      { "@type": "ListItem", position: 2, name: "Anonymous Story Viewer", item: canonicalUrl },
+      { "@type": "ListItem", position: 1, name: isSpanish ? "Inicio" : "Home", item: homeUrl },
+      { "@type": "ListItem", position: 2, name: isSpanish ? "Visor anónimo de Stories" : "Anonymous Story Viewer", item: canonicalUrl },
     ],
   };
 

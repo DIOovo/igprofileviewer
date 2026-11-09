@@ -20,9 +20,10 @@ describe("published pages configuration", () => {
     expect(getPublishedPagesForLocale("pt-br")).toEqual(publishedPages);
   });
 
-  it("publishes only the completed Spanish homepage", () => {
-    expect(getPublishedPagesForLocale("es")).toEqual(["/"]);
+  it("publishes only the completed Spanish homepage and anonymous Story Viewer", () => {
+    expect(getPublishedPagesForLocale("es")).toEqual(["/", "/anonymous-story-viewer"]);
     expect(isPagePublished("es", "/")).toBe(true);
+    expect(isPagePublished("es", "/anonymous-story-viewer")).toBe(true);
     expect(isPagePublished("es", "/pricing")).toBe(false);
   });
 
@@ -42,12 +43,12 @@ describe("published pages configuration", () => {
     expect(isPagePublished("fr", "/anonymous-story-viewer")).toBe(true);
   });
 
-  it("adds Spanish only to the homepage alternates", () => {
+  it("adds Spanish only to completed page alternates", () => {
     expect(getPublishedLocalesForPage("/")).toEqual(["en", "de", "fr", "pt-br", "es"]);
     expect(getPublishedLocalesForPage("/pricing")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/post-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/comment-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/highlights-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
-    expect(getPublishedLocalesForPage("/anonymous-story-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
+    expect(getPublishedLocalesForPage("/anonymous-story-viewer")).toEqual(["en", "de", "fr", "pt-br", "es"]);
   });
 });

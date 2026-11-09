@@ -12,7 +12,7 @@ vi.mock("next-intl/server", async () => {
 import { generateMetadata } from "./page";
 
 describe("comment viewer page", () => {
-  it("publishes localized self-canonical metadata in every supported language", async () => {
+  it("publishes localized self-canonical metadata in every completed language", async () => {
     for (const [locale, canonical] of [
       ["en", "https://scaninsta.com/comment-viewer"],
       ["de", "https://scaninsta.com/de/comment-viewer"],
@@ -24,6 +24,14 @@ describe("comment viewer page", () => {
       expect(metadata.robots).toEqual({ index: true, follow: true });
       expect(metadata.openGraph).toMatchObject({ url: canonical });
     }
+  });
+
+  it("keeps the untranslated Spanish page self-canonical and noindex", async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "es" }) });
+    expect(metadata.title).toBe("Instagram Comment Viewer — View Public Comments Online | ScanInsta");
+    expect(metadata.description).toBe("View comments on public Instagram posts and Reels. One free first-page comment lookup daily after signing in. No Instagram login required.");
+    expect(metadata.alternates).toMatchObject({ canonical: "https://scaninsta.com/es/comment-viewer" });
+    expect(metadata.robots).toEqual({ index: false, follow: true });
   });
 
   it("uses the required English title and description", async () => {

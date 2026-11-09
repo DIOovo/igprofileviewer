@@ -28,6 +28,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/de/anonymous-story-viewer");
     expect(paths).toContain("/fr/anonymous-story-viewer");
     expect(paths).toContain("/pt-br/anonymous-story-viewer");
+    expect(paths).toContain("/es/anonymous-story-viewer");
     expect(paths).toContain("/de/pricing");
     expect(paths).toContain("/fr/pricing");
     expect(paths).toContain("/pt-br/pricing");
@@ -36,11 +37,13 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/pt-br/about");
     expect(paths).not.toContain("/es/pricing");
     expect(paths).not.toContain("/es/post-viewer");
+    expect(paths).not.toContain("/es/comment-viewer");
+    expect(paths).not.toContain("/es/highlights-viewer");
   });
 
-  it("includes exactly 33 URLs (14 English, 6 each for de, fr, pt-br, and the Spanish homepage)", () => {
+  it("includes exactly 34 URLs with two completed Spanish pages", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toHaveLength(33);
+    expect(paths).toHaveLength(34);
   });
 
   it("includes all four locale alternates for viewer tools", () => {
@@ -102,5 +105,13 @@ describe("sitemap", () => {
   it("publishes the anonymous Story viewer weekly with priority 0.8", () => {
     const entry = sitemap().find((item) => new URL(item.url).pathname === "/anonymous-story-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
+    expect(entry?.alternates?.languages).toMatchObject({
+      "x-default": "https://scaninsta.com/anonymous-story-viewer",
+      en: "https://scaninsta.com/anonymous-story-viewer",
+      de: "https://scaninsta.com/de/anonymous-story-viewer",
+      fr: "https://scaninsta.com/fr/anonymous-story-viewer",
+      "pt-br": "https://scaninsta.com/pt-br/anonymous-story-viewer",
+      es: "https://scaninsta.com/es/anonymous-story-viewer",
+    });
   });
 });

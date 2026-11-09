@@ -27,6 +27,7 @@ import en from "@/messages/en.json";
 import de from "@/messages/de.json";
 import fr from "@/messages/fr.json";
 import ptBr from "@/messages/pt-br.json";
+import es from "@/messages/es.json";
 
 describe("Anonymous Story Viewer page", () => {
   it("renders the page with the required title and description", async () => {
@@ -73,6 +74,19 @@ describe("Anonymous Story Viewer page", () => {
       en.anonymousStoryViewer.intentComparisonBody,
     ].join(" ");
     expect(copy.match(/instagram anonymous story viewer/gi)).toHaveLength(4);
+  });
+
+  it("provides complete Spanish metadata, body copy, tool labels, and FAQs", () => {
+    const story = es.anonymousStoryViewer;
+    expect(story.title).toBe("Ver historias de Instagram anónimo — Visor sin cuenta");
+    expect(story.title.length).toBeLessThanOrEqual(60);
+    expect(story.description.length).toBeLessThanOrEqual(160);
+    expect(story.h1).toBe("Ver historias de Instagram anónimo");
+    expect(story.subtitle).not.toContain("Watch Instagram Stories Anonymously");
+    expect(story.tool.placeholder).toBe("Introduce un nombre de usuario público");
+    expect(story.tool.buttonReady).toBe("Ver historias");
+    expect(Object.keys(story.faq).filter((key) => /^q[1-8]$/.test(key))).toHaveLength(8);
+    expect(Object.keys(story.faq).filter((key) => /^a[1-8]$/.test(key))).toHaveLength(8);
   });
 
   it("self-references the canonical URL and is indexable after P0", async () => {
