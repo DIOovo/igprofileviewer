@@ -38,6 +38,8 @@ export async function createDodoCheckout(db: DatabaseClient, input: {
   const session = await client.checkoutSessions.create({
     product_cart: [{ product_id: productId, quantity: 1 }],
     ...(input.email ? { customer: { email: input.email } } : {}),
+    feature_flags: { single_page: true, allow_phone_number_collection: false },
+    minimal_address: true,
     // Leave billing_currency unset so Dodo applies its adaptive currency rules.
     metadata: { account_id: input.accountId, intent_id: input.intentId, sku: input.sku },
     return_url: `${input.appUrl}${prefix}/billing/success?${query}`,

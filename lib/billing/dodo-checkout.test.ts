@@ -21,6 +21,10 @@ describe("Dodo persistent checkout intents", () => {
     await createDodoCheckout(db, input);
     const body = mocks.create.mock.calls[0][0];
     expect(body.product_cart).toEqual([{ product_id: "pdt_example", quantity: 1 }]);
+    expect(body.feature_flags).toEqual({ single_page: true, allow_phone_number_collection: false });
+    expect(body.minimal_address).toBe(true);
+    expect(body.customer).toEqual({ email: input.email });
+    expect(body).not.toHaveProperty("confirm");
     expect(body).not.toHaveProperty("billing_currency");
     expect(body.metadata).toMatchObject({ account_id: input.accountId, intent_id: input.intentId, sku: input.sku });
     expect(body.return_url).toContain("/de/billing/success?provider=dodo&intentId=");
