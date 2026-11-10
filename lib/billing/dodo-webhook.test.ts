@@ -20,6 +20,28 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 describe("Dodo fulfillment", () => {
+  it("records a conversion receipt only after positive payment fulfillment commits", async () => {
+    const { db, api, client } = setup();
+    api.payments.retrieve.mockResolvedValue({ ...payment, total_amount: 900 });
+    await processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } });
+    expect(String(db.query.mock.calls[1][0])).toContain("process_dodo_webhook_event");
+    expect(String(db.query.mock.calls[2][0])).toContain("purchase_conversion_receipts");
+    expect(db.query.mock.calls[2][1]).toEqual(["dodo", account, intent, "pay_test", "credits_1000", "evt"]);
+  });
+  it("does not record a conversion if fulfillment fails or the authoritative amount is zero", async () => {
+    const { db, api, client } = setup();
+    api.payments.retrieve.mockResolvedValue({ ...payment, total_amount: 900 });
+    db.query.mockImplementation((sql: string) => {
+      if (sql.includes("process_dodo_webhook_event")) throw new Error("rollback");
+      return Promise.resolve([{ trusted: true }]);
+    });
+    await expect(processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } })).rejects.toThrow("rollback");
+    expect(db.query.mock.calls.some(([sql]) => String(sql).includes("purchase_conversion_receipts"))).toBe(false);
+    const zero = setup();
+    zero.api.payments.retrieve.mockResolvedValue({ ...payment, total_amount: 0 });
+    await processDodoWebhook(zero.db, zero.client, "evt_zero", { type: "payment.succeeded", data: { payment_id: "pay_test" } });
+    expect(zero.db.query.mock.calls).toHaveLength(2);
+  });
   it("fulfills a paid pack against the trusted intent and atomic RPC", async () => {
     const { db, client } = setup();
     await expect(processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } })).resolves.toBe("fulfilled");

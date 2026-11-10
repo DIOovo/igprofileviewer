@@ -133,7 +133,7 @@ describe("POST /api/billing/checkout", () => {
         currency: "USD",
         buyerIdentity: "app-user-id",
         buyerEmail: "member@example.com",
-        successUrl: "https://scaninsta.com/billing/success",
+        successUrl: `https://scaninsta.com/billing/success?provider=waffo&intentId=${INTENT_ID}`,
         orderMerchantExternalId: `app-user-id:${INTENT_ID}`,
         metadata: { sku: "pro_yearly" },
       },

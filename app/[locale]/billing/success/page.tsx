@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PassCheckoutStatus from "@/components/PassCheckoutStatus";
 import DodoCheckoutStatus from "@/components/DodoCheckoutStatus";
+import PurchaseCompleteTracker from "@/components/PurchaseCompleteTracker";
 import { normalizeToolReturnTo } from "@/lib/auth/paths";
 
 export const metadata: Metadata = {
@@ -23,15 +24,19 @@ export default async function BillingSuccessPage({
   ]);
   const locale = route.locale;
   if (query.provider === "dodo") {
-    return <DodoCheckoutStatus intentId={typeof query.intentId === "string" ? query.intentId : undefined} />;
+    const intentId = typeof query.intentId === "string" ? query.intentId : undefined;
+    return <><PurchaseCompleteTracker provider="dodo" intentId={intentId} /><DodoCheckoutStatus intentId={intentId} /></>;
   }
   const intentId = query.purchase === "pass" && typeof query.intentId === "string"
     ? query.intentId
     : undefined;
   return (
+    <>
+    <PurchaseCompleteTracker provider="waffo" intentId={typeof query.intentId === "string" ? query.intentId : undefined} />
     <PassCheckoutStatus
       intentId={intentId}
       returnTo={normalizeToolReturnTo(query.returnTo, locale)}
     />
+    </>
   );
 }

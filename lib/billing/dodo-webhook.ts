@@ -2,7 +2,8 @@ import "server-only";
 import type DodoPayments from "dodopayments";
 import type { DatabaseClient } from "@/lib/db";
 import { dodoProductId } from "./dodo";
-import { getBillingProduct, isBillingSku } from "./products";
+import { getBillingProduct, isBillingSku, type BillingSku } from "./products";
+import { recordPurchaseConversion } from "./purchase-conversion";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Metadata = Record<string, unknown>;
@@ -24,6 +25,8 @@ export async function processDodoWebhook(
   const data = event.data as { payment_id?: string; subscription_id?: string };
   let params: unknown[];
   let checkoutSessionId: string | null = null;
+  let paidSku: BillingSku | undefined;
+  let positivePayment = false;
   if (event.type === "payment.succeeded") {
     if (!data?.payment_id) throw new Error("DODO_PAYMENT_REQUIRED");
     // Read authoritative data rather than trusting redirect query parameters.
@@ -33,12 +36,14 @@ export async function processDodoWebhook(
       throw new Error("DODO_PAYMENT_NOT_SUCCEEDED");
     }
     const periods = payment.service_periods ?? [];
+    positivePayment = Number.isInteger(payment.total_amount) && payment.total_amount > 0;
     checkoutSessionId = payment.checkout_session_id ?? null;
     if (periods.length > 1) throw new Error("DODO_MULTI_SUBSCRIPTION_UNSUPPORTED");
     const period = periods[0];
     if (period) {
       const sub = await client.subscriptions.retrieve(period.subscription_id);
       const who = identity(sub.metadata, sub.product_id);
+      if (payment.charge_type === "new") paidSku = who.sku;
       const product = getBillingProduct(who.sku);
       if (product.kind !== "subscription" || sub.subscription_id !== period.subscription_id || sub.quantity !== 1 || sub.payment_frequency_count !== 1
         || sub.payment_frequency_interval !== (product.billingInterval === "yearly" ? "Year" : "Month")
@@ -64,6 +69,7 @@ export async function processDodoWebhook(
       if (!cart || cart.length !== 1 || cart[0]!.quantity !== 1) throw new Error("DODO_INVALID_CART");
       const productId = cart[0]!.product_id;
       const who = identity(payment.metadata, productId);
+      paidSku = who.sku;
       if (getBillingProduct(who.sku).kind !== "credits") throw new Error("DODO_INVALID_PACK");
       params = [eventId, "payment.succeeded", who.accountId, who.intentId, productId,
         payment.payment_id, null, null, null, null];
@@ -100,5 +106,11 @@ export async function processDodoWebhook(
     `select public.process_dodo_webhook_event($1,$2,$3::uuid,$4::uuid,$5,$6,$7,$8::timestamptz,$9::timestamptz,$10) as outcome`, params,
   );
   if (!rows[0]?.outcome) throw new Error("DODO_EMPTY_FULFILLMENT");
+  if (positivePayment && paidSku && ["fulfilled", "duplicate"].includes(rows[0].outcome)) {
+    await recordPurchaseConversion(db, {
+      provider: "dodo", eventId, sku: paidSku, accountId: String(params[2]),
+      intentId: String(params[3]), paymentId: String(params[5]),
+    });
+  }
   return rows[0].outcome;
 }

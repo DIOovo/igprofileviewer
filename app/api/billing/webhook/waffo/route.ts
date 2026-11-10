@@ -3,6 +3,7 @@ import "server-only";
 import { verifyWebhook } from "@waffo/pancake-ts";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { processWaffoWebhookEvent, type WaffoWebhookEvent } from "@/lib/billing/webhook";
+import { recordWaffoPurchaseConversion } from "@/lib/billing/purchase-conversion";
 
 export async function POST(request: Request) {
   // Signature is computed over the raw body, so read it unparsed and verify
@@ -51,6 +52,8 @@ export async function POST(request: Request) {
   if (result.outcome === "missing_identity" || result.outcome === "unknown_sku") {
     return new Response("Processing failed", { status: 500 });
   }
+
+  await recordWaffoPurchaseConversion(db, event);
 
   console.info("[billing:webhook]", {
     eventType: event.eventType,

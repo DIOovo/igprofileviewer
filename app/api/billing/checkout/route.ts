@@ -99,7 +99,7 @@ export async function POST(request: Request) {
     : "/billing/success";
   const successQuery = sku === "pass_1"
     ? `?${new URLSearchParams({ purchase: "pass", intentId, returnTo: passReturnTo })}`
-    : "";
+    : `?${new URLSearchParams({ provider: "waffo", intentId })}`;
   const successUrl = appUrl
     ? `${appUrl.replace(/\/+$/, "")}${successPath}${successQuery}`
     : undefined;
