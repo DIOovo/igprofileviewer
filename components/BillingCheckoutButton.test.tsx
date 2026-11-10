@@ -47,7 +47,7 @@ describe("BillingCheckoutButton", () => {
 
     const firstBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     const secondBody = JSON.parse(fetchMock.mock.calls[1][1].body as string);
-    expect(firstBody).toEqual({ sku: "credits_1000", intentId: INTENT_ID });
+    expect(firstBody).toEqual({ sku: "credits_1000", intentId: INTENT_ID, locale: "en" });
     expect(secondBody).toEqual(firstBody);
     expect(crypto.randomUUID).toHaveBeenCalledTimes(1);
   });

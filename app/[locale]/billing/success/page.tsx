@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PassCheckoutStatus from "@/components/PassCheckoutStatus";
+import DodoCheckoutStatus from "@/components/DodoCheckoutStatus";
 import { normalizeToolReturnTo } from "@/lib/auth/paths";
 
 export const metadata: Metadata = {
@@ -14,13 +15,16 @@ export default async function BillingSuccessPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ purchase?: string | string[]; intentId?: string | string[]; returnTo?: string | string[] }>;
+  searchParams: Promise<{ provider?: string | string[]; purchase?: string | string[]; intentId?: string | string[]; returnTo?: string | string[] }>;
 }) {
   const [route, query] = await Promise.all([
     params,
     searchParams,
   ]);
   const locale = route.locale;
+  if (query.provider === "dodo") {
+    return <DodoCheckoutStatus intentId={typeof query.intentId === "string" ? query.intentId : undefined} />;
+  }
   const intentId = query.purchase === "pass" && typeof query.intentId === "string"
     ? query.intentId
     : undefined;

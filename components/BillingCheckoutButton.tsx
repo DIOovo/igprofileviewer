@@ -48,7 +48,7 @@ async function readPassBalance(): Promise<number | null> {
 /**
  * Kicks off a purchase for a single SKU. The browser only sends the SKU string;
  * the server resolves the real product ID, requires a signed-in session, and
- * returns a Waffo checkout URL to `window.location.assign`.
+ * returns the selected provider's checkout URL to `window.location.assign`.
  */
 export default function BillingCheckoutButton({
   sku,
@@ -92,6 +92,7 @@ export default function BillingCheckoutButton({
         body: JSON.stringify({
           sku,
           intentId: intentId.current,
+          locale,
           ...(currency ? { currency } : {}),
           ...(sku === "pass_1" ? { returnTo: safeReturnTo } : {}),
         }),
@@ -155,7 +156,7 @@ export default function BillingCheckoutButton({
         }
       }
 
-      // The API succeeded and Waffo returned a checkout URL — the session was
+      // The API succeeded and returned a checkout URL — the session was
       // actually created, so only now count the funnel as "opened".
       trackPlausible(TRACKING_EVENTS.opened, baseProps);
       window.location.assign(data.checkoutUrl);

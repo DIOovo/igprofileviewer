@@ -6,12 +6,14 @@ const mocks = vi.hoisted(() => ({
   ensureAppUser: vi.fn(),
   createWaffoClient: vi.fn(),
   createCheckout: vi.fn(),
+  createDodoCheckout: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/server", () => ({ getCurrentUser: mocks.getCurrentUser }));
 vi.mock("@/lib/db", () => ({ createDatabaseFromEnv: mocks.createDatabase }));
 vi.mock("@/lib/db/entitlements", () => ({ ensureAppUser: mocks.ensureAppUser }));
 vi.mock("@/lib/billing/waffo", () => ({ createWaffoClient: mocks.createWaffoClient }));
+vi.mock("@/lib/billing/dodo-checkout", () => ({ createDodoCheckout: mocks.createDodoCheckout }));
 
 import { POST } from "./route";
 import { getBillingProduct } from "@/lib/billing/products";
@@ -27,6 +29,7 @@ function authenticatedClient() {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("APP_URL", "https://scaninsta.com");
+  vi.stubEnv("BILLING_PROVIDER", "waffo");
   mocks.createDatabase.mockReturnValue(db);
   mocks.createWaffoClient.mockReturnValue(authenticatedClient());
   mocks.ensureAppUser.mockResolvedValue("app-user-id");
@@ -50,6 +53,33 @@ function post(
 }
 
 describe("POST /api/billing/checkout", () => {
+  it("selects Dodo explicitly, keeps locale and does not call Waffo", async () => {
+    vi.stubEnv("BILLING_PROVIDER", "dodo");
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1", email: "member@example.com" });
+    mocks.createDodoCheckout.mockResolvedValue("https://checkout.dodopayments.com/session/test");
+    const response = await post("pro_monthly", INTENT_ID, { currency: "EUR", locale: "de" });
+    expect(response.status).toBe(200);
+    expect(mocks.createDodoCheckout).toHaveBeenCalledWith(db, expect.objectContaining({ sku: "pro_monthly", currency: "EUR", locale: "de", accountId: "app-user-id" }));
+    expect(mocks.createCheckout).not.toHaveBeenCalled();
+  });
+  it("never falls back to Waffo or USD on Dodo failure", async () => {
+    vi.stubEnv("BILLING_PROVIDER", "dodo");
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1" });
+    mocks.createDodoCheckout.mockRejectedValue(new Error("failed"));
+    expect((await post("pro_monthly", INTENT_ID, { currency: "EUR" })).status).toBe(500);
+    expect(mocks.createCheckout).not.toHaveBeenCalled();
+  });
+  it("rejects Pass and explicit invalid currencies in Dodo mode", async () => {
+    vi.stubEnv("BILLING_PROVIDER", "dodo");
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1" });
+    expect((await post("pass_1")).status).toBe(400);
+    for (const currency of [null, "GBP", "", 1]) {
+      const response = await post("pro_monthly", INTENT_ID, { currency });
+      expect(await response.json()).toEqual({ error: { code: "INVALID_CURRENCY" } });
+    }
+    expect(mocks.createDodoCheckout).not.toHaveBeenCalled();
+    expect(mocks.createCheckout).not.toHaveBeenCalled();
+  });
   it("returns 401 AUTH_REQUIRED when there is no session", async () => {
     mocks.getCurrentUser.mockResolvedValue(null);
     const response = await post("plus_monthly");

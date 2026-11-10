@@ -8,6 +8,8 @@ import { normalizeCurrency, type Currency } from "@/lib/currency";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser } from "@/lib/db/entitlements";
 import { localeForPath, localizedPath, normalizeToolReturnTo } from "@/lib/auth/paths";
+import { billingProvider } from "@/lib/billing/provider";
+import { createDodoCheckout } from "@/lib/billing/dodo-checkout";
 
 function error(code: string, status: number) {
   return NextResponse.json({ error: { code } }, { status });
@@ -24,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const requestBody = body && typeof body === "object"
-    ? body as { sku?: unknown; intentId?: unknown; currency?: unknown; returnTo?: unknown }
+    ? body as { sku?: unknown; intentId?: unknown; currency?: unknown; returnTo?: unknown; locale?: unknown }
     : {};
   const sku = requestBody.sku;
   if (!isBillingSku(sku)) {
@@ -53,11 +55,6 @@ export async function POST(request: Request) {
     return error("CHECKOUT_CREATE_FAILED", 500);
   }
 
-  const client = createWaffoClient();
-  if (!client) {
-    return error("CHECKOUT_CREATE_FAILED", 500);
-  }
-
   let buyerIdentity: string;
   try {
     buyerIdentity = await ensureAppUser(db, user);
@@ -68,6 +65,30 @@ export async function POST(request: Request) {
 
   const product = getBillingProduct(sku);
   const appUrl = process.env.APP_URL?.trim();
+  try {
+    if (billingProvider() === "dodo") {
+      if (sku === "pass_1") return error("PRODUCT_UNAVAILABLE", 400);
+      if (!appUrl) return error("CHECKOUT_CREATE_FAILED", 500);
+      const origin = new URL(appUrl);
+      if (origin.pathname !== "/" || origin.search || origin.hash || origin.username || origin.password
+        || (origin.protocol !== "https:" && !(origin.protocol === "http:" && origin.hostname === "localhost"))) {
+        return error("CHECKOUT_CREATE_FAILED", 500);
+      }
+      const locale = typeof requestBody.locale === "string"
+        && ["en", "de", "fr", "pt-br", "es"].includes(requestBody.locale) ? requestBody.locale : "en";
+      const checkoutUrl = await createDodoCheckout(db, {
+        accountId: buyerIdentity, intentId, sku, currency, email: user.email ?? undefined,
+        appUrl: origin.origin, locale,
+      });
+      return NextResponse.json({ checkoutUrl });
+    }
+  } catch (cause) {
+    const pending = cause instanceof Error && cause.message === "CHECKOUT_INTENT_PENDING_OR_EXPIRED";
+    console.error("[billing:dodo] checkout failed", { sku });
+    return error(pending ? "CHECKOUT_PENDING" : "CHECKOUT_CREATE_FAILED", pending ? 409 : 500);
+  }
+  const client = createWaffoClient();
+  if (!client) return error("CHECKOUT_CREATE_FAILED", 500);
   const requestedReturnTo = requestBody.returnTo;
   const returnLocale = typeof requestedReturnTo === "string"
     ? localeForPath(requestedReturnTo)

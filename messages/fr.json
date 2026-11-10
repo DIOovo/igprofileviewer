@@ -792,6 +792,7 @@
     "yearlyComingSoon": "Paiement annuel bientôt disponible",
     "billingPeriod": "Période de facturation",
     "startingCheckout": "Lancement…",
+    "adaptiveCurrencyNotice": "Les prix sont affichés en USD. La devise, le montant final et les taxes applicables sont confirmés lors du paiement.",
     "checkoutError": "Nous n’avons pas pu lancer le paiement. Veuillez réessayer.",
     "plans": {
       "plus": {
@@ -918,6 +919,10 @@
     "pricingLink": "Voir les tarifs"
   },
   "billingStatus": {
+    "paymentConfirmedTitle": "Paiement confirmé",
+    "paymentConfirmedDescription": "Votre paiement a été vérifié et votre achat a été appliqué à votre compte.",
+    "paymentPendingDescription": "Nous attendons la confirmation sécurisée du paiement. Consultez votre compte sous peu ; cette page n’accorde pas de Credits.",
+    "viewAccount": "Voir mon compte",
     "resumeTitle": "Redirection vers le paiement sécurisé",
     "resumeStoppedTitle": "Le paiement n’a pas été lancé",
     "resumeStarting": "Votre achat de Pass à usage unique est en cours de reprise. Vous confirmerez toujours le paiement sur Waffo.",

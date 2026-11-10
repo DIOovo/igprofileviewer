@@ -792,6 +792,7 @@
     "yearlyComingSoon": "Yearly checkout coming soon",
     "billingPeriod": "Billing period",
     "startingCheckout": "Starting…",
+    "adaptiveCurrencyNotice": "Prices shown in USD. Your final currency, amount and applicable taxes are confirmed at checkout.",
     "checkoutError": "We couldn’t start checkout. Please try again.",
     "plans": {
       "plus": {
@@ -918,6 +919,10 @@
     "pricingLink": "View pricing"
   },
   "billingStatus": {
+    "paymentConfirmedTitle": "Payment confirmed",
+    "paymentConfirmedDescription": "Your payment has been verified and your purchase applied to your account.",
+    "paymentPendingDescription": "We are waiting for secure payment confirmation. Check your account shortly; this page does not grant Credits.",
+    "viewAccount": "View my account",
     "resumeTitle": "Continuing to secure checkout",
     "resumeStoppedTitle": "Checkout was not started",
     "resumeStarting": "Your saved One-Time Pass purchase is being restored. You will still confirm payment on Waffo.",

@@ -14,6 +14,10 @@ vi.mock("@/lib/feature-flags", () => ({
   isFreeTierEnabled: () => Promise.resolve(true),
 }));
 
+// Metadata tests do not render body navigation. Keep next-intl's browser
+// navigation module out of this Node-only metadata test.
+vi.mock("@/components/ContentSections", () => ({ default: () => null }));
+
 import { generateMetadata as homeGenerateMetadata } from "./[locale]/page";
 import { generateMetadata as privacyGenerateMetadata } from "./[locale]/privacy/page";
 import { generateMetadata as contactGenerateMetadata } from "./[locale]/contact/page";

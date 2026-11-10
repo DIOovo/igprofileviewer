@@ -19,6 +19,7 @@ import { ogImage, site } from "@/lib/site";
 import { isFreeTierEnabled } from "@/lib/feature-flags";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { localizedPath } from "@/lib/auth/paths";
+import { billingProvider } from "@/lib/billing/provider";
 
 export const dynamic = "force-dynamic";
 
@@ -127,7 +128,9 @@ export default async function PricingPage() {
       {/* 2. Monthly / Yearly toggle + plan cards */}
       <section className="container-page py-14">
         <div className="mb-6 flex justify-center">
-          <CurrencySwitcher initialCurrency={currency} />
+          {billingProvider() === "dodo" ? (
+            <p className="mx-auto max-w-2xl text-center text-sm text-slate-600">{t("adaptiveCurrencyNotice")}</p>
+          ) : <CurrencySwitcher initialCurrency={currency} />}
         </div>
         <PricingPlans freeTierEnabled={freeTierEnabled} currency={currency} />
       </section>

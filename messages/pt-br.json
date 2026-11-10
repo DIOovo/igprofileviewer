@@ -792,6 +792,7 @@
     "yearlyComingSoon": "Checkout anual em breve",
     "billingPeriod": "Período de cobrança",
     "startingCheckout": "Iniciando…",
+    "adaptiveCurrencyNotice": "Preços exibidos em USD. A moeda, o valor final e os impostos aplicáveis são confirmados no checkout.",
     "checkoutError": "Não foi possível iniciar o checkout. Tente novamente.",
     "plans": {
       "plus": {
@@ -918,6 +919,10 @@
     "pricingLink": "Ver preços"
   },
   "billingStatus": {
+    "paymentConfirmedTitle": "Pagamento confirmado",
+    "paymentConfirmedDescription": "Seu pagamento foi verificado e sua compra foi aplicada à sua conta.",
+    "paymentPendingDescription": "Estamos aguardando a confirmação segura do pagamento. Confira sua conta em breve; esta página não concede Credits.",
+    "viewAccount": "Ver minha conta",
     "resumeTitle": "Continuando para o checkout seguro",
     "resumeStoppedTitle": "O checkout não foi iniciado",
     "resumeStarting": "Sua compra salva do Passe de uso único está sendo retomada. Você ainda confirmará o pagamento na Waffo.",

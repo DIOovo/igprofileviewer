@@ -187,6 +187,18 @@ describe("Pricing page (free tier enabled)", () => {
     expect(faq?.mainEntity?.[0].acceptedAnswer.text).toContain("€707.02 per year");
   });
 
+  it("shows the adaptive currency notice and hides the fixed currency selector for Dodo", async () => {
+    vi.stubEnv("BILLING_PROVIDER", "dodo");
+    try {
+      mockResolveCurrency.mockResolvedValue("USD");
+      const result = await renderPage();
+      expect(screen.getByText(en.pricing.adaptiveCurrencyNotice)).toBeTruthy();
+      expect(screen.queryByRole("group", { name: "Currency" })).toBeNull();
+      expect(result.container.textContent).toContain("$9");
+      expect(result.container.textContent).not.toContain("€8.05");
+    } finally { vi.unstubAllEnvs(); }
+  });
+
   it("keeps the toggle stateful with active yearly checkout buttons", async () => {
     await renderPage();
     const monthly = screen.getByRole("button", { name: "Monthly" });

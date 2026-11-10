@@ -294,6 +294,10 @@
     "pricingLink": "Ver precios"
   },
   "billingStatus": {
+    "paymentConfirmedTitle": "Pago confirmado",
+    "paymentConfirmedDescription": "Tu pago se ha verificado y la compra se ha aplicado a tu cuenta.",
+    "paymentPendingDescription": "Estamos esperando la confirmación segura del pago. Revisa tu cuenta en unos momentos; esta página no concede Credits.",
+    "viewAccount": "Ver mi cuenta",
     "resumeTitle": "Continuando al pago seguro",
     "resumeStoppedTitle": "El pago no se ha iniciado",
     "resumeStarting": "Estamos recuperando tu compra guardada de One-Time Pass. Aún tendrás que confirmar el pago en Waffo.",
@@ -305,6 +309,9 @@
     "confirmedTitle": "Saldo de Pass actualizado",
     "confirmedDescription": "El saldo verificado de tu cuenta es ahora de {count} One-Time Pass.",
     "returnToTool": "Volver a la herramienta"
+  },
+  "pricing": {
+    "adaptiveCurrencyNotice": "Los precios se muestran en USD. La moneda, el importe final y los impuestos aplicables se confirman al pagar."
   },
   "oneTimePass": {
     "title": "One-Time Pass",

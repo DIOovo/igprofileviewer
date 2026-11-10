@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies, headers } from "next/headers";
+import { billingProvider } from "@/lib/billing/provider";
 import {
   CURRENCY_COOKIE_NAME,
   EUROZONE_COUNTRIES,
@@ -19,6 +20,9 @@ import {
  * generation, tests), so each lookup is guarded to fall back to USD.
  */
 export async function resolveCurrency(locale?: string): Promise<Currency> {
+  // Dodo converts the USD base price at checkout. The old fixed Waffo EUR
+  // amounts are not quotes for Dodo purchases.
+  if (billingProvider() === "dodo") return "USD";
   try {
     const cookieStore = await cookies();
     const fromCookie = normalizeCurrency(cookieStore.get(CURRENCY_COOKIE_NAME)?.value);

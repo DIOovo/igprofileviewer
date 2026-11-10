@@ -792,6 +792,7 @@
     "yearlyComingSoon": "Jährliche Abrechnung bald verfügbar",
     "billingPeriod": "Abrechnungszeitraum",
     "startingCheckout": "Wird gestartet…",
+    "adaptiveCurrencyNotice": "Die Preise werden in USD angezeigt. Währung, Endbetrag und anfallende Steuern werden an der Kasse bestätigt.",
     "checkoutError": "Checkout konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
     "plans": {
       "plus": {
@@ -918,6 +919,10 @@
     "pricingLink": "Preise ansehen"
   },
   "billingStatus": {
+    "paymentConfirmedTitle": "Zahlung bestätigt",
+    "paymentConfirmedDescription": "Deine Zahlung wurde verifiziert und dein Kauf deinem Konto gutgeschrieben.",
+    "paymentPendingDescription": "Wir warten auf die sichere Zahlungsbestätigung. Prüfe dein Konto in Kürze; diese Seite vergibt keine Credits.",
+    "viewAccount": "Mein Konto ansehen",
     "resumeTitle": "Weiter zum sicheren Checkout",
     "resumeStoppedTitle": "Checkout wurde nicht gestartet",
     "resumeStarting": "Dein gespeicherter Kauf eines Einmal-Passes wird fortgesetzt. Die Zahlung bestätigst du weiterhin bei Waffo.",
