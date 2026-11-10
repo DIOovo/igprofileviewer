@@ -2,6 +2,8 @@ import { defaultLocale, locales, type Locale } from "@/i18n/config";
 
 export type AuthReturnTo =
   | "/"
+  | "/#search"
+  | `/${Exclude<Locale, "en">}#search`
   | "/account"
   | "/comment-viewer"
   | `/${Exclude<Locale, "en">}/account`
@@ -60,6 +62,10 @@ export function localeForPath(path: string): Locale {
 }
 
 export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
+  // Exact homepage anchors only; do not accept arbitrary queries or redirects.
+  if (locales.some((locale) => value === `${localizedPath(locale, "/")}#search`)) {
+    return value as AuthReturnTo;
+  }
   if (value === "/account") return value;
   if (value === "/comment-viewer") return value;
   if (value === "/billing/checkout/resume") return value;

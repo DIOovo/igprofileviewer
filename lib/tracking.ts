@@ -17,6 +17,13 @@ export const TRACKING_EVENTS = {
   failed: "Checkout: Failed",
   purchaseComplete: "Purchase: Complete",
   loginClick: "Auth: Login Click",
+  profileSubmit: "Profile: Submit",
+  profileLoginRequired: "Profile: Login Required",
+  profileLoginReturn: "Profile: Login Return",
+  profileRequestStarted: "Profile: Request Started",
+  profileSuccess: "Profile: Success",
+  profileFailed: "Profile: Failed",
+  profileFreeLimitReached: "Profile: Free Limit Reached",
 } as const;
 
 export type CheckoutPlan =

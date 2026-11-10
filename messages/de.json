@@ -68,6 +68,8 @@
     "seeWhatYouGet": "Sehen Sie, was Sie erhalten"
   },
   "heroSearch": {
+    "lookupRestored": "Dein Benutzername ist bereit. Schließe die Verifizierung ab und wähle „Profil ansehen“, um fortzufahren.",
+    "intentUnavailable": "Deine Abfrage konnte nicht gespeichert werden. Bitte erlaube Sitzungsspeicher und versuche es erneut.",
     "placeholder": "Instagram-Benutzername eingeben",
     "ariaLabel": "Instagram-Benutzername eingeben",
     "viewProfile": "Profil ansehen",

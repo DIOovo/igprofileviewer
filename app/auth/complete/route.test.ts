@@ -24,6 +24,15 @@ beforeEach(() => {
 });
 
 describe("GET /auth/complete", () => {
+  it.each(["/#search", "/de#search", "/fr#search", "/pt-br#search", "/es#search"])("preserves the safe profile lookup return target %s", async (returnTo) => {
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "test-user", email: null });
+    const response = await GET(new Request(
+      `https://scaninsta.com/auth/complete?returnTo=${encodeURIComponent(returnTo)}`,
+    ));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`https://scaninsta.com${returnTo}`);
+  });
+
   it("syncs the signed-in Neon Auth user into app_users, then redirects home", async () => {
     mocks.getCurrentUser.mockResolvedValue({
       providerUserId: "neon-auth-user-id",

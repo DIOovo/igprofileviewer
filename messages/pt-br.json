@@ -68,6 +68,8 @@
     "seeWhatYouGet": "Veja o que está disponível"
   },
   "heroSearch": {
+    "lookupRestored": "Seu nome de usuário está pronto. Conclua a verificação e selecione “Ver perfil” para continuar.",
+    "intentUnavailable": "Não foi possível salvar sua consulta. Permita o armazenamento da sessão e tente novamente.",
     "placeholder": "Digite um nome de usuário do Instagram",
     "ariaLabel": "Digite um nome de usuário do Instagram",
     "viewProfile": "Ver Perfil",

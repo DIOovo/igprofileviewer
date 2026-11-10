@@ -68,6 +68,8 @@
     "seeWhatYouGet": "Voir ce que vous obtenez"
   },
   "heroSearch": {
+    "lookupRestored": "Votre nom d’utilisateur est prêt. Terminez la vérification, puis sélectionnez « Voir le profil » pour continuer.",
+    "intentUnavailable": "Votre recherche n’a pas pu être enregistrée. Autorisez le stockage de session et réessayez.",
     "placeholder": "Saisissez un nom d'utilisateur Instagram",
     "ariaLabel": "Saisissez un nom d'utilisateur Instagram",
     "viewProfile": "Voir le profil",

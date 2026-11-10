@@ -30,6 +30,15 @@ describe("localized auth paths", () => {
     expect(normalizeAuthReturnTo("/de/pricing")).toBe("/");
   });
 
+  it("allows only exact localized homepage search anchors", () => {
+    for (const path of ["/#search", "/de#search", "/fr#search", "/pt-br#search", "/es#search"]) {
+      expect(normalizeAuthReturnTo(path)).toBe(path);
+    }
+    for (const path of ["//evil.example/#search", "/\\evil.example#search", "/de?next=https://evil.example#search", "/#https://evil.example", "/xx#search"]) {
+      expect(normalizeAuthReturnTo(path)).toBe("/");
+    }
+  });
+
   it("allows only the dedicated localized checkout resume route after sign-in", () => {
     expect(checkoutResumePathForLocale("en")).toBe("/billing/checkout/resume");
     expect(checkoutResumePathForLocale("de")).toBe("/de/billing/checkout/resume");

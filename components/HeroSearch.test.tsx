@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HeroSearch from "./HeroSearch";
+import { saveProfileLookupIntent } from "@/lib/auth/profile-lookup-intent";
+import { TRACKING_EVENTS } from "@/lib/tracking";
 
-const mocks = vi.hoisted(() => ({ fetchProfile: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fetchProfile: vi.fn(), push: vi.fn(), session: vi.fn(), locale: "en" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/lib/client", () => ({ fetchProfile: mocks.fetchProfile }));
 vi.mock("./PaymentMethodChoice", () => ({
   default: () => null,
@@ -15,7 +18,7 @@ vi.mock("./PaymentMethodChoice", () => ({
   notifyEntitlementsChanged: () => undefined,
 }));
 vi.mock("@/lib/auth/client", () => ({
-  authClient: { useSession: () => ({ data: null }) },
+  authClient: { useSession: mocks.session },
 }));
 vi.mock("./TurnstileWidget", async () => {
   const React = await import("react");
@@ -33,15 +36,25 @@ vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     useTranslations: (ns: string) => getT(ns),
-    useLocale: () => "en",
+    useLocale: () => mocks.locale,
   };
 });
 
-beforeEach(() => vi.stubGlobal("requestAnimationFrame", vi.fn()));
+beforeEach(() => {
+  vi.stubGlobal("requestAnimationFrame", vi.fn());
+  mocks.session.mockReturnValue({ data: { user: { id: "not-tracked" } }, isPending: false });
+  mocks.locale = "en";
+  mocks.push.mockReset();
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "/");
+  window.plausible = vi.fn();
+  Element.prototype.scrollIntoView = vi.fn();
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   mocks.fetchProfile.mockReset();
+  delete window.plausible;
 });
 
 function stubConfigPending() {
@@ -116,6 +129,131 @@ describe("HeroSearch", () => {
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
     expect(await screen.findByText("@nasa")).toBeTruthy();
     expect(screen.getByText("NASA")).toBeTruthy();
+    expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileSuccess, {
+      props: { tool: "profile", source: "home", signed_in: true, billing_mode: "free" },
+    });
+    expect(vi.mocked(window.plausible!).mock.calls.filter(([event]) => event === TRACKING_EVENTS.profileSuccess)).toHaveLength(1);
+    expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toMatch(/nasa|not-tracked|fresh-token/);
+  });
+
+  it("sends an anonymous valid submit to login once, without verification or a profile request", () => {
+    mocks.session.mockReturnValue({ data: null, isPending: false });
+    stubConfigPending();
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    enterUsername();
+    const button = screen.getByRole("button", { name: "View Profile" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/auth/sign-in?returnTo=%2F%23search");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.fetchProfile).not.toHaveBeenCalled();
+    expect(screen.queryByText("Complete verification")).toBeNull();
+    expect(sessionStorage.getItem("profile-lookup-intent")).toContain("nasa");
+    expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toContain("nasa");
+    expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileLoginRequired, {
+      props: { tool: "profile", source: "home", signed_in: false, billing_mode: "free" },
+    });
+  });
+
+  it("rejects an invalid anonymous username before login or tracking a submit", () => {
+    mocks.session.mockReturnValue({ data: null, isPending: false });
+    stubConfigPending();
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "bad/name" } });
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.fetchProfile).not.toHaveBeenCalled();
+    expect(window.plausible).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+
+  it("waits for the session and never mistakes pending auth for anonymous", async () => {
+    mocks.session.mockReturnValue({ data: null, isPending: true });
+    stubConfigReady();
+    const { rerender } = render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    enterUsername();
+    fireEvent.submit(document.getElementById("search")!);
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+    mocks.session.mockReturnValue({ data: { user: {} }, isPending: false });
+    rerender(createElement(HeroSearch, { profileLookupEnabled: true }));
+    expect(await screen.findByText("Complete verification")).toBeTruthy();
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
+  it.each(["en", "de", "fr", "pt-br", "es"])("preserves %s on login, restores once, and never auto-queries", (locale) => {
+    mocks.locale = locale;
+    const home = locale === "en" ? "/" : `/${locale}`;
+    const signIn = locale === "en" ? "/auth/sign-in" : `/${locale}/auth/sign-in`;
+    mocks.session.mockReturnValue({ data: null, isPending: false });
+    stubConfigPending();
+    const anonymous = render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect(mocks.push).toHaveBeenCalledWith(`${signIn}?returnTo=${encodeURIComponent(`${home}#search`)}`);
+    anonymous.unmount();
+    mocks.session.mockReturnValue({ data: { user: {} }, isPending: false });
+    window.history.replaceState(null, "", `${home}#search`);
+    const restored = render(createElement(StrictMode, null, createElement(HeroSearch, { profileLookupEnabled: true })));
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("nasa");
+    expect(screen.getByText(/Your username is ready/)).toBeTruthy();
+    expect(mocks.fetchProfile).not.toHaveBeenCalled();
+    expect(vi.mocked(window.plausible!).mock.calls.filter(([event]) => event === TRACKING_EVENTS.profileLoginReturn)).toHaveLength(1);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "new.target" } });
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("new.target");
+    restored.unmount();
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("");
+    expect(vi.mocked(window.plausible!).mock.calls.filter(([event]) => event === TRACKING_EVENTS.profileLoginReturn)).toHaveLength(1);
+  });
+
+  it("keeps the user on the form when storage is unavailable", () => {
+    mocks.session.mockReturnValue({ data: null, isPending: false });
+    stubConfigPending();
+    const storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect(screen.getByText(/couldn't save your lookup/)).toBeTruthy();
+    expect(mocks.push).not.toHaveBeenCalled();
+    storage.mockRestore();
+  });
+
+  it.each(["UPSTREAM_TIMEOUT", "AUTH_REQUIRED", "BOT_VERIFICATION_REQUIRED", "FREE_VIEWER_DAILY_LIMIT_REACHED", "FREE_VIEWER_BUDGET_REACHED", "private data from upstream"])(
+    "tracks a safe failure and only quota errors branch to the free-limit event: %s",
+    async (code) => {
+      stubConfigReady();
+      mocks.fetchProfile.mockResolvedValue({ ok: false, error: { code, message: "private data" } });
+      render(createElement(HeroSearch, { profileLookupEnabled: true }));
+      fireEvent.click(await screen.findByText("Complete verification"));
+      enterUsername();
+      fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+      fireEvent.submit(document.getElementById("search")!);
+      await waitFor(() => expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileFailed, {
+        props: { tool: "profile", source: "home", signed_in: true, billing_mode: "free", error_code: code.includes("private") ? "INTERNAL" : code },
+      }));
+      expect(mocks.fetchProfile).toHaveBeenCalledTimes(1);
+      const events = vi.mocked(window.plausible!).mock.calls.map(([event]) => event);
+      expect(events.filter((event) => event === TRACKING_EVENTS.profileFailed)).toHaveLength(1);
+      expect(events.filter((event) => event === TRACKING_EVENTS.profileFreeLimitReached)).toHaveLength(code.startsWith("FREE_VIEWER_") ? 1 : 0);
+      expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toMatch(/nasa|private data/);
+    },
+  );
+
+  it("tracks network failure once, consumes the token and requires a fresh token to retry", async () => {
+    stubConfigReady();
+    mocks.fetchProfile.mockRejectedValue(new Error("sensitive network message"));
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    fireEvent.click(await screen.findByText("Complete verification"));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    await waitFor(() => expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileFailed, {
+      props: { tool: "profile", source: "home", signed_in: true, billing_mode: "free", error_code: "NETWORK" },
+    }));
+    fireEvent.submit(document.getElementById("search")!);
+    expect(mocks.fetchProfile).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toContain("sensitive");
   });
 
   it("fails closed when the widget is unavailable and never calls the profile API", async () => {

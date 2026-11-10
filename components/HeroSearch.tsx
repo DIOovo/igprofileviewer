@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
 import type { InstagramProfile, ProfileErrorCode, ViewerBillingMode } from "@/lib/types";
 import { fetchProfile } from "@/lib/client";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { authClient } from "@/lib/auth/client";
 import { localizedPath } from "@/lib/auth/paths";
+import { consumeProfileLookupIntent, saveProfileLookupIntent } from "@/lib/auth/profile-lookup-intent";
+import { TRACKING_EVENTS, trackPlausible } from "@/lib/tracking";
 import LoadingState from "./LoadingState";
 import ErrorState from "./ErrorState";
 import ProfileResult from "./ProfileResult";
@@ -25,6 +28,16 @@ type Status =
   | { type: "success"; profile: InstagramProfile }
   | { type: "error"; code: ProfileErrorCode; username: string; message?: string; actionUrl?: string };
 
+const FREE_LIMIT_CODES = new Set(["FREE_VIEWER_DAILY_LIMIT_REACHED", "FREE_VIEWER_BUDGET_REACHED", "FREE_DAILY_LIMIT_REACHED"]);
+const SAFE_ERROR_CODES = new Set<ProfileErrorCode>([
+  "PROFILE_LOOKUP_DISABLED", "FREE_TIER_DISABLED", "NOT_FOUND", "PRIVATE",
+  "BOT_VERIFICATION_REQUIRED", "BOT_VERIFICATION_UNAVAILABLE", "FREE_DAILY_LIMIT_REACHED",
+  "FREE_VIEWER_DAILY_LIMIT_REACHED", "FREE_VIEWER_BUDGET_REACHED", "MONTHLY_CREDIT_LIMIT_REACHED",
+  "AUTH_REQUIRED", "ONE_TIME_PASS_REQUIRED", "PASS_OPERATION_CONFLICT", "INVALID_PAYMENT_METHOD",
+  "UPSTREAM_TIMEOUT", "UPSTREAM_ERROR", "UPSTREAM_UNAVAILABLE", "INSUFFICIENT_CREDITS",
+  "CONFIGURATION_ERROR", "RATE_LIMITED", "INVALID_USERNAME", "NETWORK", "NETWORK_ERROR", "INTERNAL",
+]);
+
 export default function HeroSearch({
   profileLookupEnabled,
   currency = "USD",
@@ -34,7 +47,8 @@ export default function HeroSearch({
 }) {
   const t = useTranslations("heroSearch");
   const locale = useLocale();
-  const { data: session } = authClient.useSession();
+  const router = useRouter();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
@@ -45,11 +59,35 @@ export default function HeroSearch({
   const [turnstileConfigLoaded, setTurnstileConfigLoaded] = useState(false);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [turnstileReset, setTurnstileReset] = useState(0);
+  const [loginRedirecting, setLoginRedirecting] = useState(false);
+  const [lookupRestored, setLookupRestored] = useState(false);
+  const [intentUnavailable, setIntentUnavailable] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestInFlightRef = useRef(false);
   const operationIdRef = useRef<string | undefined>(undefined);
   const operationTargetRef = useRef<string | undefined>(undefined);
+  const loginRedirectRef = useRef(false);
+
+  function profileEvent(event: string, code?: ProfileErrorCode) {
+    trackPlausible(event, {
+      tool: "profile", source: "home", signed_in: isSignedIn,
+      ...(billingMode === "pass" ? {} : { billing_mode: billingMode }),
+      ...(code ? { error_code: SAFE_ERROR_CODES.has(code) ? code : "INTERNAL" } : {}),
+    });
+  }
+
+  useEffect(() => {
+    if (sessionPending || !isSignedIn || window.location.hash !== "#search") return;
+    const username = consumeProfileLookupIntent(locale);
+    if (!username) return;
+    setInput(username);
+    setLookupRestored(true);
+    trackPlausible(TRACKING_EVENTS.profileLoginReturn, {
+      tool: "profile", source: "home", signed_in: true, billing_mode: "free",
+    });
+    inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [isSignedIn, sessionPending, locale]);
 
   useEffect(() => {
     if (isSignedIn) {
@@ -58,7 +96,8 @@ export default function HeroSearch({
   }, [isSignedIn]);
 
   useEffect(() => {
-    if (!profileLookupEnabled) return;
+    if (!profileLookupEnabled || !isSignedIn || sessionPending) return;
+    let active = true;
     fetch("/api/turnstile/config", { cache: "no-store" })
       .then(async (response) => {
         const payload = (await response.json()) as {
@@ -68,18 +107,21 @@ export default function HeroSearch({
         if (!response.ok || payload.verificationRequired !== true) {
           throw new Error("Turnstile configuration unavailable");
         }
+        if (!active) return;
         setTurnstileSiteKey(
           typeof payload.siteKey === "string" ? payload.siteKey : null,
         );
       })
       .catch(() => {
-        setVerificationUnavailable(true);
+        if (active) setVerificationUnavailable(true);
       })
-      .finally(() => setTurnstileConfigLoaded(true));
-  }, [profileLookupEnabled]);
+      .finally(() => { if (active) setTurnstileConfigLoaded(true); });
+    return () => { active = false; };
+  }, [profileLookupEnabled, isSignedIn, sessionPending]);
 
   async function runLookup(raw: string, operationId = operationIdRef.current) {
     if (!profileLookupEnabled) return;
+    if (sessionPending || !isSignedIn) return;
     if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
     if (!username) {
@@ -101,9 +143,11 @@ export default function HeroSearch({
     requestInFlightRef.current = true;
     setTurnstileToken(null);
     setStatus({ type: "loading", username });
+    profileEvent(TRACKING_EVENTS.profileRequestStarted);
     try {
       const data = await fetchProfile(raw, token, billingMode, paymentMethod, operationId);
       if (data.ok) {
+        profileEvent(TRACKING_EVENTS.profileSuccess);
         setStatus({ type: "success", profile: data.profile });
         if (billingMode === "pass") {
           operationIdRef.current = undefined;
@@ -111,15 +155,20 @@ export default function HeroSearch({
           notifyEntitlementsChanged();
         }
       } else {
+        profileEvent(TRACKING_EVENTS.profileFailed, data.error.code);
+        if (FREE_LIMIT_CODES.has(data.error.code)) {
+          profileEvent(TRACKING_EVENTS.profileFreeLimitReached, data.error.code);
+        }
         setStatus({
           type: "error",
-          code: data.error.code,
+          code: SAFE_ERROR_CODES.has(data.error.code) ? data.error.code : "INTERNAL",
           username,
           message: data.error.message,
           actionUrl: data.error.actionUrl,
         });
       }
     } catch {
+      profileEvent(TRACKING_EVENTS.profileFailed, "NETWORK");
       setStatus({ type: "error", code: "NETWORK", username });
     } finally {
       requestInFlightRef.current = false;
@@ -133,8 +182,25 @@ export default function HeroSearch({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!profileLookupEnabled) return;
+    if (!profileLookupEnabled || sessionPending || requestInFlightRef.current || loginRedirectRef.current) return;
     const target = normalizeInstagramUsername(input);
+    if (!target) {
+      setStatus({ type: "error", code: "INVALID_USERNAME", username: "" });
+      return;
+    }
+    profileEvent(TRACKING_EVENTS.profileSubmit);
+    if (!isSignedIn) {
+      if (!saveProfileLookupIntent(target, locale)) {
+        setIntentUnavailable(true);
+        return;
+      }
+      loginRedirectRef.current = true;
+      setLoginRedirecting(true);
+      profileEvent(TRACKING_EVENTS.profileLoginRequired);
+      trackPlausible(TRACKING_EVENTS.loginClick, { source: "home", tool: "profile" });
+      router.push(`${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(`${localizedPath(locale, "/")}#search`)}`);
+      return;
+    }
     if (billingMode === "pass" && target) {
       if (!operationIdRef.current || operationTargetRef.current !== target) {
         operationIdRef.current = createPassOperationId(paymentMethod);
@@ -190,15 +256,18 @@ export default function HeroSearch({
           data-plausible-section="profile_tool"
           disabled={
             !profileLookupEnabled ||
+            sessionPending ||
+            loginRedirecting ||
             status.type === "loading" ||
-            !turnstileToken ||
-            verificationUnavailable
+            (isSignedIn && (!turnstileToken || verificationUnavailable))
           }
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {t("viewProfile")}
         </button>
       </form>
+      {lookupRestored ? <p role="status" className="mt-3 text-center text-sm text-slate-600">{t("lookupRestored")}</p> : null}
+      {intentUnavailable ? <p role="alert" className="mt-3 text-center text-sm text-slate-600">{t("intentUnavailable")}</p> : null}
 
       <div className="mx-auto max-w-xl">
         <fieldset className="flex flex-wrap items-center gap-2">
@@ -234,7 +303,7 @@ export default function HeroSearch({
         </p>
       ) : null}
 
-      {profileLookupEnabled && turnstileSiteKey && !verificationUnavailable ? (
+      {profileLookupEnabled && isSignedIn && !sessionPending ? turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}
@@ -256,7 +325,7 @@ export default function HeroSearch({
         <p role="status" aria-live="polite" className="mt-3 text-center text-xs text-slate-500">
           {t("verificationUnavailable")}
         </p>
-      ) : null}
+      ) : null : null}
 
       <div ref={resultsRef} className="scroll-mt-24 pt-8">
         {status.type === "loading" ? <LoadingState /> : null}
