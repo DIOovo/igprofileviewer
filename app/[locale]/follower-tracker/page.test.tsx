@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import messages from "@/messages/en.json";
+vi.mock("@/components/FollowerTrackerTool",()=>({default:()=>createElement("div",{"data-tool":"tracker"})}));
+vi.mock("@/components/ToolNavigation",()=>({default:()=>null}));
+vi.mock("next-intl/server",async()=>{
+ const all={en:messages,de:(await import("@/messages/de.json")).default,fr:(await import("@/messages/fr.json")).default,
+  "pt-br":(await import("@/messages/pt-br.json")).default,es:(await import("@/messages/es.json")).default};
+ return {getTranslations:async({locale}:{locale:keyof typeof all})=>{
+  const data=all[locale].followerTracker;
+  const t=(key:keyof typeof data)=>data[key];
+  t.raw=(key:keyof typeof data)=>data[key];return t;
+ }};
+});
+import Page,{generateMetadata} from "./page";
+import type { Locale } from "@/i18n/config";
+describe("localized tracker SEO and truthful capability boundaries",()=>{
+ it.each(["en","de","fr","pt-br","es"] as Locale[])("publishes the localized canonical, matching FAQ schema and ten visible FAQs: %s",async(locale)=>{
+  const params=Promise.resolve({locale});
+  const metadata=await generateMetadata({params});
+  const expected="https://scaninsta.com"+(locale==="en"?"":"/"+locale)+"/follower-tracker";
+  expect(metadata.alternates?.canonical).toBe(expected);
+  expect(metadata.alternates?.languages?.["x-default"]).toBe("https://scaninsta.com/follower-tracker");
+  expect(Object.keys(metadata.alternates?.languages??{})).toHaveLength(6);
+  const html=renderToStaticMarkup(await Page({params}));
+  expect((html.match(/<details/g)??[])).toHaveLength(10);
+  const scripts=[...html.matchAll(/<script[^>]*>(.*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+  const faq=scripts.find(s=>s["@type"]==="FAQPage");
+  expect(faq.mainEntity).toHaveLength(10);
+  for(const question of faq.mainEntity){
+   // Compare decoded visible text, without confusing HTML entity escaping.
+   const document=new DOMParser().parseFromString(html,"text/html");
+   expect(document.body.textContent).toContain(question.name);
+   expect(document.body.textContent).toContain(question.acceptedAnswer.text);
+  }
+  const app=scripts.find(s=>s["@type"]==="SoftwareApplication");
+  expect(app.url).toBe(expected);expect(app).not.toHaveProperty("offers");
+  expect(html).toContain((locale==="en"?"":"/"+locale)+"/comment-viewer");
+ });
+ it("keeps the agreed English title and H1, six sections, three steps and honest FAQ lengths",async()=>{
+  const html=renderToStaticMarkup(await Page({params:Promise.resolve({locale:"en"})}));
+  expect(html).toContain("<h1");expect(html).toContain("Instagram Follower Tracker");
+  expect(messages.followerTracker.title).toBe("Instagram Follower Tracker – Track Followers & Following");
+  expect(messages.followerTracker.sections).toHaveLength(6);
+  expect(messages.followerTracker.steps).toHaveLength(3);
+  expect(messages.followerTracker.intro.split(/\s+/).length).toBeLessThanOrEqual(40);
+  for(const [,answer]of messages.followerTracker.faq)expect(answer.split(/\s+/).length).toBeGreaterThanOrEqual(40);
+ });
+});

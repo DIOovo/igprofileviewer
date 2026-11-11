@@ -65,6 +65,7 @@ export interface UsageEntry {
     | "profile_lookup"
     | "post_lookup"
     | "post_comments_lookup"
+    | "follower_tracker_lookup"
     | "highlights_list_lookup"
     | "highlight_detail_lookup"
     | "story_lookup";
@@ -121,6 +122,7 @@ export const USAGE_OPERATIONS = [
   "profile_lookup",
   "post_lookup",
   "post_comments_lookup",
+  "follower_tracker_lookup",
   "highlights_list_lookup",
   "highlight_detail_lookup",
   "story_lookup",

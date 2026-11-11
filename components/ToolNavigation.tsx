@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedPath } from "@/lib/auth/paths";
 
-export type ToolNavigationKey = "profile" | "story" | "post" | "comments" | "highlights";
+export type ToolNavigationKey = "profile" | "story" | "post" | "comments" | "highlights" | "tracker";
 
 const TOOLS = [
   { key: "profile", href: "/", labelKey: "profileViewer", Icon: CircleUserRound },
@@ -13,6 +13,7 @@ const TOOLS = [
   { key: "post", href: "/post-viewer", labelKey: "postViewer", Icon: ImageIcon },
   { key: "comments", href: "/comment-viewer", labelKey: "commentViewer", Icon: MessageCircle },
   { key: "highlights", href: "/highlights-viewer", labelKey: "highlightsViewer", Icon: Layers3 },
+  { key: "tracker", href: "/follower-tracker", labelKey: "followerTracker", Icon: CircleUserRound },
 ] as const;
 
 export default function ToolNavigation({ active }: { active: ToolNavigationKey }) {
@@ -20,7 +21,7 @@ export default function ToolNavigation({ active }: { active: ToolNavigationKey }
   const locale = useLocale();
 
   return (
-    <nav aria-label={t("menu")} className="mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+    <nav aria-label={t("menu")} className="mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
       {TOOLS.map(({ key, href, labelKey, Icon }) => {
         const selected = key === active;
         return (
@@ -37,7 +38,7 @@ export default function ToolNavigation({ active }: { active: ToolNavigationKey }
             }`}
           >
             <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{t(labelKey)}</span>
+            <span className="min-w-0 break-words">{t(labelKey)}</span>
           </Link>
         );
       })}

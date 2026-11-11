@@ -1,4 +1,121 @@
 {
+  "followerTracker": {
+    "budgetReached": "Die heutige Tracker-Kapazität ist aufgebraucht. Öffne gespeicherte Ergebnisse oder versuche es morgen erneut.",
+    "creditsRequired": "Für diese Seite brauchst du weitere Credits. Sieh dir die Preise an.",
+    "requestBusy": "Eine Abfrage läuft bereits. Warte kurz und öffne dann die gespeicherte Aufnahme.",
+    "expired": "Die Anfrage ist abgelaufen. Öffne den Tracker erneut, um reservierte Credits freizugeben, und starte neu.",
+    "privateProfile": "Nur öffentlich zugängliche Konten werden unterstützt. Dieses Profil konnte nicht als öffentlich bestätigt werden.",
+    "steps": ["Benutzernamen eingeben","Öffentliche Listen lesen","Spätere Änderungen vergleichen"],
+    "manual": "Manuelle Prüfung",
+    "yes": "Verfügbar",
+    "no": "Nicht enthalten",
+    "comparison": ["Gespeicherte Listenaufnahme","Änderungen zwischen vollständigen Abfragen","Profilanalyse","E-Mail-Hinweise","Instagram-Anmeldung erforderlich","Browser und Mobilgerät"],
+    "links": ["Instagram-Story-Viewer","Instagram-Highlights ansehen","Instagram-Beiträge ansehen","Instagram-Kommentare lesen","ScanInsta und InstaPV im Vergleich"],
+    "pricing": "Preise",
+    "nav": "Follower-Tracker",
+    "title": "Instagram Follower-Tracker – Follower und Abos verfolgen",
+    "description": "Öffentliche Instagram-Follower und Abos mit gespeicherten Momentaufnahmen und Profilanalysen vergleichen. ScanInsta-Anmeldung und Credits erforderlich.",
+    "intro": "Prüfe ein öffentliches Profil, speichere verfügbare Follower- oder Abo-Listen und vergleiche spätere Abfragen. Melde dich bei ScanInsta an. Eine Instagram-Anmeldung oder ein Instagram-Passwort ist nicht erforderlich.",
+    "signIn": "Bei ScanInsta anmelden",
+    "placeholder": "Instagram-Benutzernamen eingeben",
+    "followers": "Follower",
+    "following": "Abonniert",
+    "start": "Momentaufnahme erstellen oder öffnen — bis zu 15 Credits",
+    "more": "Fortsetzen — 10 Credits",
+    "cost": "Erste erfolgreiche Seite mit Profilbericht: 15 Credits. Jede weitere erfolgreiche Seite: 10 Credits. Höchstens 10 Seiten je Liste (maximal 105 Credits). Keine anonyme Gratisvorschau und kein One-Time Pass. Gespeicherte Ergebnisse erneut zu öffnen kostet keine Credits. Neue Abfrage nach 24 Stunden.",
+    "refresh": "Neue Momentaufnahme verfügbar ab {date}.",
+    "failed": "Die Anfrage konnte nicht abgeschlossen werden. Prüfe Credits und Verifizierung und versuche es erneut.",
+    "busy": "Wird geladen…",
+    "complete": "Vollständige Momentaufnahme",
+    "incomplete": "Unvollständig — keine Schlussfolgerungen zu Änderungen",
+    "running": "Weitere Seiten verfügbar",
+    "baseline": "Die erste vollständige Aufnahme bildet die Ausgangsbasis. Vergleiche sie mit einer späteren vollständigen Abfrage.",
+    "added": "Neu beobachtete Konten",
+    "missing": "Nicht mehr in der erfassten Liste",
+    "observed": "Beobachtungszeitpunkt, nicht der genaue Zeitpunkt des Folgens oder Entfolgens.",
+    "report": "Profilanalyse",
+    "posts": "Ausgewertete aktuelle Beiträge",
+    "engagement": "Durchschnittliche Interaktion nach Followerzahl",
+    "frequency": "Beiträge pro Woche",
+    "window": "Beobachtungsfenster (Tage)",
+    "top": "Bester verfügbarer Beitrag",
+    "likes": "Gefällt mir",
+    "comments": "Kommentare",
+    "history": "Deine gespeicherten Momentaufnahmen",
+    "reopen": "Öffnen",
+    "loaded": "Erfasste Konten",
+    "total": "Gemeldete Listengröße",
+    "error": "Anfrage angehalten: {code}",
+    "snapshotFailed": "Momentaufnahme fehlgeschlagen. Starte eine neue Abfrage.",
+    "sections": [
+      [
+        "Was ein Instagram Follower-Tracker tatsächlich macht",
+        "Das Tool liest verfügbare öffentliche Profildaten und erfasst jeweils eine Follower- oder Abo-Liste. Die Beobachtungen werden in deinem ScanInsta-Konto gespeichert. Zwei vollständige Aufnahmen lassen sich vergleichen. Die Profilanalyse umfasst bis zu zwölf aktuelle Beiträge und beschreibt nicht die gesamte Kontohistorie. Instagram kann öffentliche Listen dennoch einschränken."
+      ],
+      [
+        "Follower und Abos in drei Schritten verfolgen",
+        "Gib einen Benutzernamen ein, wähle Follower oder Abonniert und bestätige die angezeigten Credits. Wir laden das Profil und die erste Listenseite. Weitere kostenpflichtige Seiten lädst du ausdrücklich nach. Vergleiche später eine neue vollständige Aufnahme mit der Ausgangsbasis. Aktualisierungen sind nach 24 Stunden manuell möglich; E-Mail-Benachrichtigungen gibt es hier nicht."
+      ],
+      [
+        "Follower oder Abos: Welche Liste brauchst du?",
+        "Follower folgen dem Zielkonto. Abonnierte Konten werden vom Zielkonto verfolgt. Wähle Abonniert, wenn dich interessiert, welchen Konten das Profil folgt. Beide Richtungen haben eigene Momentaufnahmen, Seitenlimits und Kosten. Mengenänderungen identifizieren keine einzelnen Konten. Ein direkter Vergleich zweier unterschiedlicher Zielprofile ist nicht enthalten."
+      ],
+      [
+        "Was „neu“ hier bedeutet",
+        "Der Zeitpunkt zeigt, wann ScanInsta ein Konto in einer erfassten Liste beobachtet hat. Er ist kein tatsächliches Follow-Datum. Die erste Abfrage bildet nur die Ausgangsbasis und rekonstruiert keine frühere Liste. Spätere vollständige Aufnahmen zeigen beobachtete Unterschiede. Stabile Konto-IDs helfen dabei, geänderte Benutzernamen nicht als neue Konten zu zählen."
+      ],
+      [
+        "Änderungen bei deinem eigenen öffentlichen Konto",
+        "Du kannst deinen eigenen öffentlichen Benutzernamen ohne Instagram-Autorisierung eingeben. Das bestätigt jedoch nicht, dass dir das Konto gehört. Unterschiede zwischen vollständigen Aufnahmen werden als nicht mehr in der erfassten Liste bezeichnet. Gelöschte Konten, Einschränkungen und Änderungen während der Erfassung können ebenfalls eine Rolle spielen. Unvollständige Listen begründen keine Entfolgen-Aussage."
+      ],
+      [
+        "ScanInsta im Vergleich zur manuellen Prüfung",
+        "Gespeicherte Aufnahmen ersetzen das Erinnern an frühere Listen. Diese Version bietet Profilanalysen, Browserzugriff und manuelle zeitliche Vergleiche für ein öffentliches Zielkonto. Sie benötigt ScanInsta-Anmeldung und Credits und begrenzt die Seitenzahl. Automatische Überwachung, E-Mail-Hinweise, Eigentumsprüfung und eine Garantie vollständiger Listen sind nicht enthalten."
+      ]
+    ],
+    "faq": [
+      [
+        "Wie sehe ich, wem jemand kürzlich gefolgt ist?",
+        "Wähle Abonniert und erstelle eine vollständige Ausgangsaufnahme. Nach 24 Stunden kannst du erneut prüfen und vollständige Aufnahmen vergleichen. Neu beobachtete Konten sind Unterschiede zwischen diesen Zeitpunkten, keine rekonstruierte Instagram-Historie."
+      ],
+      [
+        "Was bedeutet „neu“ bei ScanInsta?",
+        "Gemeint ist eine neue Beobachtung zwischen gespeicherten vollständigen Listen. Der Zeitpunkt gehört zur Erfassung, nicht zur Follow-Aktion. Ohne vollständige Vergleichsdaten zeigen wir keine entsprechenden Schlussfolgerungen."
+      ],
+      [
+        "Kann ich Follower ohne Anmeldung ansehen?",
+        "Ohne Instagram-Anmeldung: ja. Für diese Funktion sind aber ein ScanInsta-Konto und ausreichende Credits erforderlich. Gespeicherte Ergebnisse gehören deinem Konto. Erneutes Öffnen löst keine neue Datenerfassung aus."
+      ],
+      [
+        "Wie erkenne ich Änderungen bei meinen Followern?",
+        "Erfasse dein eigenes öffentliches Konto zunächst vollständig und vergleiche später eine zweite vollständige Aufnahme. Nicht mehr erfasste Konten sind beobachtete Unterschiede. Das beweist weder einen bestimmten Grund noch die Eigentümerschaft des Kontos."
+      ],
+      [
+        "Ist die Abo-Liste chronologisch sortiert?",
+        "Nein. Die Reihenfolge der gelieferten Liste gilt nicht als Follow-Chronologie. Wir zeigen nur Unterschiede zwischen vollständigen Beobachtungen und deren Erfassungszeitpunkte."
+      ],
+      [
+        "Kann ich Follower und Abos vergleichen?",
+        "Du kannst beide Richtungen unabhängig erfassen und prüfen. Jede hat eigene Kosten und Momentaufnahmen. Automatische gegenseitige Follow-Auswertung und der direkte Vergleich zweier Zielkonten sind nicht enthalten."
+      ],
+      [
+        "Warum ist eine Abo-Liste nicht vollständig verfügbar?",
+        "Instagram kann den Zugriff oder die Anzahl der gelieferten Konten einschränken. Serverseitige Abfragen garantieren keine vollständige Liste. Wir vergleichen die erfassten eindeutigen Konten mit der gemeldeten Anzahl und kennzeichnen Lücken."
+      ],
+      [
+        "Funktioniert das mit privaten Konten?",
+        "Nein. Es werden nur öffentliche Profile unterstützt. Wir verlangen keine Instagram-Passwörter oder Sitzungscookies. Auch ein öffentliches Profil garantiert nicht, dass jede Liste vollständig verfügbar ist."
+      ],
+      [
+      "Ist das Tracking öffentlicher Follower rechtlich zulässig?",
+        "Verwende öffentliche Daten verantwortungsvoll und prüfe die für deinen Zweck und deine Region geltenden Regeln. Öffentliche Sichtbarkeit ersetzt keine Prüfung von Datenschutz und Plattformbedingungen. ScanInsta bietet keine Rechtsberatung."
+      ],
+      [
+        "Wie oft werden Daten aktualisiert?",
+        "Eine neue Abfrage ist 24 Stunden nach Abschluss der letzten Aufnahme möglich. Sie startet nur auf deinen Wunsch. Es gibt hier keine Hintergrundüberwachung oder E-Mail-Hinweise. Gespeicherte Ergebnisse zeigen ihren ursprünglichen Zeitpunkt."
+      ]
+    ]
+  },
   "common": {
     "siteName": "ScanInsta",
     "siteTagline": "Öffentliche Instagram-Profile, Beiträge, Stories, Highlights und Kommentare im Browser ansehen.",
@@ -8,6 +125,7 @@
     "home": "Startseite"
   },
   "nav": {
+    "followerTracker": "Follower-Tracker",
     "profileViewer": "Profil-Viewer",
     "postViewer": "Beitrags-Viewer",
     "commentViewer": "Kommentar-Viewer",

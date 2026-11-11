@@ -1,4 +1,121 @@
 {
+  "followerTracker": {
+    "budgetReached": "Today's tracker capacity is used. Reopen saved results or try again tomorrow.",
+    "creditsRequired": "You need more Credits for this page. Check Pricing to continue.",
+    "requestBusy": "A check is already running. Wait briefly, then reopen your saved snapshot.",
+    "expired": "This request expired. Reopen the tracker to recover its reserved Credits, then start a new check.",
+    "privateProfile": "Only publicly accessible accounts can be checked. This profile could not be confirmed as public.",
+    "steps": ["Enter a username","We read the public lists","Compare and watch for changes"],
+    "manual": "Checking manually",
+    "yes": "Available",
+    "no": "Not included",
+    "comparison": ["Saved list snapshot","Changes between complete checks","Profile analytics","Email alerts","Instagram login required","Browser and mobile"],
+    "links": ["Instagram story viewer","view Instagram highlights","Instagram post viewer","read Instagram comments","ScanInsta vs InstaPV"],
+    "pricing": "Pricing",
+    "nav": "Follower Tracker",
+    "title": "Instagram Follower Tracker – Track Followers & Following",
+    "description": "Track available public Instagram followers and following with saved snapshots and profile analytics. ScanInsta sign-in and Credits required. No Instagram login.",
+    "intro": "Use this Instagram follower tracker to review a public account, save an available followers or following snapshot, and compare later checks. Sign in to ScanInsta; no Instagram login or password is required.",
+    "signIn": "Sign in to ScanInsta",
+    "placeholder": "Enter an Instagram username",
+    "followers": "Followers",
+    "following": "Following",
+    "start": "Create or reopen snapshot — up to 15 Credits",
+    "more": "Continue — 10 Credits",
+    "cost": "First successful page with profile report: 15 Credits. Each additional successful page: 10 Credits. Up to 10 pages per list (105 Credits maximum). No anonymous free preview or One-Time Pass. Reopening a saved snapshot uses no Credits; no new scan within 24 hours.",
+    "refresh": "A new snapshot is available after {date}.",
+    "failed": "The request could not finish. Check your Credits and verification, then retry. No Instagram password is needed.",
+    "busy": "Working…",
+    "complete": "Complete snapshot",
+    "incomplete": "Incomplete snapshot — no change conclusions",
+    "running": "More pages available",
+    "baseline": "A complete first snapshot establishes your baseline. Compare after a later complete check.",
+    "added": "Newly observed accounts",
+    "missing": "No longer in the captured list",
+    "observed": "Observation time, not the exact follow or unfollow time.",
+    "report": "Profile analytics",
+    "posts": "Recent posts sampled",
+    "engagement": "Average engagement by followers",
+    "frequency": "Posts per week",
+    "window": "Sample window (days)",
+    "top": "Top available post",
+    "likes": "Likes",
+    "comments": "Comments",
+    "history": "Your saved snapshots",
+    "reopen": "Reopen",
+    "loaded": "Accounts captured",
+    "total": "Reported list size",
+    "error": "Request stopped: {code}",
+    "snapshotFailed": "Snapshot failed. Start a new lookup to try again.",
+    "sections": [
+      [
+        "What an Instagram Follower Tracker Actually Does",
+        "This tool reads available public profile data and captures one followers or following list at a time. It saves observations to your ScanInsta account so a later complete check can be compared with an earlier complete snapshot. Profile analytics describe up to 12 recent posts, not the account’s lifetime performance. A public profile is required, and Instagram can still restrict the list returned."
+      ],
+      [
+        "How to Track Followers and Following in 3 Steps",
+        "Enter a username, choose Followers or Following, and confirm the displayed Credit cost. We read the public account and the first list page. Continue only if you want another paid page. Compare a later complete snapshot with the earlier baseline. Refreshes are manual and available after 24 hours; this version does not send email alerts."
+      ],
+      [
+        "Track Followers vs Track Following: Which One You Need",
+        "Followers are the accounts following the target. Following are the accounts the target follows. Choose Following when researching changes in who an account follows. Each direction has its own snapshot, page limit and cost. A count change alone cannot identify an individual account, and this version does not offer side-by-side comparison of two different targets."
+      ],
+      [
+        "What “Recent” Means Here",
+        "The time shown is when ScanInsta observed an account in a captured list, not the exact moment it was followed. Your first query establishes a baseline; it cannot reconstruct an earlier list. Later complete snapshots reveal observed differences. Username changes are compared using stable account IDs. These observations are not a historical timeline supplied by Instagram."
+      ],
+      [
+        "Who Unfollowed You: Tracking Your Own Account",
+        "You can enter your own public username, without authorizing Instagram. This does not verify that you own the account. When two complete snapshots differ, we label accounts as no longer in the captured list, rather than treating every absence as a confirmed unfollow. Deleted accounts, restrictions and changes during collection can also affect a list. Incomplete snapshots are never used for disappearance conclusions."
+      ],
+      [
+        "ScanInsta vs. Checking Manually",
+        "Saved snapshots let you review earlier observations instead of relying on memory or scrolling through two lists. This version offers profile analytics, browser access and manual list comparison for a single public target. Collection has a page cap, requires ScanInsta sign-in and uses Credits. It does not provide email alerts, automatic monitoring, Instagram account ownership verification or a guarantee that every list is accessible."
+      ]
+    ],
+    "faq": [
+      [
+        "How can I see who someone recently followed on Instagram?",
+        "Choose Following for a public account and create an available-list snapshot. Your first complete capture is the baseline, so it cannot tell you who was followed before collection began. After 24 hours, make another check and compare complete snapshots. Newly observed accounts are differences between observations, not a guaranteed chronological history from Instagram."
+      ],
+      [
+        "What does “recent” mean in ScanInsta?",
+        "Recent means newly observed between your saved complete snapshots. The displayed time belongs to the collection, not the original follow action. ScanInsta does not invent follow dates or reconstruct lists from before your first check. If either snapshot is incomplete, the tool withholds change conclusions rather than presenting an unreliable recent-follow list."
+      ],
+      [
+        "Can I check someone's followers without logging in?",
+        "You do not need to log in to Instagram or provide an Instagram password. You do need a ScanInsta account and sufficient Credits to collect a snapshot. Saved results belong to that account. Reopening them does not start another provider query, while a new scan follows the displayed charges and the 24-hour refresh rule."
+      ],
+      [
+        "How do I see who unfollowed me on Instagram?",
+        "Enter your own public username and establish a complete followers snapshot, then compare it with a later complete check. The result describes accounts no longer present in the captured list. That is an observed difference, not proof of why an account disappeared. This tool does not verify ownership or read restricted Instagram data."
+      ],
+      [
+        "Can I see someone's following list in chronological order?",
+        "The returned list is not treated as a chronological record of follow actions. We can show which accounts appear between two complete observations, with the later observation time. Your first snapshot has no earlier baseline to compare. An account’s position in a returned page is never presented as evidence that it was followed more recently."
+      ],
+      [
+        "Can I compare someone's followers and following?",
+        "You can capture Followers and Following separately for the same public username and review the available results. Each direction has an independent snapshot and Credit cost. This version compares one direction over time; it does not automatically calculate mutual follows or compare two different target accounts side by side. Missing pages remain explicitly incomplete."
+      ],
+      [
+        "Why can't I see someone's following list on Instagram anymore?",
+        "Instagram can limit list access or return only part of a public account’s list. ScanInsta requests the available public data on the server, but it cannot guarantee that a restricted result becomes complete. We compare unique captured accounts with the reported count and retain an incomplete label when the evidence is insufficient."
+      ],
+      [
+        "Does this work on private accounts?",
+        "No. This version accepts public profiles only and does not request Instagram passwords or session cookies. A profile that cannot be confirmed as public stops the collection. Even a public account may have an unavailable or capped list, so public status alone is not a promise of complete coverage or successful comparison."
+      ],
+      [
+      "Is tracking someone's followers legal?",
+        "Use the tool for a legitimate purpose and handle saved public information responsibly. Public visibility does not automatically settle privacy, platform-terms or legal questions in every jurisdiction. Check the rules that apply to your use and region. ScanInsta does not provide legal advice or certify that every possible use is permitted."
+      ],
+      [
+        "How often is the data updated?",
+        "A new list scan is available 24 hours after the previous finished snapshot. It starts only when you request it; there is no background schedule or email notification in this version. Continuing a running snapshot loads another paid page. Reopening saved results shows the original observation, not a fresh or real-time update."
+      ]
+    ]
+  },
   "common": {
     "siteName": "ScanInsta",
     "siteTagline": "View public Instagram profiles, posts, Stories, Highlights and comments in your browser.",
@@ -8,6 +125,7 @@
     "home": "home"
   },
   "nav": {
+    "followerTracker": "Follower Tracker",
     "profileViewer": "Profile Viewer",
     "postViewer": "Post Viewer",
     "commentViewer": "Comment Viewer",

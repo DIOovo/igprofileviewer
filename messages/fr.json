@@ -1,4 +1,121 @@
 {
+  "followerTracker": {
+    "budgetReached": "La capacité du suivi est épuisée pour aujourd’hui. Rouvrez vos relevés ou réessayez demain.",
+    "creditsRequired": "Vous avez besoin de plus de Credits pour cette page. Consultez les tarifs.",
+    "requestBusy": "Une collecte est déjà en cours. Patientez, puis rouvrez le relevé enregistré.",
+    "expired": "La demande a expiré. Rouvrez le suivi pour libérer les Credits réservés, puis recommencez.",
+    "privateProfile": "Seuls les profils publics accessibles sont acceptés. Le caractère public de ce profil n’a pas pu être confirmé.",
+    "steps": ["Saisir un nom d’utilisateur","Lire les listes publiques","Comparer les observations suivantes"],
+    "manual": "Vérification manuelle",
+    "yes": "Disponible",
+    "no": "Non inclus",
+    "comparison": ["Relevé de liste enregistré","Différences entre relevés complets","Analyse du profil","Alertes e-mail","Connexion Instagram nécessaire","Navigateur et mobile"],
+    "links": ["Voir les Stories Instagram","voir les Highlights Instagram","voir les publications Instagram","lire les commentaires Instagram","ScanInsta face à InstaPV"],
+    "pricing": "Tarifs",
+    "nav": "Suivi des abonnés",
+    "title": "Suivi Instagram – Abonnés, abonnements et statistiques",
+    "description": "Comparez les listes publiques d’abonnés et d’abonnements Instagram et les statistiques du profil. Compte ScanInsta et Credits requis, sans connexion Instagram.",
+    "intro": "Consultez un profil public, enregistrez les abonnés ou abonnements disponibles et comparez vos prochaines observations. Connectez-vous à ScanInsta ; aucun compte Instagram ni mot de passe Instagram n’est demandé.",
+    "signIn": "Se connecter à ScanInsta",
+    "placeholder": "Saisissez un nom d’utilisateur Instagram",
+    "followers": "Abonnés",
+    "following": "Abonnements",
+    "start": "Créer ou rouvrir un relevé — jusqu’à 15 Credits",
+    "more": "Continuer — 10 Credits",
+    "cost": "Première page réussie avec rapport : 15 Credits. Chaque page réussie supplémentaire : 10 Credits. Maximum 10 pages par liste (105 Credits). Pas d’aperçu anonyme gratuit ni de One-Time Pass. Rouvrir un relevé ne coûte rien. Nouvelle collecte après 24 heures.",
+    "refresh": "Nouveau relevé disponible après le {date}.",
+    "failed": "La demande n’a pas abouti. Vérifiez vos Credits et la validation, puis réessayez.",
+    "busy": "Chargement…",
+    "complete": "Relevé complet",
+    "incomplete": "Relevé incomplet — aucune conclusion sur les changements",
+    "running": "D’autres pages sont disponibles",
+    "baseline": "Le premier relevé complet sert de référence. Comparez-le à une prochaine collecte complète.",
+    "added": "Comptes nouvellement observés",
+    "missing": "Comptes absents du nouveau relevé",
+    "observed": "Date d’observation, pas l’heure exacte d’un abonnement ou désabonnement.",
+    "report": "Analyse du profil",
+    "posts": "Publications récentes analysées",
+    "engagement": "Engagement moyen rapporté aux abonnés",
+    "frequency": "Publications par semaine",
+    "window": "Période analysée (jours)",
+    "top": "Publication la plus performante disponible",
+    "likes": "J’aime",
+    "comments": "Commentaires",
+    "history": "Vos relevés enregistrés",
+    "reopen": "Rouvrir",
+    "loaded": "Comptes collectés",
+    "total": "Taille annoncée de la liste",
+    "error": "Demande interrompue : {code}",
+    "snapshotFailed": "La collecte a échoué. Lancez une nouvelle recherche.",
+    "sections": [
+      [
+        "Ce que fait réellement le suivi des abonnés Instagram",
+        "Cet outil lit les données publiques disponibles et collecte une liste d’abonnés ou d’abonnements à la fois. Les observations sont enregistrées dans votre compte ScanInsta pour comparer deux relevés complets. L’analyse porte sur douze publications récentes au maximum, pas sur toute l’histoire du profil. Instagram peut limiter une liste publique."
+      ],
+      [
+        "Suivre les abonnés et abonnements en trois étapes",
+        "Saisissez un nom, choisissez Abonnés ou Abonnements et confirmez le coût affiché. Nous lisons le profil et la première page. Chargez ensuite chaque page payante uniquement si vous le souhaitez. Comparez une future collecte complète à votre référence. Le renouvellement est manuel, après 24 heures. Cette version n’envoie pas d’alertes par e-mail."
+      ],
+      [
+        "Abonnés ou abonnements : quelle liste choisir ?",
+        "Les abonnés suivent le compte cible. Les abonnements désignent les comptes qu’il suit. Choisissez Abonnements pour examiner cette seconde relation. Chaque direction possède ses relevés, sa limite et son coût. Un changement de nombre ne révèle pas une identité. Le comparatif côte à côte de deux profils distincts n’est pas inclus."
+      ],
+      [
+        "Le sens du mot « récent »",
+        "La date indique quand ScanInsta a observé un compte dans un relevé, pas le moment exact de son abonnement. La première collecte constitue une référence et ne reconstitue aucune liste antérieure. Deux relevés complets peuvent montrer des différences observées. La comparaison utilise les identifiants stables pour tenir compte des changements de pseudonyme."
+      ],
+      [
+        "Examiner les changements de votre propre compte",
+        "Vous pouvez saisir votre propre nom public sans autoriser Instagram. Cela ne prouve pas que vous possédez ce compte. Nous décrivons les absences entre relevés complets comme des comptes qui ne figurent plus dans la liste collectée. Suppression de compte, restrictions et changements pendant la collecte peuvent aussi intervenir. Une liste incomplète ne justifie pas de conclusion."
+      ],
+      [
+        "ScanInsta ou la vérification manuelle",
+        "Les relevés enregistrés permettent de consulter vos observations précédentes sans vous fier à votre mémoire. Cette version propose une analyse et des comparaisons manuelles dans le navigateur pour une cible publique. Elle requiert une connexion ScanInsta et des Credits, avec une limite de pages. Elle ne propose ni alertes, ni suivi automatique, ni vérification de propriété."
+      ]
+    ],
+    "faq": [
+      [
+        "Comment voir qui une personne a récemment suivi ?",
+        "Choisissez Abonnements pour un profil public et établissez un relevé complet. Après 24 heures, comparez une nouvelle collecte complète. Les nouveaux comptes sont des différences entre observations, pas une chronologie historique fournie par Instagram."
+      ],
+      [
+        "Que signifie « récent » dans ScanInsta ?",
+        "Il s’agit d’une nouvelle observation entre deux relevés complets enregistrés. La date correspond à la collecte et non à l’action de s’abonner. Sans référence complète, aucune conclusion sur les changements n’est affichée."
+      ],
+      [
+        "Puis-je consulter les abonnés sans connexion ?",
+        "Aucune connexion Instagram n’est nécessaire. En revanche, ce service demande un compte ScanInsta et des Credits suffisants. Les relevés sont associés à votre compte ; les rouvrir ne relance pas une collecte."
+      ],
+      [
+        "Comment examiner les désabonnements de mon compte ?",
+        "Collectez d’abord votre propre liste publique complète, puis comparez-la à un relevé complet ultérieur. Les comptes manquants sont des différences observées. Cela ne prouve ni leur raison ni que vous êtes propriétaire du profil."
+      ],
+      [
+        "La liste est-elle dans l’ordre chronologique ?",
+        "Non. L’ordre renvoyé ne constitue pas une chronologie des abonnements. Nous montrons les différences entre deux observations complètes et leur date de collecte, sans inventer les dates des actions."
+      ],
+      [
+        "Puis-je comparer abonnés et abonnements ?",
+        "Vous pouvez collecter et consulter chaque direction séparément, avec son propre coût. Cette version ne calcule pas automatiquement les abonnements réciproques et ne compare pas deux cibles côte à côte."
+      ],
+      [
+        "Pourquoi une liste est-elle inaccessible ou partielle ?",
+        "Instagram peut limiter l’accès et le nombre de comptes renvoyés. Une lecture côté serveur ne garantit pas une liste complète. Nous comparons les comptes uniques au total annoncé et signalons les données insuffisantes."
+      ],
+      [
+        "Cela fonctionne-t-il avec les comptes privés ?",
+        "Non. Seuls les profils publics sont acceptés. Aucun mot de passe ou cookie de session Instagram n’est demandé. Un compte public peut néanmoins présenter des listes limitées ou indisponibles."
+      ],
+      [
+      "Le suivi des abonnés d’un compte public est-il légal ?",
+        "Utilisez les données publiques de manière responsable et vérifiez les règles applicables à votre usage et à votre région. Leur visibilité ne règle pas toutes les questions de confidentialité ou de conditions de plateforme. ScanInsta ne fournit pas de conseil juridique."
+      ],
+      [
+        "À quelle fréquence les données changent-elles ?",
+        "Une nouvelle collecte est disponible 24 heures après le dernier relevé terminé et démarre uniquement sur demande. Il n’y a ni surveillance en arrière-plan ni alerte e-mail. Un résultat enregistré conserve sa date d’observation initiale."
+      ]
+    ]
+  },
   "common": {
     "siteName": "ScanInsta",
     "siteTagline": "Consultez les profils, publications, Stories, Highlights et commentaires Instagram publics dans votre navigateur.",
@@ -8,6 +125,7 @@
     "home": "accueil"
   },
   "nav": {
+    "followerTracker": "Suivi des abonnés",
     "profileViewer": "Visionneuse de profils",
     "postViewer": "Visionneuse de publications",
     "commentViewer": "Visionneuse de commentaires",

@@ -1,4 +1,121 @@
 {
+  "followerTracker": {
+    "budgetReached": "La capacidad del rastreador se agotó hoy. Abre tus registros guardados o inténtalo mañana.",
+    "creditsRequired": "Necesitas más Credits para esta página. Consulta los precios para continuar.",
+    "requestBusy": "Ya hay una consulta en curso. Espera un poco y abre el registro guardado.",
+    "expired": "La solicitud ha caducado. Abre el rastreador para liberar los Credits reservados e inicia otra consulta.",
+    "privateProfile": "Solo se admiten perfiles públicos accesibles. No se pudo confirmar que este perfil sea público.",
+    "steps": ["Introduce un nombre de usuario","Leemos las listas públicas","Compara observaciones posteriores"],
+    "manual": "Comprobación manual",
+    "yes": "Disponible",
+    "no": "No incluido",
+    "comparison": ["Registro de lista guardado","Cambios entre capturas completas","Análisis del perfil","Avisos por correo","Acceso a Instagram obligatorio","Navegador y móvil"],
+    "links": ["Ver Stories de Instagram","ver destacados de Instagram","ver publicaciones de Instagram","leer comentarios de Instagram","ScanInsta frente a InstaPV"],
+    "pricing": "Precios",
+    "nav": "Seguimiento de seguidores",
+    "title": "Seguimiento de seguidores de Instagram – Seguidores y seguidos",
+    "description": "Compara seguidores y seguidos públicos de Instagram mediante registros y análisis del perfil. Requiere cuenta ScanInsta y Credits, sin iniciar sesión en Instagram.",
+    "intro": "Consulta un perfil público, guarda la lista disponible de seguidores o seguidos y compara futuras consultas. Inicia sesión en ScanInsta; no necesitas acceder a Instagram ni proporcionar su contraseña.",
+    "signIn": "Iniciar sesión en ScanInsta",
+    "placeholder": "Introduce un nombre de usuario de Instagram",
+    "followers": "Seguidores",
+    "following": "Seguidos",
+    "start": "Crear o abrir registro — hasta 15 Credits",
+    "more": "Continuar — 10 Credits",
+    "cost": "Primera página completada con informe: 15 Credits. Cada página adicional completada: 10 Credits. Hasta 10 páginas por lista (máximo 105 Credits). Sin vista previa anónima gratuita ni One-Time Pass. Abrir registros guardados no consume Credits. Nueva consulta tras 24 horas.",
+    "refresh": "Nuevo registro disponible después de {date}.",
+    "failed": "No se pudo completar. Comprueba tus Credits y la verificación e inténtalo de nuevo.",
+    "busy": "Cargando…",
+    "complete": "Registro completo",
+    "incomplete": "Registro incompleto — sin conclusiones sobre cambios",
+    "running": "Hay más páginas disponibles",
+    "baseline": "El primer registro completo establece la referencia. Compáralo con otra consulta completa posterior.",
+    "added": "Cuentas observadas por primera vez",
+    "missing": "Cuentas que ya no aparecen en la lista capturada",
+    "observed": "Fecha de observación, no el momento exacto de seguir o dejar de seguir.",
+    "report": "Análisis del perfil",
+    "posts": "Publicaciones recientes analizadas",
+    "engagement": "Interacción media respecto a los seguidores",
+    "frequency": "Publicaciones por semana",
+    "window": "Período de la muestra (días)",
+    "top": "Publicación destacada disponible",
+    "likes": "Me gusta",
+    "comments": "Comentarios",
+    "history": "Tus registros guardados",
+    "reopen": "Abrir",
+    "loaded": "Cuentas capturadas",
+    "total": "Tamaño declarado de la lista",
+    "error": "Consulta detenida: {code}",
+    "snapshotFailed": "La captura falló. Inicia una nueva consulta.",
+    "sections": [
+      [
+        "Qué hace realmente un rastreador de seguidores de Instagram",
+        "La herramienta lee datos públicos disponibles y captura una lista de seguidores o seguidos cada vez. Guarda las observaciones en tu cuenta ScanInsta para comparar dos registros completos. El análisis abarca hasta doce publicaciones recientes, no todo el historial del perfil. Instagram puede limitar incluso las listas de cuentas públicas."
+      ],
+      [
+        "Cómo seguir los cambios en tres pasos",
+        "Introduce un usuario, elige Seguidores o Seguidos y confirma el coste mostrado. Leemos el perfil y la primera página. Carga cada página adicional de pago solo si la necesitas. Compara posteriormente un registro completo con la referencia. La actualización es manual, tras 24 horas. Esta versión no envía alertas por correo."
+      ],
+      [
+        "Seguidores o seguidos: qué lista necesitas",
+        "Los seguidores siguen a la cuenta consultada. Los seguidos son las cuentas que esta sigue. Elige Seguidos para investigar cambios en esa relación. Cada dirección tiene registros, límites y costes independientes. Un cambio de cantidad no identifica una cuenta. No se incluye la comparación en paralelo de dos perfiles diferentes."
+      ],
+      [
+        "Qué significa «reciente» aquí",
+        "La fecha indica cuándo ScanInsta observó una cuenta en una lista, no cuándo comenzó a seguirla. La primera consulta crea una referencia y no reconstruye listas anteriores. Registros completos posteriores muestran diferencias observadas. Los identificadores estables permiten tener en cuenta los cambios de nombre de usuario."
+      ],
+      [
+        "Cambios en los seguidores de tu propia cuenta",
+        "Puedes introducir tu usuario público sin autorizar Instagram. Eso no verifica que seas propietario de la cuenta. Describimos las ausencias entre dos registros completos como cuentas que ya no aparecen en la lista capturada. Las eliminaciones, restricciones y cambios durante la captura también pueden influir. Una lista incompleta no permite concluir que hubo un unfollow."
+      ],
+      [
+        "ScanInsta frente a la comprobación manual",
+        "Los registros guardados permiten revisar observaciones anteriores sin depender de la memoria. Esta versión ofrece análisis y comparaciones manuales en el navegador para un perfil público. Requiere acceso a ScanInsta y Credits, con un límite de páginas. No incluye alertas, vigilancia automática, verificación de propiedad ni garantías de cobertura completa."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Cómo puedo ver a quién siguió alguien recientemente?",
+        "Elige Seguidos para una cuenta pública y crea una referencia completa. Tras 24 horas, compara otra captura completa. Las nuevas cuentas son diferencias entre observaciones, no un historial cronológico proporcionado por Instagram."
+      ],
+      [
+        "¿Qué significa «reciente» en ScanInsta?",
+        "Significa observado por primera vez entre dos registros completos guardados. La fecha corresponde a la captura, no a la acción de seguir. Si falta una referencia completa, no mostramos conclusiones sobre cambios."
+      ],
+      [
+        "¿Puedo consultar seguidores sin iniciar sesión?",
+        "No necesitas iniciar sesión en Instagram. Sí necesitas una cuenta ScanInsta y suficientes Credits. Los registros están vinculados a tu cuenta. Volver a abrirlos no inicia otra consulta al proveedor."
+      ],
+      [
+        "¿Cómo reviso los cambios en mis seguidores?",
+        "Captura primero tu propia lista pública completa y compárala con otra captura completa posterior. Las cuentas ausentes son diferencias observadas. El resultado no demuestra por qué desaparecieron ni verifica que el perfil sea tuyo."
+      ],
+      [
+        "¿La lista de seguidos está en orden cronológico?",
+        "No. El orden recibido no se considera una cronología de acciones. Mostramos diferencias entre observaciones completas y su fecha de captura, sin inventar fechas de seguimiento."
+      ],
+      [
+        "¿Puedo comparar seguidores y seguidos?",
+        "Puedes capturar y consultar cada dirección por separado, con su propio coste. Esta versión no calcula automáticamente relaciones mutuas ni compara dos perfiles distintos en paralelo."
+      ],
+      [
+        "¿Por qué una lista ya no está disponible completa?",
+        "Instagram puede limitar el acceso o el número de cuentas devueltas. Consultar desde el servidor no garantiza una lista completa. Comparamos las cuentas únicas con el total declarado y marcamos las capturas insuficientes."
+      ],
+      [
+        "¿Funciona con cuentas privadas?",
+        "No. Solo se aceptan perfiles públicos. No pedimos contraseñas ni cookies de sesión de Instagram. Una cuenta pública también puede tener listas limitadas o no disponibles."
+      ],
+      [
+      "¿Es legal seguir los cambios de seguidores de una cuenta pública?",
+        "Usa la información pública de forma responsable y revisa las reglas aplicables a tu uso y región. La visibilidad pública no resuelve todas las cuestiones de privacidad o condiciones de la plataforma. ScanInsta no ofrece asesoramiento jurídico."
+      ],
+      [
+        "¿Con qué frecuencia se actualizan los datos?",
+        "Una nueva captura está disponible 24 horas después de finalizar el registro anterior y solo comienza cuando la solicitas. No hay seguimiento en segundo plano ni avisos automáticos por correo. Los resultados guardados conservan la fecha original."
+      ]
+    ]
+  },
   "common": {
     "siteName": "ScanInsta",
     "siteTagline": "Consulta perfiles, publicaciones, Stories, Highlights y comentarios públicos de Instagram desde tu navegador.",
@@ -8,6 +125,7 @@
     "home": "inicio"
   },
   "nav": {
+    "followerTracker": "Seguimiento de seguidores",
     "profileViewer": "Visor de perfiles",
     "postViewer": "Visor de publicaciones",
     "commentViewer": "Visor de comentarios",
