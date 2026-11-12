@@ -1,6 +1,7 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { useEffect, useRef } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 import Logo from "./Logo";
 import CreditBalance from "./CreditBalance";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -42,6 +43,35 @@ export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
   const locale = useLocale();
+  const pathname = usePathname();
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }, [pathname, locale]);
+
+  useEffect(() => {
+    const close = () => { if (mobileMenu.current) mobileMenu.current.open = false; };
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !mobileMenu.current?.contains(event.target)) close();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && mobileMenu.current?.open) {
+        close();
+        mobileMenu.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    window.addEventListener("popstate", close);
+    window.addEventListener("hashchange", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("popstate", close);
+      window.removeEventListener("hashchange", close);
+    };
+  }, []);
   const accountReturnTo = accountPathForLocale(locale);
   const accountHref = session?.user
     ? "/account"
@@ -100,7 +130,11 @@ export default function Header() {
           >
             {t("pricing")}
           </Link>
-          <details className="relative sm:hidden">
+          <details ref={mobileMenu} className="relative sm:hidden" onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) {
+              event.currentTarget.open = false;
+            }
+          }}>
             <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-200 px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               {t("menu")}
             </summary>

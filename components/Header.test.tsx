@@ -3,14 +3,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ useSession: vi.fn(), useLocale: vi.fn() }));
+const mocks = vi.hoisted(() => ({ useSession: vi.fn(), useLocale: vi.fn(), pathname: "/" }));
 vi.mock("@/lib/auth/client", () => ({
   authClient: { useSession: mocks.useSession },
 }));
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href, ...props }: any) => <a href={href} {...props}>{children}</a>,
-  usePathname: () => "/",
+  usePathname: () => mocks.pathname,
   useRouter: () => ({ replace: vi.fn() }),
 }));
 
@@ -26,6 +26,7 @@ import Header from "./Header";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.pathname = "/";
   mocks.useLocale.mockReturnValue("en");
 });
 afterEach(() => {
@@ -153,5 +154,56 @@ describe("Header account navigation", () => {
     links.forEach((link) => fireEvent.click(link));
 
     expect(plausibleMock).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("Mobile menu dismissal", () => {
+  it("closes outside without cancelling other controls, keeps internal blank space open, and closes links", () => {
+    mocks.useSession.mockReturnValue({ data: null });
+    const view = render(<><Header /><input aria-label="Outside input" /></>);
+    const menu = view.container.querySelector<HTMLDetailsElement>('details.sm\\:hidden')!;
+    menu.open = true;
+    fireEvent.pointerDown(menu.querySelector("nav")!);
+    fireEvent.click(menu.querySelector("nav")!);
+    expect(menu.open).toBe(true);
+    fireEvent.pointerDown(menu.querySelector("summary")!);
+    expect(menu.open).toBe(true);
+    const outside = screen.getByRole("textbox");
+    const event = new Event("pointerdown", { bubbles: true, cancelable: true });
+    outside.dispatchEvent(event);
+    expect(menu.open).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    menu.open = true;
+    fireEvent.click(menu.querySelector("a")!);
+    expect(menu.open).toBe(false);
+  });
+
+  it("closes on Escape, route/locale changes and browser history navigation", () => {
+    mocks.useSession.mockReturnValue({ data: null });
+    const view = render(<Header />);
+    const menu = view.container.querySelector<HTMLDetailsElement>('details.sm\\:hidden')!;
+    menu.open = true;
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(menu.querySelector("summary"));
+    menu.open = true;
+    mocks.pathname = "/pricing";
+    view.rerender(<Header />);
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    mocks.useLocale.mockReturnValue("de");
+    view.rerender(<Header />);
+    expect(menu.open).toBe(false);
+    for (const type of ["popstate", "hashchange"]) {
+      menu.open = true;
+      fireEvent(window, new Event(type));
+      expect(menu.open).toBe(false);
+    }
+    const remove = vi.spyOn(document, "removeEventListener");
+    view.unmount();
+    expect(remove).toHaveBeenCalledWith("pointerdown", expect.any(Function));
+    expect(remove).toHaveBeenCalledWith("keydown", expect.any(Function));
+    remove.mockRestore();
   });
 });
