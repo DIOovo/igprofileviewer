@@ -31,6 +31,57 @@ afterEach(() => {
 });
 
 describe("BillingCheckoutButton", () => {
+  it("allows returning from checkout via BFCache without generating a new retry intent", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ checkoutUrl: "https://checkout.example/session" }))));
+    vi.stubGlobal("fetch", fetchMock);
+    window.plausible = vi.fn();
+    render(<BillingCheckoutButton sku="credits_1000" label="Buy" />);
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledTimes(1));
+    const event = new Event("pageshow");
+    Object.defineProperty(event, "persisted", { value: true });
+    fireEvent(window, event);
+    fireEvent.click(screen.getByRole("button", { name: "Buy" }));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).intentId).toBe(JSON.parse(fetchMock.mock.calls[1][1].body).intentId);
+    expect(vi.mocked(window.plausible!).mock.calls.filter(c => c[0] === "Checkout: Opened")).toHaveLength(1);
+  });
+
+  it("retries a timed-out request with the same intent and ignores responses after leaving", async () => {
+    let resolve!: (r: Response) => void;
+    const fetchMock = vi.fn().mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"))
+      .mockImplementationOnce(() => new Promise<Response>(r => { resolve = r; }));
+    vi.stubGlobal("fetch", fetchMock);
+    const view = render(<BillingCheckoutButton sku="credits_2500" currency="EUR" label="Buy pack" />);
+    fireEvent.click(screen.getByRole("button"));
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button"));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).intentId).toBe(JSON.parse(fetchMock.mock.calls[1][1].body).intentId);
+    view.unmount();
+    resolve(new Response(null, { status: 401 }));
+    await new Promise(r => setTimeout(r, 0));
+    expect(sessionStorage.getItem("scaninsta:pass-checkout-intent")).toBeNull();
+    expect(window.location.assign).not.toHaveBeenCalled();
+  });
+
+  it("blocks concurrent clicks and preserves a subscription purchase through login", async () => {
+    let resolve!: (value: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>(r => { resolve = r; }));
+    vi.stubGlobal("fetch", fetchMock);
+    window.plausible = vi.fn();
+    render(<BillingCheckoutButton sku="pro_yearly" currency="EUR" label="Get Pro" />);
+    const button = screen.getByRole("button", { name: "Get Pro" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+    resolve(new Response(null, { status: 401 }));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalled());
+    expect(JSON.parse(sessionStorage.getItem("scaninsta:pass-checkout-intent")!))
+      .toMatchObject({ sku: "pro_yearly", currency: "EUR", intentId: INTENT_ID });
+    expect(window.plausible).toHaveBeenCalledTimes(2);
+  });
+
   it("reuses its purchase intent when a failed network request is retried", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
@@ -210,7 +261,7 @@ describe("BillingCheckoutButton", () => {
     render(<BillingCheckoutButton sku="team_monthly" currency="USD" label="Get Team" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Get Team" }));
-    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/auth/sign-in"));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/auth/sign-in?returnTo=%2Fbilling%2Fcheckout%2Fresume"));
 
     expect(plausibleMock.mock.calls[0]).toEqual([
       "Pricing: Click",

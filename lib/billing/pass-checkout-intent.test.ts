@@ -21,12 +21,12 @@ describe("Pass checkout browser state", () => {
     }))).toMatchObject({ sku: "pass_1", currency: "EUR", returnTo: "/de/post-viewer" });
   });
 
-  it("rejects stale, malformed, or non-Pass state", () => {
+  it("rejects stale, malformed, or unknown-SKU state", () => {
     vi.setSystemTime(new Date("2026-10-18T10:00:00Z"));
     expect(parsePassCheckoutIntent("not-json")).toBeNull();
     expect(parsePassCheckoutIntent(JSON.stringify({
       version: 1,
-      sku: "credits_1000",
+      sku: "unknown_sku",
       currency: "USD",
       intentId: INTENT_ID,
       returnTo: "/",

@@ -103,6 +103,7 @@ export default async function PricingPage() {
           buildBreadcrumbSchema(t),
         ].filter(Boolean)}
       />
+      <div className="flex flex-col">
       {/* 1. H1 + subtitle + trust bar */}
       <section className="border-b border-slate-200 bg-white">
         <div className="container-page py-12 sm:py-16">
@@ -113,6 +114,10 @@ export default async function PricingPage() {
             <p className="mt-4 text-base text-slate-600 sm:text-lg">
               {freeTierEnabled ? t("subtitleFree") : t("subtitlePaid")}
             </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3 md:hidden">
+              <Link className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white" href={localizedPath(locale, "/comment-viewer")}>{t("startFree")}</Link>
+              <a className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold" href="#credit-packs">{t("extraCreditPacks")}</a>
+            </div>
             <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
               {trustItems.map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
@@ -126,7 +131,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 2. Monthly / Yearly toggle + plan cards */}
-      <section className="container-page py-14">
+      <section id="subscriptions" className="container-page order-2 py-10 md:order-none md:py-14">
         <div className="mb-6 flex justify-center">
           {billingProvider() === "dodo" ? (
             <p className="mx-auto max-w-2xl text-center text-sm text-slate-600">{t("adaptiveCurrencyNotice")}</p>
@@ -136,7 +141,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 3. Full feature comparison table */}
-      <section className="container-page py-14">
+      <section className="container-page order-3 py-10 md:order-none md:py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("comparePlans")}
         </h2>
@@ -199,7 +204,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 4. All plans include */}
-      <section className="container-page py-14">
+      <section className="container-page order-3 py-10 md:order-none md:py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("allPlansInclude")}
         </h2>
@@ -217,7 +222,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 4b. Extra credit packs */}
-      <section className="container-page py-14">
+      <section id="credit-packs" className="container-page order-1 py-10 md:order-none md:py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("extraCreditPacks")}
         </h2>
@@ -268,7 +273,7 @@ export default async function PricingPage() {
       </section>
 
       {/* Credit usage guide */}
-      <section className="container-page pb-14">
+      <section className="container-page order-3 pb-14 md:order-none">
         <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white px-6 py-5 text-center shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900">{t("creditsUsageTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("creditsUsageSummary")}</p>
@@ -276,7 +281,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 5. Which plan use-case cards */}
-      <section className="container-page py-14">
+      <section className="container-page order-3 py-10 md:order-none md:py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("whichPlan")}
         </h2>
@@ -296,7 +301,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 6. FAQ */}
-      <section className="container-page py-14">
+      <section className="container-page order-3 py-10 md:order-none md:py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {t("faqHeading")}
         </h2>
@@ -322,7 +327,7 @@ export default async function PricingPage() {
       </section>
 
       {/* 7. Bottom CTA */}
-      <section className="container-page py-14">
+      <section className="container-page order-3 py-10 md:order-none md:py-14">
         <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-6 py-14 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
             {freeTierEnabled ? t("bottomCtaFree") : t("bottomCtaPaid")}
@@ -344,6 +349,7 @@ export default async function PricingPage() {
           </Link>
         </div>
       </section>
+      </div>
     </>
   );
 }

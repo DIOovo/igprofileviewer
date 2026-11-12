@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { StrictMode } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +27,43 @@ afterEach(() => {
 });
 
 describe("PassCheckoutResume", () => {
+  it("does not navigate for a late response after leaving, including Strict Mode", async () => {
+    sessionStorage.setItem("scaninsta:pass-checkout-intent", JSON.stringify({
+      version: 1, sku: "plus_monthly", currency: "USD", intentId: INTENT_ID,
+      returnTo: "/", createdAt: Date.now(),
+    }));
+    let resolve!: (r: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>(r => { resolve = r; }));
+    vi.stubGlobal("fetch", fetchMock);
+    const view = render(<StrictMode><PassCheckoutResume /></StrictMode>);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(sessionStorage.getItem("scaninsta:pass-checkout-intent")).toBeNull();
+    view.unmount();
+    resolve(new Response(JSON.stringify({ checkoutUrl: "https://checkout.example/late" })));
+    await new Promise(r => setTimeout(r, 0));
+    expect(window.location.assign).not.toHaveBeenCalled();
+  });
+
+  it("resumes a credit pack once, keeps locale/currency and records checkout opened once", async () => {
+    sessionStorage.setItem("scaninsta:pass-checkout-intent", JSON.stringify({
+      version: 1, sku: "credits_2500", currency: "EUR", intentId: INTENT_ID,
+      returnTo: "//evil.example", createdAt: Date.now(),
+    }));
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ checkoutUrl: "https://checkout.example/pack" })));
+    vi.stubGlobal("fetch", fetchMock);
+    window.plausible = vi.fn();
+    const rendered = render(<PassCheckoutResume />);
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ sku: "credits_2500", currency: "EUR", locale: "en", returnTo: "/" });
+    expect(window.plausible).toHaveBeenCalledWith("Checkout: Opened", expect.anything());
+    rendered.unmount();
+    render(<PassCheckoutResume />);
+    await screen.findByText(/expired or was already used/i);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    delete window.plausible;
+  });
+
   it("consumes a saved intent once and continues to Waffo", async () => {
     sessionStorage.setItem("scaninsta:pass-checkout-intent", JSON.stringify({
       version: 1,
@@ -56,6 +94,7 @@ describe("PassCheckoutResume", () => {
     const checkoutBody = JSON.parse(fetchMock.mock.calls[1][1]?.body as string);
     expect(checkoutBody).toEqual({
       sku: "pass_1",
+      locale: "en",
       intentId: INTENT_ID,
       currency: "EUR",
       returnTo: "/post-viewer",

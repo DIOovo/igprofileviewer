@@ -342,3 +342,16 @@ describe("Pricing page (free tier disabled)", () => {
     expect(faqSchema?.mainEntity?.map((e) => e.name)).toEqual(visibleQuestions);
   });
 });
+
+
+describe("Pricing purchase cancellation", () => {
+  it("clears an abandoned login intent on return, including BFCache pageshow", async () => {
+    sessionStorage.setItem("scaninsta:pass-checkout-intent", "abandoned");
+    const { default: PricingPlans } = await import("@/components/PricingPlans");
+    render(createElement(PricingPlans));
+    expect(sessionStorage.getItem("scaninsta:pass-checkout-intent")).toBeNull();
+    sessionStorage.setItem("scaninsta:pass-checkout-intent", "abandoned again");
+    fireEvent(window, new Event("pageshow"));
+    expect(sessionStorage.getItem("scaninsta:pass-checkout-intent")).toBeNull();
+  });
+});

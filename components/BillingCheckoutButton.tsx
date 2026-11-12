@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { BillingSku } from "@/lib/billing/products";
 import type { Currency } from "@/lib/currency";
@@ -63,9 +63,33 @@ export default function BillingCheckoutButton({
   const locale = useLocale();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const inFlight = useRef(false);
+  const selection = useRef("");
   const intentId = useRef<string | null>(null);
+  const openedIntent = useRef<string | null>(null);
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      inFlight.current = false;
+      setPending(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   async function startCheckout() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    let navigating = false;
+    if (selection.current !== `${sku}:${currency}`) {
+      intentId.current = null;
+      selection.current = `${sku}:${currency}`;
+    }
     setPending(true);
     setFailed(false);
     intentId.current ??= crypto.randomUUID();
@@ -88,6 +112,7 @@ export default function BillingCheckoutButton({
     try {
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
+        signal: AbortSignal.timeout(30_000),
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           sku,
@@ -98,15 +123,12 @@ export default function BillingCheckoutButton({
         }),
       });
 
+      if (!mounted.current) return;
       if (response.status === 401) {
         trackPlausible(TRACKING_EVENTS.loginRequired, baseProps);
-        if (sku !== "pass_1") {
-          window.location.assign(localizedPath(locale, "/auth/sign-in"));
-          return;
-        }
         const pendingIntent: PassCheckoutIntent = {
           version: 1,
-          sku: "pass_1",
+          sku,
           currency: selectedCurrency,
           intentId: intentId.current,
           returnTo: safeReturnTo,
@@ -120,6 +142,7 @@ export default function BillingCheckoutButton({
         }
         const resumePath = checkoutResumePathForLocale(locale);
         const signInPath = localizedPath(locale, "/auth/sign-in");
+        navigating = true;
         window.location.assign(`${signInPath}?returnTo=${encodeURIComponent(resumePath)}`);
         return;
       }
@@ -128,6 +151,7 @@ export default function BillingCheckoutButton({
         checkoutUrl?: string;
       } | null;
 
+      if (!mounted.current) return;
       if (!response.ok || typeof data?.checkoutUrl !== "string") {
         // Coarse, non-sensitive categorization: 5xx means the provider failed,
         // 4xx / malformed success bodies are our own configuration problems.
@@ -158,13 +182,22 @@ export default function BillingCheckoutButton({
 
       // The API succeeded and returned a checkout URL — the session was
       // actually created, so only now count the funnel as "opened".
-      trackPlausible(TRACKING_EVENTS.opened, baseProps);
+      if (!mounted.current) return;
+      if (openedIntent.current !== intentId.current) {
+        openedIntent.current = intentId.current;
+        trackPlausible(TRACKING_EVENTS.opened, baseProps);
+      }
+      navigating = true;
       window.location.assign(data.checkoutUrl);
     } catch {
+      if (!mounted.current) return;
       trackPlausible(TRACKING_EVENTS.failed, { ...baseProps, error_category: "network" });
       setFailed(true);
     } finally {
-      setPending(false);
+      if (!navigating) {
+        inFlight.current = false;
+        if (mounted.current) setPending(false);
+      }
     }
   }
 
@@ -174,6 +207,7 @@ export default function BillingCheckoutButton({
         type="button"
         onClick={startCheckout}
         disabled={pending}
+        aria-busy={pending}
         className={className}
       >
         {pending ? t("startingCheckout") : label}

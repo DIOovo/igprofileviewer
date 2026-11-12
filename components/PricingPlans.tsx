@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,7 @@ import { PLANS, type BillingPeriod } from "@/lib/pricing";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { skuForPlan } from "@/lib/billing/products";
 import { formatPrice, getBillingPrice, type Currency } from "@/lib/currency";
+import { PASS_CHECKOUT_INTENT_KEY } from "@/lib/billing/pass-checkout-intent";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 import { localizedPath } from "@/lib/auth/paths";
 
@@ -34,6 +35,15 @@ export default function PricingPlans({
 }: { freeTierEnabled?: boolean; currency?: Currency } = {}) {
   const t = useTranslations("pricing");
   const locale = useLocale();
+  useEffect(() => {
+    // Returning here cancels the login-to-checkout journey, including BFCache.
+    const clearIntent = () => {
+      try { sessionStorage.removeItem(PASS_CHECKOUT_INTENT_KEY); } catch { /* Storage can be blocked. */ }
+    };
+    clearIntent();
+    window.addEventListener("pageshow", clearIntent);
+    return () => window.removeEventListener("pageshow", clearIntent);
+  }, []);
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
   return (
@@ -81,7 +91,7 @@ export default function PricingPlans({
           return (
             <div
               key={plan.id}
-              className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm ${
+              className={`${plan.id === "free" ? "order-first md:order-none" : ""} relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm ${
                 badge ? "border-indigo-500 ring-1 ring-indigo-500" : "border-slate-200"
               }`}
             >

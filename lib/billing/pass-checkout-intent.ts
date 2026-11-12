@@ -1,3 +1,4 @@
+import type { BillingSku } from "@/lib/billing/products";
 import type { Currency } from "@/lib/currency";
 import type { ToolReturnTo } from "@/lib/auth/paths";
 
@@ -9,7 +10,7 @@ const MAX_AGE_MS = 30 * 60 * 1000;
 
 export interface PassCheckoutIntent {
   version: 1;
-  sku: "pass_1";
+  sku: BillingSku;
   currency: Currency;
   intentId: string;
   returnTo: ToolReturnTo;
@@ -40,7 +41,7 @@ export function parsePassCheckoutIntent(value: string | null): PassCheckoutInten
     const parsed = record(JSON.parse(value));
     if (
       parsed?.version !== 1
-      || parsed.sku !== "pass_1"
+      || !(["pass_1", "plus_monthly", "plus_yearly", "pro_monthly", "pro_yearly", "team_monthly", "team_yearly", "credits_1000", "credits_2500"] as unknown[]).includes(parsed.sku)
       || (parsed.currency !== "USD" && parsed.currency !== "EUR")
       || typeof parsed.intentId !== "string"
       || !UUID_V4_RE.test(parsed.intentId)
