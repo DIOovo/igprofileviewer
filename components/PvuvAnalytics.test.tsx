@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ session: vi.fn(), path: vi.fn(), ready: vi.fn() }));
 vi.mock("@/lib/auth/client", () => ({ authClient: { useSession: mocks.session } }));
 vi.mock("next/navigation", () => ({ usePathname: mocks.path }));
-vi.mock("next/script", () => ({ default: (props: { onReady?: () => void }) => { mocks.ready.mockImplementation(props.onReady); return null; } }));
+vi.mock("next/script", () => ({ default: (props: { onReady?: () => void }) => { mocks.ready.mockImplementation(props.onReady ?? (() => {})); return null; } }));
 import PvuvAnalytics from "./PvuvAnalytics";
 import { setPvuvExcluded } from "@/lib/pvuv/client";
 beforeEach(() => {
