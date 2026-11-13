@@ -4,6 +4,7 @@ import type { DatabaseClient } from "@/lib/db";
 import { dodoProductId } from "./dodo";
 import { getBillingProduct, isBillingSku, type BillingSku } from "./products";
 import { recordPurchaseConversion } from "./purchase-conversion";
+import { majorAmount, reportVerifiedPayment } from "./pvuv";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Metadata = Record<string, unknown>;
@@ -27,6 +28,7 @@ export async function processDodoWebhook(
   let checkoutSessionId: string | null = null;
   let paidSku: BillingSku | undefined;
   let positivePayment = false;
+  let analyticsPayment: { amount: number; currency: string; renewal: boolean; sku: string } | undefined;
   if (event.type === "payment.succeeded") {
     if (!data?.payment_id) throw new Error("DODO_PAYMENT_REQUIRED");
     // Read authoritative data rather than trusting redirect query parameters.
@@ -55,6 +57,8 @@ export async function processDodoWebhook(
       if (paidWho.accountId !== who.accountId || paidWho.intentId !== who.intentId || paidWho.sku !== who.sku) {
         throw new Error("DODO_PAYMENT_OWNER_MISMATCH");
       }
+      const amount = majorAmount(payment.total_amount, payment.currency);
+      if (amount !== undefined) analyticsPayment = { amount, currency: payment.currency, renewal: payment.charge_type === "renewal", sku: who.sku };
       const currentStatus = ({ active: "active", past_due: "active", on_hold: "paused",
         paused: "paused", cancelled: "canceled", expired: "expired", failed: "canceled" } as Record<string, string>)[sub.status];
       if (!currentStatus) throw new Error("DODO_SUBSCRIPTION_NOT_READY");
@@ -69,6 +73,8 @@ export async function processDodoWebhook(
       if (!cart || cart.length !== 1 || cart[0]!.quantity !== 1) throw new Error("DODO_INVALID_CART");
       const productId = cart[0]!.product_id;
       const who = identity(payment.metadata, productId);
+      const amount = majorAmount(payment.total_amount, payment.currency);
+      if (amount !== undefined) analyticsPayment = { amount, currency: payment.currency, renewal: false, sku: who.sku };
       paidSku = who.sku;
       if (getBillingProduct(who.sku).kind !== "credits") throw new Error("DODO_INVALID_PACK");
       params = [eventId, "payment.succeeded", who.accountId, who.intentId, productId,
@@ -106,6 +112,13 @@ export async function processDodoWebhook(
     `select public.process_dodo_webhook_event($1,$2,$3::uuid,$4::uuid,$5,$6,$7,$8::timestamptz,$9::timestamptz,$10) as outcome`, params,
   );
   if (!rows[0]?.outcome) throw new Error("DODO_EMPTY_FULFILLMENT");
+  if (analyticsPayment && process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
+    && ["fulfilled", "duplicate"].includes(rows[0].outcome)) {
+    await reportVerifiedPayment(db, {
+      provider: "dodo", accountId: String(params[2]), paymentId: String(params[5]),
+      ...analyticsPayment,
+    });
+  }
   if (positivePayment && paidSku && ["fulfilled", "duplicate"].includes(rows[0].outcome)) {
     await recordPurchaseConversion(db, {
       provider: "dodo", eventId, sku: paidSku, accountId: String(params[2]),

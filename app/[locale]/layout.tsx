@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FeedLogWidget from "@/components/FeedLogWidget";
 import PlausibleClickTracker from "@/components/PlausibleClickTracker";
+import PvuvAnalytics from "@/components/PvuvAnalytics";
 import { ogImage, site } from "@/lib/site";
 import {
   isPagePublished,
@@ -117,13 +118,7 @@ export default async function LocaleLayout({
       />
 
       {/* PVUV Analytics */}
-      <Script
-        defer
-        src="https://www.pvuv.ai/f.js"
-        data-site="Nii4tPaP"
-        data-api="https://in.pvuv.ai"
-        strategy="afterInteractive"
-      />
+      <PvuvAnalytics release={process.env.SCANINSTA_RELEASE_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA} />
     </>
   );
 }

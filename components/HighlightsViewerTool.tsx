@@ -1,4 +1,5 @@
 "use client";
+import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -60,6 +61,7 @@ function HighlightDetail({
     setLoading(true);
     setResult(null);
     try {
+      trackPvuv("lookup_started", { tool: "highlights" });
       const response = await fetch("/api/highlights/detail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -73,8 +75,10 @@ function HighlightDetail({
       });
       const next = await response.json() as HighlightDetailResponse;
       setResult(next);
+      trackLookupResult("highlights", next);
       if (next.ok && paymentMethod === "pass") onPassConsumed();
     } catch {
+      trackPvuv("lookup_failed", { tool: "highlights", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load this highlight right now." } });
     } finally {
       setLoading(false);
@@ -197,6 +201,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    trackPvuv("lookup_submit", { tool: "highlights" });
     setResult(null);
     setSelected(null);
     setEntitlementMissing(false);
@@ -231,6 +236,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
     }
     const operationId = operationIdRef.current;
     try {
+      trackPvuv("lookup_started", { tool: "highlights" });
       const response = await fetch("/api/highlights", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -244,7 +250,9 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       });
       const next = await response.json() as HighlightsListResponse;
       setResult(next);
+      trackLookupResult("highlights", next);
     } catch {
+      trackPvuv("lookup_failed", { tool: "highlights", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load highlights right now." } });
     } finally {
       setLoading(false);

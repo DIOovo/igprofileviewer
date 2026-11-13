@@ -1,4 +1,5 @@
 import type { BillingSku } from "@/lib/billing/products";
+import { PVUV_EVENT_MAP, trackPvuv } from "@/lib/pvuv/client";
 
 /**
  * Client-side Plausible event tracking for key navigation, tool, and checkout
@@ -92,6 +93,10 @@ export function trackPlausible(
   props?: PlausibleProps,
 ): void {
   if (typeof window === "undefined") return;
+  // Purchase is intentionally absent: PVUV receives verified server payments,
+  // never a second purchase inferred from the browser's return page.
+  const pvuvName = PVUV_EVENT_MAP[eventName];
+  if (pvuvName) trackPvuv(pvuvName, props);
   const plausible = window.plausible;
   if (typeof plausible !== "function") return;
   try {

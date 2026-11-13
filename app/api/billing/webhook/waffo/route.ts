@@ -4,6 +4,7 @@ import { verifyWebhook } from "@waffo/pancake-ts";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { processWaffoWebhookEvent, type WaffoWebhookEvent } from "@/lib/billing/webhook";
 import { recordWaffoPurchaseConversion } from "@/lib/billing/purchase-conversion";
+import { reportWaffoPayment } from "@/lib/billing/pvuv";
 
 export async function POST(request: Request) {
   // Signature is computed over the raw body, so read it unparsed and verify
@@ -54,6 +55,9 @@ export async function POST(request: Request) {
   }
 
   await recordWaffoPurchaseConversion(db, event);
+  if (["fulfilled", "duplicate", "ignored"].includes(result.outcome)) {
+    await reportWaffoPayment(db, event);
+  }
 
   console.info("[billing:webhook]", {
     eventType: event.eventType,

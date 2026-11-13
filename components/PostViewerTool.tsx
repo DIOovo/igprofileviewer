@@ -1,4 +1,5 @@
 "use client";
+import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -95,6 +96,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    trackPvuv("lookup_submit", { tool: "post" });
     setResult(null);
     setEntitlementMissing(false);
     if (!/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?(?:\?.*)?$/.test(input.trim())) {
@@ -123,6 +125,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
     }
     const operationId = operationIdRef.current;
     try {
+      trackPvuv("lookup_started", { tool: "post" });
       const response = await fetch("/api/post", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -136,6 +139,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       });
       const next = await response.json() as PostLookupResponse;
       setResult(next);
+      trackLookupResult("post", next);
       if (next.ok && billingMode === "pass") {
         operationIdRef.current = undefined;
         operationTargetRef.current = undefined;
@@ -143,6 +147,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       }
       setToken(null);
     } catch {
+      trackPvuv("lookup_failed", { tool: "post", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "The post provider is temporarily unavailable." } });
     } finally {
       setLoading(false);

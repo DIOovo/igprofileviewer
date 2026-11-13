@@ -1,4 +1,5 @@
 "use client";
+import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -164,6 +165,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    trackPvuv("lookup_submit", { tool: "story" });
     setResult(null);
     setEntitlementMissing(false);
     if (!username.trim()) {
@@ -192,6 +194,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
     }
     const operationId = operationIdRef.current;
     try {
+      trackPvuv("lookup_started", { tool: "story" });
       const response = await fetch("/api/stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -205,6 +208,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       });
       const next = await response.json() as StoryLookupResponse;
       setResult(next);
+      trackLookupResult("story", next);
       if (
         next.ok
         && next.status === "ACTIVE_STORIES"
@@ -218,6 +222,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         operationTargetRef.current = undefined;
       }
     } catch {
+      trackPvuv("lookup_failed", { tool: "story", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load the stories right now. Please try again." } });
     } finally {
       setLoading(false);

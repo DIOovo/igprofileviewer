@@ -1,4 +1,5 @@
 "use client";
+import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { BadgeCheck, CircleUserRound, Heart, MessageCircle } from "lucide-react";
@@ -106,6 +107,7 @@ export default function CommentViewerTool() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    trackPvuv("lookup_submit", { tool: "comment" });
     const target = `${input.trim()}:${sort}:${billingMode}`;
     setResult(null);
     if (!POST_URL.test(input.trim())) {
@@ -128,6 +130,7 @@ export default function CommentViewerTool() {
     setPage(0);
     setNextPageToken(null);
     try {
+      trackPvuv("lookup_started", { tool: "comment" });
       const response = await fetch("/api/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -141,6 +144,7 @@ export default function CommentViewerTool() {
       });
       const next = await response.json() as CommentsLookupResponse;
       setResult(next);
+      trackLookupResult("comment", next);
       operationIdRef.current = null;
       operationTargetRef.current = null;
       if (next.ok) {
@@ -151,6 +155,7 @@ export default function CommentViewerTool() {
         setNextPageToken(next.nextPageToken);
       }
     } catch {
+      trackPvuv("lookup_failed", { tool: "comment", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: t("tool.networkError") } });
     } finally {
       setLoading(false);
@@ -163,6 +168,7 @@ export default function CommentViewerTool() {
     setLoadingMore(true);
     setResult(null);
     try {
+      trackPvuv("lookup_started", { tool: "comment" });
       const response = await fetch("/api/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,6 +176,7 @@ export default function CommentViewerTool() {
       });
       const next = await response.json() as CommentsLookupResponse;
       setResult(next);
+      trackLookupResult("comment", next);
       if (next.ok) {
         setComments((current) => {
           const ids = new Set(current.map((comment) => comment.id));
@@ -184,6 +191,7 @@ export default function CommentViewerTool() {
         setNextPageToken(null);
       }
     } catch {
+      trackPvuv("lookup_failed", { tool: "comment", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: t("tool.networkError") } });
     } finally {
       setLoadingMore(false);

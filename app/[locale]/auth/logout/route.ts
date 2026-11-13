@@ -21,5 +21,8 @@ export async function POST(request: Request) {
   }
   const firstSegment = new URL(request.url).pathname.split("/")[1];
   const locale = locales.includes(firstSegment as Locale) ? firstSegment : defaultLocale;
-  return NextResponse.redirect(new URL(localizedPath(locale, "/"), request.url), { status: 303 });
+  const response = NextResponse.redirect(new URL(localizedPath(locale, "/"), request.url), { status: 303 });
+  // Do not attach later anonymous activity to the account that just signed out.
+  response.cookies.set("_pv_uid", "", { path: "/", maxAge: 0 });
+  return response;
 }
