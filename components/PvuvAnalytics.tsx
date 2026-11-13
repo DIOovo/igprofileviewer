@@ -2,17 +2,15 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useLocale } from "next-intl";
 import { authClient } from "@/lib/auth/client";
 import { pvuvCall, setPvuvExcluded, trackPvuv } from "@/lib/pvuv/client";
 
 const identities = new Map<string, Promise<{ userId?: string; excluded?: boolean }>>();
 
-export default function PvuvAnalytics({ release }: { release?: string }) {
+export default function PvuvAnalytics({ release, locale }: { release?: string; locale: string }) {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
   const path = usePathname();
-  const locale = useLocale();
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (isPending || !ready) return;

@@ -118,7 +118,7 @@ export default async function LocaleLayout({
       />
 
       {/* PVUV Analytics */}
-      <PvuvAnalytics release={process.env.SCANINSTA_RELEASE_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA} />
+      <PvuvAnalytics locale={locale} release={process.env.SCANINSTA_RELEASE_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA} />
     </>
   );
 }
