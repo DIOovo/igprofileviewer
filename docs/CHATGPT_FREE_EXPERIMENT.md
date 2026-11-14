@@ -6,7 +6,7 @@ User-approved scope: anonymous visitors arriving from ChatGPT or using Safari re
 
 Middleware recognizes exact HTTPS referrers `chatgpt.com` or `chat.openai.com`, or `utm_source=chatgpt.com` / `chatgpt`. Safari is detected by its Version/Safari User-Agent tokens, excluding Chrome/Firefox/Edge/Opera iOS and other known browser tokens. ChatGPT takes priority when both signals apply on first enrollment. Existing enrollment always wins, so the two cohorts share one allowance. Version 2 signed cookies carry the acquisition cohort; version 1 ChatGPT cookies remain valid. These are attribution signals, not cryptographic proof of a referring service. Non-Safari visitors with missing/stripped ChatGPT source information are not eligible. Middleware issues a signed HttpOnly, SameSite=Lax cookie, Secure on HTTPS, with a 30-day lifetime. Navigation and later return visits retain enrollment; a valid cookie is not renewed or reissued just because the URL tag repeats.
 
-The server requires `CHATGPT_FREE_EXPERIMENT_ENABLED=true` and `CHATGPT_OFFER_SECRET` (at least 32 characters). Disabling the switch immediately invalidates offers without touching paid balances. The status endpoint is private/no-store. Public or cached page HTML does not encode eligibility.
+The server requires `CHATGPT_FREE_EXPERIMENT_ENABLED=true` and `CHATGPT_OFFER_SECRET` (at least 32 characters). Disabling the switch immediately invalidates offers without touching paid balances. The status endpoint is private/no-store. A lightweight eligibility response verifies only the signed grant; a separate quota read updates the count, so cold Redis connections cannot send eligible visitors back through the baseline login flow. Public or cached page HTML does not encode eligibility.
 
 A single Redis EVAL atomically checks and increments both a browser enrollment counter and an IP hash counter. All four query operations share these counters, with a maximum of three each UTC day, resetting at 00:00 UTC (08:00 Asia/Shanghai). Switching tools, signing in, or changing the browser cookie on the same IP cannot produce another three-query allowance. Anonymous quotas are browser/network based rather than a guaranteed unique-person count; shared networks share the IP cap.
 
@@ -20,7 +20,7 @@ This is a source-cohort rollout, not randomized A/B allocation. Compare query su
 
 ## Validation
 
-- Full suite: 792 passing; optional live Redis integration separately passed.
+- Full test suite passes; optional live Redis integration separately passed.
 - Redis integration: 12 simultaneous requests allow exactly three; a new enrollment cannot bypass the exhausted IP cap; release is idempotent; next UTC day restores three. Only isolated random QA keys are used and removed afterward.
 - Route tests exercise Profile, Story, Highlights list/detail without login, paid reservation or invented account IDs; shared fourth-query rejection; baseline login rules; verification and provider budgets.
 - Typecheck and production build pass; lint has only four existing Footer image warnings.

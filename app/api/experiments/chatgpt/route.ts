@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const id = await requestChatgptGrant(request);
   if (!id) return NextResponse.json({ eligible: false }, { headers: NO_STORE_HEADERS });
+  if (new URL(request.url).searchParams.get("eligibility") === "1") return NextResponse.json({ eligible: true, remaining: null, limit: 3, source: await requestOfferSource(request), experiment: CHATGPT_EXPERIMENT }, { headers: NO_STORE_HEADERS });
   try {
     const store = createEntitlementStoreFromEnv();
     if (!store?.getChatgptFreeRemaining) throw new Error("QUOTA_UNAVAILABLE");

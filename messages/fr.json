@@ -1058,6 +1058,7 @@
     "returnToTool": "Retourner à votre outil"
   },
   "chatgptOffer": {
+    "titleUnknown": "Votre cadeau quotidien : 3 consultations gratuites sans connexion.",
     "title": "Votre cadeau quotidien : il reste {remaining} consultations gratuites sur 3.",
     "details": "Sans connexion. Profil, Stories et Highlights partagent 3 consultations par jour. Une liste ou chaque Highlight ouvert compte pour une consultation. Renouvellement à 00:00 UTC. Selon disponibilité et vérification."
   }

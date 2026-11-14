@@ -14,8 +14,9 @@ import { POST as profile } from "@/app/api/profile/route";
 import { POST as stories } from "@/app/api/stories/route";
 import { POST as list } from "@/app/api/highlights/route";
 import { POST as detail } from "@/app/api/highlights/detail/route";
+import { GET as offerStatus } from "@/app/api/experiments/chatgpt/route";
 import { createChatgptGrant, CHATGPT_COOKIE } from "./chatgpt";
-const store = { claimTurnstileToken: vi.fn(), incrementBaseRate: vi.fn(), claimChatgptFreeAttempt: vi.fn(), claimViewerFreeAttempt: vi.fn(), claimViewerFreeProviderCall: vi.fn(), releaseViewerFreeAttempt: vi.fn(), recordUsage: vi.fn(), reserve: vi.fn(), reservePass: vi.fn(), commit: vi.fn() };
+const store = { claimTurnstileToken: vi.fn(), incrementBaseRate: vi.fn(), claimChatgptFreeAttempt: vi.fn(), claimViewerFreeAttempt: vi.fn(), claimViewerFreeProviderCall: vi.fn(), getChatgptFreeRemaining: vi.fn(), releaseViewerFreeAttempt: vi.fn(), recordUsage: vi.fn(), reserve: vi.fn(), reservePass: vi.fn(), commit: vi.fn() };
 let cookie: string;
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -57,4 +58,11 @@ it("global provider budget remains mandatory on the highlights detail fetch", as
   store.claimViewerFreeProviderCall.mockResolvedValue(false);
   mocks.detail.mockImplementation(async (_id, options) => { const fetched = await options.fetchDetail(); return { ...fetched, cacheHit: false }; });
   const r = await detail(req('/api/highlights/detail')); expect(r.status).toBe(503); expect(store.releaseViewerFreeAttempt).toHaveBeenCalled();
+});
+
+it("eligibility does not wait for Redis and does not expose the signed enrollment ID", async () => {
+  store.getChatgptFreeRemaining.mockRejectedValue(new Error("Redis cold"));
+  const r = await offerStatus(new Request("https://scaninsta.com/api/experiments/chatgpt?eligibility=1", { headers: { cookie } }));
+  expect(r.status).toBe(200); expect(await r.json()).toMatchObject({ eligible: true, remaining: null, source: "chatgpt" });
+  expect(store.getChatgptFreeRemaining).not.toHaveBeenCalled();
 });

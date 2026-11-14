@@ -1058,6 +1058,7 @@
     "returnToTool": "Voltar para sua ferramenta"
   },
   "chatgptOffer": {
+    "titleUnknown": "Seu presente diário: 3 consultas grátis sem login.",
     "title": "Seu presente diário: restam {remaining} de 3 consultas grátis.",
     "details": "Sem login. Perfil, Stories e Highlights compartilham 3 consultas diárias. A lista ou cada Highlight aberto conta como uma consulta. Renova às 00:00 UTC. Sujeito à disponibilidade e verificação."
   }
