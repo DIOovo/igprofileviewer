@@ -15,12 +15,12 @@ export function useChatgptOffer() {
         const data = await r.json(); if (!active) return;
         setOffer({ eligible: data.eligible === true, remaining: Number(data.remaining ?? 0) });
         if (data.eligible) {
-          setPvuvExperiment(CHATGPT_EXPERIMENT, "three_free");
-          const key = `${CHATGPT_EXPERIMENT}:${new Date().toISOString().slice(0, 10)}`;
+          setPvuvExperiment(CHATGPT_EXPERIMENT, "three_free", data.source === "safari" ? "safari" : "chatgpt");
+          const key = `${CHATGPT_EXPERIMENT}:${data.source ?? "chatgpt"}:${new Date().toISOString().slice(0, 10)}`;
           let seen = exposed.has(key);
           try { seen ||= localStorage.getItem(key) === "seen"; } catch {}
           if (!seen) {
-            pvuvCall("event", "exposure", { experiment: CHATGPT_EXPERIMENT, variant: "three_free" });
+            pvuvCall("event", "exposure", { experiment: CHATGPT_EXPERIMENT, variant: "three_free", offer_source: data.source ?? "chatgpt" });
             exposed.add(key);
             try { localStorage.setItem(key, "seen"); } catch {}
           }

@@ -17,6 +17,7 @@ vi.mock("next-intl/middleware", () => ({
 const mockIntlMiddleware = vi.fn(() => new Response(null));
 mocks.createIntlMiddleware.mockReturnValue(mockIntlMiddleware);
 
+import { createChatgptGrant } from "@/lib/experiments/chatgpt";
 import configExport, { config } from "./middleware";
 
 const PREV_ENV = { ...process.env };
@@ -83,8 +84,20 @@ it("enrolls GPT source landings with a signed HttpOnly cookie while keeping the 
   process.env.CHATGPT_FREE_EXPERIMENT_ENABLED = "true";
   process.env.CHATGPT_OFFER_SECRET = "test-offer-secret-at-least-32-characters";
   const response = await configExport(new NextRequest("https://scaninsta.com/?utm_source=chatgpt.com"));
-  expect(response.headers.get("set-cookie")).toContain("scaninsta_gpt_offer=v1.");
+  expect(response.headers.get("set-cookie")).toContain("scaninsta_gpt_offer=v2.");
   expect(response.headers.get("set-cookie")).toContain("HttpOnly");
   expect(response.headers.get("set-cookie")).toContain("Secure");
   expect(response.headers.get("cache-control")).toBe("private, no-store");
+});
+
+it("enrolls a Safari landing and keeps an existing offer rather than issuing a second allowance", async () => {
+  process.env.CHATGPT_FREE_EXPERIMENT_ENABLED = "true";
+  process.env.CHATGPT_OFFER_SECRET = "test-offer-secret-at-least-32-characters";
+  mockIntlMiddleware.mockImplementation(() => new Response(null));
+  const ua = "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
+  const first = await configExport(new NextRequest("https://scaninsta.com/", { headers: { "user-agent": ua } }));
+  expect(first.headers.get("set-cookie")).toContain(".safari.");
+  const grant = (await createChatgptGrant())!;
+  const existing = await configExport(new NextRequest("https://scaninsta.com/?utm_source=chatgpt.com", { headers: { "user-agent": ua, cookie: `scaninsta_gpt_offer=${grant}` } }));
+  expect(existing.headers.get("set-cookie")).toBeNull();
 });

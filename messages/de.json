@@ -1058,7 +1058,7 @@
     "returnToTool": "Zurück zum Tool"
   },
   "chatgptOffer": {
-    "title": "Von ChatGPT? Heute noch {remaining} von 3 kostenlosen Abfragen.",
+    "title": "Dein tägliches Willkommensgeschenk: {remaining} von 3 kostenlosen Abfragen übrig.",
     "details": "Ohne Anmeldung. Profile, Story und Highlights teilen 3 Abfragen täglich. Eine Highlights-Liste oder jedes geöffnete Highlight zählt als eine Abfrage. Zurücksetzung um 00:00 UTC. Verfügbarkeit und Verifizierung gelten."
   }
 }

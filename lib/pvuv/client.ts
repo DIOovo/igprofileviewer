@@ -4,10 +4,10 @@ declare global { interface Window { pvuv?: Pvuv; } }
 
 let excluded = false;
 let experimentProps: Props = {};
-export function setPvuvExperiment(experiment: string, variant: string) { experimentProps = { experiment, variant }; pvuvCall("set", experimentProps); }
+export function setPvuvExperiment(experiment: string, variant: string, offer_source = "chatgpt") { experimentProps = { experiment, variant, offer_source }; pvuvCall("set", experimentProps); }
 const ALLOWED_PROPS = new Set([
   "tool", "source", "signed_in", "billing_mode", "error_code", "error_category",
-  "experiment", "variant", "outcome", "plan", "billing", "provider", "locale", "section", "target", "path",
+  "experiment", "variant", "offer_source", "outcome", "plan", "billing", "provider", "locale", "section", "target", "path",
 ]);
 
 export function pvuvCall(...args: unknown[]): void {

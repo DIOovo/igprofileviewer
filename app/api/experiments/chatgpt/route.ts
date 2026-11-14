@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
-import { requestChatgptGrant, CHATGPT_EXPERIMENT } from "@/lib/experiments/chatgpt";
+import { requestChatgptGrant, requestOfferSource, CHATGPT_EXPERIMENT } from "@/lib/experiments/chatgpt";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 export const dynamic = "force-dynamic";
@@ -13,6 +13,6 @@ export async function GET(request: Request) {
     const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
     const hash = createHmac("sha256", (process.env.ENTITLEMENT_HASH_SECRET?.trim() || process.env.TURNSTILE_SECRET_KEY!)).update(ip).digest("hex");
     const remaining = await store.getChatgptFreeRemaining(id, hash);
-    return NextResponse.json({ eligible: true, remaining, limit: 3, experiment: CHATGPT_EXPERIMENT }, { headers: NO_STORE_HEADERS });
+    return NextResponse.json({ eligible: true, remaining, limit: 3, source: await requestOfferSource(request), experiment: CHATGPT_EXPERIMENT }, { headers: NO_STORE_HEADERS });
   } catch { return NextResponse.json({ eligible: false, unavailable: true }, { status: 503, headers: NO_STORE_HEADERS }); }
 }
