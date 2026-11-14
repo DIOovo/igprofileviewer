@@ -44,6 +44,23 @@ describe("Dodo webhook boundary", () => {
     expect((await POST(request())).status).toBe(500);
     expect((await POST(request())).status).toBe(200);
   });
+  it("acknowledges verified foreign events without treating them as a purchase", async () => {
+    mocks.process.mockResolvedValueOnce("ignored");
+    expect((await POST(request())).status).toBe(200);
+  });
+  it("logs a safe error code without leaking payment or database details", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mocks.process.mockRejectedValueOnce(new Error("DODO_UNTRUSTED_CHECKOUT_SESSION"));
+      expect((await POST(request())).status).toBe(500);
+      expect(log).toHaveBeenLastCalledWith("[billing:dodo] webhook processing failed", {
+        eventType: "payment.succeeded", errorCode: "DODO_UNTRUSTED_CHECKOUT_SESSION",
+      });
+      mocks.process.mockRejectedValueOnce(new Error("sensitive upstream response"));
+      expect((await POST(request())).status).toBe(500);
+      expect(JSON.stringify(log.mock.calls)).not.toContain("sensitive upstream response");
+    } finally { log.mockRestore(); }
+  });
   it("fails closed when secrets are absent", async () => {
     vi.stubEnv("DODO_PAYMENTS_WEBHOOK_KEY", "");
     expect((await POST(request())).status).toBe(503);

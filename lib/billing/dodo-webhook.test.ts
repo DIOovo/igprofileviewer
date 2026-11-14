@@ -47,6 +47,24 @@ describe("Dodo fulfillment", () => {
     await expect(processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } })).resolves.toBe("fulfilled");
     expect(db.query.mock.calls[1][1]).toEqual(["evt", "payment.succeeded", account, intent, "pdt_pack", "pay_test", null, null, null, null]);
   });
+  it("ignores an authoritative payment for another site's product without writing any ledger", async () => {
+    const { db, api, client } = setup();
+    api.payments.retrieve.mockResolvedValue({ ...payment, metadata: { site_id: "other-site", product_key: "other-product" }, product_cart: [{ product_id: "pdt_other", quantity: 1 }] });
+    await expect(processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } })).resolves.toBe("ignored");
+    expect(db.query).not.toHaveBeenCalled();
+  });
+  it("does not silently ignore a configured product with missing purchase metadata", async () => {
+    const { db, api, client } = setup();
+    api.payments.retrieve.mockResolvedValue({ ...payment, metadata: {} });
+    await expect(processDodoWebhook(db, client, "evt", { type: "payment.succeeded", data: { payment_id: "pay_test" } })).rejects.toThrow("DODO_IDENTITY_OR_PRODUCT_MISMATCH");
+    expect(db.query).not.toHaveBeenCalled();
+  });
+  it("ignores foreign subscription notifications without granting or changing entitlements", async () => {
+    const { db, api, client } = setup();
+    api.subscriptions.retrieve.mockResolvedValue({ subscription_id: "sub_other", product_id: "pdt_other", metadata: { site_id: "other-site" }, status: "active" });
+    await expect(processDodoWebhook(db, client, "evt", { type: "subscription.active", data: { subscription_id: "sub_other" } })).resolves.toBe("ignored");
+    expect(db.query).not.toHaveBeenCalled();
+  });
   it("does not grant for failed payments or a browser redirect", async () => {
     const { db, client } = setup();
     await expect(processDodoWebhook(db, client, "evt", { type: "payment.failed", data: {} })).resolves.toBe("ignored");

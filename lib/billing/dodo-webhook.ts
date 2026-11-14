@@ -2,7 +2,7 @@ import "server-only";
 import type DodoPayments from "dodopayments";
 import type { DatabaseClient } from "@/lib/db";
 import { dodoProductId } from "./dodo";
-import { getBillingProduct, isBillingSku, type BillingSku } from "./products";
+import { BILLING_PRODUCTS, getBillingProduct, isBillingSku, type BillingSku } from "./products";
 import { recordPurchaseConversion } from "./purchase-conversion";
 import { majorAmount, reportVerifiedPayment } from "./pvuv";
 
@@ -17,6 +17,20 @@ function identity(metadata: Metadata, productId: string) {
     throw new Error("DODO_IDENTITY_OR_PRODUCT_MISMATCH");
   }
   return { accountId, intentId, sku };
+}
+
+// One Dodo business can send notifications for multiple sites. Only ignore an
+// authoritative foreign product when it carries none of our identity markers.
+// A broken ScanInsta order must still fail and retry rather than lose fulfillment.
+function isForeignProduct(productId: string, metadata: Metadata | null | undefined) {
+  if (typeof productId !== "string" || !productId) throw new Error("DODO_INVALID_PRODUCT");
+  const configured = Object.keys(BILLING_PRODUCTS)
+    .filter((sku) => sku !== "pass_1")
+    .map((sku) => process.env[`DODO_PRODUCT_${sku.toUpperCase()}`]?.trim())
+    .filter((id): id is string => Boolean(id));
+  if (!configured.length) throw new Error("DODO_PRODUCT_NOT_CONFIGURED");
+  return !configured.includes(productId)
+    && !["account_id", "intent_id", "sku"].some((key) => metadata && key in metadata);
 }
 
 export async function processDodoWebhook(
@@ -44,6 +58,7 @@ export async function processDodoWebhook(
     const period = periods[0];
     if (period) {
       const sub = await client.subscriptions.retrieve(period.subscription_id);
+      if (isForeignProduct(sub.product_id, sub.metadata) && isForeignProduct(sub.product_id, payment.metadata)) return "ignored";
       const who = identity(sub.metadata, sub.product_id);
       if (payment.charge_type === "new") paidSku = who.sku;
       const product = getBillingProduct(who.sku);
@@ -72,6 +87,7 @@ export async function processDodoWebhook(
       const cart = payment.product_cart;
       if (!cart || cart.length !== 1 || cart[0]!.quantity !== 1) throw new Error("DODO_INVALID_CART");
       const productId = cart[0]!.product_id;
+      if (isForeignProduct(productId, payment.metadata)) return "ignored";
       const who = identity(payment.metadata, productId);
       const amount = majorAmount(payment.total_amount, payment.currency);
       if (amount !== undefined) analyticsPayment = { amount, currency: payment.currency, renewal: false, sku: who.sku };
@@ -83,6 +99,7 @@ export async function processDodoWebhook(
   } else if (event.type.startsWith("subscription.")) {
     if (!data?.subscription_id) throw new Error("DODO_SUBSCRIPTION_REQUIRED");
     const sub = await client.subscriptions.retrieve(data.subscription_id);
+    if (isForeignProduct(sub.product_id, sub.metadata)) return "ignored";
     const who = identity(sub.metadata, sub.product_id);
     const status = ({ active: "active", on_hold: "paused", paused: "paused",
       cancelled: "canceled", expired: "expired", failed: "canceled" } as Record<string, string>)[sub.status];

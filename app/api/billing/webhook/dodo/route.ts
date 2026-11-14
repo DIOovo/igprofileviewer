@@ -29,8 +29,15 @@ export async function POST(request: Request) {
   try {
     await processDodoWebhook(db, client, eventId!, event);
     return new Response("OK", { status: 200 });
-  } catch {
-    console.error("[billing:dodo] webhook processing failed", { eventType: event.type });
+  } catch (cause) {
+    const error = cause as { message?: unknown; code?: unknown; status?: unknown } | null;
+    const code = typeof error?.message === "string" && /^DODO_[A-Z0-9_]+$/.test(error.message)
+      ? error.message
+      : typeof error?.code === "string" && /^[A-Z0-9]{5}$/.test(error.code) ? error.code : "UNEXPECTED_PROCESSING_ERROR";
+    console.error("[billing:dodo] webhook processing failed", {
+      eventType: event.type, errorCode: code,
+      ...(typeof error?.status === "number" ? { upstreamStatus: error.status } : {}),
+    });
     return new Response("Processing failed", { status: 500 });
   }
 }
