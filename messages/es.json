@@ -591,5 +591,9 @@
     "feature4": "Ver publicaciones públicas de Instagram",
     "feature5": "Ver Highlights públicos de Instagram",
     "feature6": "No necesitas iniciar sesión ni proporcionar una contraseña de Instagram"
+  },
+  "chatgptOffer": {
+    "title": "¿Vienes de ChatGPT? Quedan {remaining} de 3 consultas gratis hoy.",
+    "details": "Sin iniciar sesión. Perfil, Stories y Highlights comparten 3 consultas diarias. La lista o cada Highlight abierto cuenta como una consulta. Se renueva a las 00:00 UTC. Sujeto a disponibilidad y verificación."
   }
 }

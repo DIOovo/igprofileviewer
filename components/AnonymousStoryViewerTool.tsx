@@ -1,4 +1,5 @@
 "use client";
+import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -128,6 +129,7 @@ function StoryResult({ result, t, locale }: { result: Extract<StoryLookupRespons
 }
 
 export default function AnonymousStoryViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
+  const offer = useChatgptOffer();
   const t = useTranslations("anonymousStoryViewer");
   const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
@@ -225,6 +227,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
       trackPvuv("lookup_failed", { tool: "story", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load the stories right now. Please try again." } });
     } finally {
+      if (offer?.eligible) notifyEntitlementsChanged();
       setLoading(false);
       setToken(null);
       setWidgetGeneration((value) => value + 1);
@@ -242,6 +245,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
 
   return (
     <div id="story-search" className="mx-auto max-w-3xl scroll-mt-24">
+      <ChatgptOfferNotice offer={offer} />
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="story-username" className="sr-only">{t("tool.label")}</label>
         <input
@@ -289,7 +293,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           hideTryOnce
         />
       ) : null}
-      <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
+      {!offer?.eligible ? <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p> : null}
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={`stories:${widgetGeneration}`}

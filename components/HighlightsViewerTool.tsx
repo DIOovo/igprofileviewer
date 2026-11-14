@@ -1,4 +1,5 @@
 "use client";
+import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -41,7 +42,9 @@ function HighlightDetail({
   passOperationId,
   listUsername,
   onPassConsumed,
+  freeExperiment,
 }: {
+  freeExperiment?: boolean;
   highlight: InstagramHighlightSummary;
   siteKey: string;
   onClose: () => void;
@@ -67,6 +70,7 @@ function HighlightDetail({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           highlightId: highlight.id,
+          billingMode: freeExperiment ? "free" : undefined,
           turnstileToken: token,
           paymentMethod,
           operationId: passOperationId,
@@ -76,6 +80,7 @@ function HighlightDetail({
       const next = await response.json() as HighlightDetailResponse;
       setResult(next);
       trackLookupResult("highlights", next);
+      notifyEntitlementsChanged();
       if (next.ok && paymentMethod === "pass") onPassConsumed();
     } catch {
       trackPvuv("lookup_failed", { tool: "highlights", error_code: "NETWORK_ERROR" });
@@ -162,6 +167,7 @@ function HighlightDetail({
 }
 
 export default function HighlightsViewerTool({ currency = "USD" }: { currency?: Currency } = {}) {
+  const offer = useChatgptOffer();
   const t = useTranslations("highlightsViewer");
   const entitlementT = useTranslations("entitlement");
   const locale = useLocale();
@@ -251,6 +257,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       const next = await response.json() as HighlightsListResponse;
       setResult(next);
       trackLookupResult("highlights", next);
+      notifyEntitlementsChanged();
     } catch {
       trackPvuv("lookup_failed", { tool: "highlights", error_code: "NETWORK_ERROR" });
       setResult({ ok: false, error: { code: "NETWORK_ERROR", message: "We couldn't load highlights right now." } });
@@ -272,6 +279,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
 
   return (
     <div id="highlights-search" className="mx-auto max-w-3xl scroll-mt-24">
+      <ChatgptOfferNotice offer={offer} />
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="highlights-username" className="sr-only">{t("tool.label")}</label>
         <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
@@ -304,7 +312,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           hideTryOnce
         />
       ) : null}
-      <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
+      {!offer?.eligible ? <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p> : null}
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
       ) : null}
@@ -364,6 +372,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
             <HighlightDetail
               key={selected.id}
               highlight={selected}
+              freeExperiment={offer?.eligible === true && billingMode === "free"}
               siteKey={siteKey}
               onClose={() => setSelected(null)}
               t={t}

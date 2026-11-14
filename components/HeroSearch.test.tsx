@@ -7,7 +7,8 @@ import HeroSearch from "./HeroSearch";
 import { saveProfileLookupIntent } from "@/lib/auth/profile-lookup-intent";
 import { TRACKING_EVENTS } from "@/lib/tracking";
 
-const mocks = vi.hoisted(() => ({ fetchProfile: vi.fn(), push: vi.fn(), session: vi.fn(), locale: "en" }));
+const mocks = vi.hoisted(() => ({ fetchProfile: vi.fn(), push: vi.fn(), session: vi.fn(), offer: vi.fn(), locale: "en" }));
+vi.mock("./useChatgptOffer", () => ({ useChatgptOffer: mocks.offer, ChatgptOfferNotice: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/lib/client", () => ({ fetchProfile: mocks.fetchProfile }));
 vi.mock("./PaymentMethodChoice", () => ({
@@ -44,6 +45,7 @@ beforeEach(() => {
   vi.stubGlobal("requestAnimationFrame", vi.fn());
   mocks.session.mockReturnValue({ data: { user: { id: "not-tracked" } }, isPending: false });
   mocks.locale = "en";
+  mocks.offer.mockReturnValue({ eligible: false, remaining: 0 });
   mocks.push.mockReset();
   sessionStorage.clear();
   window.history.replaceState(null, "", "/");
@@ -267,4 +269,19 @@ describe("HeroSearch", () => {
     fireEvent.click(button);
     expect(mocks.fetchProfile).not.toHaveBeenCalled();
   });
+});
+
+
+it("lets an enrolled ChatGPT visitor query without logging in, including pending auth", async () => {
+  mocks.offer.mockReturnValue({ eligible: true, remaining: 3 });
+  mocks.session.mockReturnValue({ data: null, isPending: true });
+  stubConfigReady();
+  mocks.fetchProfile.mockResolvedValue({ ok: false, error: { code: "PRIVATE", message: "private" } });
+  render(createElement(HeroSearch, { profileLookupEnabled: true }));
+  await waitFor(() => expect(screen.getByText("Complete verification")).toBeTruthy());
+  fireEvent.click(screen.getByText("Complete verification"));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "nasa" } });
+  fireEvent.submit(document.getElementById("search")!);
+  await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith("nasa", "fresh-token", "free", "credits", undefined));
+  expect(mocks.push).not.toHaveBeenCalled();
 });

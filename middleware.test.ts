@@ -25,6 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   delete process.env.NEON_AUTH_BASE_URL;
   delete process.env.NEON_AUTH_COOKIE_SECRET;
+  delete process.env.CHATGPT_FREE_EXPERIMENT_ENABLED;
 });
 
 afterEach(() => {
@@ -75,4 +76,15 @@ describe("middleware behavior", () => {
     expect(mockIntlMiddleware).toHaveBeenCalled();
     expect(mocks.createNeonAuth).not.toHaveBeenCalled();
   });
+});
+
+
+it("enrolls GPT source landings with a signed HttpOnly cookie while keeping the landing private", async () => {
+  process.env.CHATGPT_FREE_EXPERIMENT_ENABLED = "true";
+  process.env.CHATGPT_OFFER_SECRET = "test-offer-secret-at-least-32-characters";
+  const response = await configExport(new NextRequest("https://scaninsta.com/?utm_source=chatgpt.com"));
+  expect(response.headers.get("set-cookie")).toContain("scaninsta_gpt_offer=v1.");
+  expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+  expect(response.headers.get("set-cookie")).toContain("Secure");
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
 });

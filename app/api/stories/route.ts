@@ -1,3 +1,5 @@
+import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
+import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { resolveBillingIdentity, resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity";
@@ -165,17 +167,20 @@ export async function POST(request: Request) {
 
     const targetHash = hash(username, secret);
 
+    const promotion = billingMode === "free" ? await requestChatgptGrant(request) : null;
     if (billingMode === "free") {
-      const identity = await resolveAuthenticatedBillingIdentity();
+      const identity = promotion ? { accountId: null, plan: "free" as const } : await resolveAuthenticatedBillingIdentity();
       if (!identity) {
         return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Story Viewer lookup.", undefined, "/auth/sign-in?returnTo=/anonymous-story-viewer"), requestId);
       }
 
-      const claimed = await store.claimViewerFreeAttempt(identity.accountId, identityHash, "story", requestId);
+      const claimed = promotion
+        ? await store.claimChatgptFreeAttempt!(promotion, identityHash, requestId)
+        : await store.claimViewerFreeAttempt(identity.accountId!, identityHash, "story", requestId);
       if (!claimed.ok) {
         return respond(error(
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
-          claimed.reason === "in_progress"
+          promotion ? CHATGPT_LIMIT_MESSAGE : claimed.reason === "in_progress"
             ? "A free Story Viewer lookup is already in progress."
             : "Your daily free Story Viewer lookup has been used. Choose Credits to continue.",
           "/pricing",
@@ -209,11 +214,12 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
+        if (promotion) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Story lookup service error", { requestId, cause });
         await store.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? identityHash : null,
           usernameHash: targetHash,
           credits: 0,
           operation: "story_lookup",
@@ -231,7 +237,7 @@ export async function POST(request: Request) {
         await store.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? identityHash : null,
           usernameHash: targetHash,
           credits: 0,
           operation: "story_lookup",
@@ -248,7 +254,7 @@ export async function POST(request: Request) {
       await store.recordUsage({
         requestId,
         accountId: identity.accountId,
-        anonymousIdentityHash: null,
+        anonymousIdentityHash: promotion ? identityHash : null,
         usernameHash: targetHash,
         credits: 0,
         operation: "story_lookup",
@@ -267,6 +273,7 @@ export async function POST(request: Request) {
         storyCount: lookup.response.ok ? lookup.response.stories.length : 0,
         latencyMs: Date.now() - startedAt,
       });
+      if (promotion) await reportChatgptQuery(request, requestId, "story", lookup.response.ok ? "success" : "business_error");
       return respond(lookup.response, requestId);
     }
 

@@ -1,3 +1,4 @@
+import { CHATGPT_COOKIE, CHATGPT_MAX_AGE, createChatgptGrant, isChatgptArrival, verifyChatgptGrant } from "@/lib/experiments/chatgpt";
 import { createNeonAuth } from "@neondatabase/auth/next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
@@ -19,7 +20,7 @@ function buildAuthMiddleware() {
   return createNeonAuth(config).middleware({ loginUrl: "/auth/sign-in" });
 }
 
-export default function middleware(request: NextRequest) {
+export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAuthRoute = pathname === "/auth/complete"
@@ -32,7 +33,15 @@ export default function middleware(request: NextRequest) {
   }
 
   const intlMiddleware = buildIntlMiddleware();
-  return intlMiddleware(request);
+  const response = await intlMiddleware(request);
+  if (isChatgptArrival(request.url, request.headers.get("referer")) && !await verifyChatgptGrant(request.cookies.get(CHATGPT_COOKIE)?.value)) {
+    const grant = await createChatgptGrant();
+    if (grant) {
+      response.headers.append("Set-Cookie", `${CHATGPT_COOKIE}=${grant}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${CHATGPT_MAX_AGE}${request.nextUrl.protocol === "https:" ? "; Secure" : ""}`);
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+  }
+  return response;
 }
 
 export const config = {

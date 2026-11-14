@@ -1,4 +1,5 @@
 "use client";
+import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
@@ -46,6 +47,7 @@ export default function HeroSearch({
   currency?: Currency;
 }) {
   const t = useTranslations("heroSearch");
+  const offer = useChatgptOffer();
   const locale = useLocale();
   const router = useRouter();
   const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -53,6 +55,7 @@ export default function HeroSearch({
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
+  const promoFree = offer?.eligible === true && billingMode === "free";
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export default function HeroSearch({
   }, [isSignedIn]);
 
   useEffect(() => {
-    if (!profileLookupEnabled || !isSignedIn || sessionPending) return;
+    if (!profileLookupEnabled || (!isSignedIn && !promoFree) || (sessionPending && !promoFree)) return;
     let active = true;
     fetch("/api/turnstile/config", { cache: "no-store" })
       .then(async (response) => {
@@ -117,11 +120,11 @@ export default function HeroSearch({
       })
       .finally(() => { if (active) setTurnstileConfigLoaded(true); });
     return () => { active = false; };
-  }, [profileLookupEnabled, isSignedIn, sessionPending]);
+  }, [profileLookupEnabled, isSignedIn, sessionPending, promoFree]);
 
   async function runLookup(raw: string, operationId = operationIdRef.current) {
     if (!profileLookupEnabled) return;
-    if (sessionPending || !isSignedIn) return;
+    if ((sessionPending && !promoFree) || (!isSignedIn && !promoFree)) return;
     if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
     if (!username) {
@@ -171,6 +174,7 @@ export default function HeroSearch({
       profileEvent(TRACKING_EVENTS.profileFailed, "NETWORK");
       setStatus({ type: "error", code: "NETWORK", username });
     } finally {
+      if (offer?.eligible) notifyEntitlementsChanged();
       requestInFlightRef.current = false;
       setTurnstileReset((value) => value + 1);
     }
@@ -182,14 +186,14 @@ export default function HeroSearch({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!profileLookupEnabled || sessionPending || requestInFlightRef.current || loginRedirectRef.current) return;
+    if (!profileLookupEnabled || offer === null || (sessionPending && !promoFree) || requestInFlightRef.current || loginRedirectRef.current) return;
     const target = normalizeInstagramUsername(input);
     if (!target) {
       setStatus({ type: "error", code: "INVALID_USERNAME", username: "" });
       return;
     }
     profileEvent(TRACKING_EVENTS.profileSubmit);
-    if (!isSignedIn) {
+    if (!isSignedIn && !promoFree) {
       if (!saveProfileLookupIntent(target, locale)) {
         setIntentUnavailable(true);
         return;
@@ -227,6 +231,7 @@ export default function HeroSearch({
 
   return (
     <div>
+      <ChatgptOfferNotice offer={offer} />
       <form
         id="search"
         onSubmit={handleSubmit}
@@ -256,10 +261,11 @@ export default function HeroSearch({
           data-plausible-section="profile_tool"
           disabled={
             !profileLookupEnabled ||
-            sessionPending ||
+            offer === null ||
+            (sessionPending && !promoFree) ||
             loginRedirecting ||
             status.type === "loading" ||
-            (isSignedIn && (!turnstileToken || verificationUnavailable))
+            ((isSignedIn || promoFree) && (!turnstileToken || verificationUnavailable))
           }
           className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -303,7 +309,7 @@ export default function HeroSearch({
         </p>
       ) : null}
 
-      {profileLookupEnabled && isSignedIn && !sessionPending ? turnstileSiteKey && !verificationUnavailable ? (
+      {profileLookupEnabled && (isSignedIn || promoFree) && (!sessionPending || promoFree) ? turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}

@@ -49,6 +49,7 @@ export type ViewerFreeAttemptReservation = {
   ipKey: string;
   requestId: string;
   tool: ViewerTool;
+  campaignReservationKey?: string;
 };
 
 export type ViewerFreeAttemptResult =
@@ -87,6 +88,8 @@ export interface EntitlementStore {
   ): Promise<CommentFreeAttemptResult>;
   releaseCommentFreeAttempt(reservation: CommentFreeAttemptReservation): Promise<void>;
   claimCommentFreeProviderCall(limit: number): Promise<boolean>;
+  claimChatgptFreeAttempt?(identityHash: string, ipHash: string, requestId: string): Promise<ViewerFreeAttemptResult>;
+  getChatgptFreeRemaining?(identityHash: string, ipHash: string): Promise<number>;
   claimViewerFreeAttempt(
     accountId: string,
     identityHash: string,

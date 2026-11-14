@@ -1,3 +1,5 @@
+import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
+import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/types";
@@ -181,24 +183,22 @@ export async function POST(request: Request) {
 
     const usernameHash = hashValue(username, hashSecret);
 
+    const promotion = billingMode === "free" ? await requestChatgptGrant(request) : null;
     if (billingMode === "free") {
-      const identity = await resolveAuthenticatedBillingIdentity();
+      const identity = promotion ? { accountId: null, plan: "free" as const } : await resolveAuthenticatedBillingIdentity();
       if (!identity) {
         return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Profile Viewer lookup.", {
           actionUrl: "/auth/sign-in?returnTo=/",
         }), requestId);
       }
 
-      const claimed = await entitlementStore.claimViewerFreeAttempt(
-        identity.accountId,
-        anonymousIdentityHash,
-        "profile",
-        requestId,
-      );
+      const claimed = promotion
+        ? await entitlementStore.claimChatgptFreeAttempt!(promotion, anonymousIdentityHash, requestId)
+        : await entitlementStore.claimViewerFreeAttempt(identity.accountId!, anonymousIdentityHash, "profile", requestId);
       if (!claimed.ok) {
         return respond(error(
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
-          claimed.reason === "in_progress"
+          promotion ? CHATGPT_LIMIT_MESSAGE : claimed.reason === "in_progress"
             ? "A free Profile Viewer lookup is already in progress."
             : "Your daily free Profile Viewer lookup has been used. Choose Credits to continue.",
           { pricingUrl: "/pricing" },
@@ -234,11 +234,12 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
+        if (promotion) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Profile service threw", { requestId, cause });
         await entitlementStore.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
           usernameHash,
           credits: 0,
           operation: "profile_lookup",
@@ -257,7 +258,7 @@ export async function POST(request: Request) {
         await entitlementStore.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
           usernameHash,
           credits: 0,
           operation: "profile_lookup",
@@ -274,7 +275,7 @@ export async function POST(request: Request) {
       await entitlementStore.recordUsage({
         requestId,
         accountId: identity.accountId,
-        anonymousIdentityHash: null,
+        anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
         usernameHash,
         credits: 0,
         operation: "profile_lookup",
@@ -285,6 +286,7 @@ export async function POST(request: Request) {
         providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: result.ok ? "success" : "business_error",
       });
+      if (promotion) await reportChatgptQuery(request, requestId, "profile", result.ok ? "success" : "business_error");
       return respond(result, requestId);
     }
 

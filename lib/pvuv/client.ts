@@ -3,9 +3,11 @@ type Pvuv = ((...args: unknown[]) => void) & { q?: unknown[][] };
 declare global { interface Window { pvuv?: Pvuv; } }
 
 let excluded = false;
+let experimentProps: Props = {};
+export function setPvuvExperiment(experiment: string, variant: string) { experimentProps = { experiment, variant }; pvuvCall("set", experimentProps); }
 const ALLOWED_PROPS = new Set([
   "tool", "source", "signed_in", "billing_mode", "error_code", "error_category",
-  "plan", "billing", "provider", "locale", "section", "target", "path",
+  "experiment", "variant", "outcome", "plan", "billing", "provider", "locale", "section", "target", "path",
 ]);
 
 export function pvuvCall(...args: unknown[]): void {
@@ -22,7 +24,7 @@ export function pvuvCall(...args: unknown[]): void {
 export function setPvuvExcluded(value: boolean) { excluded = value; }
 
 export function trackPvuv(name: string, props?: Props) {
-  const safe: Props = {};
+  const safe: Props = { ...experimentProps };
   for (const [key, value] of Object.entries(props ?? {})) {
     if (ALLOWED_PROPS.has(key) && (typeof value !== "string" || value.length <= 128)) safe[key] = value;
   }

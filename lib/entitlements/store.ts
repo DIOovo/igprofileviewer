@@ -146,6 +146,22 @@ export class RedisEntitlementStore implements EntitlementStore {
     return count > 0;
   }
 
+  async claimChatgptFreeAttempt(identityHash: string, ipHash: string, requestId: string): Promise<ViewerFreeAttemptResult> {
+    const { day, ttl } = this.utcDayWindow();
+    const accountKey = `gpt-three:visitor:${identityHash}:${day}`;
+    const ipKey = `gpt-three:ip:${ipHash}:${day}`;
+    const campaignReservationKey = `gpt-three:request:${requestId}`;
+    const script = 'if redis.call("exists",KEYS[3]) == 1 then return -2 end; local a=tonumber(redis.call("get",KEYS[1]) or "0"); local b=tonumber(redis.call("get",KEYS[2]) or "0"); if a>=3 then return 0 end; if b>=3 then return -1 end; redis.call("incr",KEYS[1]); redis.call("expire",KEYS[1],ARGV[1]); redis.call("incr",KEYS[2]); redis.call("expire",KEYS[2],ARGV[1]); redis.call("set",KEYS[3],ARGV[2],"EX",ARGV[1]); return 1';
+    const result = await this.redis<number>(["EVAL", script, 3, accountKey, ipKey, campaignReservationKey, ttl, requestId]);
+    return result === 1 ? { ok: true, reservation: { accountKey, ipKey, requestId, tool: "profile", campaignReservationKey } } : { ok: false, reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit" };
+  }
+
+  async getChatgptFreeRemaining(identityHash: string, ipHash: string): Promise<number> {
+    const { day } = this.utcDayWindow();
+    const counts = await this.redis<(string | null)[]>(["MGET", `gpt-three:visitor:${identityHash}:${day}`, `gpt-three:ip:${ipHash}:${day}`]);
+    return Math.max(0, 3 - Math.max(...counts.map(n => Number(n ?? 0))));
+  }
+
   async claimViewerFreeAttempt(
     accountId: string,
     identityHash: string,
@@ -176,6 +192,11 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 
   async releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void> {
+    if (reservation.campaignReservationKey) {
+      const script = 'if redis.call("get",KEYS[3]) ~= ARGV[1] then return 0 end; redis.call("del",KEYS[3]); for i=1,2 do if tonumber(redis.call("get",KEYS[i]) or "0")>0 then redis.call("decr",KEYS[i]) end end; return 1';
+      await this.redis(["EVAL", script, 3, reservation.accountKey, reservation.ipKey, reservation.campaignReservationKey, reservation.requestId]);
+      return;
+    }
     const script =
       'if redis.call("get", KEYS[1]) == ARGV[1] then redis.call("del", KEYS[1]) end; if redis.call("get", KEYS[2]) == ARGV[1] then redis.call("del", KEYS[2]) end; return 1';
     await this.redis([

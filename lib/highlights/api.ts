@@ -1,3 +1,5 @@
+import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
+import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
@@ -161,17 +163,21 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
 
     const targetHash = hash(options.target, secret);
 
-    if (billingMode === "free" && options.operation === "highlights_list_lookup") {
-      const identity = await resolveAuthenticatedBillingIdentity();
+    const promotion = billingMode === "free" ? await requestChatgptGrant(options.request) : null;
+    if (billingMode === "free" && options.operation === "highlight_detail_lookup" && !promotion) return highlightsResponse(highlightsError("AUTH_REQUIRED", "Choose Credits or a One-Time Pass to open this Highlight.", "/pricing"), requestId);
+    if (billingMode === "free" && (options.operation === "highlights_list_lookup" || promotion)) {
+      const identity = promotion ? { accountId: null, plan: "free" as const } : await resolveAuthenticatedBillingIdentity();
       if (!identity) {
         return highlightsResponse(highlightsError("AUTH_REQUIRED", "Sign in to use the daily free Highlights Viewer lookup.", undefined, "/auth/sign-in?returnTo=/highlights-viewer"), requestId);
       }
 
-      const claimed = await store.claimViewerFreeAttempt(identity.accountId, identityHash, "highlights", requestId);
+      const claimed = promotion
+        ? await store.claimChatgptFreeAttempt!(promotion, identityHash, requestId)
+        : await store.claimViewerFreeAttempt(identity.accountId!, identityHash, "highlights", requestId);
       if (!claimed.ok) {
         return highlightsResponse(highlightsError(
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
-          claimed.reason === "in_progress"
+          promotion ? CHATGPT_LIMIT_MESSAGE : claimed.reason === "in_progress"
             ? "A free Highlights Viewer lookup is already in progress."
             : "Your daily free Highlights Viewer lookup has been used. Choose Credits to continue.",
           "/pricing",
@@ -192,11 +198,12 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       try {
         lookup = await options.perform(requestId, () => { providerCalled = true; }, checkBudget);
       } catch (cause) {
+        if (promotion) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Highlights service threw", { requestId, operation: options.operation, cause });
         await store.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? identityHash : null,
           usernameHash: targetHash,
           credits: 0,
           operation: options.operation,
@@ -214,7 +221,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
         await store.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: null,
+          anonymousIdentityHash: promotion ? identityHash : null,
           usernameHash: targetHash,
           credits: 0,
           operation: options.operation,
@@ -231,7 +238,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       await store.recordUsage({
         requestId,
         accountId: identity.accountId,
-        anonymousIdentityHash: null,
+        anonymousIdentityHash: promotion ? identityHash : null,
         usernameHash: targetHash,
         credits: 0,
         operation: options.operation,
@@ -242,6 +249,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
         providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: lookup.response.ok ? "success" : "business_error",
       });
+      if (promotion) await reportChatgptQuery(options.request, requestId, "highlights", lookup.response.ok ? "success" : "business_error");
       return highlightsResponse(lookup.response, requestId);
     }
 

@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     highlightId?: unknown;
     turnstileToken?: unknown;
     paymentMethod?: unknown;
+    billingMode?: unknown;
     operationId?: unknown;
     username?: unknown;
   } | null;
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   return runHighlightsLookup({
     request,
     turnstileToken: body?.turnstileToken,
-    billingMode: "credits",
+    billingMode: body?.billingMode === "free" ? "free" : "credits",
     paymentMethod: body?.paymentMethod,
     operationId: body?.operationId,
     expectedAction: TURNSTILE_HIGHLIGHT_DETAIL_ACTION,
@@ -50,9 +51,10 @@ export async function POST(request: Request) {
     passFlow: paymentMethod === "pass"
       ? { kind: "detail", listTarget: username! }
       : { kind: "detail", listTarget: "" },
-    perform: (requestId, markProviderCalled, _checkBudget) => getHighlightDetailWithCache(highlightId, {
+    perform: (requestId, markProviderCalled, checkBudget) => getHighlightDetailWithCache(highlightId, {
       cache,
-      fetchDetail: () => {
+      fetchDetail: async () => {
+        if (!await checkBudget()) return { response: { ok: false as const, error: { code: "FREE_VIEWER_BUDGET_REACHED" as const, message: "Today's free viewer budget is fully used. Please try tomorrow or choose Credits.", pricingUrl: "/pricing" } }, providerCreditsUsed: 0 };
         markProviderCalled();
         return fetchSocialCrawlHighlightDetail(highlightId, requestId);
       },
