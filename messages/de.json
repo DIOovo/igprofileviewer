@@ -1061,5 +1061,23 @@
     "titleUnknown": "Dein tägliches Willkommensgeschenk: 3 kostenlose Abfragen ohne Anmeldung.",
     "title": "Dein tägliches Willkommensgeschenk: {remaining} von 3 kostenlosen Abfragen übrig.",
     "details": "Ohne Anmeldung. Profile, Story und Highlights teilen 3 Abfragen täglich. Eine Highlights-Liste oder jedes geöffnete Highlight zählt als eine Abfrage. Zurücksetzung um 00:00 UTC. Verfügbarkeit und Verifizierung gelten."
+  },
+  "accountLookupNotice": {
+    "private": {
+      "title": "Dieses Konto ist privat",
+      "description": "Instagram zeigt die Inhalte nur bestätigten Followern. ScanInsta kann diese Privatsphäre-Einstellung nicht umgehen. Versuche ein öffentliches Konto."
+    },
+    "notFound": {
+      "title": "Dieses Konto wurde nicht gefunden",
+      "description": "Prüfe den Benutzernamen auf Instagram und suche erneut. Er könnte falsch geschrieben oder geändert worden sein, oder das Konto ist nicht mehr verfügbar."
+    },
+    "unavailable": {
+      "title": "Die Inhalte dieses Kontos sind nicht verfügbar",
+      "description": "Das Konto könnte privat sein oder Instagram stellt die Inhalte gerade nicht bereit. Wir können den Grund nicht bestätigen. Versuche ein öffentliches Konto oder prüfe Instagram und versuche es später erneut."
+    },
+    "temporary": {
+      "title": "Profilinformationen sind vorübergehend nicht verfügbar",
+      "description": "Wir konnten die Profilinformationen gerade nicht abrufen. Das bestätigt nicht, dass das Konto privat ist oder fehlt. Versuche es später erneut."
+    }
   }
 }

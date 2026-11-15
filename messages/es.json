@@ -596,5 +596,23 @@
     "titleUnknown": "Tu regalo diario: 3 consultas gratis sin iniciar sesión.",
     "title": "Tu regalo diario: quedan {remaining} de 3 consultas gratis.",
     "details": "Sin iniciar sesión. Perfil, Stories y Highlights comparten 3 consultas diarias. La lista o cada Highlight abierto cuenta como una consulta. Se renueva a las 00:00 UTC. Sujeto a disponibilidad y verificación."
+  },
+  "accountLookupNotice": {
+    "private": {
+      "title": "Esta cuenta es privada",
+      "description": "Instagram limita el contenido a seguidores aprobados. ScanInsta no puede eludir esa configuración. Prueba con una cuenta pública."
+    },
+    "notFound": {
+      "title": "No encontramos esta cuenta",
+      "description": "Comprueba el nombre de usuario en Instagram y vuelve a buscar. Puede estar mal escrito, haber cambiado o ya no estar disponible."
+    },
+    "unavailable": {
+      "title": "El contenido de esta cuenta no está disponible",
+      "description": "La cuenta puede ser privada o Instagram puede no ofrecer su contenido en este momento. No podemos confirmar el motivo. Prueba una cuenta pública o revisa Instagram e inténtalo más tarde."
+    },
+    "temporary": {
+      "title": "La información del perfil no está disponible temporalmente",
+      "description": "No pudimos obtener la información del perfil ahora. Esto no confirma que la cuenta sea privada o no exista. Inténtalo más tarde."
+    }
   }
 }

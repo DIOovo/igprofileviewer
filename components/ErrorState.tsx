@@ -1,5 +1,6 @@
 "use client";
 
+import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { AlertTriangle, Lock } from "lucide-react";
 import type { ProfileErrorCode } from "@/lib/types";
 import { ERROR_COPY } from "@/lib/errors";
@@ -13,6 +14,7 @@ interface ErrorStateProps {
 export default function ErrorState({ code, onRetry }: ErrorStateProps) {
   const t = useTranslations("errors");
   const tState = useTranslations("errorState");
+  if (accountLookupReason(code)) return <AccountLookupNotice code={code} />;
   const copy = ERROR_COPY[code];
   const isPrivate = code === "PRIVATE";
 

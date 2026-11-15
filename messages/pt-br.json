@@ -1061,5 +1061,23 @@
     "titleUnknown": "Seu presente diário: 3 consultas grátis sem login.",
     "title": "Seu presente diário: restam {remaining} de 3 consultas grátis.",
     "details": "Sem login. Perfil, Stories e Highlights compartilham 3 consultas diárias. A lista ou cada Highlight aberto conta como uma consulta. Renova às 00:00 UTC. Sujeito à disponibilidade e verificação."
+  },
+  "accountLookupNotice": {
+    "private": {
+      "title": "Esta conta é privada",
+      "description": "O Instagram limita este conteúdo a seguidores aprovados. O ScanInsta não pode contornar essa configuração. Tente uma conta pública."
+    },
+    "notFound": {
+      "title": "Não encontramos esta conta",
+      "description": "Confira o nome de usuário no Instagram e pesquise novamente. Ele pode estar incorreto, ter mudado ou não estar mais disponível."
+    },
+    "unavailable": {
+      "title": "O conteúdo desta conta não está disponível",
+      "description": "A conta pode ser privada ou o Instagram pode não disponibilizar o conteúdo agora. Não podemos confirmar o motivo. Tente uma conta pública ou confira no Instagram e tente mais tarde."
+    },
+    "temporary": {
+      "title": "As informações do perfil estão temporariamente indisponíveis",
+      "description": "Não conseguimos obter as informações deste perfil agora. Isso não confirma que a conta seja privada ou inexistente. Tente novamente mais tarde."
+    }
   }
 }

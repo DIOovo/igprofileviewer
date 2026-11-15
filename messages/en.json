@@ -1061,5 +1061,23 @@
     "titleUnknown": "Your daily welcome gift: 3 free queries, no sign-in needed.",
     "title": "Your daily welcome gift: {remaining} of 3 free queries left.",
     "details": "No sign-in needed. Profile, Story and Highlights share 3 queries per day. A Highlights list or each Highlight opened counts as one query. Resets at 00:00 UTC. Availability and verification apply."
+  },
+  "accountLookupNotice": {
+    "private": {
+      "title": "This account is private",
+      "description": "Instagram limits this account’s content to approved followers. ScanInsta cannot bypass that privacy setting. Try a public account instead."
+    },
+    "notFound": {
+      "title": "We couldn’t find this account",
+      "description": "Check the username on Instagram and search again. It may be misspelled, changed, or no longer available."
+    },
+    "unavailable": {
+      "title": "This account’s content isn’t available",
+      "description": "The account may be private, or Instagram may not be making its content available right now. We can’t confirm which. Try a public account, or check Instagram and try again later."
+    },
+    "temporary": {
+      "title": "Profile information is temporarily unavailable",
+      "description": "We couldn’t retrieve this profile’s information right now. This does not confirm that the account is private or missing. Please try again later."
+    }
   }
 }

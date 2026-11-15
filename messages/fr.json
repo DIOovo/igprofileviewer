@@ -1061,5 +1061,23 @@
     "titleUnknown": "Votre cadeau quotidien : 3 consultations gratuites sans connexion.",
     "title": "Votre cadeau quotidien : il reste {remaining} consultations gratuites sur 3.",
     "details": "Sans connexion. Profil, Stories et Highlights partagent 3 consultations par jour. Une liste ou chaque Highlight ouvert compte pour une consultation. Renouvellement à 00:00 UTC. Selon disponibilité et vérification."
+  },
+  "accountLookupNotice": {
+    "private": {
+      "title": "Ce compte est privé",
+      "description": "Instagram réserve ce contenu aux abonnés approuvés. ScanInsta ne peut pas contourner ce réglage. Essayez un compte public."
+    },
+    "notFound": {
+      "title": "Nous n’avons pas trouvé ce compte",
+      "description": "Vérifiez le nom d’utilisateur sur Instagram puis relancez la recherche. Il peut être mal orthographié, avoir changé ou ne plus être disponible."
+    },
+    "unavailable": {
+      "title": "Le contenu de ce compte est indisponible",
+      "description": "Le compte peut être privé ou Instagram peut ne pas fournir son contenu actuellement. Nous ne pouvons pas confirmer la raison. Essayez un compte public ou vérifiez sur Instagram puis réessayez plus tard."
+    },
+    "temporary": {
+      "title": "Les informations du profil sont temporairement indisponibles",
+      "description": "Nous n’avons pas pu récupérer les informations de ce profil. Cela ne confirme pas que le compte est privé ou introuvable. Réessayez plus tard."
+    }
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
@@ -327,7 +328,9 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           </div>
         ) : null}
 
-        {result && !result.ok && result.error.code !== "AUTH_REQUIRED" && result.error.code !== "FREE_VIEWER_DAILY_LIMIT_REACHED" && result.error.code !== "FREE_VIEWER_BUDGET_REACHED" ? (
+        {result && !result.ok && accountLookupReason(result.error.code) ? <AccountLookupNotice code={result.error.code} /> : null}
+
+      {result && !result.ok && !accountLookupReason(result.error.code) && result.error.code !== "AUTH_REQUIRED" && result.error.code !== "FREE_VIEWER_DAILY_LIMIT_REACHED" && result.error.code !== "FREE_VIEWER_BUDGET_REACHED" ? (
           <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
