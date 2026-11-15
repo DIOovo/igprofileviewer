@@ -1079,5 +1079,8 @@
       "title": "Profilinformationen sind vorübergehend nicht verfügbar",
       "description": "Wir konnten die Profilinformationen gerade nicht abrufen. Das bestätigt nicht, dass das Konto privat ist oder fehlt. Versuche es später erneut."
     }
+  },
+  "lookupResume": {
+    "ready": "Dein Benutzername ist bereit. Schließe die Verifizierung ab, prüfe die Zahlungsoption und starte dann die Suche. Es wurde keine automatische Abfrage gestartet."
   }
 }

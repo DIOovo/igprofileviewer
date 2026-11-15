@@ -1079,5 +1079,8 @@
       "title": "Les informations du profil sont temporairement indisponibles",
       "description": "Nous n’avons pas pu récupérer les informations de ce profil. Cela ne confirme pas que le compte est privé ou introuvable. Réessayez plus tard."
     }
+  },
+  "lookupResume": {
+    "ready": "Votre nom d’utilisateur est prêt. Terminez la vérification, vérifiez l’option de paiement, puis lancez la recherche. Aucune recherche n’a été lancée automatiquement."
   }
 }

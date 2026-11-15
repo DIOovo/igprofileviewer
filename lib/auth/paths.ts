@@ -1,6 +1,7 @@
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 
 export type AuthReturnTo =
+  | ToolReturnTo
   | "/"
   | "/#search"
   | `/${Exclude<Locale, "en">}#search`
@@ -64,6 +65,8 @@ export function localeForPath(path: string): Locale {
 }
 
 export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
+  // Preserve exact tool destinations without allowing arbitrary redirects.
+  if (locales.some(locale => TOOL_PATHS.some(path => value === localizedPath(locale, path)))) return value as AuthReturnTo;
   // Exact homepage anchors only; do not accept arbitrary queries or redirects.
   if (locales.some((locale) => value === `${localizedPath(locale, "/")}#search`)) {
     return value as AuthReturnTo;

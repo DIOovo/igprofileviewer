@@ -614,5 +614,8 @@
       "title": "La información del perfil no está disponible temporalmente",
       "description": "No pudimos obtener la información del perfil ahora. Esto no confirma que la cuenta sea privada o no exista. Inténtalo más tarde."
     }
+  },
+  "lookupResume": {
+    "ready": "Tu nombre de usuario está listo. Completa la verificación, revisa la opción de pago y envía la consulta. No se ha iniciado ninguna consulta automáticamente."
   }
 }

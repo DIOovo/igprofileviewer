@@ -344,7 +344,8 @@ export default function HeroSearch({
           <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center shadow-sm">
             <p className="text-sm font-semibold text-amber-900">{status.message ?? t("authRequired")}</p>
             <a
-              href={status.actionUrl ?? `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/"))}`}
+              href={`${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(`${localizedPath(locale, "/")}#search`)}`}
+              onClick={() => { saveProfileLookupIntent(status.username, locale); trackPlausible(TRACKING_EVENTS.loginClick, { source: "home", tool: "profile" }); }}
               className="mt-3 inline-flex rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
             >
               {t("signIn")}

@@ -1079,5 +1079,8 @@
       "title": "Profile information is temporarily unavailable",
       "description": "We couldn’t retrieve this profile’s information right now. This does not confirm that the account is private or missing. Please try again later."
     }
+  },
+  "lookupResume": {
+    "ready": "Your username is ready. Complete verification, check the selected payment option, then submit to continue. No lookup has been started automatically."
   }
 }

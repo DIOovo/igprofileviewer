@@ -1,4 +1,5 @@
 "use client";
+import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
@@ -137,6 +138,8 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   const { data: session } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
   const [username, setUsername] = useState("");
+  const resume = useLookupResume("story", locale, isSignedIn, setUsername);
+  const resumeT = useTranslations("lookupResume");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
@@ -247,13 +250,14 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   return (
     <div id="story-search" className="mx-auto max-w-3xl scroll-mt-24">
       <ChatgptOfferNotice offer={offer} />
+      {resume.restored && <p role="status" className="mb-4 text-center text-sm text-slate-600">{resumeT("ready")}</p>}
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="story-username" className="sr-only">{t("tool.label")}</label>
         <input
           id="story-username"
           name="username"
           value={username}
-          onChange={(event) => setUsername(event.target.value)}
+          onChange={(event) => { setUsername(event.target.value); resume.remember(event.target.value); }}
           type="text"
           autoComplete="off"
           placeholder={t("tool.placeholder")}
@@ -314,7 +318,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
-            <a href={result.error.actionUrl ?? signInHref} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a>
+            <a href={signInHref} onClick={() => { resume.remember(username, true); trackPvuv("login_click", { tool: "story" }); }} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a>
           </div>
         ) : null}
 

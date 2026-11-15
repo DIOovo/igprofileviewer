@@ -1,4 +1,5 @@
 "use client";
+import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
@@ -175,6 +176,8 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   const { data: session } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
+  const resume = useLookupResume("highlights", locale, isSignedIn, setInput);
+  const resumeT = useTranslations("lookupResume");
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
@@ -281,9 +284,10 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   return (
     <div id="highlights-search" className="mx-auto max-w-3xl scroll-mt-24">
       <ChatgptOfferNotice offer={offer} />
+      {resume.restored && <p role="status" className="mb-4 text-center text-sm text-slate-600">{resumeT("ready")}</p>}
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
         <label htmlFor="highlights-username" className="sr-only">{t("tool.label")}</label>
-        <input id="highlights-username" value={input} onChange={(event) => setInput(event.target.value)} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
+        <input id="highlights-username" value={input} onChange={(event) => { setInput(event.target.value); resume.remember(event.target.value); }} type="text" autoComplete="off" placeholder={t("tool.placeholder")} className="h-12 w-full rounded-xl border-0 bg-slate-50 px-4 text-base text-slate-900 outline-none ring-indigo-500 placeholder:text-slate-400 focus:ring-2" />
         <button type="submit" data-plausible-click="highlights_lookup_submit" data-plausible-section="highlights_tool" disabled={loading || !siteKey || verificationUnavailable} className="mt-3 h-12 w-full rounded-xl bg-indigo-600 px-6 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:mt-0 sm:w-auto sm:min-w-40">
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
@@ -324,7 +328,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">{t("tool.errorTitle")}</p>
           <p className="mt-1">{result.error.message}</p>
-          <a href={result.error.actionUrl ?? signInHref} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.signIn")}</a>
+          <a href={signInHref} onClick={() => { resume.remember(input, true); trackPvuv("login_click", { tool: "highlights" }); }} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.signIn")}</a>
         </div>
       ) : null}
 
