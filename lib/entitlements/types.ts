@@ -50,6 +50,7 @@ export type ViewerFreeAttemptReservation = {
   requestId: string;
   tool: ViewerTool;
   campaignReservationKey?: string;
+  feedbackBonusKey?: string;
 };
 
 export type ViewerFreeAttemptResult =

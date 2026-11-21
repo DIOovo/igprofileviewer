@@ -1,4 +1,6 @@
 "use client";
+
+import LookupFeedback from "./LookupFeedback";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -70,6 +72,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [result, setResult] = useState<PostLookupResponse | null>(null);
   const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
@@ -97,6 +100,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
   async function submit(event: FormEvent) {
     event.preventDefault();
     trackPvuv("lookup_submit", { tool: "post" });
+    setFeedbackRequestId(null);
     setResult(null);
     setEntitlementMissing(false);
     if (!/^https:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?(?:\?.*)?$/.test(input.trim())) {
@@ -138,6 +142,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
         }),
       });
       const next = await response.json() as PostLookupResponse;
+      setFeedbackRequestId(response.headers.get("X-Lookup-Feedback-Id"));
       setResult(next);
       trackLookupResult("post", next);
       if (next.ok && billingMode === "pass") {
@@ -229,6 +234,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       ) : null}
 
       {result?.ok ? <Result post={result.post} t={t} locale={locale} /> : null}
+      {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
@@ -214,7 +215,7 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
-        if (promotion) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+        if (promotion || freeAttempt.feedbackBonusKey) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Story lookup service error", { requestId, cause });
         await store.recordUsage({
           requestId,
@@ -274,7 +275,7 @@ export async function POST(request: Request) {
         latencyMs: Date.now() - startedAt,
       });
       if (promotion) await reportChatgptQuery(request, requestId, "story", lookup.response.ok ? "success" : "business_error");
-      return respond(lookup.response, requestId);
+      return withLookupFeedback(respond(lookup.response, requestId), requestId);
     }
 
     const identity = await resolveBillingIdentity(identityHash, paymentMethod!);

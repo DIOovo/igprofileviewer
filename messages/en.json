@@ -1057,9 +1057,25 @@
     "confirmedDescription": "Your verified account balance is now {count} One-Time Pass(es).",
     "returnToTool": "Return to your tool"
   },
+  "lookupFeedback": {
+    "title": "Quick survey · Get 1 extra lookup",
+    "privacy": "Only the ScanInsta team can read your answers. One reward per account or eligible guest browser.",
+    "ratingQuestion": "How was this lookup experience?",
+    "ratingLabel": "{value} out of 5",
+    "ratingLow": "Very poor",
+    "ratingHigh": "Excellent",
+    "comment": "Feature you’d like to see (required)",
+    "submit": "Submit survey",
+    "placeholder": "Describe the feature you’d like ScanInsta to add.",
+    "sending": "Sending…",
+    "granted": "Thanks. You have 1 extra free lookup, valid until 00:00 UTC.",
+    "already_claimed": "You’ve already claimed your feedback reward.",
+    "network_limit": "This network has already claimed a guest reward today.",
+    "error": "Feedback could not be sent. Please try again."
+  },
   "chatgptOffer": {
     "titleUnknown": "Your daily welcome gift: 3 free queries, no sign-in needed.",
-    "title": "Your daily welcome gift: {remaining} of 3 free queries left.",
+    "title": "Free lookups left today: {remaining}.",
     "details": "No sign-in needed. Profile, Story and Highlights share 3 queries per day. A Highlights list or each Highlight opened counts as one query. Resets at 00:00 UTC. Availability and verification apply."
   },
   "accountLookupNotice": {

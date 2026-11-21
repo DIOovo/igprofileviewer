@@ -1,3 +1,4 @@
+import { withLookupFeedback } from "@/lib/feedback/config";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
@@ -194,6 +195,7 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
+        if (freeAttempt.feedbackBonusKey) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Post service threw", { requestId, cause });
         await store.recordUsage({
           requestId, accountId: identity.accountId, anonymousIdentityHash: null,
@@ -222,7 +224,7 @@ export async function POST(request: Request) {
         providerCreditsUsed: lookup.providerCreditsUsed,
         outcome: lookup.response.ok ? "success" : "business_error",
       });
-      return respond(lookup.response, requestId);
+      return withLookupFeedback(respond(lookup.response, requestId), requestId);
     }
 
     const identity = await resolveBillingIdentity(identityHash, paymentMethod!);

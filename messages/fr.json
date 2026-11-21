@@ -1057,9 +1057,25 @@
     "confirmedDescription": "Le solde vérifié de votre compte est maintenant de {count} Pass à usage unique.",
     "returnToTool": "Retourner à votre outil"
   },
+  "lookupFeedback": {
+    "title": "Sondage rapide · 1 recherche en plus",
+    "privacy": "Seule l’équipe ScanInsta peut lire vos réponses. Une récompense par compte ou navigateur invité éligible.",
+    "ratingQuestion": "Comment s’est passée cette recherche ?",
+    "ratingLabel": "{value} sur 5",
+    "ratingLow": "Très mal",
+    "ratingHigh": "Excellent",
+    "comment": "Fonctionnalité souhaitée (obligatoire)",
+    "submit": "Envoyer mes réponses",
+    "placeholder": "Décrivez la fonctionnalité que ScanInsta devrait ajouter.",
+    "sending": "Envoi…",
+    "granted": "Merci. Vous avez 1 recherche gratuite en plus, valable jusqu’à 00:00 UTC.",
+    "already_claimed": "Vous avez déjà reçu votre récompense.",
+    "network_limit": "Ce réseau a déjà reçu une récompense pour invité aujourd’hui.",
+    "error": "L’avis n’a pas pu être envoyé. Réessayez."
+  },
   "chatgptOffer": {
     "titleUnknown": "Votre cadeau quotidien : 3 consultations gratuites sans connexion.",
-    "title": "Votre cadeau quotidien : il reste {remaining} consultations gratuites sur 3.",
+    "title": "Recherches gratuites restantes aujourd’hui : {remaining}.",
     "details": "Sans connexion. Profil, Stories et Highlights partagent 3 consultations par jour. Une liste ou chaque Highlight ouvert compte pour une consultation. Renouvellement à 00:00 UTC. Selon disponibilité et vérification."
   },
   "accountLookupNotice": {

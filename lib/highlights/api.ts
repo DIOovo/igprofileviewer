@@ -1,3 +1,4 @@
+import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
@@ -198,7 +199,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       try {
         lookup = await options.perform(requestId, () => { providerCalled = true; }, checkBudget);
       } catch (cause) {
-        if (promotion) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+        if (promotion || freeAttempt.feedbackBonusKey) await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Highlights service threw", { requestId, operation: options.operation, cause });
         await store.recordUsage({
           requestId,
@@ -250,7 +251,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
         outcome: lookup.response.ok ? "success" : "business_error",
       });
       if (promotion) await reportChatgptQuery(options.request, requestId, "highlights", lookup.response.ok ? "success" : "business_error");
-      return highlightsResponse(lookup.response, requestId);
+      return withLookupFeedback(highlightsResponse(lookup.response, requestId), requestId);
     }
 
     const identity = await resolveBillingIdentity(identityHash, paymentMethod!);

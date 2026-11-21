@@ -1,3 +1,4 @@
+import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
@@ -234,7 +235,7 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
-        if (promotion) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+        if (promotion || freeAttempt.feedbackBonusKey) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Profile service threw", { requestId, cause });
         await entitlementStore.recordUsage({
           requestId,
@@ -287,7 +288,7 @@ export async function POST(request: Request) {
         outcome: result.ok ? "success" : "business_error",
       });
       if (promotion) await reportChatgptQuery(request, requestId, "profile", result.ok ? "success" : "business_error");
-      return respond(result, requestId);
+      return withLookupFeedback(respond(result, requestId), requestId);
     }
 
     const identity = await resolveBillingIdentity(anonymousIdentityHash, paymentMethod!);

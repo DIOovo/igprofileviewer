@@ -1,4 +1,6 @@
 "use client";
+
+import LookupFeedback from "./LookupFeedback";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 
 import { useEffect, useRef, useState } from "react";
@@ -53,6 +55,7 @@ export default function HeroSearch({
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
   const [input, setInput] = useState("");
+  const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
   const promoFree = offer?.eligible === true && billingMode === "free";
@@ -145,10 +148,12 @@ export default function HeroSearch({
     const token = turnstileToken;
     requestInFlightRef.current = true;
     setTurnstileToken(null);
+    setFeedbackRequestId(null);
     setStatus({ type: "loading", username });
     profileEvent(TRACKING_EVENTS.profileRequestStarted);
     try {
       const data = await fetchProfile(raw, token, billingMode, paymentMethod, operationId);
+      setFeedbackRequestId(data.feedbackRequestId ?? null);
       if (data.ok) {
         profileEvent(TRACKING_EVENTS.profileSuccess);
         setStatus({ type: "success", profile: data.profile });
@@ -377,6 +382,7 @@ export default function HeroSearch({
             onRetry={lastUsername ? () => void runLookup(lastUsername) : undefined}
           />
         ) : null}
+        {feedbackRequestId && (status.type === "success" || status.type === "error") ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>
     </div>
   );

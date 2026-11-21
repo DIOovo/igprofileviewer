@@ -1,4 +1,6 @@
 "use client";
+
+import LookupFeedback from "./LookupFeedback";
 import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
@@ -144,6 +146,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [result, setResult] = useState<StoryLookupResponse | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
   const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
@@ -172,6 +175,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
   async function submit(event: FormEvent) {
     event.preventDefault();
     trackPvuv("lookup_submit", { tool: "story" });
+    setFeedbackRequestId(null);
     setResult(null);
     setEntitlementMissing(false);
     if (!username.trim()) {
@@ -213,6 +217,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         }),
       });
       const next = await response.json() as StoryLookupResponse;
+      setFeedbackRequestId(response.headers.get("X-Lookup-Feedback-Id"));
       setResult(next);
       trackLookupResult("story", next);
       if (
@@ -343,6 +348,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
         ) : null}
 
         {result?.ok ? <StoryResult result={result} t={t} locale={locale} /> : null}
+      {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>
     </div>
   );

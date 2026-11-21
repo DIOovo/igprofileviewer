@@ -1057,9 +1057,25 @@
     "confirmedDescription": "O saldo verificado da sua conta agora é de {count} Passe(s) de uso único.",
     "returnToTool": "Voltar para sua ferramenta"
   },
+  "lookupFeedback": {
+    "title": "Pesquisa rápida · Ganhe 1 consulta extra",
+    "privacy": "Só a equipe do ScanInsta pode ler suas respostas. Uma recompensa por conta ou navegador de visitante elegível.",
+    "ratingQuestion": "Como foi a experiência com esta consulta?",
+    "ratingLabel": "{value} de 5",
+    "ratingLow": "Muito ruim",
+    "ratingHigh": "Excelente",
+    "comment": "Recurso que você quer (obrigatório)",
+    "submit": "Enviar respostas",
+    "placeholder": "Descreva o recurso que você gostaria de ver no ScanInsta.",
+    "sending": "Enviando…",
+    "granted": "Obrigado. Você ganhou 1 consulta grátis extra, válida até 00:00 UTC.",
+    "already_claimed": "Você já resgatou sua recompensa pelo feedback.",
+    "network_limit": "Esta rede já resgatou uma recompensa de visitante hoje.",
+    "error": "Não foi possível enviar o feedback. Tente novamente."
+  },
   "chatgptOffer": {
     "titleUnknown": "Seu presente diário: 3 consultas grátis sem login.",
-    "title": "Seu presente diário: restam {remaining} de 3 consultas grátis.",
+    "title": "Consultas grátis restantes hoje: {remaining}.",
     "details": "Sem login. Perfil, Stories e Highlights compartilham 3 consultas diárias. A lista ou cada Highlight aberto conta como uma consulta. Renova às 00:00 UTC. Sujeito à disponibilidade e verificação."
   },
   "accountLookupNotice": {

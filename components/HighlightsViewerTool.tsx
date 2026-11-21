@@ -1,4 +1,6 @@
 "use client";
+
+import LookupFeedback from "./LookupFeedback";
 import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
 import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
@@ -57,6 +59,7 @@ function HighlightDetail({
   listUsername: string;
   onPassConsumed: () => void;
 }) {
+  const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [result, setResult] = useState<HighlightDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
@@ -64,6 +67,7 @@ function HighlightDetail({
   async function load(token: string | null) {
     if (!token || loading || result?.ok) return;
     setLoading(true);
+    setFeedbackRequestId(null);
     setResult(null);
     try {
       trackPvuv("lookup_started", { tool: "highlights" });
@@ -80,6 +84,7 @@ function HighlightDetail({
         }),
       });
       const next = await response.json() as HighlightDetailResponse;
+      setFeedbackRequestId(response.headers.get("X-Lookup-Feedback-Id"));
       setResult(next);
       trackLookupResult("highlights", next);
       notifyEntitlementsChanged();
@@ -124,6 +129,7 @@ function HighlightDetail({
           <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("tool.detailTryAgain")}</button>
         </div>
       ) : null}
+      {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       {result?.ok ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((item) => {
@@ -182,6 +188,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   const [token, setToken] = useState<string | null>(null);
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [result, setResult] = useState<HighlightsListResponse | null>(null);
   const [selected, setSelected] = useState<InstagramHighlightSummary | null>(null);
   const [widgetGeneration, setWidgetGeneration] = useState(0);
@@ -212,6 +219,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
   async function submit(event: FormEvent) {
     event.preventDefault();
     trackPvuv("lookup_submit", { tool: "highlights" });
+    setFeedbackRequestId(null);
     setResult(null);
     setSelected(null);
     setEntitlementMissing(false);
@@ -259,6 +267,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         }),
       });
       const next = await response.json() as HighlightsListResponse;
+      setFeedbackRequestId(response.headers.get("X-Lookup-Feedback-Id"));
       setResult(next);
       trackLookupResult("highlights", next);
       notifyEntitlementsChanged();
@@ -348,6 +357,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p>
       ) : null}
 
+      {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       {result?.ok ? (
         <div className="mt-8">
           <div className="flex items-end justify-between gap-4 text-left">

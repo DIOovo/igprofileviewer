@@ -592,9 +592,25 @@
     "feature5": "Ver Highlights públicos de Instagram",
     "feature6": "No necesitas iniciar sesión ni proporcionar una contraseña de Instagram"
   },
+  "lookupFeedback": {
+    "title": "Encuesta rápida · Recibe 1 consulta extra",
+    "privacy": "Solo el equipo de ScanInsta puede leer tus respuestas. Una recompensa por cuenta o navegador de invitado elegible.",
+    "ratingQuestion": "¿Cómo fue tu experiencia con esta consulta?",
+    "ratingLabel": "{value} de 5",
+    "ratingLow": "Muy mala",
+    "ratingHigh": "Excelente",
+    "comment": "Función que te gustaría ver (obligatorio)",
+    "submit": "Enviar respuestas",
+    "placeholder": "Describe la función que te gustaría que añadiera ScanInsta.",
+    "sending": "Enviando…",
+    "granted": "Gracias. Tienes 1 consulta gratis extra, válida hasta las 00:00 UTC.",
+    "already_claimed": "Ya has recibido tu recompensa.",
+    "network_limit": "Esta red ya ha recibido una recompensa de invitado hoy.",
+    "error": "No se pudo enviar tu opinión. Inténtalo de nuevo."
+  },
   "chatgptOffer": {
     "titleUnknown": "Tu regalo diario: 3 consultas gratis sin iniciar sesión.",
-    "title": "Tu regalo diario: quedan {remaining} de 3 consultas gratis.",
+    "title": "Consultas gratis restantes hoy: {remaining}.",
     "details": "Sin iniciar sesión. Perfil, Stories y Highlights comparten 3 consultas diarias. La lista o cada Highlight abierto cuenta como una consulta. Se renueva a las 00:00 UTC. Sujeto a disponibilidad y verificación."
   },
   "accountLookupNotice": {

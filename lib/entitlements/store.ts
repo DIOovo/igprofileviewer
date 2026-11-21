@@ -27,6 +27,8 @@ import type {
   ViewerFreeAttemptResult,
 } from "./types";
 import type { ViewerTool } from "@/lib/types";
+import { feedbackActor, feedbackSecret } from "@/lib/feedback/config";
+import type { PrivateLookupFeedback } from "@/lib/feedback/types";
 
 type RedisReply<T> = { result: T };
 
@@ -88,6 +90,45 @@ export class RedisEntitlementStore implements EntitlementStore {
       day,
       ttl: Math.max(1, Math.ceil((tomorrow - now.getTime()) / 1_000)),
     };
+  }
+
+  async grantLookupFeedback(actor: string, lookupId: string, feedback: PrivateLookupFeedback, guestIpHash?: string) {
+    const { day, ttl } = this.utcDayWindow();
+    const script = `
+      if redis.call("exists", KEYS[1], KEYS[5]) > 0 then return "already_claimed" end
+      if ARGV[3] == "1" and redis.call("exists", KEYS[4]) == 1 then return "network_limit" end
+      redis.call("lpush", KEYS[3], ARGV[1])
+      redis.call("ltrim", KEYS[3], 0, 499)
+      redis.call("set", KEYS[1], "1")
+      redis.call("set", KEYS[5], "1", "EX", 86400)
+      redis.call("set", KEYS[2], "available", "EX", ARGV[2])
+      if ARGV[3] == "1" then redis.call("set", KEYS[4], "1", "EX", ARGV[2]) end
+      return "granted"
+    `;
+    return this.redis<"granted" | "already_claimed" | "network_limit">([
+      "EVAL", script, 5, `lookup-feedback:claimed:${actor}`, `lookup-feedback:bonus:${actor}:${day}`,
+      "lookup-feedback:inbox", `lookup-feedback:guest-network:${guestIpHash ?? "unused"}:${day}`,
+      `lookup-feedback:lookup:${lookupId}`,
+      JSON.stringify(feedback), ttl, guestIpHash ? "1" : "0",
+    ]);
+  }
+
+  async listLookupFeedback(): Promise<PrivateLookupFeedback[]> {
+    const rows = await this.redis<string[]>(["LRANGE", "lookup-feedback:inbox", 0, 199]);
+    return rows.map((row) => JSON.parse(row) as PrivateLookupFeedback);
+  }
+
+  private async reserveLookupFeedbackBonus(
+    kind: "account" | "guest", id: string, tool: ViewerTool, requestId: string,
+  ): Promise<ViewerFreeAttemptReservation | null> {
+    const secret = feedbackSecret();
+    if (!secret) return null;
+    const { day, ttl } = this.utcDayWindow();
+    const key = `lookup-feedback:bonus:${feedbackActor(kind, id, secret)}:${day}`;
+    const script = 'if redis.call("get", KEYS[1]) ~= "available" then return 0 end; redis.call("set", KEYS[1], ARGV[1], "EX", ARGV[2]); return 1';
+    // The bonus is optional. A Redis error here must preserve the original limit response.
+    const claimed = await this.redis<number>(["EVAL", script, 1, key, requestId, ttl]).catch(() => 0);
+    return claimed === 1 ? { accountKey: "", ipKey: "", requestId, tool, feedbackBonusKey: key } : null;
   }
 
   async claimCommentFreeAttempt(
@@ -153,13 +194,20 @@ export class RedisEntitlementStore implements EntitlementStore {
     const campaignReservationKey = `gpt-three:request:${requestId}`;
     const script = 'if redis.call("exists",KEYS[3]) == 1 then return -2 end; local a=tonumber(redis.call("get",KEYS[1]) or "0"); local b=tonumber(redis.call("get",KEYS[2]) or "0"); if a>=3 then return 0 end; if b>=3 then return -1 end; redis.call("incr",KEYS[1]); redis.call("expire",KEYS[1],ARGV[1]); redis.call("incr",KEYS[2]); redis.call("expire",KEYS[2],ARGV[1]); redis.call("set",KEYS[3],ARGV[2],"EX",ARGV[1]); return 1';
     const result = await this.redis<number>(["EVAL", script, 3, accountKey, ipKey, campaignReservationKey, ttl, requestId]);
+    if (result === 0 || result === -1) {
+      const bonus = await this.reserveLookupFeedbackBonus("guest", identityHash, "profile", requestId);
+      if (bonus) return { ok: true, reservation: bonus };
+    }
     return result === 1 ? { ok: true, reservation: { accountKey, ipKey, requestId, tool: "profile", campaignReservationKey } } : { ok: false, reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit" };
   }
 
   async getChatgptFreeRemaining(identityHash: string, ipHash: string): Promise<number> {
     const { day } = this.utcDayWindow();
-    const counts = await this.redis<(string | null)[]>(["MGET", `gpt-three:visitor:${identityHash}:${day}`, `gpt-three:ip:${ipHash}:${day}`]);
-    return Math.max(0, 3 - Math.max(...counts.map(n => Number(n ?? 0))));
+    const secret = feedbackSecret();
+    const keys = [`gpt-three:visitor:${identityHash}:${day}`, `gpt-three:ip:${ipHash}:${day}`];
+    if (secret) keys.push(`lookup-feedback:bonus:${feedbackActor("guest", identityHash, secret)}:${day}`);
+    const [visitorCount, networkCount, bonus] = await this.redis<(string | null)[]>(["MGET", ...keys]);
+    return Math.max(0, 3 - Math.max(Number(visitorCount ?? 0), Number(networkCount ?? 0))) + (bonus === "available" ? 1 : 0);
   }
 
   async claimViewerFreeAttempt(
@@ -185,6 +233,10 @@ export class RedisEntitlementStore implements EntitlementStore {
     if (result === 1) {
       return { ok: true, reservation: { accountKey, ipKey, requestId, tool } };
     }
+    if (result === 0 || result === -1) {
+      const bonus = await this.reserveLookupFeedbackBonus("account", accountId, tool, requestId);
+      if (bonus) return { ok: true, reservation: bonus };
+    }
     return {
       ok: false,
       reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit",
@@ -192,6 +244,11 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 
   async releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void> {
+    if (reservation.feedbackBonusKey) {
+      const script = 'if redis.call("get", KEYS[1]) == ARGV[1] then redis.call("set", KEYS[1], "available", "KEEPTTL") end; return 1';
+      await this.redis(["EVAL", script, 1, reservation.feedbackBonusKey, reservation.requestId]);
+      return;
+    }
     if (reservation.campaignReservationKey) {
       const script = 'if redis.call("get",KEYS[3]) ~= ARGV[1] then return 0 end; redis.call("del",KEYS[3]); for i=1,2 do if tonumber(redis.call("get",KEYS[i]) or "0")>0 then redis.call("decr",KEYS[i]) end end; return 1';
       await this.redis(["EVAL", script, 3, reservation.accountKey, reservation.ipKey, reservation.campaignReservationKey, reservation.requestId]);
@@ -377,7 +434,7 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 }
 
-export function createEntitlementStoreFromEnv(): EntitlementStore | null {
+export function createEntitlementStoreFromEnv(): RedisEntitlementStore | null {
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
   const redisToken =
     process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;

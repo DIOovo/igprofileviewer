@@ -5,13 +5,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("profile client", () => {
   it("sends the lookup in a POST body without putting the username in the URL", async () => {
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => ({
-      ok: true,
-      json: async () => ({ ok: false, error: { code: "NOT_FOUND", message: "Not found" } }),
-    }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json(
+      { ok: false, error: { code: "NOT_FOUND", message: "Not found" } },
+      { status: 404, headers: { "X-Lookup-Feedback-Id": "lookup-receipt" } },
+    ));
     vi.stubGlobal("fetch", fetchMock);
 
-    await fetchProfile("example_user", "fresh-token");
+    expect(await fetchProfile("example_user", "fresh-token")).toMatchObject({
+      ok: false, feedbackRequestId: "lookup-receipt",
+    });
 
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith(

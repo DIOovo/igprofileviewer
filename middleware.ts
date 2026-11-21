@@ -22,6 +22,9 @@ function buildAuthMiddleware() {
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/internal" || pathname.startsWith("/internal/")) {
+    return NextResponse.next();
+  }
 
   const isAuthRoute = pathname === "/auth/complete"
     || locales.some((locale) => pathname === `/${locale}/auth/complete`);

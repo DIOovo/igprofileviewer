@@ -12,7 +12,7 @@ export async function fetchProfile(
   billingMode: ViewerBillingMode = "credits",
   paymentMethod: PaymentMethod = "credits",
   operationId?: string,
-): Promise<ProfileResponse> {
+): Promise<ProfileResponse & { feedbackRequestId?: string }> {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -26,7 +26,10 @@ export async function fetchProfile(
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as ProfileResponse | null;
-  if (data && typeof data === "object" && "ok" in data) return data;
+  if (data && typeof data === "object" && "ok" in data) {
+    const feedbackRequestId = res.headers.get("X-Lookup-Feedback-Id");
+    return feedbackRequestId ? { ...data, feedbackRequestId } : data;
+  }
 
   if (!res.ok || !data) {
     return {
