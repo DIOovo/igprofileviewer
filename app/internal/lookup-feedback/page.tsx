@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "ScanInsta 用户问卷", robots: { index: false, follow: false } };
 
 export default async function LookupFeedbackInbox() {
-  const admins = (process.env.LOOKUP_FEEDBACK_ADMIN_EMAILS ?? "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+  const adminEmails = process.env.LOOKUP_FEEDBACK_ADMIN_EMAILS?.trim() || process.env.ADMIN_EMAILS || "";
+  const admins = adminEmails.split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
   if (!feedbackSecret() || !admins.length) notFound();
   const session = await getNeonAuth()?.getSession();
   const user = session?.data?.user;

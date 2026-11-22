@@ -14,9 +14,10 @@ the private response and grants the bonus in one operation. Comments are
 restricted to the private inbox. No feedback is published or sent to an
 analytics service.
 
-To enable the feature, set `LOOKUP_FEEDBACK_ENABLED=true` and set
-`LOOKUP_FEEDBACK_ADMIN_EMAILS` to the comma-separated verified ScanInsta login
-emails allowed to open `/internal/lookup-feedback`. The page returns 404 for
+To enable the feature, set `LOOKUP_FEEDBACK_ENABLED=true`. Verified users on
+the existing `ADMIN_EMAILS` allowlist can open `/internal/lookup-feedback`.
+Set `LOOKUP_FEEDBACK_ADMIN_EMAILS` to a separate comma-separated list to
+override access for this inbox. The page returns 404 for
 other sessions. It shows the rating distribution in the latest 200 of up to
 500 retained responses, together with individual comments.
 There is no new database migration.
