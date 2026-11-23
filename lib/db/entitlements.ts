@@ -26,6 +26,8 @@ export interface ActiveCreditPack {
 export interface AccountOverview {
   plan: PlanId;
   subscriptionStatus: "active" | "paused" | "canceled" | "expired" | null;
+  planIsGift: boolean;
+  rewardExpiresAt: Date | null;
   creditsRemaining: number;
   passesRemaining: number;
   activeCreditPacks: ActiveCreditPack[];
@@ -278,19 +280,21 @@ export async function getAccountOverview(
   now = new Date(),
 ): Promise<AccountOverview> {
   const [entitlements, balances, passes, packs] = await Promise.all([
-    db.query<{ plan: string; status: string }>(
-      `select plan, status
+    db.query<{ plan: string; status: string; current_period: boolean }>(
+      `select plan, status,
+              billing_period_start <= $2::timestamptz and billing_period_end > $2::timestamptz as current_period
          from public.account_entitlements
         where account_id = $1::uuid
         limit 1`,
-      [accountId],
+      [accountId, now.toISOString()],
     ),
-    db.query<{ credits_remaining: number }>(
-      `select coalesce(sum(credits_remaining), 0)::integer as credits_remaining
+    db.query<{ credits_remaining: number; reward_expires_at: string | Date | null }>(
+      `select coalesce(sum(credits_remaining) filter (where credits_remaining > 0), 0)::integer as credits_remaining,
+              max(expires_at) filter (where source = 'feature_reward') as reward_expires_at
          from public.credit_grants
         where account_id = $1::uuid
-          and credits_remaining > 0
-          and expires_at > $2::timestamptz`,
+          and expires_at > $2::timestamptz
+          and (credits_remaining > 0 or source = 'feature_reward')`,
       [accountId, now.toISOString()],
     ),
     db.query<{ passes_remaining: number }>(
@@ -322,10 +326,16 @@ export async function getAccountOverview(
     && ENTITLEMENT_STATUSES.has(entitlement.status as AccountOverview["subscriptionStatus"] & string)
     ? entitlement.status as NonNullable<AccountOverview["subscriptionStatus"]>
     : null;
+  const rewardExpiry = balances[0]?.reward_expires_at;
+  const rewardExpiresAt = rewardExpiry ? new Date(rewardExpiry) : null;
+  const hasCurrentSubscription = plan !== "free" && subscriptionStatus === "active" && entitlement?.current_period;
+  const planIsGift = Boolean(rewardExpiresAt && !hasCurrentSubscription);
 
   return {
-    plan,
+    plan: planIsGift ? "plus" : plan,
     subscriptionStatus,
+    planIsGift,
+    rewardExpiresAt,
     creditsRemaining: Number(balances[0]?.credits_remaining ?? 0),
     passesRemaining: Number(passes[0]?.passes_remaining ?? 0),
     activeCreditPacks: packs.flatMap((pack) => {
@@ -348,21 +358,21 @@ export async function resolvePaidAccount(
   now = new Date(),
 ): Promise<{ accountId: string; plan: "plus" | "pro" | "team" } | null> {
   const accountId = await ensureAppUser(db, user);
-  const [row] = await db.query<{
-    plan: string | null;
-    billing_period_start: string | Date | null;
-    billing_period_end: string | Date | null;
-  }>(
-    `select e.plan, e.billing_period_start, e.billing_period_end
+  const [row] = await db.query<{ plan: string }>(
+    `select e.plan, 0 as priority
        from public.account_entitlements e
-      where e.account_id = $1::uuid and e.status = 'active'`,
-    [accountId],
+      where e.account_id = $1::uuid and e.status = 'active'
+        and e.billing_period_start <= $2::timestamptz and e.billing_period_end > $2::timestamptz
+     union all
+     select 'plus', 1
+       from public.credit_grants
+      where account_id = $1::uuid and source = 'feature_reward'
+        and created_at <= $2::timestamptz and expires_at > $2::timestamptz
+     order by priority
+     limit 1`,
+    [accountId, now.toISOString()],
   );
   if (!row || !row.plan || !PAID_PLANS.has(row.plan as PlanId)) return null;
-  const startsAt = new Date(row.billing_period_start ?? Number.NaN).getTime();
-  const endsAt = new Date(row.billing_period_end ?? Number.NaN).getTime();
-  if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt)) return null;
-  if (startsAt > now.getTime() || endsAt <= now.getTime()) return null;
   return { accountId, plan: row.plan as "plus" | "pro" | "team" };
 }
 

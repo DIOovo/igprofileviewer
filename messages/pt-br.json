@@ -1057,6 +1057,28 @@
     "confirmedDescription": "O saldo verificado da sua conta agora é de {count} Passe(s) de uso único.",
     "returnToTool": "Voltar para sua ferramenta"
   },
+  "featureProposals": {
+    "optionalTitle": "Sugerir um recurso · {days} dias de Plus se adotado",
+    "title": "Sugestões de recursos",
+    "reward": "Se adotarmos sua sugestão, adicionaremos {days} dias de Plus e avisaremos você na sua conta.",
+    "loading": "Verificando seu login…",
+    "signIn": "Entre para sugerir um recurso",
+    "goal": "O que você gostaria de fazer com o ScanInsta?",
+    "blocker": "O que está impedindo você de fazer isso hoje?",
+    "submit": "Enviar sugestão",
+    "sending": "Enviando…",
+    "submitted": "Sugestão recebida. Confira o status na sua conta.",
+    "already_submitted": "Você já enviou esta sugestão.",
+    "another": "Enviar outra sugestão",
+    "viewStatus": "Acompanhar sua sugestão",
+    "error": "Não foi possível enviar sua sugestão. Tente novamente.",
+    "history": "Suas sugestões",
+    "pending": "Enviada",
+    "accepted": "Aceita · Seu acesso Plus de presente termina em {date} UTC.",
+    "historyError": "Não foi possível carregar suas sugestões. Atualize a página.",
+    "giftPlan": "Plus (presente)",
+    "rewardActive": "Sua sugestão foi aceita. Seu acesso Plus de presente está disponível até {date} UTC."
+  },
   "lookupFeedback": {
     "title": "Pesquisa rápida · Ganhe 1 consulta extra",
     "privacy": "Só a equipe do ScanInsta pode ler suas respostas. Uma recompensa por conta ou navegador de visitante elegível.",

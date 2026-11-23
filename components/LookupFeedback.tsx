@@ -2,27 +2,31 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { SURVEY_RATINGS, type SurveyRating } from "@/lib/feedback/types";
+import { FEATURE_REWARD_DAYS, SURVEY_RATINGS, type SurveyRating } from "@/lib/feedback/types";
 import { notifyEntitlementsChanged } from "./PaymentMethodChoice";
+import FeatureProposalForm from "./FeatureProposalForm";
 
 export default function LookupFeedback({ lookupId }: { lookupId: string }) {
   const t = useTranslations("lookupFeedback");
+  const tProposal = useTranslations("featureProposals");
   const id = useId();
   const inFlight = useRef(false);
   const [rating, setRating] = useState<SurveyRating | null>(null);
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "granted" | "already_claimed" | "network_limit" | "error">("idle");
+  const proposalsEnabled = process.env.NEXT_PUBLIC_LOOKUP_FEATURE_PROPOSALS_ENABLED === "true";
   const featureRequest = comment.trim();
+  const ready = Boolean(rating && (proposalsEnabled || featureRequest));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!rating || !featureRequest || inFlight.current) return;
+    if (!ready || inFlight.current) return;
     inFlight.current = true;
     setStatus("sending");
     try {
       const response = await fetch("/api/lookup-feedback", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lookupId, rating, comment: featureRequest }),
+        body: JSON.stringify({ lookupId, rating, comment: proposalsEnabled ? undefined : featureRequest }),
       });
       const result = await response.json();
       if (response.ok && (result.status === "granted" || result.status === "already_claimed")) {
@@ -59,13 +63,19 @@ export default function LookupFeedback({ lookupId }: { lookupId: string }) {
                 <span className="text-right">{t("ratingHigh")}</span>
               </div>
             </fieldset>
-            <label className="block">
+            {!proposalsEnabled && <label className="block">
               <span className="font-medium">{t("comment")}</span>
               <textarea required rows={3} maxLength={300} value={comment} onChange={(event) => setComment(event.target.value)} placeholder={t("placeholder")} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus-visible:outline-indigo-500" />
-            </label>
-            <button type="submit" disabled={!rating || !featureRequest || status === "sending"} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800 disabled:opacity-60">{t(status === "sending" ? "sending" : "submit")}</button>
+            </label>}
+            <button type="submit" disabled={!ready || status === "sending"} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800 disabled:opacity-60">{t(status === "sending" ? "sending" : "submit")}</button>
             {(status === "error" || status === "network_limit") && <p role="alert" className="text-rose-700">{t(status)}</p>}
           </form>
+        </details>
+      )}
+      {proposalsEnabled && (
+        <details className="mt-3 border-t border-slate-200 pt-3">
+          <summary className="cursor-pointer font-semibold text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500">{tProposal("optionalTitle", { days: FEATURE_REWARD_DAYS })}</summary>
+          <div className="mt-3"><FeatureProposalForm /></div>
         </details>
       )}
     </section>

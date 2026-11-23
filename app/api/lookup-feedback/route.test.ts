@@ -31,6 +31,7 @@ describe("private lookup feedback", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv("LOOKUP_FEEDBACK_ENABLED", "true");
+    vi.stubEnv("NEXT_PUBLIC_LOOKUP_FEATURE_PROPOSALS_ENABLED", "false");
     vi.stubEnv("ENTITLEMENT_HASH_SECRET", secret);
     mocks.query.mockResolvedValue([lookup]);
     mocks.identity.mockResolvedValue({ accountId: "account-a" });
@@ -77,6 +78,20 @@ describe("private lookup feedback", () => {
     mocks.guest.mockResolvedValue(null);
     expect((await submit()).status).toBe(403);
     expect(mocks.grant).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([1, 5])("still awards the guest bonus for a rating of %s without a proposal", async (rating) => {
+    vi.stubEnv("NEXT_PUBLIC_LOOKUP_FEATURE_PROPOSALS_ENABLED", "true");
+    mocks.query.mockResolvedValue([{ ...lookup, account_id: null, anonymous_identity_hash: networkHash }]);
+    const response = await POST(new Request(`${origin}/api/lookup-feedback`, {
+      method: "POST",
+      headers: { origin, "content-type": "application/json", "x-real-ip": "192.0.2.1" },
+      body: JSON.stringify({ lookupId, rating }),
+    }));
+    expect(await response.json()).toEqual({ status: "granted" });
+    expect(mocks.grant).toHaveBeenCalledWith(
+      feedbackActor("guest", "guest-a", secret), lookupId, expect.objectContaining({ rating, comment: "" }), networkHash,
+    );
   });
 
   it("rejects ineligible lookups and preserves the duplicate and network limit decisions", async () => {

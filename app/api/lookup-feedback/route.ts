@@ -5,6 +5,7 @@ import { resolveAuthenticatedBillingIdentity } from "@/lib/entitlements/identity
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
 import { requestChatgptGrant } from "@/lib/experiments/chatgpt";
 import { feedbackActor, feedbackSecret } from "@/lib/feedback/config";
+import { featureProposalsEnabled } from "@/lib/feedback/proposals";
 import { SURVEY_RATINGS, type SurveyRating } from "@/lib/feedback/types";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 
@@ -27,10 +28,12 @@ export async function POST(request: Request) {
   let body;
   try { body = JSON.parse(raw); } catch { return reply("invalid", 400); }
   const { lookupId, rating, comment } = body ?? {};
+  const featureRequest = typeof comment === "string" ? comment.trim() : "";
   if (
     typeof lookupId !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(lookupId)
     || !SURVEY_RATINGS.includes(rating)
-    || typeof comment !== "string" || !comment.trim() || comment.length > 300
+    || (comment !== undefined && (typeof comment !== "string" || comment.length > 300))
+    || (!featureRequest && !featureProposalsEnabled())
   ) return reply("invalid", 400);
 
   try {
@@ -64,7 +67,7 @@ export async function POST(request: Request) {
     }
 
     const status = await store.grantLookupFeedback(actor, lookupId.toLowerCase(), {
-      rating: rating as SurveyRating, comment: comment.trim(),
+      rating: rating as SurveyRating, comment: featureRequest,
       operation: lookup.operation, outcome: lookup.outcome,
       submittedAt: new Date().toISOString(),
     }, guestIpHash);

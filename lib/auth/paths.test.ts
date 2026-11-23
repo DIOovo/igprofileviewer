@@ -47,6 +47,12 @@ describe("localized auth paths", () => {
     expect(normalizeAuthReturnTo("/billing/checkout/resume?next=https://evil.example")).toBe("/");
   });
 
+  it("only allows the exact suggestion section of a localized account as a sign-in destination", () => {
+    expect(normalizeAuthReturnTo("/account#feature-suggestions")).toBe("/account#feature-suggestions");
+    expect(normalizeAuthReturnTo("/es/account#feature-suggestions")).toBe("/es/account#feature-suggestions");
+    expect(normalizeAuthReturnTo("//example.test/account#feature-suggestions")).toBe("/");
+  });
+
   it("keeps tool return paths on-site and falls back within the current locale", () => {
     expect(normalizeToolReturnTo("/de/post-viewer", "de")).toBe("/de/post-viewer");
     expect(normalizeToolReturnTo("/highlights-viewer", "en")).toBe("/highlights-viewer");

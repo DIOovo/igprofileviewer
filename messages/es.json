@@ -592,6 +592,28 @@
     "feature5": "Ver Highlights públicos de Instagram",
     "feature6": "No necesitas iniciar sesión ni proporcionar una contraseña de Instagram"
   },
+  "featureProposals": {
+    "optionalTitle": "Sugerir una función · {days} días de Plus si la adoptamos",
+    "title": "Sugerencias de funciones",
+    "reward": "Si adoptamos tu sugerencia, añadiremos {days} días de Plus y te avisaremos en tu cuenta.",
+    "loading": "Comprobando tu sesión…",
+    "signIn": "Inicia sesión para sugerir una función",
+    "goal": "¿Qué te gustaría hacer con ScanInsta?",
+    "blocker": "¿Qué te impide hacerlo ahora?",
+    "submit": "Enviar sugerencia",
+    "sending": "Enviando…",
+    "submitted": "Sugerencia recibida. Consulta su estado en tu cuenta.",
+    "already_submitted": "Ya has enviado esta sugerencia.",
+    "another": "Enviar otra sugerencia",
+    "viewStatus": "Consultar tu sugerencia",
+    "error": "No pudimos enviar tu sugerencia. Inténtalo de nuevo.",
+    "history": "Tus sugerencias",
+    "pending": "Enviada",
+    "accepted": "Aceptada · La recompensa Plus termina el {date} UTC.",
+    "historyError": "No pudimos cargar tus sugerencias. Actualiza la página.",
+    "giftPlan": "Plus (regalo)",
+    "rewardActive": "Tu sugerencia fue aceptada. Tu recompensa Plus está disponible hasta el {date} UTC."
+  },
   "lookupFeedback": {
     "title": "Encuesta rápida · Recibe 1 consulta extra",
     "privacy": "Solo el equipo de ScanInsta puede leer tus respuestas. Una recompensa por cuenta o navegador de invitado elegible.",

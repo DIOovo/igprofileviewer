@@ -97,6 +97,8 @@ describe("Neon entitlement database adapter", () => {
     )).resolves.toEqual({
       plan: "pro",
       subscriptionStatus: "active",
+      planIsGift: false,
+      rewardExpiresAt: null,
       creditsRemaining: 2750,
       passesRemaining: 2,
       activeCreditPacks: [{
@@ -191,7 +193,7 @@ describe("Neon entitlement database adapter", () => {
     expect(db.query.mock.calls[0][0]).toContain("insert into public.app_users");
     expect(db.query.mock.calls[0][1]).toEqual(["neon-auth-user-id", "member@example.com"]);
     expect(db.query.mock.calls[1][0]).toContain("public.account_entitlements");
-    expect(db.query.mock.calls[1][1]).toEqual(["app-user-id"]);
+    expect(db.query.mock.calls[1][1]).toEqual(["app-user-id", "2026-09-25T00:00:00.000Z"]);
   });
 
   it("does not grant Paid access without an active entitlement", async () => {

@@ -1057,6 +1057,28 @@
     "confirmedDescription": "Your verified account balance is now {count} One-Time Pass(es).",
     "returnToTool": "Return to your tool"
   },
+  "featureProposals": {
+    "optionalTitle": "Suggest a feature · {days} days of Plus if adopted",
+    "title": "Feature suggestions",
+    "reward": "If we adopt your suggestion, we’ll add {days} days of Plus and let you know in your account.",
+    "loading": "Checking your sign-in…",
+    "signIn": "Sign in to suggest a feature",
+    "goal": "What would you like to do with ScanInsta?",
+    "blocker": "What’s getting in your way today?",
+    "submit": "Send suggestion",
+    "sending": "Sending…",
+    "submitted": "Suggestion received. Check its status in your account.",
+    "already_submitted": "You’ve already sent this suggestion.",
+    "another": "Send another suggestion",
+    "viewStatus": "Check your suggestion",
+    "error": "We couldn’t send your suggestion. Please try again.",
+    "history": "Your suggestions",
+    "pending": "Submitted",
+    "accepted": "Accepted · Plus reward ends {date} UTC.",
+    "historyError": "We couldn’t load your suggestions. Please refresh.",
+    "giftPlan": "Plus (gift)",
+    "rewardActive": "Your suggestion was accepted. Your Plus reward is available until {date} UTC."
+  },
   "lookupFeedback": {
     "title": "Quick survey · Get 1 extra lookup",
     "privacy": "Only the ScanInsta team can read your answers. One reward per account or eligible guest browser.",

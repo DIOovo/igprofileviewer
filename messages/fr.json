@@ -1057,6 +1057,28 @@
     "confirmedDescription": "Le solde vérifié de votre compte est maintenant de {count} Pass à usage unique.",
     "returnToTool": "Retourner à votre outil"
   },
+  "featureProposals": {
+    "optionalTitle": "Proposer une fonctionnalité · {days} jours de Plus si elle est retenue",
+    "title": "Suggestions de fonctionnalités",
+    "reward": "Si nous retenons votre suggestion, nous ajouterons {days} jours de Plus et vous en informerons dans votre compte.",
+    "loading": "Vérification de votre connexion…",
+    "signIn": "Se connecter pour proposer une fonctionnalité",
+    "goal": "Qu’aimeriez-vous faire avec ScanInsta ?",
+    "blocker": "Qu’est-ce qui vous en empêche aujourd’hui ?",
+    "submit": "Envoyer la suggestion",
+    "sending": "Envoi en cours…",
+    "submitted": "Suggestion reçue. Consultez son statut dans votre compte.",
+    "already_submitted": "Vous avez déjà envoyé cette suggestion.",
+    "another": "Envoyer une autre suggestion",
+    "viewStatus": "Consulter votre suggestion",
+    "error": "Impossible d’envoyer votre suggestion. Réessayez.",
+    "history": "Vos suggestions",
+    "pending": "Envoyée",
+    "accepted": "Retenue · Votre accès Plus offert prend fin le {date} UTC.",
+    "historyError": "Impossible de charger vos suggestions. Actualisez la page.",
+    "giftPlan": "Plus (offert)",
+    "rewardActive": "Votre suggestion a été retenue. Votre accès Plus offert est disponible jusqu’au {date} UTC."
+  },
   "lookupFeedback": {
     "title": "Sondage rapide · 1 recherche en plus",
     "privacy": "Seule l’équipe ScanInsta peut lire vos réponses. Une récompense par compte ou navigateur invité éligible.",

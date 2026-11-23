@@ -6,6 +6,8 @@ export type AuthReturnTo =
   | "/#search"
   | `/${Exclude<Locale, "en">}#search`
   | "/account"
+  | "/account#feature-suggestions"
+  | `/${Exclude<Locale, "en">}/account#feature-suggestions`
   | "/comment-viewer"
   | "/follower-tracker"
   | `/${Exclude<Locale, "en">}/follower-tracker`
@@ -67,8 +69,11 @@ export function localeForPath(path: string): Locale {
 export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   // Preserve exact tool destinations without allowing arbitrary redirects.
   if (locales.some(locale => TOOL_PATHS.some(path => value === localizedPath(locale, path)))) return value as AuthReturnTo;
-  // Exact homepage anchors only; do not accept arbitrary queries or redirects.
-  if (locales.some((locale) => value === `${localizedPath(locale, "/")}#search`)) {
+  // The search and feature suggestion sections are exact sign-in destinations.
+  if (locales.some((locale) =>
+    value === `${localizedPath(locale, "/")}#search`
+    || value === localizedPath(locale, "/account#feature-suggestions"),
+  )) {
     return value as AuthReturnTo;
   }
   if (value === "/account") return value;

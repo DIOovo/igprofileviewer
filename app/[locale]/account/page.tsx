@@ -6,6 +6,8 @@ import { ensureAppUser, getAccountOverview } from "@/lib/db/entitlements";
 import { PLAN_LIMITS } from "@/lib/entitlements/plans";
 import { localizedPath, signInPathForLocale } from "@/lib/auth/paths";
 import { getTranslations } from "next-intl/server";
+import FeatureProposalForm from "@/components/FeatureProposalForm";
+import { featureProposalsEnabled, listAccountFeatureProposals } from "@/lib/feedback/proposals";
 
 export const metadata: Metadata = {
   title: "My Account — ScanInsta",
@@ -39,13 +41,21 @@ export default async function AccountPage({
   const db = createDatabaseFromEnv();
   if (!db) throw new Error("Account database is not configured");
   const accountId = await ensureAppUser(db, user);
-  const [account, tPass] = await Promise.all([
+  const proposalsEnabled = featureProposalsEnabled();
+  const [account, tPass, tProposal, proposals] = await Promise.all([
     getAccountOverview(db, accountId),
     getTranslations("oneTimePass"),
+    getTranslations("featureProposals"),
+    proposalsEnabled ? listAccountFeatureProposals(db, accountId).catch(() => null) : null,
   ]);
-  const allowance = account.plan === "free" || account.subscriptionStatus !== "active"
+  const allowance = account.plan === "free" || account.planIsGift || account.subscriptionStatus !== "active"
     ? null
     : PLAN_LIMITS[account.plan].monthlyCredits;
+  const rewardDate = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  });
 
   return (
     <section className="container-page py-12 sm:py-16">
@@ -71,7 +81,7 @@ export default async function AccountPage({
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Current plan</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{titleCase(account.plan)}</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900">{account.planIsGift ? tProposal("giftPlan") : titleCase(account.plan)}</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Subscription status</p>
@@ -94,6 +104,12 @@ export default async function AccountPage({
             </p>
           </div>
         </div>
+
+        {account.rewardExpiresAt && (
+          <p className="mt-4 rounded-lg bg-indigo-50 p-4 text-sm font-medium text-indigo-900">
+            {tProposal("rewardActive", { date: rewardDate.format(account.rewardExpiresAt) })}
+          </p>
+        )}
 
         {allowance !== null ? (
           <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -128,6 +144,28 @@ export default async function AccountPage({
             <p className="mt-3 text-sm text-slate-600">No active credit packs.</p>
           )}
         </div>
+
+        {proposalsEnabled && (
+          <section id="feature-suggestions" className="mt-8 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900">{tProposal("title")}</h2>
+            <div className="mt-4 max-w-2xl text-sm"><FeatureProposalForm inAccount /></div>
+            {proposals && proposals.length > 0 && (
+              <ul aria-label={tProposal("history")} className="mt-4 divide-y divide-slate-200 border-t border-slate-200 text-sm">
+                {proposals.map((proposal) => (
+                  <li key={proposal.id} className="space-y-1 py-3">
+                    <p className="font-medium whitespace-pre-wrap break-words text-slate-900">{proposal.goal}</p>
+                    <p className="text-indigo-900">
+                      {proposal.reward_expires_at
+                        ? tProposal("accepted", { date: rewardDate.format(new Date(proposal.reward_expires_at)) })
+                        : tProposal("pending")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {proposals === null && <p className="mt-3 text-sm text-slate-600">{tProposal("historyError")}</p>}
+          </section>
+        )}
 
         <aside className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50 p-6">
           <h2 className="text-lg font-bold text-slate-900">

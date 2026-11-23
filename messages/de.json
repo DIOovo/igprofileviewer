@@ -1057,6 +1057,28 @@
     "confirmedDescription": "Dein bestätigtes Kontoguthaben beträgt jetzt {count} Einmal-Pass/Einmal-Pässe.",
     "returnToTool": "Zurück zum Tool"
   },
+  "featureProposals": {
+    "optionalTitle": "Funktion vorschlagen · {days} Tage Plus bei Annahme",
+    "title": "Funktionsvorschläge",
+    "reward": "Wenn wir deinen Vorschlag übernehmen, erhältst du {days} Tage Plus und eine Nachricht in deinem Konto.",
+    "loading": "Anmeldung wird geprüft…",
+    "signIn": "Anmelden und eine Funktion vorschlagen",
+    "goal": "Was möchtest du mit ScanInsta machen?",
+    "blocker": "Was hält dich momentan davon ab?",
+    "submit": "Vorschlag senden",
+    "sending": "Wird gesendet…",
+    "submitted": "Vorschlag erhalten. Den Status findest du in deinem Konto.",
+    "already_submitted": "Du hast diesen Vorschlag schon gesendet.",
+    "another": "Weiteren Vorschlag senden",
+    "viewStatus": "Vorschlag ansehen",
+    "error": "Dein Vorschlag konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "history": "Deine Vorschläge",
+    "pending": "Eingereicht",
+    "accepted": "Angenommen · Deine Plus-Prämie endet am {date} UTC.",
+    "historyError": "Deine Vorschläge konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "giftPlan": "Plus (Geschenk)",
+    "rewardActive": "Dein Vorschlag wurde angenommen. Deine Plus-Prämie ist bis zum {date} UTC verfügbar."
+  },
   "lookupFeedback": {
     "title": "Kurze Umfrage · 1 zusätzliche Abfrage",
     "privacy": "Nur das ScanInsta-Team kann deine Antworten lesen. Eine Belohnung pro Konto oder berechtigtem Gastbrowser.",
