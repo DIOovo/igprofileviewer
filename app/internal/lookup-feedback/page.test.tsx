@@ -25,12 +25,20 @@ describe("survey inbox access", () => {
     expect(mocks.list).toHaveBeenCalledOnce();
   });
 
-  it("requires a verified email and respects a separate inbox allowlist", async () => {
+  it("requires a verified email on one of the two allowlists", async () => {
     mocks.session.mockResolvedValueOnce({ data: { user: { email: "owner@example.test", emailVerified: false } } });
     await expect(LookupFeedbackInbox()).rejects.toThrow("not found");
-    vi.stubEnv("LOOKUP_FEEDBACK_ADMIN_EMAILS", "survey@example.test");
-    mocks.session.mockResolvedValueOnce({ data: { user: { email: "owner@example.test", emailVerified: true } } });
+    mocks.session.mockResolvedValueOnce({ data: { user: { email: "other@example.test", emailVerified: true } } });
     await expect(LookupFeedbackInbox()).rejects.toThrow("not found");
     expect(mocks.list).not.toHaveBeenCalled();
+  });
+
+  it("adds a survey administrator without removing an existing administrator", async () => {
+    vi.stubEnv("LOOKUP_FEEDBACK_ADMIN_EMAILS", "survey@example.test");
+    for (const email of ["survey@example.test", "owner@example.test"]) {
+      mocks.session.mockResolvedValueOnce({ data: { user: { email, emailVerified: true } } });
+      await LookupFeedbackInbox();
+    }
+    expect(mocks.list).toHaveBeenCalledTimes(2);
   });
 });
