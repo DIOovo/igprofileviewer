@@ -92,6 +92,16 @@ export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   return "/";
 }
 
+export function lookupToolForAuthReturnTo(path: AuthReturnTo) {
+  if (path.endsWith("#search")) return "profile";
+  if (path.endsWith("/post-viewer")) return "post";
+  if (path.endsWith("/anonymous-story-viewer")) return "story";
+  if (path.endsWith("/highlights-viewer")) return "highlights";
+  if (path.endsWith("/comment-viewer")) return "comment";
+  if (path.endsWith("/follower-tracker")) return "follower_tracker";
+  return null;
+}
+
 export function signInPathForLocale(locale: string): string {
   const returnTo = accountPathForLocale(locale);
   return `${localizedPath(locale, "/auth/sign-in")}?returnTo=${returnTo}`;

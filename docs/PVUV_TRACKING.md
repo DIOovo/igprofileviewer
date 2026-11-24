@@ -14,6 +14,7 @@ Site: `scaninsta.com`, site ID `Nii4tPaP`. PVUV and Plausible share existing bro
 | `lookup_login_required` / `lookup_login_return` | Authentication gate / resumed profile lookup |
 | `free_limit_reached` | Free/credit/pass allowance blocks a lookup; inspect error_code |
 | `login_click` | Explicit login entry click |
+| `login_otp_send` / `login_otp_verify` | Email code request and verification. Each reports `started`, `success`, or `failed` via `outcome`. Failures distinguish a rejected response from a request error. Lookup flows include the tool. Emails and codes are never included. |
 | `pricing_view` | Pricing page, including all supported locale prefixes |
 | `checkout_click` | Product purchase click |
 | `checkout_login_required` | Checkout blocked by authentication |

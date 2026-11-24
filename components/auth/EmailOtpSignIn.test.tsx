@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/messages/en.json";
+import es from "@/messages/es.json";
 
 const mocks = vi.hoisted(() => ({
   sendVerificationOtp: vi.fn(),
   signInEmailOtp: vi.fn(),
+  track: vi.fn(),
 }));
+vi.mock("@/lib/pvuv/client", () => ({ trackPvuv: mocks.track }));
 vi.mock("@/lib/auth/client", () => ({
   authClient: {
     emailOtp: { sendVerificationOtp: mocks.sendVerificationOtp },
@@ -26,6 +32,14 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+function renderSignIn(props: ComponentProps<typeof EmailOtpSignIn> = {}, locale: "en" | "es" = "en") {
+  render(
+    <NextIntlClientProvider locale={locale} timeZone="UTC" messages={locale === "es" ? es : en}>
+      <EmailOtpSignIn {...props} />
+    </NextIntlClientProvider>,
+  );
+}
+
 async function sendCode(email: string) {
   fireEvent.change(screen.getByLabelText("Email address"), { target: { value: email } });
   fireEvent.click(screen.getByRole("button", { name: "Send code" }));
@@ -38,17 +52,23 @@ describe("EmailOtpSignIn", () => {
   it("keeps the profile search anchor through successful OTP completion", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });
-    render(<EmailOtpSignIn returnTo="/de#search" />);
+    renderSignIn({ returnTo: "/de#search" });
     await sendCode("member@example.com");
     fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify & sign in" }));
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("/auth/complete?returnTo=%2Fde%23search"));
+    expect(mocks.track.mock.calls).toEqual([
+      ["login_otp_send", { outcome: "started", locale: "en", source: "lookup", tool: "profile" }],
+      ["login_otp_send", { outcome: "success", locale: "en", source: "lookup", tool: "profile" }],
+      ["login_otp_verify", { outcome: "started", locale: "en", source: "lookup", tool: "profile" }],
+      ["login_otp_verify", { outcome: "success", locale: "en", source: "lookup", tool: "profile" }],
+    ]);
   });
 
   it("sends a sign-in OTP for the entered email", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
 
-    render(<EmailOtpSignIn />);
+    renderSignIn();
     await sendCode("member@example.com");
 
     expect(mocks.sendVerificationOtp).toHaveBeenCalledTimes(1);
@@ -64,7 +84,7 @@ describe("EmailOtpSignIn", () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });
 
-    render(<EmailOtpSignIn />);
+    renderSignIn();
     await sendCode("member@example.com");
 
     fireEvent.change(screen.getByLabelText("Verification code"), {
@@ -85,7 +105,7 @@ describe("EmailOtpSignIn", () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });
 
-    render(<EmailOtpSignIn returnTo="/account" />);
+    renderSignIn({ returnTo: "/account" });
     await sendCode("member@example.com");
     fireEvent.change(screen.getByLabelText("Verification code"), {
       target: { value: "123456" },
@@ -103,7 +123,7 @@ describe("EmailOtpSignIn", () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });
 
-    render(<EmailOtpSignIn returnTo="/de/account" />);
+    renderSignIn({ returnTo: "/de/account" });
     await sendCode("member@example.com");
     fireEvent.change(screen.getByLabelText("Verification code"), {
       target: { value: "123456" },
@@ -121,7 +141,7 @@ describe("EmailOtpSignIn", () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });
 
-    render(<EmailOtpSignIn returnTo="/de/billing/checkout/resume" />);
+    renderSignIn({ returnTo: "/de/billing/checkout/resume" });
     await sendCode("member@example.com");
     fireEvent.change(screen.getByLabelText("Verification code"), {
       target: { value: "123456" },
@@ -137,9 +157,9 @@ describe("EmailOtpSignIn", () => {
 
   it("shows a validation error when the code is rejected", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
-    mocks.signInEmailOtp.mockResolvedValue({ error: { message: "invalid" } });
+    mocks.signInEmailOtp.mockRejectedValue(Object.assign(new Error("invalid"), { status: 400 }));
 
-    render(<EmailOtpSignIn />);
+    renderSignIn();
     await sendCode("member@example.com");
 
     fireEvent.change(screen.getByLabelText("Verification code"), {
@@ -150,5 +170,19 @@ describe("EmailOtpSignIn", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByText("That verification code is invalid or expired.")).toBeTruthy();
     expect(window.location.assign).not.toHaveBeenCalled();
+    expect(mocks.track).toHaveBeenLastCalledWith("login_otp_verify", {
+      outcome: "failed", locale: "en", source: "sign_in", error_category: "rejected",
+    });
+  });
+
+  it("shows localized send errors and tracks only a controlled failure category", async () => {
+    mocks.sendVerificationOtp.mockRejectedValue(new Error("Provider details"));
+    renderSignIn({ returnTo: "/es#search" }, "es");
+    fireEvent.change(screen.getByLabelText(es.auth.emailLabel), { target: { value: "member@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: es.auth.sendCode }));
+    expect((await screen.findByRole("alert")).textContent).toBe(es.auth.sendCodeError);
+    expect(mocks.track).toHaveBeenLastCalledWith("login_otp_send", {
+      outcome: "failed", locale: "es", source: "lookup", tool: "profile", error_category: "request_error",
+    });
   });
 });
