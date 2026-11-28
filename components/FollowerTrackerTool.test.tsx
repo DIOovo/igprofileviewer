@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const m=vi.hoisted(()=>({session:vi.fn(),fetch:vi.fn()}));
+const m=vi.hoisted(()=>({session:vi.fn(),fetch:vi.fn(),locale:vi.fn()}));
 vi.mock("@/lib/auth/client",()=>({authClient:{useSession:m.session}}));
-vi.mock("next-intl",async()=>{const {getT}=await import("@/tests/intl-helpers");return {useLocale:()=>"de",useTranslations:(ns:string)=>getT(ns)};});
+vi.mock("next-intl",async()=>{const {getT}=await import("@/tests/intl-helpers");return {useLocale:m.locale,useTranslations:(ns:string)=>getT(ns)};});
 vi.mock("./TurnstileWidget",()=>({default:({onTokenChange}:{onTokenChange:(s:string)=>void})=>
  <button type="button" onClick={()=>onTokenChange("fixture-token")}>Verify fixture</button>}));
 import FollowerTrackerTool from "./FollowerTrackerTool";
@@ -12,6 +12,7 @@ const fixture={id:"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",username:"demo",kind:"f
  changes:null,nextRefreshAt:null};
 beforeEach(()=>{
  vi.clearAllMocks();vi.stubGlobal("fetch",m.fetch);
+ m.locale.mockReturnValue("de");
  m.session.mockReturnValue({data:{user:{id:"fixture"}},isPending:false});
  m.fetch.mockImplementation(async(url:string,opts?:RequestInit)=>{
   if(url==="/api/turnstile/config")return Response.json({siteKey:"fixture",verificationRequired:true});
@@ -29,7 +30,8 @@ describe("tracker tool",()=>{
  });
  it("shows cost before any lookup and requires a fresh verification for every paid continuation",async()=>{
   render(<FollowerTrackerTool/>);
-  const submit=screen.getByRole("button",{name:"Create or reopen snapshot — up to 15 Credits"}) as HTMLButtonElement;
+  const submit=screen.getByRole("button",{name:"View list — up to 15 Credits"}) as HTMLButtonElement;
+  expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("following");
   expect(submit.disabled).toBe(true);expect(screen.getByText(/105 Credits maximum/)).toBeTruthy();
   fireEvent.click(await screen.findByText("Verify fixture"));
   fireEvent.change(screen.getByRole("textbox"),{target:{value:"demo"}});
@@ -42,6 +44,16 @@ describe("tracker tool",()=>{
   fireEvent.click(screen.getByText("Verify fixture"));fireEvent.click(next);
   await waitFor(()=>expect(calls()).toHaveLength(2));
   expect(JSON.parse(calls()[1][1].body)).toMatchObject({id:fixture.id,page:1,kind:"following",username:"demo"});
+ });
+ it("defaults to Followers in English and still lets users select Following",async()=>{
+  m.locale.mockReturnValue("en");
+  render(<FollowerTrackerTool/>);
+  const list=screen.getByRole("combobox") as HTMLSelectElement;
+  expect(list.value).toBe("followers");
+  await screen.findByText("Verify fixture");
+  fireEvent.change(list,{target:{value:"following"}});
+  expect(list.value).toBe("following");
+  expect(m.fetch.mock.calls.filter(([,opts])=>opts?.method==="POST")).toHaveLength(0);
  });
  it("does not query automatically when a saved snapshot is reopened",async()=>{
   m.fetch.mockImplementation(async(url:string,opts?:RequestInit)=>{

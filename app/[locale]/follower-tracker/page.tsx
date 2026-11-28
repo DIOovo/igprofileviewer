@@ -34,7 +34,7 @@ export default async function FollowerTrackerPage({params}:Props){
       step:steps.map((name,i)=>({"@type":"HowToStep",position:i+1,name,text:sections[1][1]}))}}/>
     <section className="container-page py-12 sm:py-20">
       <div className="mx-auto mb-8 max-w-3xl text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{locale==="en"?"Instagram Follower Tracker":t("nav")}</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{locale==="en"?"Instagram Follower Viewer":t("nav")}</h1>
         <p className="mt-5 text-lg leading-8 text-slate-600">{t("intro")}</p>
       </div>
       <FollowerTrackerTool/>

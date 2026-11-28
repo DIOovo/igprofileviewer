@@ -39,10 +39,16 @@ describe("localized tracker SEO and truthful capability boundaries",()=>{
   expect(app.url).toBe(expected);expect(app).not.toHaveProperty("offers");
   expect(html).toContain((locale==="en"?"":"/"+locale)+"/comment-viewer");
  });
- it("keeps the agreed English title and H1, six sections, three steps and honest FAQ lengths",async()=>{
-  const html=renderToStaticMarkup(await Page({params:Promise.resolve({locale:"en"})}));
-  expect(html).toContain("<h1");expect(html).toContain("Instagram Follower Tracker");
-  expect(messages.followerTracker.title).toBe("Instagram Follower Tracker – Track Followers & Following");
+ it("prioritizes viewing followers in English and preserves the existing page structure",async()=>{
+  const params=Promise.resolve({locale:"en" as const});
+  const metadata=await generateMetadata({params});
+  const html=renderToStaticMarkup(await Page({params}));
+  const document=new DOMParser().parseFromString(html,"text/html");
+  expect(document.querySelector("h1")?.textContent).toBe("Instagram Follower Viewer");
+  expect(metadata.title).toBe("Instagram Follower Viewer — View Public Followers");
+  expect(metadata.description).toContain("ScanInsta sign-in and Credits required");
+  expect(document.body.textContent).toContain("View the Accounts a Public Instagram Profile Follows");
+  expect(document.body.textContent).toContain("two complete snapshots");
   expect(messages.followerTracker.sections).toHaveLength(6);
   expect(messages.followerTracker.steps).toHaveLength(3);
   expect(messages.followerTracker.intro.split(/\s+/).length).toBeLessThanOrEqual(40);

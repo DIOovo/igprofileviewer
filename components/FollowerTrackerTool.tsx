@@ -15,7 +15,7 @@ type View = {
 export default function FollowerTrackerTool() {
   const t=useTranslations("followerTracker"), locale=useLocale();
   const {data:session,isPending}=authClient.useSession();
-  const [username,setUsername]=useState(""),[kind,setKind]=useState<ListKind>("following");
+  const [username,setUsername]=useState(""),[kind,setKind]=useState<ListKind>(locale==="en"?"followers":"following");
   const [result,setResult]=useState<View|null>(null),[history,setHistory]=useState<View[]>([]);
   const [siteKey,setSiteKey]=useState<string|null>(null),[token,setToken]=useState<string|null>(null);
   const [error,setError]=useState(""),[loading,setLoading]=useState(false),[generation,setGeneration]=useState(0);

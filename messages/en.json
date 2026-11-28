@@ -5,22 +5,22 @@
     "requestBusy": "A check is already running. Wait briefly, then reopen your saved snapshot.",
     "expired": "This request expired. Reopen the tracker to recover its reserved Credits, then start a new check.",
     "privateProfile": "Only publicly accessible accounts can be checked. This profile could not be confirmed as public.",
-    "steps": ["Enter a username","We read the public lists","Compare and watch for changes"],
+    "steps": ["Enter a public Instagram username","Choose Followers or Following","View the available accounts"],
     "manual": "Checking manually",
     "yes": "Available",
     "no": "Not included",
     "comparison": ["Saved list snapshot","Changes between complete checks","Profile analytics","Email alerts","Instagram login required","Browser and mobile"],
     "links": ["Instagram story viewer","view Instagram highlights","Instagram post viewer","read Instagram comments","ScanInsta vs InstaPV"],
     "pricing": "Pricing",
-    "nav": "Follower Tracker",
-    "title": "Instagram Follower Tracker – Track Followers & Following",
-    "description": "Track available public Instagram followers and following with saved snapshots and profile analytics. ScanInsta sign-in and Credits required. No Instagram login.",
-    "intro": "Use this Instagram follower tracker to review a public account, save an available followers or following snapshot, and compare later checks. Sign in to ScanInsta; no Instagram login or password is required.",
+    "nav": "Follower Viewer",
+    "title": "Instagram Follower Viewer — View Public Followers",
+    "description": "View available followers and following lists for public Instagram accounts. ScanInsta sign-in and Credits required. No Instagram login needed.",
+    "intro": "Enter a public Instagram username to see its available followers. Choose Following to see who the account follows. You'll need a ScanInsta account and Credits. No Instagram login required.",
     "signIn": "Sign in to ScanInsta",
     "placeholder": "Enter an Instagram username",
     "followers": "Followers",
     "following": "Following",
-    "start": "Create or reopen snapshot — up to 15 Credits",
+    "start": "View list — up to 15 Credits",
     "more": "Continue — 10 Credits",
     "cost": "First successful page with profile report: 15 Credits. Each additional successful page: 10 Credits. Up to 10 pages per list (105 Credits maximum). No anonymous free preview or One-Time Pass. Reopening a saved snapshot uses no Credits; no new scan within 24 hours.",
     "refresh": "A new snapshot is available after {date}.",
@@ -49,16 +49,16 @@
     "snapshotFailed": "Snapshot failed. Start a new lookup to try again.",
     "sections": [
       [
-        "What an Instagram Follower Tracker Actually Does",
-        "This tool reads available public profile data and captures one followers or following list at a time. It saves observations to your ScanInsta account so a later complete check can be compared with an earlier complete snapshot. Profile analytics describe up to 12 recent posts, not the account’s lifetime performance. A public profile is required, and Instagram can still restrict the list returned."
+        "View the Followers of a Public Instagram Account",
+        "The Instagram follower viewer shows usernames and any available display names from a public account's followers list. The first page also includes a profile report based on up to 12 recent posts. You can continue through up to 10 pages per list. Instagram may limit which accounts you can see, so a public profile can still return a partial list. ScanInsta marks incomplete results."
       ],
       [
-        "How to Track Followers and Following in 3 Steps",
-        "Enter a username, choose Followers or Following, and confirm the displayed Credit cost. We read the public account and the first list page. Continue only if you want another paid page. Compare a later complete snapshot with the earlier baseline. Refreshes are manual and available after 24 hours; this version does not send email alerts."
+        "How to View Instagram Followers in 3 Steps",
+        "Sign in to ScanInsta and enter a public username. Select Followers to see who follows the account, or select Following to view the separate list of accounts it follows. Check the Credit cost and select View list. The first page is enough to start browsing. Continue if you want another available page, or reopen the saved result later without spending more Credits."
       ],
       [
-        "Track Followers vs Track Following: Which One You Need",
-        "Followers are the accounts following the target. Following are the accounts the target follows. Choose Following when researching changes in who an account follows. Each direction has its own snapshot, page limit and cost. A count change alone cannot identify an individual account, and this version does not offer side-by-side comparison of two different targets."
+        "View the Accounts a Public Instagram Profile Follows",
+        "Select Following to see the available accounts that the profile follows. Select Followers to see the accounts that follow it. Each selection has its own saved list, page limit and Credit cost. For tracking changes in either list, run another check after 24 hours and compare two complete snapshots of that same list."
       ],
       [
         "What “Recent” Means Here",
@@ -83,8 +83,8 @@
         "Recent means newly observed between your saved complete snapshots. The displayed time belongs to the collection, not the original follow action. ScanInsta does not invent follow dates or reconstruct lists from before your first check. If either snapshot is incomplete, the tool withholds change conclusions rather than presenting an unreliable recent-follow list."
       ],
       [
-        "Can I check someone's followers without logging in?",
-        "You do not need to log in to Instagram or provide an Instagram password. You do need a ScanInsta account and sufficient Credits to collect a snapshot. Saved results belong to that account. Reopening them does not start another provider query, while a new scan follows the displayed charges and the 24-hour refresh rule."
+        "How do I view a public Instagram account’s followers?",
+        "Sign in to ScanInsta, enter the public username, choose Followers and select View list. The first successful page uses 15 Credits, and you can reopen it later without spending more. You do not need an Instagram login or password. The list shows the accounts Instagram makes available for the lookup."
       ],
       [
         "How do I see who unfollowed me on Instagram?",

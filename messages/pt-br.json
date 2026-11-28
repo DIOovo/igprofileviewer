@@ -429,10 +429,10 @@
     "feature6": "Sem necessidade de login ou senha do Instagram"
   },
   "commentViewer": {
-    "title": "Visualizador de comentários do Instagram — Veja comentários públicos online | ScanInsta",
+    "title": "Ver comentários do Instagram em posts e Reels | ScanInsta",
     "description": "Veja comentários de publicações e Reels públicos do Instagram. Uma consulta grátis da primeira página por dia após entrar. Sem login no Instagram.",
-    "h1": "Visualizador de comentários do Instagram",
-    "subtitle": "Entre no ScanInsta para ver gratuitamente, todos os dias, sua primeira página de comentários disponíveis. Não é preciso entrar no Instagram.",
+    "h1": "Ver comentários do Instagram",
+    "subtitle": "Veja os comentários disponíveis de publicações e Reels públicos, sem entrar no Instagram. Entre no ScanInsta para fazer uma consulta gratuita da primeira página por dia.",
     "howHeading": "Como ver comentários públicos do Instagram",
     "howStep1": "Cole a URL de uma publicação ou Reel público",
     "howStep2": "Escolha comentários em destaque ou recentes",
@@ -493,7 +493,7 @@
     "limitsPackNote": "Pacotes extras: Pack A — {credits1000} por 1.000 Credits; Pack B — {credits2500} por 2.500 Credits.",
     "ctaPostViewerLink": "Abrir o visualizador de posts",
     "howCommentsHeading": "Como os comentários são carregados",
-    "howCommentsP1": "Destaques e Recentes são duas ordenações fornecidas pelo Instagram. Destaques retorna os comentários que o Instagram apresenta primeiro — sua ordenação curada “Top” —, enquanto Recentes retorna primeiro os comentários mais novos. As duas ordenações vêm dos mesmos dados públicos.",
+    "howCommentsP1": "Para ver comentários do Instagram de uma publicação específica, cole o link público dela acima. Destaques e Recentes são duas ordenações fornecidas pelo Instagram. Destaques retorna os comentários que o Instagram apresenta primeiro — sua ordenação curada “Top” —, enquanto Recentes retorna primeiro os comentários mais novos. As duas ordenações vêm dos mesmos dados públicos.",
     "howCommentsP2": "Cada página retorna um lote de comentários conforme fornecido pelos dados públicos do Instagram. A quantidade de comentários por página varia conforme a publicação e a página; o visualizador mostra o que o Instagram retorna para aquele lote.",
     "howCommentsP3": "Cada sessão de comentários carrega no máximo três páginas. Esse limite faz parte do design do visualizador da ScanInsta: ele mantém cada consulta limitada e o custo em Credits previsível.",
     "howCommentsP4": "A contagem de respostas aparece em cada comentário, mas o texto das respostas individuais não faz parte dos dados públicos que este visualizador recebe; por isso, ele não é exibido."
