@@ -161,6 +161,8 @@ describe("home page ISR shell", () => {
 
       expect(paths).toEqual(expected.map((path) => `/${locale}${path}`));
       expect(html.indexOf('id="features"')).toBeLessThan(html.indexOf('id="related-tools-heading"'));
+      const example = html.match(/<section[^>]+aria-labelledby="profile-example-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+      expect(example.includes(`href="/${locale}/highlights-viewer"`)).toBe(locale !== "es");
     },
   );
 

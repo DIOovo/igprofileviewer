@@ -1,4 +1,5 @@
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import { Link as LocalizedLink } from "@/i18n/navigation";
 import Logo from "./Logo";
 import { site } from "@/lib/site";
 import { getTranslations } from "next-intl/server";
@@ -37,19 +38,22 @@ export default async function Footer() {
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end">
-          {FOOTER_LINK_KEYS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              data-plausible-click={`footer_${link.key}`}
-              data-plausible-section="footer_navigation"
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-            >
-              {link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
-                ? tNav(link.key as any)
-                : t(link.key as any)}
-            </Link>
-          ))}
+          {FOOTER_LINK_KEYS.map((link) => {
+            const FooterLink = link.key === "guides" ? Link : LocalizedLink;
+            return (
+              <FooterLink
+                key={link.href}
+                href={link.href}
+                data-plausible-click={`footer_${link.key}`}
+                data-plausible-section="footer_navigation"
+                className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+              >
+                {link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
+                  ? tNav(link.key as any)
+                  : t(link.key as any)}
+              </FooterLink>
+            );
+          })}
         </nav>
       </div>
 

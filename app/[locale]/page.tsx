@@ -207,15 +207,17 @@ export default async function HomePage() {
             {tHome("seeWhatYouGet")}
           </h2>
           <ProfileExample />
-          <p className="mt-6 text-center text-sm text-slate-600">
-            {tHome("exploringSavedStories")} {" "}
-            <Link
-              href={localizedPath(locale, "/highlights-viewer")}
-              className="font-semibold text-indigo-600 hover:text-indigo-700"
-            >
-              {tHome("highlightsViewerLink")}
-            </Link>
-          </p>
+          {isPagePublished(locale as Locale, "/highlights-viewer") ? (
+            <p className="mt-6 text-center text-sm text-slate-600">
+              {tHome("exploringSavedStories")} {" "}
+              <Link
+                href={localizedPath(locale, "/highlights-viewer")}
+                className="font-semibold text-indigo-600 hover:text-indigo-700"
+              >
+                {tHome("highlightsViewerLink")}
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 

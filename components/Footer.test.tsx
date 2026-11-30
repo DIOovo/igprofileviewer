@@ -5,22 +5,27 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => ({ locale: "en" }));
+
 vi.mock("@/i18n/navigation", () => ({
   Link: (props: { href?: string; children?: ReactNode }) =>
-    createElement("a", { href: props.href }, props.children),
+    createElement("a", { href: mocks.locale === "en" ? props.href : `/${mocks.locale}${props.href}` }, props.children),
 }));
 
 vi.mock("next-intl/server", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     getTranslations: (ns: string) => Promise.resolve(getT(ns)),
-    getLocale: () => Promise.resolve("en"),
+    getLocale: () => Promise.resolve(mocks.locale),
   };
 });
 
 import Footer from "./Footer";
 
-afterEach(cleanup);
+afterEach(() => {
+  mocks.locale = "en";
+  cleanup();
+});
 
 describe("Footer", () => {
   it("links to the core pages including Guides", async () => {
@@ -48,6 +53,13 @@ describe("Footer", () => {
     expect(
       screen.getByRole("link", { name: "support@scaninsta.com" }).getAttribute("href"),
     ).toBe("mailto:support@scaninsta.com");
+  });
+
+  it("links to the English Guides page from a localized footer", async () => {
+    mocks.locale = "fr";
+    render(await Footer());
+    expect(screen.getByRole("link", { name: "Guides" }).getAttribute("href")).toBe("/guides");
+    expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href")).toBe("/fr/highlights-viewer");
   });
 
   it("gives the ToolPilot and SubmitAITools badges explicit width and height", async () => {
