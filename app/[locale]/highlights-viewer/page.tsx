@@ -209,7 +209,13 @@ export default async function HighlightsViewerPage() {
         <div className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><table className="w-full text-left"><thead><tr className="border-b border-slate-200"><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("toolColumn")}</th><th className="p-4 text-sm font-semibold text-slate-500">{tComparison("bestForColumn")}</th></tr></thead><tbody>{[
           [t("comparisonTool1"), t("comparisonBest1")], [t("comparisonTool2"), t("comparisonBest2")], [t("comparisonTool3"), t("comparisonBest3")],
         ].map((row) => <tr key={row[0]} className="border-b border-slate-100 last:border-0"><td className="p-4 font-semibold text-slate-900">{row[0]}</td><td className="p-4 text-sm text-slate-600">{row[1]}</td></tr>)}</tbody></table></div>
-        <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm"><Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link><Link href={localizedPath(locale, "/post-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm">
+          <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link>
+          <Link href={localizedPath(locale, "/post-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link>
+          {locale === "en" ? (
+            <Link href="/follower-tracker" className="font-semibold text-indigo-600 hover:text-indigo-700">view public Instagram followers</Link>
+          ) : null}
+        </div>
       </section>
 
       <ComparisonTable

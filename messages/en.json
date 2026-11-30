@@ -13,7 +13,8 @@
     "links": ["Instagram story viewer","view Instagram highlights","Instagram post viewer","read Instagram comments","ScanInsta vs InstaPV"],
     "pricing": "Pricing",
     "nav": "Follower Viewer",
-    "title": "Instagram Follower Viewer — View Public Followers",
+    "title": "Instagram Follower Viewer & Tracker — View Public Followers",
+    "socialTitle": "Instagram Follower Viewer — View Public Followers",
     "description": "View available followers and following lists for public Instagram accounts. ScanInsta sign-in and Credits required. No Instagram login needed.",
     "intro": "Enter a public Instagram username to see its available followers. Choose Following to see who the account follows. You'll need a ScanInsta account and Credits. No Instagram login required.",
     "signIn": "Sign in to ScanInsta",
@@ -193,6 +194,8 @@
     "highlightsViewerLink": "view Instagram highlights",
     "lookingForLiveStories": "Looking for Stories that are still live?",
     "anonymousStoryViewerLink": "Anonymous Instagram Story Viewer →",
+    "relatedToolsHeading": "Other Instagram tools",
+    "followerTrackerLink": "view public Instagram followers",
     "seeWhatYouGet": "See what you get"
   },
   "heroSearch": {

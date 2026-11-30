@@ -11,8 +11,16 @@ import { site } from "@/lib/site";
 type Props={params:Promise<{locale:Locale}>};
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:Props):Promise<Metadata>{
-  const {locale}=await params;const t=await getTranslations({locale,namespace:"followerTracker"});
-  return buildPageMetadata({locale,path:"/follower-tracker",title:t("title"),description:t("description")});
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "followerTracker" });
+  const title = t("title");
+  const metadata = buildPageMetadata({
+    locale,
+    path: "/follower-tracker",
+    title: locale === "en" ? t("socialTitle") : title,
+    description: t("description"),
+  });
+  return { ...metadata, title };
 }
 export default async function FollowerTrackerPage({params}:Props){
   const {locale}=await params;const t=await getTranslations({locale,namespace:"followerTracker"});
@@ -43,7 +51,12 @@ export default async function FollowerTrackerPage({params}:Props){
     <div className="container-page max-w-4xl space-y-12 pb-16">
       {sections.map(([heading,body],index)=><section key={heading}>
         <h2 className="text-2xl font-bold">{heading}</h2>
-        <p className="mt-4 leading-8 text-slate-600">{body}</p>
+        <p className="mt-4 leading-8 text-slate-600">
+          {body}
+          {locale === "en" && index === 5 ? (
+            <>{" "}To browse saved Stories, use the <Link href="/highlights-viewer" className="text-indigo-700 underline">Instagram highlights viewer</Link>.</>
+          ) : null}
+        </p>
         {index===1?<ol className="mt-5 grid gap-4 sm:grid-cols-3">{steps.map((step,i)=><li key={step}><h3 className="font-semibold">{i+1}. {step}</h3></li>)}</ol>:null}
         {index===2?<div className="mt-5 grid gap-4 sm:grid-cols-2">{(["followers","following"] as const).map(key=><div key={key} className="rounded-xl border p-5"><h3 className="font-semibold">{t(key)}</h3></div>)}</div>:null}
         {index===5?<div className="mt-5 overflow-x-auto"><table className="w-full text-left text-sm">

@@ -150,9 +150,9 @@ export default async function HomePage() {
   }));
 
   const tJsonLd = await getTranslations("jsonLd");
-  const relatedTools = locale === "en"
-    ? []
-    : RELATED_TOOL_LINKS.filter(({ path }) => isPagePublished(locale as Locale, path));
+  const relatedTools = RELATED_TOOL_LINKS.filter(({ path }) =>
+    (locale !== "en" || path === "/follower-tracker") && isPagePublished(locale as Locale, path),
+  );
 
   return (
     <>

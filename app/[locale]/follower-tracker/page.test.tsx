@@ -45,7 +45,10 @@ describe("localized tracker SEO and truthful capability boundaries",()=>{
   const html=renderToStaticMarkup(await Page({params}));
   const document=new DOMParser().parseFromString(html,"text/html");
   expect(document.querySelector("h1")?.textContent).toBe("Instagram Follower Viewer");
-  expect(metadata.title).toBe("Instagram Follower Viewer — View Public Followers");
+  expect(metadata.title).toBe("Instagram Follower Viewer & Tracker — View Public Followers");
+  expect(metadata.openGraph?.title).toBe("Instagram Follower Viewer — View Public Followers");
+  expect(metadata.twitter?.title).toBe("Instagram Follower Viewer — View Public Followers");
+  expect(document.querySelector('section p a[href="/highlights-viewer"]')?.textContent).toBe("Instagram highlights viewer");
   expect(metadata.description).toContain("ScanInsta sign-in and Credits required");
   expect(document.body.textContent).toContain("View the Accounts a Public Instagram Profile Follows");
   expect(document.body.textContent).toContain("two complete snapshots");

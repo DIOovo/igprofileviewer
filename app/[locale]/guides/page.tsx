@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { ogImage, site } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 
@@ -43,7 +44,9 @@ const GUIDES = [
   },
 ];
 
-export default function GuidesPage() {
+export default async function GuidesPage() {
+  const locale = await getLocale();
+
   return (
     <section className="container-page py-14">
       <div className="mx-auto max-w-3xl">
@@ -56,6 +59,9 @@ export default function GuidesPage() {
           privacy-aware way. Each guide focuses on what is publicly available
           and how to read it responsibly — no login, no password, nothing to
           install.
+          {locale === "en" ? (
+            <>{" "}To browse a public account’s followers, use the <Link href="/follower-tracker" className="font-semibold text-indigo-600 hover:text-indigo-700">Instagram follower viewer</Link>.</>
+          ) : null}
         </p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
