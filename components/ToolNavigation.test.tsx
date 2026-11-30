@@ -3,17 +3,22 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => ({ locale: "en" }));
+
 vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     useTranslations: (namespace: string) => getT(namespace),
-    useLocale: () => "en",
+    useLocale: () => mocks.locale,
   };
 });
 
 import ToolNavigation from "./ToolNavigation";
 
-afterEach(cleanup);
+afterEach(() => {
+  mocks.locale = "en";
+  cleanup();
+});
 
 describe("ToolNavigation", () => {
   it("links all five launched tools and identifies the active one", () => {
@@ -29,5 +34,15 @@ describe("ToolNavigation", () => {
       .toBe("/comment-viewer");
     expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href"))
       .toBe("/highlights-viewer");
+  });
+
+  it("shows only the three published Spanish tools", () => {
+    mocks.locale = "es";
+    render(<ToolNavigation active="tracker" />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/es", "/es/anonymous-story-viewer", "/es/follower-tracker",
+    ]);
+    expect(links[2].getAttribute("aria-current")).toBe("page");
   });
 });

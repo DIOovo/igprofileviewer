@@ -21,8 +21,17 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        source: "/es/:viewer(comment-viewer|post-viewer)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+    ];
+  },
   async redirects() {
     return [
+      { source: "/es/instapv-alternative", destination: "/instapv-alternative", statusCode: 301 },
       { source: "/comments-viewer", destination: "/comment-viewer", permanent: true },
       { source: "/de/comments-viewer", destination: "/de/comment-viewer", permanent: true },
       { source: "/fr/comments-viewer", destination: "/fr/comment-viewer", permanent: true },

@@ -37,7 +37,13 @@ describe("localized tracker SEO and truthful capability boundaries",()=>{
   }
   const app=scripts.find(s=>s["@type"]==="SoftwareApplication");
   expect(app.url).toBe(expected);expect(app).not.toHaveProperty("offers");
-  expect(html).toContain((locale==="en"?"":"/"+locale)+"/comment-viewer");
+  if (locale === "es") {
+    const document = new DOMParser().parseFromString(html, "text/html");
+    expect([...document.querySelectorAll("nav a")].map(link => link.getAttribute("href")))
+      .toEqual(["/es/anonymous-story-viewer"]);
+  } else {
+    expect(html).toContain((locale==="en"?"":"/"+locale)+"/comment-viewer");
+  }
  });
  it("prioritizes viewing followers in English and preserves the existing page structure",async()=>{
   const params=Promise.resolve({locale:"en" as const});

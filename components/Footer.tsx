@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Link as LocalizedLink } from "@/i18n/navigation";
 import Logo from "./Logo";
+import { isNavigationLinkVisible } from "@/lib/i18n/published-pages";
 import { site } from "@/lib/site";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 const FOOTER_LINK_KEYS = [
   { href: "/post-viewer", key: "postViewer" },
@@ -18,8 +19,12 @@ const FOOTER_LINK_KEYS = [
 ];
 
 export default async function Footer() {
-  const t = await getTranslations("footer");
-  const tNav = await getTranslations("nav");
+  const [t, tNav, locale] = await Promise.all([
+    getTranslations("footer"),
+    getTranslations("nav"),
+    getLocale(),
+  ]);
+  const footerLinks = FOOTER_LINK_KEYS.filter(({ href }) => isNavigationLinkVisible(locale, href));
 
   return (
     <footer className="border-t border-slate-200 bg-white">
@@ -38,7 +43,7 @@ export default async function Footer() {
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end">
-          {FOOTER_LINK_KEYS.map((link) => {
+          {footerLinks.map((link) => {
             const FooterLink = link.key === "guides" ? Link : LocalizedLink;
             return (
               <FooterLink

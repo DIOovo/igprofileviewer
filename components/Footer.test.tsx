@@ -62,6 +62,17 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href")).toBe("/fr/highlights-viewer");
   });
 
+  it("omits untranslated destinations from the Spanish footer", async () => {
+    mocks.locale = "es";
+    const { container } = render(await Footer());
+    const hrefs = [...container.querySelectorAll("footer nav a")].map((link) => link.getAttribute("href"));
+    expect(hrefs).toContain("/guides");
+    expect(hrefs).toContain("/es/anonymous-story-viewer");
+    for (const path of ["/post-viewer", "/comment-viewer", "/highlights-viewer", "/instapv-alternative"]) {
+      expect(hrefs).not.toContain(`/es${path}`);
+    }
+  });
+
   it("gives the ToolPilot and SubmitAITools badges explicit width and height", async () => {
     const element = await Footer();
     const { container } = render(element as any);

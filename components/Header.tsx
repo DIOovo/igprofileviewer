@@ -8,6 +8,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import { authClient } from "@/lib/auth/client";
 import { useLocale, useTranslations } from "next-intl";
 import { accountPathForLocale } from "@/lib/auth/paths";
+import { isNavigationLinkVisible } from "@/lib/i18n/published-pages";
 import {
   trackPlausible,
   TRACKING_EVENTS,
@@ -43,6 +44,7 @@ export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
   const locale = useLocale();
+  const navLinks = NAV_LINK_KEYS.filter(({ href }) => isNavigationLinkVisible(locale, href));
   const pathname = usePathname();
   const mobileMenu = useRef<HTMLDetailsElement>(null);
 
@@ -91,7 +93,7 @@ export default function Header() {
         <Logo compactOnMobile />
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
           <nav className="hidden items-center gap-1.5 min-[1800px]:flex">
-            {NAV_LINK_KEYS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -108,7 +110,7 @@ export default function Header() {
               {t("menu")}
             </summary>
             <nav className="absolute right-0 top-12 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-              {NAV_LINK_KEYS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
@@ -140,7 +142,7 @@ export default function Header() {
             </summary>
             <div className="absolute right-0 top-12 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
               <nav>
-                {NAV_LINK_KEYS.filter((link) => link.key !== "pricing").map((link) => (
+                {navLinks.filter((link) => link.key !== "pricing").map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}

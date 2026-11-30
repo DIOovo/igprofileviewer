@@ -4,6 +4,7 @@ import { CirclePlay, CircleUserRound, ImageIcon, Layers3, MessageCircle } from "
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedPath } from "@/lib/auth/paths";
+import { isNavigationLinkVisible } from "@/lib/i18n/published-pages";
 
 export type ToolNavigationKey = "profile" | "story" | "post" | "comments" | "highlights" | "tracker";
 
@@ -19,10 +20,11 @@ const TOOLS = [
 export default function ToolNavigation({ active }: { active: ToolNavigationKey }) {
   const t = useTranslations("nav");
   const locale = useLocale();
+  const tools = TOOLS.filter(({ href }) => isNavigationLinkVisible(locale, href));
 
   return (
-    <nav aria-label={t("menu")} className="mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-      {TOOLS.map(({ key, href, labelKey, Icon }) => {
+    <nav aria-label={t("menu")} className={`mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 ${locale === "es" ? "" : "lg:grid-cols-6"}`}>
+      {tools.map(({ key, href, labelKey, Icon }) => {
         const selected = key === active;
         return (
           <Link

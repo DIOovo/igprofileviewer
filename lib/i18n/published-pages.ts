@@ -43,6 +43,17 @@ const publishedPages: Record<Locale, PagePath[]> = {
   es: ["/", "/anonymous-story-viewer", "/follower-tracker"],
 };
 
+const hiddenSpanishNavigationPaths = new Set([
+  "/post-viewer",
+  "/comment-viewer",
+  "/highlights-viewer",
+  "/instapv-alternative",
+]);
+
+export function isNavigationLinkVisible(locale: string, path: string): boolean {
+  return locale !== "es" || !hiddenSpanishNavigationPaths.has(path);
+}
+
 export function isPagePublished(locale: Locale, path: PagePath): boolean {
   return publishedPages[locale]?.includes(path) ?? false;
 }

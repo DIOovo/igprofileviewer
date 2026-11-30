@@ -7,6 +7,7 @@ import ToolNavigation from "@/components/ToolNavigation";
 import JsonLd from "@/components/JsonLd";
 import { localizedPath } from "@/lib/auth/paths";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
+import { isNavigationLinkVisible } from "@/lib/i18n/published-pages";
 import { site } from "@/lib/site";
 type Props={params:Promise<{locale:Locale}>};
 export const dynamic="force-dynamic";
@@ -76,7 +77,9 @@ export default async function FollowerTrackerPage({params}:Props){
         {([["/anonymous-story-viewer","Instagram story viewer"],["/highlights-viewer","view Instagram highlights"],
           ["/post-viewer","Instagram post viewer"],["/comment-viewer","read Instagram comments"],
           ["/instapv-alternative","ScanInsta vs InstaPV"]] as const).map(([path],i)=>
-          <Link key={path} href={localizedPath(locale,path)}>{links[i]}</Link>)}
+          isNavigationLinkVisible(locale, path)
+            ? <Link key={path} href={localizedPath(locale,path)}>{links[i]}</Link>
+            : null)}
       </nav>
     </div>
   </>;

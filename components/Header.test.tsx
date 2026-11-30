@@ -66,6 +66,22 @@ describe("Header account navigation", () => {
     expect(links.every((link) => link.getAttribute("href") === "/instapv-alternative")).toBe(true);
   });
 
+  it("omits untranslated pages in all three Spanish header menus", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    mocks.useLocale.mockReturnValue("es");
+    const { container } = render(<Header />);
+
+    for (const section of ["header_desktop", "header_menu", "header_mobile_menu"]) {
+      const hrefs = [...container.querySelectorAll(`nav a[data-plausible-section="${section}"]`)]
+        .map((link) => link.getAttribute("href"));
+      expect(hrefs).toContain("/anonymous-story-viewer");
+      expect(hrefs).not.toContain("/post-viewer");
+      expect(hrefs).not.toContain("/comment-viewer");
+      expect(hrefs).not.toContain("/highlights-viewer");
+      expect(hrefs).not.toContain("/instapv-alternative");
+    }
+  });
+
   it("keeps a branded Pricing link directly visible in the mobile header", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
