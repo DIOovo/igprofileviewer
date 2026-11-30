@@ -188,11 +188,14 @@
     "descriptionPaid": "Consultez les profils Instagram publics, bios, abonnés et publications. Une recherche gratuite par jour après connexion à ScanInsta. Sans connexion Instagram.",
     "tagline": "Consultez n'importe quel profil Instagram public — bio, nombre d'abonnés et publications récentes. Sans connexion à Instagram, sans mot de passe ni application.",
     "lookingUpOnePost": "Vous cherchez une publication en particulier ?",
-    "postViewerLink": "Visionneuse de publications Instagram →",
+    "postViewerLink": "Voir une publication Instagram →",
     "exploringSavedStories": "Vous explorez des stories enregistrées ?",
     "highlightsViewerLink": "voir les highlights Instagram",
     "lookingForLiveStories": "Vous cherchez des stories encore en ligne ?",
-    "anonymousStoryViewerLink": "Visionneuse de stories Instagram anonyme →",
+    "anonymousStoryViewerLink": "Voir les stories Instagram anonymement →",
+    "relatedToolsHeading": "Autres outils Instagram",
+    "commentViewerLink": "Lire les commentaires des publications publiques →",
+    "followerTrackerLink": "Voir les abonnés de comptes Instagram publics →",
     "seeWhatYouGet": "Voir ce que vous obtenez"
   },
   "heroSearch": {

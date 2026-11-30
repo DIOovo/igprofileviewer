@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Locale } from "@/i18n/config";
 
 vi.mock("next-intl/server", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     getTranslations: (ns: string) => Promise.resolve(getT(ns)),
-    getLocale: () => Promise.resolve("en"),
+    getLocale: () => Promise.resolve(mocks.locale),
   };
 });
 
@@ -14,11 +15,12 @@ vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     useTranslations: (ns: string) => getT(ns),
-    useLocale: () => "en",
+    useLocale: () => mocks.locale,
   };
 });
 
 const mocks = vi.hoisted(() => ({
+  locale: "en" as Locale,
   isAdEnabled: vi.fn(),
   profileExample: vi.fn(),
 }));
@@ -83,7 +85,10 @@ import PrivacyPage from "./privacy/page";
 import TermsPage from "./terms/page";
 import ContactPage from "./contact/page";
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  mocks.locale = "en";
+  vi.unstubAllEnvs();
+});
 
 async function renderHomePage() {
   const element = await HomePage();
@@ -135,8 +140,28 @@ describe("home page ISR shell", () => {
     expect(html).toContain('href="/post-viewer"');
     expect(html).toContain('href="/highlights-viewer"');
     expect(html).toContain("view Instagram highlights");
+    expect(html).not.toContain('id="related-tools-heading"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
   });
+
+  it.each(["de", "fr", "pt-br", "es"] as const)(
+    "links only to published tool pages in the localized homepage body: %s",
+    async (locale) => {
+      mocks.locale = locale;
+      mocks.isAdEnabled.mockReturnValue(false);
+      mocks.profileExample.mockReturnValue(createElement("div"));
+
+      const html = await renderHomePage();
+      const links = html.match(/<section[^>]+aria-labelledby="related-tools-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+      const paths = [...links.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
+      const expected = locale === "es"
+        ? ["/anonymous-story-viewer", "/follower-tracker"]
+        : ["/anonymous-story-viewer", "/comment-viewer", "/post-viewer", "/follower-tracker"];
+
+      expect(paths).toEqual(expected.map((path) => `/${locale}${path}`));
+      expect(html.indexOf('id="features"')).toBeLessThan(html.indexOf('id="related-tools-heading"'));
+    },
+  );
 
   it("advertises public post viewing in the WebApplication schema", async () => {
     mocks.isAdEnabled.mockReturnValue(false);

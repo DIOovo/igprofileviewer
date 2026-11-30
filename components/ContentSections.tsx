@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Link as LocalizedLink } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export default async function ContentSections() {
-  const t = await getTranslations("contentSections");
+  const [t, locale] = await Promise.all([getTranslations("contentSections"), getLocale()]);
 
   return (
     <section className="container-page py-14">
@@ -44,12 +44,14 @@ export default async function ContentSections() {
               {t("instapvAlternativeLink")}
             </LocalizedLink>
           </p>
-          <Link
-            href="/guides"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
-          >
-            {t("exploreGuides")}
-          </Link>
+          {locale !== "pt-br" ? (
+            <Link
+              href="/guides"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+            >
+              {t("exploreGuides")}
+            </Link>
+          ) : null}
         </div>
       </div>
     </section>

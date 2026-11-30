@@ -59,8 +59,11 @@ describe("Anonymous Story Viewer page", () => {
   });
 
   it("keeps localized Story metadata aligned with the updated focus", () => {
-    for (const messages of [de, fr, ptBr]) {
+    for (const messages of [de, fr]) {
       expect(messages.anonymousStoryViewer.h1).toBe("Instagram Anonymous Story Viewer");
+    }
+    expect(ptBr.anonymousStoryViewer.h1).toBe("Ver Stories do Instagram Anonimamente");
+    for (const messages of [de, fr, ptBr]) {
       expect(messages.anonymousStoryViewer.description.length).toBeLessThanOrEqual(160);
       expect(messages.anonymousStoryViewer.description).toContain("Instagram Anonymous Story Viewer");
     }

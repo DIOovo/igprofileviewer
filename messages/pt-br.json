@@ -188,11 +188,14 @@
     "descriptionPaid": "Veja perfis públicos do Instagram, bios, seguidores e posts. Uma consulta grátis por dia após entrar no ScanInsta. Sem login no Instagram.",
     "tagline": "Veja qualquer perfil público do Instagram — bio, número de seguidores e publicações recentes. Sem login do Instagram, sem senha, sem app.",
     "lookingUpOnePost": "Quer consultar uma publicação?",
-    "postViewerLink": "Visualizador de Publicações do Instagram →",
+    "postViewerLink": "Ver uma publicação individual →",
     "exploringSavedStories": "Explorando Stories salvos?",
     "highlightsViewerLink": "ver destaques do Instagram",
     "lookingForLiveStories": "Procurando Stories que ainda estão no ar?",
-    "anonymousStoryViewerLink": "Visualizador Anônimo de Stories do Instagram →",
+    "anonymousStoryViewerLink": "Ver Stories do Instagram anonimamente →",
+    "relatedToolsHeading": "Outras ferramentas do Instagram",
+    "commentViewerLink": "Ver comentários de publicações públicas →",
+    "followerTrackerLink": "Ver seguidores de contas públicas →",
     "seeWhatYouGet": "Veja o que está disponível"
   },
   "heroSearch": {
@@ -754,7 +757,7 @@
   "anonymousStoryViewer": {
     "title": "Ver Stories do Instagram Anonimamente — Anônimo Story Viewer",
     "description": "Instagram Anonymous Story Viewer: veja Stories públicos sem login no Instagram. Uma consulta grátis por dia após entrar no ScanInsta.",
-    "h1": "Instagram Anonymous Story Viewer",
+    "h1": "Ver Stories do Instagram Anonimamente",
     "subtitle": "Veja Stories do Instagram anonimamente: digite um nome de usuário público e veja Stories públicos ativos no navegador — sem login do Instagram, sem senha, sem instalação e sem vincular nada à sua conta do Instagram.",
     "exampleHeading": "Veja o que você obtém",
     "exampleLabel": "Exemplo capturado",

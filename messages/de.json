@@ -188,11 +188,14 @@
     "descriptionPaid": "Öffentliche Instagram-Profile, Bios, Followerzahlen und Beiträge ansehen. Täglich 1 kostenlose Abfrage nach ScanInsta-Anmeldung. Kein Instagram-Login.",
     "tagline": "Jedes öffentliche Instagram-Profil ansehen — Bio, Followerzahl und aktuelle Beiträge. Keine Instagram-Anmeldung, kein Passwort, keine App nötig.",
     "lookingUpOnePost": "Einen einzelnen Beitrag suchen?",
-    "postViewerLink": "Instagram Beitrags-Viewer →",
+    "postViewerLink": "Einen einzelnen Instagram-Beitrag ansehen →",
     "exploringSavedStories": "Gespeicherte Stories entdecken?",
     "highlightsViewerLink": "Instagram-Highlights ansehen",
     "lookingForLiveStories": "Aktive Stories suchen?",
-    "anonymousStoryViewerLink": "Anonymer Instagram Story-Viewer →",
+    "anonymousStoryViewerLink": "Instagram-Stories anonym ansehen →",
+    "relatedToolsHeading": "Weitere Instagram-Tools",
+    "commentViewerLink": "Kommentare zu öffentlichen Beiträgen lesen →",
+    "followerTrackerLink": "Follower öffentlicher Instagram-Konten ansehen →",
     "seeWhatYouGet": "Sehen Sie, was Sie erhalten"
   },
   "heroSearch": {

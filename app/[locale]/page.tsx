@@ -22,6 +22,15 @@ import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { resolveCurrency } from "@/lib/currency-server";
 import { getTranslations, getLocale } from "next-intl/server";
 import { localizedPath } from "@/lib/auth/paths";
+import { isPagePublished } from "@/lib/i18n/published-pages";
+import type { Locale } from "@/i18n/config";
+
+const RELATED_TOOL_LINKS = [
+  { path: "/anonymous-story-viewer", label: "anonymousStoryViewerLink" },
+  { path: "/comment-viewer", label: "commentViewerLink" },
+  { path: "/post-viewer", label: "postViewerLink" },
+  { path: "/follower-tracker", label: "followerTrackerLink" },
+] as const;
 
 export async function generateMetadata({
   params,
@@ -141,6 +150,9 @@ export default async function HomePage() {
   }));
 
   const tJsonLd = await getTranslations("jsonLd");
+  const relatedTools = locale === "en"
+    ? []
+    : RELATED_TOOL_LINKS.filter(({ path }) => isPagePublished(locale as Locale, path));
 
   return (
     <>
@@ -209,6 +221,24 @@ export default async function HomePage() {
 
       <HowItWorks />
       <FeatureCards freeTierEnabled={freeTierEnabled} />
+      {relatedTools.length > 0 ? (
+        <section className="container-page pb-12" aria-labelledby="related-tools-heading">
+          <div className="mx-auto max-w-3xl">
+            <h2 id="related-tools-heading" className="text-xl font-bold text-slate-900 sm:text-2xl">
+              {tHome("relatedToolsHeading")}
+            </h2>
+            <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {relatedTools.map(({ path, label }) => (
+                <li key={path}>
+                  <Link href={localizedPath(locale, path)} className="font-semibold text-indigo-600 hover:underline">
+                    {tHome(label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
       <UseCases />
       <ComparisonTable freeTierEnabled={freeTierEnabled} />
 
