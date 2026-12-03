@@ -28,3 +28,11 @@ export function consumeProfileLookupIntent(locale: string): string | null {
     return null;
   }
 }
+
+export function clearProfileLookupIntent(): void {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // The page can still close the dialog when storage is unavailable.
+  }
+}

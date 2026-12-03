@@ -45,6 +45,7 @@ const STATUS_BY_CODE: Record<ProfileErrorCode, number> = {
   BOT_VERIFICATION_UNAVAILABLE: 503,
   FREE_DAILY_LIMIT_REACHED: 429,
   FREE_VIEWER_DAILY_LIMIT_REACHED: 429,
+  FREE_VIEWER_LOOKUP_IN_PROGRESS: 409,
   FREE_VIEWER_BUDGET_REACHED: 503,
   MONTHLY_CREDIT_LIMIT_REACHED: 402,
   AUTH_REQUIRED: 401,
@@ -83,6 +84,12 @@ function error(code: ProfileErrorCode, message: string, details?: Omit<ProfileEr
   return { ok: false, error: { code, message, ...details } };
 }
 
+function nextFreeReset(): string {
+  const reset = new Date();
+  reset.setUTCHours(24, 0, 0, 0);
+  return reset.toISOString();
+}
+
 function hashValue(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
@@ -92,7 +99,7 @@ function quotaError(identity: BillingIdentity): ProfileResponse {
     return error(
       "FREE_DAILY_LIMIT_REACHED",
       "Sign in for the daily free Profile Viewer lookup or use Credits for additional lookups.",
-      { pricingUrl: "/pricing" },
+      { pricingUrl: "/pricing", freeResetsAt: nextFreeReset() },
     );
   }
   if (identity.plan === "free") {
@@ -197,12 +204,13 @@ export async function POST(request: Request) {
         ? await entitlementStore.claimChatgptFreeAttempt!(promotion, anonymousIdentityHash, requestId)
         : await entitlementStore.claimViewerFreeAttempt(identity.accountId!, anonymousIdentityHash, "profile", requestId);
       if (!claimed.ok) {
+        if (claimed.reason === "in_progress") {
+          return respond(error("FREE_VIEWER_LOOKUP_IN_PROGRESS", "A free Profile Viewer lookup is already in progress."), requestId);
+        }
         return respond(error(
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
-          promotion ? CHATGPT_LIMIT_MESSAGE : claimed.reason === "in_progress"
-            ? "A free Profile Viewer lookup is already in progress."
-            : "Your daily free Profile Viewer lookup has been used. Choose Credits to continue.",
-          { pricingUrl: "/pricing" },
+          promotion ? CHATGPT_LIMIT_MESSAGE : "Your daily free Profile Viewer lookup has been used. Choose Credits to continue.",
+          { pricingUrl: "/pricing", freeResetsAt: nextFreeReset() },
         ), requestId);
       }
       const freeAttempt: ViewerFreeAttemptReservation = claimed.reservation;
@@ -252,6 +260,10 @@ export async function POST(request: Request) {
           outcome: "provider_error",
         });
         return respond(error("INTERNAL", "Profile lookup failed."), requestId);
+      } finally {
+        if (freeAttempt.pendingKeys) {
+          await entitlementStore.finishViewerFreeAttempt(freeAttempt).catch(() => undefined);
+        }
       }
 
       const result = lookup.response;
@@ -270,7 +282,7 @@ export async function POST(request: Request) {
           providerCreditsUsed: lookup.providerCreditsUsed ?? 0,
           outcome: "limit_reached",
         });
-        return respond(result, requestId);
+        return respond({ ...result, error: { ...result.error, freeResetsAt: nextFreeReset() } }, requestId);
       }
 
       await entitlementStore.recordUsage({

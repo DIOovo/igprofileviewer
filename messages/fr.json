@@ -199,6 +199,12 @@
     "seeWhatYouGet": "Voir ce que vous obtenez"
   },
   "heroSearch": {
+    "lookupSignInTitle": "Continuer la recherche de @{username}",
+    "lookupSignInCancel": "Revenir à la recherche",
+    "lookupInProgress": "Votre recherche gratuite est déjà en cours. Attendez sa fin, puis réessayez.",
+    "freeResetAt": "Les recherches gratuites sont réinitialisées le {time} (heure locale).",
+    "useOneCredit": "Utiliser 1 crédit pour continuer",
+    "buyCredits": "Voir les packs de crédits",
     "lookupRestored": "Votre nom d’utilisateur est prêt. Terminez la vérification, puis sélectionnez « Voir le profil » pour continuer.",
     "intentUnavailable": "Votre recherche n’a pas pu être enregistrée. Autorisez le stockage de session et réessayez.",
     "placeholder": "Saisissez un nom d'utilisateur Instagram",

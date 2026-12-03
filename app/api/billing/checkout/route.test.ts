@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { WaffoPancakeError } from "@waffo/pancake-ts";
 
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
@@ -68,6 +69,23 @@ describe("POST /api/billing/checkout", () => {
     mocks.createDodoCheckout.mockRejectedValue(new Error("failed"));
     expect((await post("pro_monthly", INTENT_ID, { currency: "EUR" })).status).toBe(500);
     expect(mocks.createCheckout).not.toHaveBeenCalled();
+  });
+  it("logs the Waffo failure layer without provider messages on a rejected credit checkout", async () => {
+    mocks.getCurrentUser.mockResolvedValue({ providerUserId: "u1" });
+    mocks.createCheckout.mockRejectedValue(new WaffoPancakeError(400, [
+      { layer: "product", message: "private provider details" },
+    ]));
+    const logger = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const response = await post("credits_1000");
+      expect(response.status).toBe(500);
+      await expect(response.json()).resolves.toEqual({ error: { code: "CHECKOUT_CREATE_FAILED" } });
+      expect(logger).toHaveBeenCalledWith("[billing:checkout] create checkout session failed", {
+        sku: "credits_1000", currency: "USD", status: 400, layer: "product",
+      });
+    } finally {
+      logger.mockRestore();
+    }
   });
   it("rejects Pass and explicit invalid currencies in Dodo mode", async () => {
     vi.stubEnv("BILLING_PROVIDER", "dodo");

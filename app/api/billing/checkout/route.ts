@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ErrorLayer, WaffoPancakeError } from "@waffo/pancake-ts";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/server";
 import { createWaffoClient } from "@/lib/billing/waffo";
@@ -16,6 +17,7 @@ function error(code: string, status: number) {
 }
 
 const INTENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const WAFFO_ERROR_LAYERS = new Set<string>(Object.values(ErrorLayer));
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -88,7 +90,10 @@ export async function POST(request: Request) {
     return error(pending ? "CHECKOUT_PENDING" : "CHECKOUT_CREATE_FAILED", pending ? 409 : 500);
   }
   const client = createWaffoClient();
-  if (!client) return error("CHECKOUT_CREATE_FAILED", 500);
+  if (!client) {
+    console.error("[billing:checkout] Waffo client not configured", { sku, currency });
+    return error("CHECKOUT_CREATE_FAILED", 500);
+  }
   const requestedReturnTo = requestBody.returnTo;
   const returnLocale = typeof requestedReturnTo === "string"
     ? localeForPath(requestedReturnTo)
@@ -124,10 +129,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ checkoutUrl: result.checkoutUrl });
   } catch (cause) {
     const status =
-      cause && typeof cause === "object" && "status" in cause
-        ? (cause as { status: unknown }).status
+      cause && typeof cause === "object" && "status" in cause && typeof cause.status === "number"
+        ? cause.status
         : undefined;
-    console.error("[billing:checkout] create checkout session failed", { sku, status });
+    const layer = cause instanceof WaffoPancakeError ? cause.errors[0]?.layer : undefined;
+    console.error("[billing:checkout] create checkout session failed", {
+      sku, currency, status,
+      ...(layer && WAFFO_ERROR_LAYERS.has(layer) ? { layer } : {}),
+    });
     return error("CHECKOUT_CREATE_FAILED", 500);
   }
 }

@@ -14,7 +14,10 @@ function requestFailureCategory(error: unknown) {
     : "request_error";
 }
 
-export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: AuthReturnTo }) {
+export default function EmailOtpSignIn({
+  returnTo = "/",
+  inline = false,
+}: { returnTo?: AuthReturnTo; inline?: boolean }) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const tool = lookupToolForAuthReturnTo(returnTo);
@@ -102,7 +105,7 @@ export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: AuthRetu
 
   if (phase === "otp") {
     return (
-      <form onSubmit={handleVerify} className="mt-8 space-y-4">
+      <form onSubmit={handleVerify} className={inline ? "mt-5 space-y-4" : "mt-8 space-y-4"}>
         <p className="text-sm text-slate-600">
           {t.rich("codeSent", { address: email.trim(), email: (chunks) => <span className="font-medium">{chunks}</span> })}
         </p>
@@ -158,7 +161,7 @@ export default function EmailOtpSignIn({ returnTo = "/" }: { returnTo?: AuthRetu
   }
 
   return (
-    <form onSubmit={handleSend} className="mt-8 space-y-4">
+    <form onSubmit={handleSend} className={inline ? "mt-5 space-y-4" : "mt-8 space-y-4"}>
       <div>
         <label
           htmlFor="email-input"

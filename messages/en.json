@@ -199,6 +199,12 @@
     "seeWhatYouGet": "See what you get"
   },
   "heroSearch": {
+    "lookupSignInTitle": "Keep looking up @{username}",
+    "lookupSignInCancel": "Back to search",
+    "lookupInProgress": "Your free lookup is already in progress. Wait for it to finish, then try again.",
+    "freeResetAt": "Free lookups reset on {time} (your local time).",
+    "useOneCredit": "Use 1 Credit to continue",
+    "buyCredits": "View credit packs",
     "lookupRestored": "Your username is ready. Complete verification, then select View Profile to continue.",
     "intentUnavailable": "We couldn't save your lookup. Please allow session storage and try again.",
     "placeholder": "Enter an Instagram username",

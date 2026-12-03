@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   createCache: vi.fn(),
   createEntitlements: vi.fn(),
   resolveIdentity: vi.fn(),
+  resolveAuthenticatedIdentity: vi.fn(),
   lookup: vi.fn(),
   verify: vi.fn(),
   socialCrawl: vi.fn(),
@@ -12,7 +13,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/profile/cache", () => ({ createProfileCacheFromEnv: mocks.createCache }));
 vi.mock("@/lib/entitlements/store", () => ({ createEntitlementStoreFromEnv: mocks.createEntitlements }));
-vi.mock("@/lib/entitlements/identity", () => ({ resolveBillingIdentity: mocks.resolveIdentity }));
+vi.mock("@/lib/entitlements/identity", () => ({
+  resolveBillingIdentity: mocks.resolveIdentity,
+  resolveAuthenticatedBillingIdentity: mocks.resolveAuthenticatedIdentity,
+}));
 vi.mock("@/lib/feature-flags", () => ({ isFreeTierEnabled: () => Promise.resolve(true) }));
 vi.mock("@/lib/profile/service", () => ({ getProfileWithCache: mocks.lookup }));
 vi.mock("@/lib/security/turnstile", () => ({ verifyTurnstileToken: mocks.verify }));
@@ -43,6 +47,8 @@ const entitlements = {
   incrementBaseRate: vi.fn().mockResolvedValue(1),
   reserve: vi.fn().mockResolvedValue({ ok: true, reservation }),
   reservePass: vi.fn().mockResolvedValue({ ok: true, reservation: passReservation }),
+  claimViewerFreeAttempt: vi.fn(),
+  finishViewerFreeAttempt: vi.fn().mockResolvedValue(undefined),
   commit: vi.fn().mockResolvedValue(undefined),
   release: vi.fn().mockResolvedValue(undefined),
   recordUsage: vi.fn().mockResolvedValue(undefined),
@@ -74,6 +80,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllEnvs();
 });
@@ -161,9 +168,35 @@ describe("POST /api/profile", () => {
         code: "FREE_DAILY_LIMIT_REACHED",
         message: "Sign in for the daily free Profile Viewer lookup or use Credits for additional lookups.",
         pricingUrl: "/pricing",
+        freeResetsAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/),
       },
     });
     expect(mocks.lookup).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    ["in_progress", 409, "FREE_VIEWER_LOOKUP_IN_PROGRESS", undefined],
+    ["account_limit", 429, "FREE_VIEWER_DAILY_LIMIT_REACHED", "2026-12-04T00:00:00.000Z"],
+  ])("distinguishes a free Profile request blocked by %s", async (reason, status, code, freeResetsAt) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-03T23:55:00.000Z"));
+    mocks.resolveAuthenticatedIdentity.mockResolvedValue({ accountId: "account", plan: "free" });
+    entitlements.claimViewerFreeAttempt.mockResolvedValue({ ok: false, reason });
+    const response = await POST(request({ input: "nasa", turnstileToken: "fresh", billingMode: "free" }));
+    const result = await response.json();
+    expect(response.status).toBe(status);
+    expect(result.error.code).toBe(code);
+    expect(result.error.freeResetsAt).toBe(freeResetsAt);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it("clears the free lookup's pending marker after the lookup finishes", async () => {
+    mocks.resolveAuthenticatedIdentity.mockResolvedValue({ accountId: "account", plan: "free" });
+    const freeAttempt = { tool: "profile", requestId: "r1", pendingKeys: ["account-pending", "ip-pending"] };
+    entitlements.claimViewerFreeAttempt.mockResolvedValue({ ok: true, reservation: freeAttempt });
+    const response = await POST(request({ input: "nasa", turnstileToken: "fresh", billingMode: "free" }));
+    expect(response.status).toBe(200);
+    expect(entitlements.finishViewerFreeAttempt).toHaveBeenCalledWith(freeAttempt);
   });
 
   it("derives anonymous identity from IP without any cookie quota", async () => {

@@ -55,6 +55,11 @@ export const ERROR_COPY: Record<ProfileErrorCode, ErrorCopy> = {
     description: "Your free lookup for this tool has been used today. Choose Credits to continue.",
     retryable: false,
   },
+  FREE_VIEWER_LOOKUP_IN_PROGRESS: {
+    title: "Free lookup in progress",
+    description: "Please wait for the current lookup to finish, then try again.",
+    retryable: true,
+  },
   FREE_VIEWER_BUDGET_REACHED: {
     title: "Free viewer budget exhausted",
     description: "Today's free viewer budget is fully used. Please try again tomorrow or choose Credits.",

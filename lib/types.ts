@@ -29,6 +29,7 @@ export type ProfileErrorCode =
   | "BOT_VERIFICATION_UNAVAILABLE"
   | "FREE_DAILY_LIMIT_REACHED"
   | "FREE_VIEWER_DAILY_LIMIT_REACHED"
+  | "FREE_VIEWER_LOOKUP_IN_PROGRESS"
   | "FREE_VIEWER_BUDGET_REACHED"
   | "MONTHLY_CREDIT_LIMIT_REACHED"
   | "AUTH_REQUIRED"
@@ -54,6 +55,7 @@ export type ProfileError = {
   upgradePlan?: "pro" | "team" | null;
   extraCreditsAvailable?: boolean;
   actionUrl?: string;
+  freeResetsAt?: string;
 };
 
 export type ProfileResponse =

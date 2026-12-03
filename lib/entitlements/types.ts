@@ -51,6 +51,7 @@ export type ViewerFreeAttemptReservation = {
   tool: ViewerTool;
   campaignReservationKey?: string;
   feedbackBonusKey?: string;
+  pendingKeys?: [string, string];
 };
 
 export type ViewerFreeAttemptResult =
@@ -97,6 +98,7 @@ export interface EntitlementStore {
     tool: ViewerTool,
     requestId: string,
   ): Promise<ViewerFreeAttemptResult>;
+  finishViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
   releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
   claimViewerFreeProviderCall(limit: number): Promise<boolean>;
   reserve(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;

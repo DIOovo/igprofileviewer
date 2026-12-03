@@ -199,6 +199,12 @@
     "seeWhatYouGet": "Sehen Sie, was Sie erhalten"
   },
   "heroSearch": {
+    "lookupSignInTitle": "Suche nach @{username} fortsetzen",
+    "lookupSignInCancel": "Zurück zur Suche",
+    "lookupInProgress": "Deine kostenlose Abfrage läuft bereits. Warte, bis sie fertig ist, und versuche es erneut.",
+    "freeResetAt": "Kostenlose Abfragen werden am {time} zurückgesetzt (Ortszeit).",
+    "useOneCredit": "Mit 1 Credit fortfahren",
+    "buyCredits": "Credit-Pakete ansehen",
     "lookupRestored": "Dein Benutzername ist bereit. Schließe die Verifizierung ab und wähle „Profil ansehen“, um fortzufahren.",
     "intentUnavailable": "Deine Abfrage konnte nicht gespeichert werden. Bitte erlaube Sitzungsspeicher und versuche es erneut.",
     "placeholder": "Instagram-Benutzername eingeben",

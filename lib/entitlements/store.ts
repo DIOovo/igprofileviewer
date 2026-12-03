@@ -219,19 +219,39 @@ export class RedisEntitlementStore implements EntitlementStore {
     const { day, ttl } = this.utcDayWindow();
     const accountKey = `viewer-free-account:${accountId}:${tool}:${day}`;
     const ipKey = `viewer-free-ip:${identityHash}:${tool}:${day}`;
-    const script =
-      'local account = redis.call("get", KEYS[1]); local ip = redis.call("get", KEYS[2]); if account == ARGV[1] or ip == ARGV[1] then return -2 end; if account then return 0 end; if ip then return -1 end; redis.call("set", KEYS[1], ARGV[1], "EX", ARGV[2]); redis.call("set", KEYS[2], ARGV[1], "EX", ARGV[2]); return 1';
+    const pendingKeys: [string, string] | undefined = tool === "profile"
+      ? [`${accountKey}:pending`, `${ipKey}:pending`]
+      : undefined;
+    const keys = [accountKey, ipKey, ...(pendingKeys ?? [])];
+    const script = `
+      local account = redis.call("get", KEYS[1])
+      local ip = redis.call("get", KEYS[2])
+      if account == ARGV[1] or ip == ARGV[1] then return -2 end
+      if #KEYS == 4 then
+        if account and account == redis.call("get", KEYS[3]) then return -2 end
+        if ip and ip == redis.call("get", KEYS[4]) then return -2 end
+      end
+      if account then return 0 end
+      if ip then return -1 end
+      redis.call("set", KEYS[1], ARGV[1], "EX", ARGV[2])
+      redis.call("set", KEYS[2], ARGV[1], "EX", ARGV[2])
+      if #KEYS == 4 then
+        redis.call("set", KEYS[3], ARGV[1], "EX", ARGV[3])
+        redis.call("set", KEYS[4], ARGV[1], "EX", ARGV[3])
+      end
+      return 1
+    `;
     const result = await this.redis<number>([
       "EVAL",
       script,
-      2,
-      accountKey,
-      ipKey,
+      keys.length,
+      ...keys,
       requestId,
       ttl,
+      Math.min(ttl, 120),
     ]);
     if (result === 1) {
-      return { ok: true, reservation: { accountKey, ipKey, requestId, tool } };
+      return { ok: true, reservation: { accountKey, ipKey, requestId, tool, pendingKeys } };
     }
     if (result === 0 || result === -1) {
       const bonus = await this.reserveLookupFeedbackBonus("account", accountId, tool, requestId);
@@ -241,6 +261,17 @@ export class RedisEntitlementStore implements EntitlementStore {
       ok: false,
       reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit",
     };
+  }
+
+  async finishViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void> {
+    if (!reservation.pendingKeys) return;
+    const script = `
+      for _, key in ipairs(KEYS) do
+        if redis.call("get", key) == ARGV[1] then redis.call("del", key) end
+      end
+      return 1
+    `;
+    await this.redis(["EVAL", script, 2, ...reservation.pendingKeys, reservation.requestId]);
   }
 
   async releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void> {

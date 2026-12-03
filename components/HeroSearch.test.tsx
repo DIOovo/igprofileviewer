@@ -51,6 +51,11 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/");
   window.plausible = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
 });
 afterEach(() => {
   cleanup();
@@ -138,7 +143,7 @@ describe("HeroSearch", () => {
     expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toMatch(/nasa|not-tracked|fresh-token/);
   });
 
-  it("sends an anonymous valid submit to login once, without verification or a profile request", () => {
+  it("opens inline sign-in once and retains the anonymous lookup without calling the profile API", () => {
     mocks.session.mockReturnValue({ data: null, isPending: false });
     stubConfigPending();
     render(createElement(HeroSearch, { profileLookupEnabled: true }));
@@ -146,7 +151,9 @@ describe("HeroSearch", () => {
     const button = screen.getByRole("button", { name: "View Profile" });
     fireEvent.click(button);
     fireEvent.click(button);
-    expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/auth/sign-in?returnTo=%2F%23search");
+    expect(screen.getByRole("dialog", { name: "Keep looking up @nasa" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Email address" })).toBeTruthy();
+    expect(mocks.push).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
     expect(mocks.fetchProfile).not.toHaveBeenCalled();
     expect(screen.queryByText("Complete verification")).toBeNull();
@@ -155,6 +162,54 @@ describe("HeroSearch", () => {
     expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileLoginRequired, {
       props: { tool: "profile", source: "home", signed_in: false, billing_mode: "free" },
     });
+    expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileSignInShown, {
+      props: { locale: "en", tool: "profile", source: "home" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Back to search" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(sessionStorage.getItem("profile-lookup-intent")).toBeNull();
+    expect((screen.getByRole("textbox", { name: "Enter an Instagram username" }) as HTMLInputElement).value).toBe("nasa");
+  });
+
+  it("shows the next reset and lets users with credits explicitly retry after fresh verification", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
+      ok: true,
+      json: () => Promise.resolve(url === "/api/account/balance"
+        ? { creditsRemaining: 2, passesRemaining: 0 }
+        : { siteKey: "site-key", verificationRequired: true }),
+    })));
+    mocks.fetchProfile
+      .mockResolvedValueOnce({ ok: false, error: {
+        code: "FREE_VIEWER_DAILY_LIMIT_REACHED", message: "limit", freeResetsAt: "2026-12-04T00:00:00Z",
+      } })
+      .mockResolvedValueOnce({ ok: false, error: { code: "NOT_FOUND", message: "not found" } });
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    fireEvent.click(await screen.findByText("Complete verification"));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect(await screen.findByText(/Free lookups reset on/)).toBeTruthy();
+    const useCredit = await screen.findByRole("button", { name: "Use 1 Credit to continue" }) as HTMLButtonElement;
+    expect(useCredit.disabled).toBe(true);
+    fireEvent.click(screen.getByText("Complete verification"));
+    fireEvent.click(useCredit);
+    await waitFor(() => expect(mocks.fetchProfile).toHaveBeenLastCalledWith("nasa", "fresh-token", "credits", "credits", undefined));
+    expect(mocks.fetchProfile).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the credit-pack link when an account has no remaining credits", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
+      ok: true,
+      json: () => Promise.resolve(url === "/api/account/balance"
+        ? { creditsRemaining: 0, passesRemaining: 0 }
+        : { siteKey: "site-key", verificationRequired: true }),
+    })));
+    mocks.fetchProfile.mockResolvedValue({ ok: false, error: { code: "FREE_VIEWER_DAILY_LIMIT_REACHED", message: "limit" } });
+    render(createElement(HeroSearch, { profileLookupEnabled: true }));
+    fireEvent.click(await screen.findByText("Complete verification"));
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    expect((await screen.findByRole("link", { name: "View credit packs" })).getAttribute("href")).toBe("/pricing#credit-packs");
+    expect(screen.queryByRole("button", { name: "Use 1 Credit to continue" })).toBeNull();
   });
 
   it("rejects an invalid anonymous username before login or tracking a submit", () => {
@@ -187,13 +242,14 @@ describe("HeroSearch", () => {
   it.each(["en", "de", "fr", "pt-br", "es"])("preserves %s on login, restores once, and never auto-queries", (locale) => {
     mocks.locale = locale;
     const home = locale === "en" ? "/" : `/${locale}`;
-    const signIn = locale === "en" ? "/auth/sign-in" : `/${locale}/auth/sign-in`;
     mocks.session.mockReturnValue({ data: null, isPending: false });
     stubConfigPending();
     const anonymous = render(createElement(HeroSearch, { profileLookupEnabled: true }));
     enterUsername();
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
-    expect(mocks.push).toHaveBeenCalledWith(`${signIn}?returnTo=${encodeURIComponent(`${home}#search`)}`);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(JSON.parse(sessionStorage.getItem("profile-lookup-intent") ?? "{}")).toMatchObject({ locale, username: "nasa" });
+    expect(mocks.push).not.toHaveBeenCalled();
     anonymous.unmount();
     mocks.session.mockReturnValue({ data: { user: {} }, isPending: false });
     window.history.replaceState(null, "", `${home}#search`);

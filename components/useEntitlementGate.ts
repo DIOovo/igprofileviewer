@@ -10,6 +10,34 @@ export interface EntitlementSummary {
   passesRemaining: number | null;
 }
 
+export function useAccountBalance(signedIn: boolean) {
+  const [balance, setBalance] = useState<{ creditsRemaining: number; passesRemaining: number } | null>(null);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setBalance(null);
+      return;
+    }
+    const controller = new AbortController();
+    fetch("/api/account/balance", { cache: "no-store", signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setBalance(
+          data && typeof data.creditsRemaining === "number" && typeof data.passesRemaining === "number"
+            ? { creditsRemaining: data.creditsRemaining, passesRemaining: data.passesRemaining }
+            : null,
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBalance(null);
+      });
+    return () => controller.abort();
+  }, [signedIn]);
+
+  return signedIn ? balance : null;
+}
+
 /**
  * Client-side entitlement snapshot used only to short-circuit lookups for users
  * who clearly have no available entitlement while the free tier is off. The
@@ -19,7 +47,7 @@ export function useEntitlementSummary(): EntitlementSummary {
   const { data: session } = authClient.useSession();
   const signedIn = Boolean(session?.user);
   const [freeTierEnabled, setFreeTierEnabled] = useState<boolean | null>(null);
-  const [balance, setBalance] = useState<{ creditsRemaining: number; passesRemaining: number } | null>(null);
+  const balance = useAccountBalance(signedIn);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,30 +66,6 @@ export function useEntitlementSummary(): EntitlementSummary {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!signedIn) {
-      setBalance(null);
-      return;
-    }
-    let cancelled = false;
-    fetch("/api/account/balance", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (cancelled) return;
-        setBalance(
-          data && typeof data.creditsRemaining === "number" && typeof data.passesRemaining === "number"
-            ? { creditsRemaining: data.creditsRemaining, passesRemaining: data.passesRemaining }
-            : null,
-        );
-      })
-      .catch(() => {
-        if (!cancelled) setBalance(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [signedIn]);
 
   return {
     freeTierEnabled,

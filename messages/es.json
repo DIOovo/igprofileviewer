@@ -199,6 +199,12 @@
     "seeWhatYouGet": "Mira lo que obtienes"
   },
   "heroSearch": {
+    "lookupSignInTitle": "Continúa la búsqueda de @{username}",
+    "lookupSignInCancel": "Volver a la búsqueda",
+    "lookupInProgress": "Ya hay una consulta gratuita en curso. Espera a que termine y vuelve a intentarlo.",
+    "freeResetAt": "Las consultas gratuitas se restablecen el {time} (hora local).",
+    "useOneCredit": "Usar 1 crédito para continuar",
+    "buyCredits": "Ver paquetes de créditos",
     "lookupRestored": "Tu nombre de usuario está listo. Completa la verificación y selecciona «Ver perfil» para continuar.",
     "intentUnavailable": "No pudimos guardar tu consulta. Permite el almacenamiento de sesión e inténtalo de nuevo.",
     "placeholder": "Introduce un nombre de usuario de Instagram",
