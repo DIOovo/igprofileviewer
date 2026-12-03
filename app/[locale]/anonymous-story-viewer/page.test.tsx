@@ -17,8 +17,6 @@ import { generateMetadata } from "./page";
 import sitemap from "../../sitemap";
 import {
   STORY_VIEWER_FAQ,
-  STORY_VIEWER_H1,
-  STORY_VIEWER_TITLE,
   STORY_VIEWER_URL,
   buildStoryViewerFaqSchema,
   buildStoryViewerWebApplicationSchema,
@@ -32,10 +30,14 @@ import es from "@/messages/es.json";
 describe("Anonymous Story Viewer page", () => {
   it("renders the page with the required title and description", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
-    expect(metadata.title).toBe(STORY_VIEWER_TITLE);
-    expect(metadata.title).toBe("Watch Instagram Stories Anonymously — Anonymous Story Viewer");
-    expect(metadata.description).toBe(en.anonymousStoryViewer.description);
-    expect(en.anonymousStoryViewer.h1).toBe("Instagram Anonymous Story Viewer");
+    const title = "Instagram Story Viewer — Watch Public Stories Anonymously";
+    const description = "Instagram anonymous story viewer: view public Stories online without an Instagram login. One free Story lookup per day after signing in to ScanInsta.";
+    expect(metadata.title).toBe(title);
+    expect(metadata.description).toBe(description);
+    expect(metadata.openGraph).toMatchObject({ title, description });
+    expect(metadata.twitter).toMatchObject({ title, description });
+    expect(en.anonymousStoryViewer.h1).toBe("Instagram Story Viewer");
+    expect(en.anonymousStoryViewer.subtitle).toMatch(/^Instagram story viewer: enter a public username/);
     expect(en.anonymousStoryViewer.description.length).toBeLessThanOrEqual(160);
     expect(en.anonymousStoryViewer.description.toLowerCase()).toContain("instagram anonymous story viewer");
   });
@@ -69,14 +71,23 @@ describe("Anonymous Story Viewer page", () => {
     }
   });
 
-  it("uses the complete focus phrase four times in visible English page copy", () => {
+  it("keeps the anonymous viewer phrase in visible English page copy", () => {
     const copy = [
       en.anonymousStoryViewer.h1,
       en.anonymousStoryViewer.howAnonymous4,
       en.anonymousStoryViewer.cannotSeeExplanation,
       en.anonymousStoryViewer.intentComparisonBody,
     ].join(" ");
-    expect(copy.match(/instagram anonymous story viewer/gi)).toHaveLength(4);
+    expect(copy.match(/instagram anonymous story viewer/gi)).toHaveLength(3);
+  });
+
+  it("describes the same public lookup in both comparison cards", () => {
+    const story = en.anonymousStoryViewer;
+    expect(story.intentComparisonHeading).toBe("Anonymous Story Viewer vs Story Viewer");
+    expect(story.intent1Title).toBe("Story Viewer (ScanInsta)");
+    expect(story.intent1Desc).toBe("Enter a public username and view the currently available public Stories in your browser.");
+    expect(story.intent2Title).toBe("Anonymous Story Viewer");
+    expect(story.intent2Desc).toContain("ScanInsta's story viewer is the anonymous version.");
   });
 
   it("provides complete Spanish metadata, body copy, tool labels, and FAQs", () => {

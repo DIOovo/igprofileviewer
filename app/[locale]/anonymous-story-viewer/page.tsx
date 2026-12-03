@@ -36,6 +36,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations("anonymousStoryViewer");
   const imageUrl = `${site.url}/og/anonymous-story-viewer.jpg`;
+  const imageAlt = locale === "en" ? "Instagram Anonymous Story Viewer" : t("h1");
 
   return buildPageMetadata({
     locale: locale as any,
@@ -47,11 +48,11 @@ export async function generateMetadata({
         url: imageUrl,
         width: 1200,
         height: 630,
-        alt: t("h1"),
+        alt: imageAlt,
       }],
     },
     twitter: {
-      images: [{ url: imageUrl, alt: t("h1") }],
+      images: [{ url: imageUrl, alt: imageAlt }],
     },
   });
 }
