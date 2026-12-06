@@ -21,6 +21,8 @@ export const TRACKING_EVENTS = {
   profileSubmit: "Profile: Submit",
   profileLoginRequired: "Profile: Login Required",
   profileSignInShown: "Profile: Sign-in Shown",
+  profileSignInEmailStarted: "Profile: Sign-in Email Started",
+  profileSignInDismissed: "Profile: Sign-in Dismissed",
   profileLoginReturn: "Profile: Login Return",
   profileRequestStarted: "Profile: Request Started",
   profileSuccess: "Profile: Success",

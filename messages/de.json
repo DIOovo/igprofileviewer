@@ -167,6 +167,7 @@
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "sie@beispiel.de",
     "sendCode": "Code senden",
+    "emailLookupCode": "Code per E-Mail senden",
     "returnToLookup": "Nach der Bestätigung Ihrer E-Mail kehren Sie zu Ihrer Suche zurück.",
     "codeSent": "Wir haben einen Bestätigungscode an <email>{address}</email> gesendet.",
     "verificationCode": "Bestätigungscode",
@@ -200,6 +201,7 @@
   },
   "heroSearch": {
     "lookupSignInTitle": "Suche nach @{username} fortsetzen",
+    "lookupSignInDescription": "Melden Sie sich mit einem Code per E-Mail an, um Ihre tägliche kostenlose Profilabfrage zu nutzen. Sie brauchen weder ein Instagram-Konto noch ein Passwort.",
     "lookupSignInCancel": "Zurück zur Suche",
     "lookupInProgress": "Deine kostenlose Abfrage läuft bereits. Warte, bis sie fertig ist, und versuche es erneut.",
     "freeResetAt": "Kostenlose Abfragen werden am {time} zurückgesetzt (Ortszeit).",

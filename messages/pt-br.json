@@ -167,6 +167,7 @@
     "emailLabel": "Endereço de e-mail",
     "emailPlaceholder": "voce@exemplo.com",
     "sendCode": "Enviar código",
+    "emailLookupCode": "Enviar um código por e-mail",
     "returnToLookup": "Depois de verificar seu e-mail, você voltará à consulta que estava fazendo.",
     "codeSent": "Enviamos um código de verificação para <email>{address}</email>.",
     "verificationCode": "Código de verificação",
@@ -200,6 +201,7 @@
   },
   "heroSearch": {
     "lookupSignInTitle": "Continue a consulta de @{username}",
+    "lookupSignInDescription": "Entre com um código enviado por e-mail para usar sua consulta gratuita diária de perfis. Você não precisa de uma conta do Instagram nem de senha.",
     "lookupSignInCancel": "Voltar à busca",
     "lookupInProgress": "Sua consulta gratuita já está em andamento. Aguarde a conclusão e tente novamente.",
     "freeResetAt": "As consultas gratuitas são renovadas em {time} (horário local).",

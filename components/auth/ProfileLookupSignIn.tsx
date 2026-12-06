@@ -8,7 +8,6 @@ import EmailOtpSignIn from "./EmailOtpSignIn";
 
 export default function ProfileLookupSignIn({ username, onClose }: { username: string; onClose: () => void }) {
   const t = useTranslations("heroSearch");
-  const auth = useTranslations("auth");
   const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -22,13 +21,16 @@ export default function ProfileLookupSignIn({ username, onClose }: { username: s
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      onClose={() => {
+        trackPlausible(TRACKING_EVENTS.profileSignInDismissed, { locale, tool: "profile", source: "home" });
+        onClose();
+      }}
       aria-labelledby={id}
       aria-describedby={`${id}-description`}
       className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/55 sm:p-8"
     >
       <h2 id={id} className="text-xl font-bold">{t("lookupSignInTitle", { username })}</h2>
-      <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-slate-600">{auth("signInSubtitle")}</p>
+      <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-slate-600">{t("lookupSignInDescription")}</p>
       <EmailOtpSignIn inline returnTo={normalizeAuthReturnTo(`${localizedPath(locale, "/")}#search`)} />
       <button
         type="button"

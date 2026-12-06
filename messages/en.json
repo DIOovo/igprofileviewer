@@ -168,6 +168,7 @@
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendCode": "Send code",
+    "emailLookupCode": "Email me a code",
     "returnToLookup": "After you verify your email, we’ll take you back to the lookup you were doing.",
     "codeSent": "We sent a verification code to <email>{address}</email>.",
     "verificationCode": "Verification code",
@@ -199,7 +200,8 @@
     "seeWhatYouGet": "See what you get"
   },
   "heroSearch": {
-    "lookupSignInTitle": "Keep looking up @{username}",
+    "lookupSignInTitle": "Continue your lookup for @{username}",
+    "lookupSignInDescription": "Sign in with a code sent to your email to use your daily free Profile Viewer lookup. You don’t need an Instagram account or password.",
     "lookupSignInCancel": "Back to search",
     "lookupInProgress": "Your free lookup is already in progress. Wait for it to finish, then try again.",
     "freeResetAt": "Free lookups reset on {time} (your local time).",

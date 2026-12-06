@@ -151,14 +151,19 @@ describe("HeroSearch", () => {
     const button = screen.getByRole("button", { name: "View Profile" });
     fireEvent.click(button);
     fireEvent.click(button);
-    expect(screen.getByRole("dialog", { name: "Keep looking up @nasa" })).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Email address" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Continue your lookup for @nasa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Email me a code" })).toBeTruthy();
+    const emailInput = screen.getByRole("textbox", { name: "Email address" });
+    expect(window.plausible).not.toHaveBeenCalledWith(TRACKING_EVENTS.profileSignInEmailStarted, expect.anything());
+    fireEvent.change(emailInput, { target: { value: "p" } });
+    fireEvent.change(emailInput, { target: { value: "private@example.com" } });
+    expect(vi.mocked(window.plausible!).mock.calls.filter(([event]) => event === TRACKING_EVENTS.profileSignInEmailStarted)).toHaveLength(1);
     expect(mocks.push).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
     expect(mocks.fetchProfile).not.toHaveBeenCalled();
     expect(screen.queryByText("Complete verification")).toBeNull();
     expect(sessionStorage.getItem("profile-lookup-intent")).toContain("nasa");
-    expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toContain("nasa");
+    expect(JSON.stringify(vi.mocked(window.plausible!).mock.calls)).not.toMatch(/nasa|private@example\.com/);
     expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileLoginRequired, {
       props: { tool: "profile", source: "home", signed_in: false, billing_mode: "free" },
     });
@@ -166,6 +171,9 @@ describe("HeroSearch", () => {
       props: { locale: "en", tool: "profile", source: "home" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Back to search" }));
+    expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.profileSignInDismissed, {
+      props: { locale: "en", tool: "profile", source: "home" },
+    });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(sessionStorage.getItem("profile-lookup-intent")).toBeNull();
     expect((screen.getByRole("textbox", { name: "Enter an Instagram username" }) as HTMLInputElement).value).toBe("nasa");

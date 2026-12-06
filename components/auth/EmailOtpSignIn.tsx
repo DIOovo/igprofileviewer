@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
 import { lookupToolForAuthReturnTo, type AuthReturnTo } from "@/lib/auth/paths";
 import { trackPvuv } from "@/lib/pvuv/client";
+import { TRACKING_EVENTS, trackPlausible } from "@/lib/tracking";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -26,6 +27,7 @@ export default function EmailOtpSignIn({
   const [phase, setPhase] = useState<"email" | "otp">("email");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [resendIn, setResendIn] = useState(0);
+  const emailStarted = useRef(false);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -49,10 +51,17 @@ export default function EmailOtpSignIn({
     });
   }
 
+  function reportEmailStarted(value: string) {
+    if (!inline || emailStarted.current || !value.trim()) return;
+    emailStarted.current = true;
+    trackPlausible(TRACKING_EVENTS.profileSignInEmailStarted, { locale, tool: "profile", source: "home" });
+  }
+
   async function handleSend(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedEmail = email.trim();
     if (!normalizedEmail || status === "loading") return;
+    reportEmailStarted(normalizedEmail);
     setStatus("loading");
     reportOtp("login_otp_send", "started");
     try {
@@ -175,7 +184,10 @@ export default function EmailOtpSignIn({
           required
           autoComplete="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            reportEmailStarted(event.target.value);
+          }}
           placeholder={t("emailPlaceholder")}
           className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
@@ -186,7 +198,7 @@ export default function EmailOtpSignIn({
         disabled={status === "loading"}
         className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {t(status === "loading" ? "sendingCode" : "sendCode")}
+        {t(status === "loading" ? "sendingCode" : inline ? "emailLookupCode" : "sendCode")}
       </button>
 
       {status === "error" ? (

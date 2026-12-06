@@ -51,6 +51,8 @@ export const PVUV_EVENT_MAP: Record<string, string> = {
   "Profile: Submit": "lookup_submit",
   "Profile: Login Required": "lookup_login_required",
   "Profile: Sign-in Shown": "lookup_signin_open",
+  "Profile: Sign-in Email Started": "lookup_signin_email_started",
+  "Profile: Sign-in Dismissed": "lookup_signin_dismissed",
   "Profile: Login Return": "lookup_login_return",
   "Profile: Request Started": "lookup_started",
   "Profile: Success": "lookup_success",
