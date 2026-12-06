@@ -41,10 +41,20 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/es/highlights-viewer");
   });
 
-  it("includes 39 URLs, including five localized Follower Tracker pages", () => {
-    const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(paths).toHaveLength(39);
-    for(const prefix of ["","/de","/fr","/pt-br","/es"]) expect(paths).toContain(prefix+"/follower-tracker");
+  it("lists 34 canonical URLs and excludes Follower Tracker across all locales", () => {
+    const entries = sitemap();
+    expect(entries).toHaveLength(34);
+    const sitemapUrls = entries.flatMap(({ url, alternates }) => [
+      url,
+      ...Object.values(alternates?.languages ?? {}),
+    ]);
+
+    for (const url of sitemapUrls) {
+      if (url === undefined) throw new Error("Sitemap entry is missing a URL");
+      const { pathname } = new URL(url);
+      expect(pathname).not.toMatch(/\/follower-tracker\/?$/);
+      expect(pathname === "/" || !pathname.endsWith("/")).toBe(true);
+    }
   });
 
   it("includes all four locale alternates for viewer tools", () => {

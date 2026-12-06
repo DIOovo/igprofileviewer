@@ -212,9 +212,6 @@ export default async function HighlightsViewerPage() {
         <div className="mt-6 flex flex-wrap justify-center gap-5 text-sm">
           <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link>
           <Link href={localizedPath(locale, "/post-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link>
-          {locale === "en" ? (
-            <Link href="/follower-tracker" className="font-semibold text-indigo-600 hover:text-indigo-700">view public Instagram followers</Link>
-          ) : null}
         </div>
       </section>
 

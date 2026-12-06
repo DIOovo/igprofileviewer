@@ -34,15 +34,16 @@ describe("ToolNavigation", () => {
       .toBe("/comment-viewer");
     expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href"))
       .toBe("/highlights-viewer");
+    expect(screen.getAllByRole("link")).toHaveLength(5);
   });
 
-  it("shows only the three published Spanish tools", () => {
+  it("shows only the two published Spanish tools", () => {
     mocks.locale = "es";
-    render(<ToolNavigation active="tracker" />);
+    render(<ToolNavigation active="story" />);
     const links = screen.getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/es", "/es/anonymous-story-viewer", "/es/follower-tracker",
+      "/es", "/es/anonymous-story-viewer",
     ]);
-    expect(links[2].getAttribute("aria-current")).toBe("page");
+    expect(links[1].getAttribute("aria-current")).toBe("page");
   });
 });

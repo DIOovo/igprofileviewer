@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import FollowerTrackerTool from "@/components/FollowerTrackerTool";
-import ToolNavigation from "@/components/ToolNavigation";
 import JsonLd from "@/components/JsonLd";
 import { localizedPath } from "@/lib/auth/paths";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
@@ -47,7 +46,6 @@ export default async function FollowerTrackerPage({params}:Props){
         <p className="mt-5 text-lg leading-8 text-slate-600">{t("intro")}</p>
       </div>
       <FollowerTrackerTool/>
-      <div className="mt-12"><ToolNavigation active="tracker"/></div>
     </section>
     <div className="container-page max-w-4xl space-y-12 pb-16">
       {sections.map(([heading,body],index)=><section key={heading}>

@@ -23,6 +23,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/follower-tracker", destination: "/anonymous-story-viewer", statusCode: 301 },
+      { source: "/en/follower-tracker", destination: "/anonymous-story-viewer", statusCode: 301 },
+      { source: "/:locale(de|fr|pt-br|es)/follower-tracker", destination: "/:locale/anonymous-story-viewer", statusCode: 301 },
       { source: "/es/comment-viewer", destination: "/comment-viewer", statusCode: 301 },
       { source: "/es/post-viewer", destination: "/post-viewer", statusCode: 301 },
       { source: "/es/instapv-alternative", destination: "/instapv-alternative", statusCode: 301 },

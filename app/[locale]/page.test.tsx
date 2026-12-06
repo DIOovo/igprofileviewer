@@ -139,9 +139,8 @@ describe("home page ISR shell", () => {
     expect(html).toContain('href="/instapv-alternative"');
     expect(html).toContain('href="/post-viewer"');
     expect(html).toContain('href="/highlights-viewer"');
-    expect(html).toContain("view Instagram highlights");
-    expect(html).toContain('id="related-tools-heading"');
-    expect(html).toMatch(/<a[^>]+href="\/follower-tracker"[^>]*>view public Instagram followers<\/a>/);
+    expect(html).toMatch(/<a[^>]+href="\/highlights-viewer"[^>]*>instagram highlights viewer<\/a>/);
+    expect(html).not.toContain('href="/follower-tracker"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
   });
 
@@ -156,8 +155,8 @@ describe("home page ISR shell", () => {
       const links = html.match(/<section[^>]+aria-labelledby="related-tools-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
       const paths = [...links.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
       const expected = locale === "es"
-        ? ["/anonymous-story-viewer", "/follower-tracker"]
-        : ["/anonymous-story-viewer", "/comment-viewer", "/post-viewer", "/follower-tracker"];
+        ? ["/anonymous-story-viewer"]
+        : ["/anonymous-story-viewer", "/comment-viewer", "/post-viewer"];
 
       expect(paths).toEqual(expected.map((path) => `/${locale}${path}`));
       expect(html.indexOf('id="features"')).toBeLessThan(html.indexOf('id="related-tools-heading"'));

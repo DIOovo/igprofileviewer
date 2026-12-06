@@ -17,13 +17,13 @@ vi.mock("next-intl/server",async()=>{
 import Page,{generateMetadata} from "./page";
 import type { Locale } from "@/i18n/config";
 describe("localized tracker SEO and truthful capability boundaries",()=>{
- it.each(["en","de","fr","pt-br","es"] as Locale[])("publishes the localized canonical, matching FAQ schema and ten visible FAQs: %s",async(locale)=>{
+ it.each(["en","de","fr","pt-br","es"] as Locale[])("marks the retired tracker as noindex and retains its FAQ content: %s",async(locale)=>{
   const params=Promise.resolve({locale});
   const metadata=await generateMetadata({params});
   const expected="https://scaninsta.com"+(locale==="en"?"":"/"+locale)+"/follower-tracker";
   expect(metadata.alternates?.canonical).toBe(expected);
-  expect(metadata.alternates?.languages?.["x-default"]).toBe("https://scaninsta.com/follower-tracker");
-  expect(Object.keys(metadata.alternates?.languages??{})).toHaveLength(6);
+  expect(metadata.alternates?.languages).toBeUndefined();
+  expect(metadata.robots).toEqual({ index: false, follow: true });
   const html=renderToStaticMarkup(await Page({params}));
   expect((html.match(/<details/g)??[])).toHaveLength(10);
   const scripts=[...html.matchAll(/<script[^>]*>(.*?)<\/script>/g)].map(m=>JSON.parse(m[1]));

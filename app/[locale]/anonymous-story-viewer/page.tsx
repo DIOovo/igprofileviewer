@@ -209,16 +209,19 @@ export default async function AnonymousStoryViewerPage() {
       <section data-section="related-tools" className="container-page py-14">
         <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("relatedToolsHeading")}</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p><Link href={localizedPath(locale, "/highlights-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link></article>
+          <article className={cardClass}>
+            <h3 className="text-lg font-semibold text-slate-900">{t("related1Title")}</h3>
+            <p className="mt-3 text-sm leading-7 text-slate-600">{t("related1Desc")}</p>
+            <p className="mt-4 text-slate-600">
+              {locale === "en" ? "Try the " : null}
+              <Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("related1Link")}</Link>
+              {locale === "en" ? "." : null}
+            </p>
+          </article>
           <article className={cardClass}><h3 className="text-lg font-semibold text-slate-900">{t("related2Title")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("related2Desc")}</p><Link href={localizedPath(locale, "/post-viewer")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related2Link")}</Link></article>
           <article className={cardClass}>
             <h3 className="text-lg font-semibold text-slate-900">{t("related3Title")}</h3>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              {t("related3Desc")}
-              {locale === "en" ? (
-                <>{" "}For a list of followers, use the <Link href="/follower-tracker" className="font-semibold text-indigo-600 hover:text-indigo-700">follower viewer</Link>.</>
-              ) : null}
-            </p>
+            <p className="mt-3 text-sm leading-7 text-slate-600">{t("related3Desc")}</p>
             <Link href={localizedPath(locale, "/")} className="mt-4 inline-flex font-semibold text-indigo-600 hover:text-indigo-700">{t("related3Link")}</Link>
           </article>
         </div>

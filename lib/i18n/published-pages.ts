@@ -26,7 +26,6 @@ export const allPagePaths: PagePath[] = [
   "/pricing",
   "/post-viewer",
   "/comment-viewer",
-  "/follower-tracker",
   "/highlights-viewer",
   "/anonymous-story-viewer",
   "/instapv-alternative",
@@ -37,10 +36,10 @@ export const allPagePaths: PagePath[] = [
 
 const publishedPages: Record<Locale, PagePath[]> = {
   en: allPagePaths,
-  de: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing", "/follower-tracker"],
-  fr: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing", "/follower-tracker"],
-  "pt-br": ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing", "/follower-tracker"],
-  es: ["/", "/anonymous-story-viewer", "/follower-tracker"],
+  de: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  fr: ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  "pt-br": ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"],
+  es: ["/", "/anonymous-story-viewer"],
 };
 
 const hiddenSpanishNavigationPaths = new Set([

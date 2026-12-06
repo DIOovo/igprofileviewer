@@ -7,21 +7,21 @@ import {
 } from "@/lib/i18n/published-pages";
 
 describe("published pages configuration", () => {
-  it("publishes all 15 pages for English", () => {
+  it("publishes all 14 active pages for English", () => {
     const enPages = getPublishedPagesForLocale("en");
-    expect(enPages).toHaveLength(15);
+    expect(enPages).toHaveLength(14);
     expect(enPages).toEqual(allPagePaths);
   });
 
   it("publishes homepage, four viewer tools, and pricing for German, French, and Portuguese", () => {
-    const publishedPages = ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing", "/follower-tracker"];
+    const publishedPages = ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/pricing"];
     expect(getPublishedPagesForLocale("de")).toEqual(publishedPages);
     expect(getPublishedPagesForLocale("fr")).toEqual(publishedPages);
     expect(getPublishedPagesForLocale("pt-br")).toEqual(publishedPages);
   });
 
   it("publishes only the completed Spanish homepage and anonymous Story Viewer", () => {
-    expect(getPublishedPagesForLocale("es")).toEqual(["/", "/anonymous-story-viewer", "/follower-tracker"]);
+    expect(getPublishedPagesForLocale("es")).toEqual(["/", "/anonymous-story-viewer"]);
     expect(isPagePublished("es", "/")).toBe(true);
     expect(isPagePublished("es", "/anonymous-story-viewer")).toBe(true);
     expect(isPagePublished("es", "/pricing")).toBe(false);
@@ -50,5 +50,6 @@ describe("published pages configuration", () => {
     expect(getPublishedLocalesForPage("/comment-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/highlights-viewer")).toEqual(["en", "de", "fr", "pt-br"]);
     expect(getPublishedLocalesForPage("/anonymous-story-viewer")).toEqual(["en", "de", "fr", "pt-br", "es"]);
+    expect(getPublishedLocalesForPage("/follower-tracker")).toEqual([]);
   });
 });
