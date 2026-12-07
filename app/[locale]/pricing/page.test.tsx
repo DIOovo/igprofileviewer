@@ -81,6 +81,7 @@ describe("Pricing page (free tier enabled)", () => {
   it("renders the H1, four plans in order, and the Most Popular badge", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Pricing" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
     expect(
       screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
     ).toEqual(["Plus", "Pro", "Team", "Free"]);
@@ -142,6 +143,7 @@ describe("Pricing page (free tier enabled)", () => {
 
   it("toggles every paid plan to its yearly price", async () => {
     await renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
     expect(screen.getAllByText("$9").length).toBeGreaterThan(0);
     expect(screen.getByText("$29")).toBeTruthy();
     expect(screen.getByText("$79")).toBeTruthy();
@@ -201,10 +203,15 @@ describe("Pricing page (free tier enabled)", () => {
 
   it("keeps the toggle stateful with active yearly checkout buttons", async () => {
     await renderPage();
+    const packs = screen.getByRole("button", { name: "Credit packs" });
     const monthly = screen.getByRole("button", { name: "Monthly" });
     const yearly = screen.getByRole("button", { name: "Yearly" });
-    expect(monthly.getAttribute("aria-pressed")).toBe("true");
+    expect(packs.getAttribute("aria-pressed")).toBe("true");
+    expect(monthly.getAttribute("aria-pressed")).toBe("false");
     expect(yearly.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(monthly);
+    expect(packs.getAttribute("aria-pressed")).toBe("false");
+    expect(monthly.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(yearly);
     expect(monthly.getAttribute("aria-pressed")).toBe("false");
     expect(yearly.getAttribute("aria-pressed")).toBe("true");
@@ -215,6 +222,7 @@ describe("Pricing page (free tier enabled)", () => {
 
   it("links the Free plan to home and keeps the bottom CTA on Profile Viewer", async () => {
     await renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
     expect(screen.getByRole("link", { name: "Start with Profile Viewer" }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
@@ -229,6 +237,27 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.getByText("Valid for 12 months")).toBeTruthy();
     expect(screen.getByText("Can be combined with monthly credits")).toBeTruthy();
     expect(screen.getByText("Does not refresh monthly")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Buy" })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Get Pro" })).toBeNull();
+  });
+
+  it("reopens credit packs when following the existing anchor after choosing a subscription", async () => {
+    await renderPage();
+    const originalURL = window.location.href;
+    try {
+      const monthly = screen.getByRole("button", { name: "Monthly" });
+      const packs = screen.getByRole("button", { name: "Credit packs" });
+      fireEvent.click(monthly);
+      window.history.replaceState(window.history.state, "", "#credit-packs");
+      fireEvent(window, new Event("hashchange"));
+      expect(packs.getAttribute("aria-pressed")).toBe("true");
+      expect(screen.getAllByRole("button", { name: "Buy" })).toHaveLength(2);
+      fireEvent.click(monthly);
+      expect(window.location.hash).toBe("");
+      expect(screen.queryByRole("heading", { name: "Extra credit packs" })).toBeNull();
+    } finally {
+      window.history.replaceState(window.history.state, "", originalURL);
+    }
   });
 
   it("sets pricing metadata title, canonical, and robots", async () => {
@@ -262,6 +291,7 @@ describe("Pricing page (free tier disabled)", () => {
 
   it("renders the Free card with an explicit Profile Viewer destination", async () => {
     await renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
     const planHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(planHeadings).toEqual(["Plus", "Pro", "Team", "Free"]);
     expect(screen.getByRole("link", { name: "Start with Profile Viewer" }).getAttribute("href")).toBe("/");
@@ -348,7 +378,7 @@ describe("Pricing purchase cancellation", () => {
   it("clears an abandoned login intent on return, including BFCache pageshow", async () => {
     sessionStorage.setItem("scaninsta:pass-checkout-intent", "abandoned");
     const { default: PricingPlans } = await import("@/components/PricingPlans");
-    render(createElement(PricingPlans));
+    render(createElement(PricingPlans, null, null));
     expect(sessionStorage.getItem("scaninsta:pass-checkout-intent")).toBeNull();
     sessionStorage.setItem("scaninsta:pass-checkout-intent", "abandoned again");
     fireEvent(window, new Event("pageshow"));

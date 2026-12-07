@@ -453,6 +453,10 @@
     "returnToTool": "Volver a la herramienta"
   },
   "pricing": {
+    "purchaseOptions": "Opciones de compra",
+    "creditPacksTab": "Paquetes de créditos",
+    "monthly": "Mensual",
+    "yearly": "Anual",
     "adaptiveCurrencyNotice": "Los precios se muestran en USD. La moneda, el importe final y los impuestos aplicables se confirman al pagar."
   },
   "oneTimePass": {

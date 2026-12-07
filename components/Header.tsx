@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import Logo from "./Logo";
 import CreditBalance from "./CreditBalance";
@@ -40,29 +40,52 @@ function UserAvatarIcon() {
   );
 }
 
+function openMenuOnHover(event: ReactPointerEvent<HTMLDetailsElement>) {
+  if (event.pointerType === "mouse") event.currentTarget.open = true;
+}
+
+function closeMenuOnHoverExit(event: ReactPointerEvent<HTMLDetailsElement>) {
+  if (event.pointerType === "mouse" && !event.currentTarget.querySelector(":focus-visible")) {
+    event.currentTarget.open = false;
+  }
+}
+
+function closeMenuOnLinkClick(event: MouseEvent<HTMLDetailsElement>) {
+  if (event.target instanceof Element && event.target.closest("a")) {
+    event.currentTarget.open = false;
+  }
+}
+
 export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
   const locale = useLocale();
   const navLinks = NAV_LINK_KEYS.filter(({ href }) => isNavigationLinkVisible(locale, href));
   const pathname = usePathname();
+  const compactMenu = useRef<HTMLDetailsElement>(null);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    if (mobileMenu.current) mobileMenu.current.open = false;
-  }, [pathname, locale]);
-
-  useEffect(() => {
-    const close = () => { if (mobileMenu.current) mobileMenu.current.open = false; };
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !mobileMenu.current?.contains(event.target)) close();
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && mobileMenu.current?.open) {
-        close();
-        mobileMenu.current.querySelector("summary")?.focus();
+    const menus = [compactMenu.current, mobileMenu.current];
+    const close = () => {
+      for (const menu of menus) {
+        if (menu) menu.open = false;
       }
     };
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      for (const menu of menus) {
+        if (menu && !menu.contains(event.target)) menu.open = false;
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const openMenu = menus.find((menu) => menu?.open);
+      if (!openMenu) return;
+      close();
+      openMenu.querySelector("summary")?.focus();
+    };
+    close();
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     window.addEventListener("popstate", close);
@@ -73,7 +96,7 @@ export default function Header() {
       window.removeEventListener("popstate", close);
       window.removeEventListener("hashchange", close);
     };
-  }, []);
+  }, [pathname, locale]);
   const accountReturnTo = accountPathForLocale(locale);
   const accountHref = session?.user
     ? "/account"
@@ -105,23 +128,31 @@ export default function Header() {
               </Link>
             ))}
           </nav>
-          <details className="relative hidden sm:block min-[1800px]:hidden">
+          <details
+            ref={compactMenu}
+            className="relative hidden sm:block min-[1800px]:hidden"
+            onPointerEnter={openMenuOnHover}
+            onPointerLeave={closeMenuOnHoverExit}
+            onClick={closeMenuOnLinkClick}
+          >
             <summary className="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               {t("menu")}
             </summary>
-            <nav className="absolute right-0 top-12 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  data-plausible-click={`nav_${link.key}`}
-                  data-plausible-section="header_menu"
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  {t(link.key as any)}
-                </Link>
-              ))}
-            </nav>
+            <div className="absolute right-0 top-full w-64 pt-2">
+              <nav className="rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    data-plausible-click={`nav_${link.key}`}
+                    data-plausible-section="header_menu"
+                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    {t(link.key as any)}
+                  </Link>
+                ))}
+              </nav>
+            </div>
           </details>
           <CreditBalance />
           <Link
@@ -132,39 +163,43 @@ export default function Header() {
           >
             {t("pricing")}
           </Link>
-          <details ref={mobileMenu} className="relative sm:hidden" onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest("a")) {
-              event.currentTarget.open = false;
-            }
-          }}>
+          <details
+            ref={mobileMenu}
+            className="relative sm:hidden"
+            onPointerEnter={openMenuOnHover}
+            onPointerLeave={closeMenuOnHoverExit}
+            onClick={closeMenuOnLinkClick}
+          >
             <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-200 px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
               {t("menu")}
             </summary>
-            <div className="absolute right-0 top-12 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-              <nav>
-                {navLinks.filter((link) => link.key !== "pricing").map((link) => (
+            <div className="absolute right-0 top-full w-64 pt-2">
+              <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                <nav>
+                  {navLinks.filter((link) => link.key !== "pricing").map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      data-plausible-click={`nav_${link.key}`}
+                      data-plausible-section="header_mobile_menu"
+                      className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      {t(link.key as any)}
+                    </Link>
+                  ))}
                   <Link
-                    key={link.href}
-                    href={link.href}
-                    data-plausible-click={`nav_${link.key}`}
+                    href={accountHref}
+                    onClick={() => trackLoginClick("mobile_menu")}
+                    data-plausible-click="nav_account"
                     data-plausible-section="header_mobile_menu"
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
-                    {t(link.key as any)}
+                    {t("myAccount")}
                   </Link>
-                ))}
-                <Link
-                  href={accountHref}
-                  onClick={() => trackLoginClick("mobile_menu")}
-                  data-plausible-click="nav_account"
-                  data-plausible-section="header_mobile_menu"
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  {t("myAccount")}
-                </Link>
-              </nav>
-              <div className="mt-2 border-t border-slate-100 pt-2">
-                <LanguageSwitcher />
+                </nav>
+                <div className="mt-2 border-t border-slate-100 pt-2">
+                  <LanguageSwitcher />
+                </div>
               </div>
             </div>
           </details>

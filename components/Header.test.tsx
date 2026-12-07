@@ -175,6 +175,32 @@ describe("Header account navigation", () => {
 
 
 describe("Mobile menu dismissal", () => {
+  it("opens either collapsed menu on mouse hover and keeps touch click available", () => {
+    mocks.useSession.mockReturnValue({ data: null });
+    const { container } = render(<><Header /><div data-testid="outside" /></>);
+    const outside = screen.getByTestId("outside");
+    const menus = Array.from(container.querySelectorAll<HTMLDetailsElement>("header details"))
+      .filter((menu) => menu.querySelector(":scope > summary")?.textContent?.trim() === "Menu");
+
+    expect(menus).toHaveLength(2);
+    for (const menu of menus) {
+      const summary = menu.querySelector("summary")!;
+      fireEvent.pointerOver(summary, { pointerType: "mouse" });
+      expect(menu.open).toBe(true);
+      fireEvent.pointerOut(summary, { pointerType: "mouse", relatedTarget: menu.querySelector("nav") });
+      expect(menu.open).toBe(true);
+      fireEvent.pointerOut(menu.querySelector("nav")!, { pointerType: "mouse", relatedTarget: outside });
+      expect(menu.open).toBe(false);
+
+      fireEvent.pointerOver(summary, { pointerType: "touch" });
+      expect(menu.open).toBe(false);
+      fireEvent.click(summary);
+      expect(menu.open).toBe(true);
+      fireEvent.keyDown(summary, { key: "Escape" });
+      expect(menu.open).toBe(false);
+    }
+  });
+
   it("closes outside without cancelling other controls, keeps internal blank space open, and closes links", () => {
     mocks.useSession.mockReturnValue({ data: null });
     const view = render(<><Header /><input aria-label="Outside input" /></>);

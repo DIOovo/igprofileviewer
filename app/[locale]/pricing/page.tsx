@@ -130,14 +130,64 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      {/* 2. Monthly / Yearly toggle + plan cards */}
+      {/* 2. Credit packs and subscriptions */}
       <section id="subscriptions" className="container-page order-2 py-10 md:order-none md:py-14">
         <div className="mb-6 flex justify-center">
           {billingProvider() === "dodo" ? (
             <p className="mx-auto max-w-2xl text-center text-sm text-slate-600">{t("adaptiveCurrencyNotice")}</p>
           ) : <CurrencySwitcher initialCurrency={currency} />}
         </div>
-        <PricingPlans freeTierEnabled={freeTierEnabled} currency={currency} />
+        <PricingPlans freeTierEnabled={freeTierEnabled} currency={currency}>
+          <section className="mt-8">
+            <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {t("extraCreditPacks")}
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-sm text-slate-600">
+              {t("creditPackTagline")}
+            </p>
+            <div className="mx-auto mt-8 grid max-w-2xl gap-6 sm:grid-cols-2">
+              {creditPacks.map((pack) => {
+                const sku = skuForCreditPack(pack.credits);
+                return (
+                  <div
+                    key={pack.name}
+                    className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+                  >
+                    <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                      {pack.name}
+                    </p>
+                    <div className="mt-3 flex items-baseline justify-center gap-1">
+                      <span className="text-4xl font-bold tracking-tight text-slate-900">
+                        {formatBillingPrice(pack.sku, currency)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {t("credits", { count: pack.credits.toLocaleString("en-US") })}
+                    </p>
+                    {sku ? (
+                      <div className="mt-5">
+                        <BillingCheckoutButton
+                          sku={sku}
+                          label={t("buy")}
+                          currency={currency}
+                          className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            <ul className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-2 text-sm text-slate-500 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6">
+              {creditPackNotes.map((note) => (
+                <li key={note} className="flex items-center gap-1.5">
+                  <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </PricingPlans>
       </section>
 
       {/* 3. Full feature comparison table */}
@@ -216,57 +266,6 @@ export default async function PricingPage() {
             >
               <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
               {item}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 4b. Extra credit packs */}
-      <section id="credit-packs" className="container-page order-1 py-10 md:order-none md:py-14">
-        <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          {t("extraCreditPacks")}
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-sm text-slate-600">
-          {t("creditPackTagline")}
-        </p>
-        <div className="mx-auto mt-8 grid max-w-2xl gap-6 sm:grid-cols-2">
-          {creditPacks.map((pack) => {
-            const sku = skuForCreditPack(pack.credits);
-            return (
-              <div
-                key={pack.name}
-                className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
-              >
-                <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                  {pack.name}
-                </p>
-                <div className="mt-3 flex items-baseline justify-center gap-1">
-                  <span className="text-4xl font-bold tracking-tight text-slate-900">
-                    {formatBillingPrice(pack.sku, currency)}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">
-                  {t("credits", { count: pack.credits.toLocaleString("en-US") })}
-                </p>
-                {sku ? (
-                  <div className="mt-5">
-                    <BillingCheckoutButton
-                      sku={sku}
-                      label={t("buy")}
-                      currency={currency}
-                      className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    />
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-        <ul className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-2 text-sm text-slate-500 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6">
-          {creditPackNotes.map((note) => (
-            <li key={note} className="flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-              <span>{note}</span>
             </li>
           ))}
         </ul>

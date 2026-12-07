@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,8 @@ import { formatPrice, getBillingPrice, type Currency } from "@/lib/currency";
 import { PASS_CHECKOUT_INTENT_KEY } from "@/lib/billing/pass-checkout-intent";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 import { localizedPath } from "@/lib/auth/paths";
+
+type PricingView = "credit_packs" | BillingPeriod;
 
 function getPrice(
   plan: (typeof PLANS)[number],
@@ -30,9 +32,10 @@ function getPrice(
 }
 
 export default function PricingPlans({
+  children,
   freeTierEnabled = true,
   currency = "USD",
-}: { freeTierEnabled?: boolean; currency?: Currency } = {}) {
+}: { children: ReactNode; freeTierEnabled?: boolean; currency?: Currency }) {
   const t = useTranslations("pricing");
   const locale = useLocale();
   useEffect(() => {
@@ -44,37 +47,63 @@ export default function PricingPlans({
     window.addEventListener("pageshow", clearIntent);
     return () => window.removeEventListener("pageshow", clearIntent);
   }, []);
-  const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  const [view, setView] = useState<PricingView>("credit_packs");
+  const showCreditPacks = view === "credit_packs";
+  const period = view === "yearly" ? "yearly" : "monthly";
+
+  useEffect(() => {
+    function showPacksFromLink() {
+      if (window.location.hash === "#credit-packs") setView("credit_packs");
+    }
+    window.addEventListener("hashchange", showPacksFromLink);
+    return () => window.removeEventListener("hashchange", showPacksFromLink);
+  }, []);
+
+  function selectView(option: PricingView) {
+    setView(option);
+    if (option !== "credit_packs" && window.location.hash === "#credit-packs") {
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", pathname + search);
+    }
+  }
 
   return (
-    <div>
+    <div id="credit-packs" className="scroll-mt-20">
       <div className="flex justify-center">
         <div
           role="group"
-          aria-label={t("billingPeriod")}
-          className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+          aria-label={t("purchaseOptions")}
+          className="inline-flex max-w-full items-stretch rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
         >
-          {(["monthly", "yearly"] as const).map((option) => (
+          {(["credit_packs", "monthly", "yearly"] as const).map((option) => (
             <button
               key={option}
               type="button"
-              onClick={() => setPeriod(option)}
+              onClick={() => selectView(option)}
               data-plausible-click={`pricing_period_${option}`}
               data-plausible-section="pricing_period"
-              aria-pressed={period === option}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                period === option
+              aria-controls={option === "credit_packs" ? "pricing-credit-pack-options" : "pricing-subscription-options"}
+              aria-pressed={view === option}
+              className={`rounded-lg px-2.5 sm:px-4 py-2 text-sm font-semibold transition-colors ${
+                view === option
                   ? "bg-indigo-600 text-white"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {option === "monthly" ? t("monthly") : t("yearly")}
+              {option === "credit_packs" ? t("creditPacksTab") : t(option)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div id="pricing-credit-pack-options" hidden={!showCreditPacks}>
+        {children}
+      </div>
+      <div
+        id="pricing-subscription-options"
+        hidden={showCreditPacks}
+        className={showCreditPacks ? undefined : "mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4"}
+      >
         {PLANS.map((plan) => {
           const { amount, unit } = getPrice(plan, period, currency);
           const checkoutSku = plan.id === "free" ? null : skuForPlan(plan.id, period);
