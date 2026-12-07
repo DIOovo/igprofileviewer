@@ -160,8 +160,26 @@ export default async function PostViewerPage() {
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("reelsTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("reelsDesc")}</p></article>
           <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("likesTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("likesDesc")}</p></article>
-          <article className={cardClass}><h3 className="font-semibold text-slate-900">{t("commentsTitle")}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{t("commentsDesc")} <Link href={localizedPath(locale, "/comment-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("commentViewerLink")}</Link></p></article>
+          <article className={cardClass}>
+            <h3 className="font-semibold text-slate-900">{t("commentsTitle")}</h3>
+            <p className="mt-3 text-sm leading-7 text-slate-600">
+              {t("commentsDesc")}
+              {locale !== "en" ? (
+                <>{" "}<Link href={localizedPath(locale, "/comment-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("commentViewerLink")}</Link></>
+              ) : null}
+            </p>
+          </article>
         </div>
+        {locale === "en" ? (
+          <div className="mx-auto mt-10 max-w-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">{t("readCommentsHeading")}</h2>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              {t("readCommentsBeforeLink")}{" "}
+              <Link href="/comment-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">{t("readCommentsLink")}</Link>
+              {" "}{t("readCommentsAfterLink")}
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <section data-section="use-cases" className="container-page py-14">

@@ -149,9 +149,9 @@ export default async function HomePage() {
   }));
 
   const tJsonLd = await getTranslations("jsonLd");
-  const relatedTools = locale === "en"
-    ? []
-    : RELATED_TOOL_LINKS.filter(({ path }) => isPagePublished(locale as Locale, path));
+  const relatedTools = RELATED_TOOL_LINKS.filter(({ path }) =>
+    (locale !== "en" || path === "/comment-viewer") && isPagePublished(locale as Locale, path),
+  );
 
   return (
     <>
@@ -228,15 +228,24 @@ export default async function HomePage() {
             <h2 id="related-tools-heading" className="text-xl font-bold text-slate-900 sm:text-2xl">
               {tHome("relatedToolsHeading")}
             </h2>
-            <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {relatedTools.map(({ path, label }) => (
-                <li key={path}>
-                  <Link href={localizedPath(locale, path)} className="font-semibold text-indigo-600 hover:underline">
-                    {tHome(label)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {locale === "en" ? (
+              <p className="mt-4 leading-relaxed text-slate-600">
+                {tHome("commentViewerDescription")}{" "}
+                <Link href="/comment-viewer" className="font-semibold text-indigo-600 hover:underline">
+                  {tHome("commentViewerDescriptionLink")}
+                </Link>.
+              </p>
+            ) : (
+              <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {relatedTools.map(({ path, label }) => (
+                  <li key={path}>
+                    <Link href={localizedPath(locale, path)} className="font-semibold text-indigo-600 hover:underline">
+                      {tHome(label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       ) : null}

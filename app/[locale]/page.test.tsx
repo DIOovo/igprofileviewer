@@ -140,6 +140,10 @@ describe("home page ISR shell", () => {
     expect(html).toContain('href="/post-viewer"');
     expect(html).toContain('href="/highlights-viewer"');
     expect(html).toMatch(/<a[^>]+href="\/highlights-viewer"[^>]*>instagram highlights viewer<\/a>/);
+    const relatedTools = html.match(/<section[^>]+aria-labelledby="related-tools-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+    expect(relatedTools).toContain("More ways to view an account");
+    expect(relatedTools.match(/<a[^>]+href="\/comment-viewer"[^>]*>view comments on a public post<\/a>/g)).toHaveLength(1);
+    expect(relatedTools).not.toContain("<button");
     expect(html).not.toContain('href="/follower-tracker"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
   });
