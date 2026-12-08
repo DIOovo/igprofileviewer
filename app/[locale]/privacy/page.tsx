@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-slate-500">
-          Last updated: October 10, 2026
+          Last updated December 8, 2026
         </p>
 
         <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600">
@@ -51,12 +51,25 @@ export default function PrivacyPage() {
           <p>
             The information we process through {site.name} is limited. We do not
             require an Instagram login, and we never ask for any user&apos;s
-            password. The only profile information we handle is the publicly
-            available data for the username you look up. Our hosting
+            password. For Instagram lookups, we handle the publicly available
+            data for the username you look up. Our hosting
             infrastructure may also log standard technical information such as
             browser type, device type, and approximate request data to keep the
             service running and secure. This does not include Instagram
             passwords or private account content.
+          </p>
+
+          <h2 className="text-xl font-semibold text-slate-900">
+            Sign-In and Account Information
+          </h2>
+          <p>
+            If you sign in by email, we use your address to send a verification
+            code. If you choose Google sign-in, Google shares your account
+            identifier, email address, and basic profile information such as
+            your name and profile image with Neon Auth, our authentication
+            provider. We use this information to authenticate you, maintain
+            your account, and keep your credits and subscriptions available
+            when you sign in.
           </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
