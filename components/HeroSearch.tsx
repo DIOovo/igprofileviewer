@@ -44,9 +44,11 @@ const SAFE_ERROR_CODES = new Set<ProfileErrorCode>([
 
 export default function HeroSearch({
   profileLookupEnabled,
+  googleSignInEnabled = false,
   currency = "USD",
 }: {
   profileLookupEnabled: boolean;
+  googleSignInEnabled?: boolean;
   currency?: Currency;
 }) {
   const t = useTranslations("heroSearch");
@@ -398,7 +400,7 @@ export default function HeroSearch({
         ) : null}
         {feedbackRequestId && (status.type === "success" || status.type === "error") ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>
-      {signInTarget && <ProfileLookupSignIn username={signInTarget} onClose={() => {
+      {signInTarget && <ProfileLookupSignIn username={signInTarget} googleEnabled={googleSignInEnabled} onClose={() => {
         clearProfileLookupIntent();
         setSignInTarget(null);
       }} />}

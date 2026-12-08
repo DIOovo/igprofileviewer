@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import EmailOtpSignIn from "@/components/auth/EmailOtpSignIn";
+import SignInForm from "@/components/auth/SignInForm";
 import { lookupToolForAuthReturnTo, normalizeAuthReturnTo } from "@/lib/auth/paths";
 import { getTranslations } from "next-intl/server";
 
@@ -16,15 +16,16 @@ export async function generateMetadata({ params }: SignInPageProps): Promise<Met
 
 interface SignInPageProps {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ returnTo?: string | string[] }>;
+  searchParams?: Promise<{ returnTo?: string | string[]; google?: string | string[] }>;
 }
 
 export default async function SignInPage({ params, searchParams }: SignInPageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "auth" });
-  const requestedReturnTo = (await searchParams)?.returnTo;
-  const returnTo = normalizeAuthReturnTo(requestedReturnTo);
+  const query = await searchParams;
+  const returnTo = normalizeAuthReturnTo(query?.returnTo);
   const lookupTool = lookupToolForAuthReturnTo(returnTo);
+  const googleEnabled = process.env.GOOGLE_SIGN_IN_ENABLED === "true";
 
   return (
     <section className="container-page py-16">
@@ -32,9 +33,9 @@ export default async function SignInPage({ params, searchParams }: SignInPagePro
         <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900">
           {t("signInTitle")}
         </h1>
-        <p className="mt-2 text-center text-sm text-slate-600">
-          {t("signInSubtitle")}
-        </p>
+        {!googleEnabled && (
+          <p className="mt-2 text-center text-sm text-slate-600">{t("signInSubtitle")}</p>
+        )}
         {lookupTool && (
           <p className="mt-2 text-center text-sm font-medium text-indigo-800">{t("returnToLookup")}</p>
         )}
@@ -46,7 +47,11 @@ export default async function SignInPage({ params, searchParams }: SignInPagePro
             {t("welcomePassDescription")}
           </p>
         </div>
-        <EmailOtpSignIn returnTo={returnTo} />
+        <SignInForm
+          returnTo={returnTo}
+          googleEnabled={googleEnabled}
+          googleRedirectError={query?.google === "failed"}
+        />
         <div className="mt-8 border-t border-slate-200 pt-6 text-center">
           <p className="text-sm font-semibold text-slate-900">
             {t("alreadyPurchased")}

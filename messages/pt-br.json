@@ -158,6 +158,10 @@
     "featuredSubmitAITools": "Submit AI Tools"
   },
   "auth": {
+    "continueWithGoogle": "Continuar com o Google",
+    "googleSignInPending": "Abrindo o Google…",
+    "googleSignInError": "Não foi possível concluir o login com o Google. Tente novamente ou use seu e-mail.",
+    "orUseEmail": "Ou use seu e-mail",
     "signIn": "Entrar",
     "signOut": "Sair",
     "signInTitle": "Entre na sua conta",
@@ -201,7 +205,7 @@
   },
   "heroSearch": {
     "lookupSignInTitle": "Continue a consulta de @{username}",
-    "lookupSignInDescription": "Entre com um código enviado por e-mail para usar sua consulta gratuita diária de perfis. Você não precisa de uma conta do Instagram nem de senha.",
+    "lookupSignInDescription": "Entre para usar sua consulta gratuita diária de perfis. Você não precisa de uma conta do Instagram nem de senha.",
     "lookupSignInCancel": "Voltar à busca",
     "lookupInProgress": "Sua consulta gratuita já está em andamento. Aguarde a conclusão e tente novamente.",
     "freeResetAt": "As consultas gratuitas são renovadas em {time} (horário local).",

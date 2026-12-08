@@ -4,9 +4,13 @@ import { useEffect, useId, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedPath, normalizeAuthReturnTo } from "@/lib/auth/paths";
 import { TRACKING_EVENTS, trackPlausible } from "@/lib/tracking";
-import EmailOtpSignIn from "./EmailOtpSignIn";
+import SignInForm from "./SignInForm";
 
-export default function ProfileLookupSignIn({ username, onClose }: { username: string; onClose: () => void }) {
+export default function ProfileLookupSignIn({
+  username,
+  onClose,
+  googleEnabled,
+}: { username: string; onClose: () => void; googleEnabled: boolean }) {
   const t = useTranslations("heroSearch");
   const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,7 +35,7 @@ export default function ProfileLookupSignIn({ username, onClose }: { username: s
     >
       <h2 id={id} className="text-xl font-bold">{t("lookupSignInTitle", { username })}</h2>
       <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-slate-600">{t("lookupSignInDescription")}</p>
-      <EmailOtpSignIn inline returnTo={normalizeAuthReturnTo(`${localizedPath(locale, "/")}#search`)} />
+      <SignInForm inline googleEnabled={googleEnabled} returnTo={normalizeAuthReturnTo(`${localizedPath(locale, "/")}#search`)} />
       <button
         type="button"
         onClick={() => dialog.current?.close()}

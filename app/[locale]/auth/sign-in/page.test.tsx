@@ -9,7 +9,7 @@ const authMessages: Record<string, Record<string, string>> = {
   en: en.auth, de: de.auth, es: es.auth, "pt-br": ptBr.auth,
 };
 
-vi.mock("@/components/auth/EmailOtpSignIn", () => ({
+vi.mock("@/components/auth/SignInForm", () => ({
   default: ({ returnTo }: { returnTo: string }) => <div>Email OTP form: {returnTo}</div>,
 }));
 vi.mock("next-intl/server", () => ({

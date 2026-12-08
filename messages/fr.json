@@ -158,6 +158,10 @@
     "featuredSubmitAITools": "Submit AI Tools"
   },
   "auth": {
+    "continueWithGoogle": "Continuer avec Google",
+    "googleSignInPending": "Ouverture de Google…",
+    "googleSignInError": "La connexion avec Google a échoué. Réessayez ou utilisez votre adresse e-mail.",
+    "orUseEmail": "Ou utilisez votre adresse e-mail",
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
     "signInTitle": "Connectez-vous à votre compte",
@@ -201,7 +205,7 @@
   },
   "heroSearch": {
     "lookupSignInTitle": "Continuer la recherche de @{username}",
-    "lookupSignInDescription": "Connectez-vous avec un code reçu par e-mail pour utiliser votre consultation gratuite quotidienne de profils. Aucun compte Instagram ni mot de passe n’est nécessaire.",
+    "lookupSignInDescription": "Connectez-vous pour utiliser votre consultation gratuite quotidienne de profils. Aucun compte Instagram ni mot de passe n’est nécessaire.",
     "lookupSignInCancel": "Revenir à la recherche",
     "lookupInProgress": "Votre recherche gratuite est déjà en cours. Attendez sa fin, puis réessayez.",
     "freeResetAt": "Les recherches gratuites sont réinitialisées le {time} (heure locale).",

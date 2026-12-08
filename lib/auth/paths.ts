@@ -92,6 +92,10 @@ export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   return "/";
 }
 
+export function authCompletionPath(returnTo: AuthReturnTo): string {
+  return returnTo === "/" ? "/auth/complete" : `/auth/complete?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
 export function lookupToolForAuthReturnTo(path: AuthReturnTo) {
   if (path.endsWith("#search")) return "profile";
   if (path.endsWith("/post-viewer")) return "post";

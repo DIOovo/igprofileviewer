@@ -184,6 +184,7 @@ export default async function HomePage() {
           <div className="mt-6 sm:mt-8">
             <HeroSearch
               profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"}
+              googleSignInEnabled={process.env.GOOGLE_SIGN_IN_ENABLED === "true"}
               currency={currency}
             />
           </div>

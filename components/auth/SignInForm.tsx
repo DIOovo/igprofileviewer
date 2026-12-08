@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
-import { lookupToolForAuthReturnTo, type AuthReturnTo } from "@/lib/auth/paths";
+import { authCompletionPath, localizedPath, lookupToolForAuthReturnTo, type AuthReturnTo } from "@/lib/auth/paths";
 import { trackPvuv } from "@/lib/pvuv/client";
 import { TRACKING_EVENTS, trackPlausible } from "@/lib/tracking";
 
@@ -15,10 +16,17 @@ function requestFailureCategory(error: unknown) {
     : "request_error";
 }
 
-export default function EmailOtpSignIn({
+export default function SignInForm({
   returnTo = "/",
   inline = false,
-}: { returnTo?: AuthReturnTo; inline?: boolean }) {
+  googleEnabled = false,
+  googleRedirectError = false,
+}: {
+  returnTo?: AuthReturnTo;
+  inline?: boolean;
+  googleEnabled?: boolean;
+  googleRedirectError?: boolean;
+}) {
   const t = useTranslations("auth");
   const locale = useLocale();
   const tool = lookupToolForAuthReturnTo(returnTo);
@@ -26,8 +34,12 @@ export default function EmailOtpSignIn({
   const [otp, setOtp] = useState("");
   const [phase, setPhase] = useState<"email" | "otp">("email");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [googleStatus, setGoogleStatus] = useState<"idle" | "loading" | "error">(
+    googleRedirectError ? "error" : "idle",
+  );
   const [resendIn, setResendIn] = useState(0);
   const emailStarted = useRef(false);
+  const busy = status === "loading" || googleStatus === "loading";
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -57,10 +69,29 @@ export default function EmailOtpSignIn({
     trackPlausible(TRACKING_EVENTS.profileSignInEmailStarted, { locale, tool: "profile", source: "home" });
   }
 
+  async function handleGoogleSignIn() {
+    if (busy) return;
+    setGoogleStatus("loading");
+    const callbackURL = new URL(authCompletionPath(returnTo), window.location.origin);
+    const errorCallbackURL = new URL(localizedPath(locale, "/auth/sign-in"), window.location.origin);
+    errorCallbackURL.searchParams.set("returnTo", returnTo);
+    errorCallbackURL.searchParams.set("google", "failed");
+    try {
+      const { data, error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: callbackURL.href,
+        errorCallbackURL: errorCallbackURL.href,
+      });
+      setGoogleStatus(error || !data?.url ? "error" : "idle");
+    } catch {
+      setGoogleStatus("error");
+    }
+  }
+
   async function handleSend(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedEmail = email.trim();
-    if (!normalizedEmail || status === "loading") return;
+    if (!normalizedEmail || busy) return;
     reportEmailStarted(normalizedEmail);
     setStatus("loading");
     reportOtp("login_otp_send", "started");
@@ -106,10 +137,7 @@ export default function EmailOtpSignIn({
       return;
     }
     reportOtp("login_otp_verify", "success");
-    const completionUrl = returnTo === "/"
-      ? "/auth/complete"
-      : `/auth/complete?returnTo=${encodeURIComponent(returnTo)}`;
-    window.location.assign(completionUrl);
+    window.location.assign(authCompletionPath(returnTo));
   }
 
   if (phase === "otp") {
@@ -171,6 +199,27 @@ export default function EmailOtpSignIn({
 
   return (
     <form onSubmit={handleSend} className={inline ? "mt-5 space-y-4" : "mt-8 space-y-4"}>
+      {googleEnabled && (
+        <>
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={busy}
+            className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-white px-3 text-sm font-medium text-[#1f1f1f] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Image src="/google-g.png" alt="" width={18} height={18} unoptimized />
+            {t(googleStatus === "loading" ? "googleSignInPending" : "continueWithGoogle")}
+          </button>
+          {googleStatus === "error" && (
+            <p role="alert" className="text-sm text-red-600">{t("googleSignInError")}</p>
+          )}
+          <div className="flex items-center gap-3 text-xs text-slate-600">
+            <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+            {t("orUseEmail")}
+            <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+          </div>
+        </>
+      )}
       <div>
         <label
           htmlFor="email-input"
@@ -195,7 +244,7 @@ export default function EmailOtpSignIn({
 
       <button
         type="submit"
-        disabled={status === "loading"}
+        disabled={busy}
         className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {t(status === "loading" ? "sendingCode" : inline ? "emailLookupCode" : "sendCode")}

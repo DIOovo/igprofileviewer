@@ -10,32 +10,37 @@ import es from "@/messages/es.json";
 const mocks = vi.hoisted(() => ({
   sendVerificationOtp: vi.fn(),
   signInEmailOtp: vi.fn(),
+  signInSocial: vi.fn(),
   track: vi.fn(),
 }));
 vi.mock("@/lib/pvuv/client", () => ({ trackPvuv: mocks.track }));
 vi.mock("@/lib/auth/client", () => ({
   authClient: {
     emailOtp: { sendVerificationOtp: mocks.sendVerificationOtp },
-    signIn: { emailOtp: mocks.signInEmailOtp },
+    signIn: { emailOtp: mocks.signInEmailOtp, social: mocks.signInSocial },
   },
 }));
 
-import EmailOtpSignIn from "./EmailOtpSignIn";
+import SignInForm from "./SignInForm";
 
 beforeEach(() => {
   vi.clearAllMocks();
   Object.defineProperty(window, "location", {
-    value: { assign: vi.fn() },
+    value: {
+      assign: vi.fn(),
+      href: "https://scaninsta.com/auth/sign-in",
+      origin: "https://scaninsta.com",
+    },
     writable: true,
   });
 });
 
 afterEach(cleanup);
 
-function renderSignIn(props: ComponentProps<typeof EmailOtpSignIn> = {}, locale: "en" | "es" = "en") {
+function renderSignIn(props: ComponentProps<typeof SignInForm> = {}, locale: "en" | "es" = "en") {
   render(
     <NextIntlClientProvider locale={locale} timeZone="UTC" messages={locale === "es" ? es : en}>
-      <EmailOtpSignIn {...props} />
+      <SignInForm {...props} />
     </NextIntlClientProvider>,
   );
 }
@@ -48,7 +53,46 @@ async function sendCode(email: string) {
   );
 }
 
-describe("EmailOtpSignIn", () => {
+describe("SignInForm", () => {
+  it("keeps email sign-in usable when Google is disabled", async () => {
+    mocks.sendVerificationOtp.mockResolvedValue({ error: null });
+    renderSignIn();
+    expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+    await sendCode("member@example.com");
+  });
+
+  it.each(["/es#search", "/es/billing/checkout/resume"] as const)(
+    "preserves %s through Google sign-in and offers email on cancellation",
+    async (returnTo) => {
+      mocks.signInSocial.mockResolvedValue({ data: { url: "https://accounts.google.com/" }, error: null });
+      renderSignIn({ googleEnabled: true, returnTo }, "es");
+      fireEvent.click(screen.getByRole("button", { name: es.auth.continueWithGoogle }));
+      expect(mocks.signInSocial).toHaveBeenCalledWith({
+        provider: "google",
+        callbackURL: `https://scaninsta.com/auth/complete?returnTo=${encodeURIComponent(returnTo)}`,
+        errorCallbackURL: `https://scaninsta.com/es/auth/sign-in?returnTo=${encodeURIComponent(returnTo)}&google=failed`,
+      });
+      await screen.findByRole("button", { name: es.auth.continueWithGoogle });
+      expect(screen.getByLabelText(es.auth.emailLabel)).toBeTruthy();
+    },
+  );
+
+  it("keeps email usable if Google cannot start", async () => {
+    mocks.signInSocial.mockRejectedValue(new Error("Could not reach the provider"));
+    mocks.sendVerificationOtp.mockResolvedValue({ error: null });
+    renderSignIn({ googleEnabled: true });
+    fireEvent.click(screen.getByRole("button", { name: en.auth.continueWithGoogle }));
+    expect((await screen.findByRole("alert")).textContent).toBe(en.auth.googleSignInError);
+    await sendCode("member@example.com");
+  });
+
+  it("shows email and Google retry options after an unsuccessful Google callback", () => {
+    renderSignIn({ googleEnabled: true, googleRedirectError: true });
+    expect(screen.getByRole("alert").textContent).toBe(en.auth.googleSignInError);
+    expect(screen.getByRole("button", { name: en.auth.continueWithGoogle })).toBeTruthy();
+    expect(screen.getByRole("button", { name: en.auth.sendCode })).toBeTruthy();
+  });
+
   it("keeps the profile search anchor through successful OTP completion", async () => {
     mocks.sendVerificationOtp.mockResolvedValue({ error: null });
     mocks.signInEmailOtp.mockResolvedValue({ error: null });

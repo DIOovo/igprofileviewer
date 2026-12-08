@@ -159,6 +159,10 @@
     "featuredSubmitAITools": "Submit AI Tools"
   },
   "auth": {
+    "continueWithGoogle": "Continue with Google",
+    "googleSignInPending": "Opening Google…",
+    "googleSignInError": "Google sign-in couldn’t finish. Try again or use email.",
+    "orUseEmail": "Or use email",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "signInTitle": "Sign in to your account",
@@ -203,7 +207,7 @@
   },
   "heroSearch": {
     "lookupSignInTitle": "Continue your lookup for @{username}",
-    "lookupSignInDescription": "Sign in with a code sent to your email to use your daily free Profile Viewer lookup. You don’t need an Instagram account or password.",
+    "lookupSignInDescription": "Sign in to use your daily free Profile Viewer lookup. You don’t need an Instagram account or password.",
     "lookupSignInCancel": "Back to search",
     "lookupInProgress": "Your free lookup is already in progress. Wait for it to finish, then try again.",
     "freeResetAt": "Free lookups reset on {time} (your local time).",
