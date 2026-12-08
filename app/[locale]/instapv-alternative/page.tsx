@@ -273,6 +273,9 @@ async function PageContent({ params }: { params: Promise<{ locale: string }> }) 
                 <Link href={pricingPath} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">ScanInsta Pricing</Link>
               </div>
             </section>
+            <p className="text-sm leading-6 text-slate-600">
+              ScanInsta is not affiliated with InstaPV. This guide compares publicly available information and the availability observed on the dates noted above.
+            </p>
           </div>
         </div>
       </article>

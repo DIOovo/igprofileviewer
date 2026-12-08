@@ -149,7 +149,9 @@ describe("ProfileExample", () => {
     );
     expect(values.has("instagram-profile:nasa")).toBe(true);
     expect(screen.getByText("Provider supplied bio")).toBeTruthy();
-    expect(screen.getByText("Example output for a public profile.")).toBeTruthy();
+    const caption = screen.getByText("Example output for a public profile.");
+    expect(caption.compareDocumentPosition(screen.getByTestId("profile-result")) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
     expect(network).not.toHaveBeenCalled();
   });
 

@@ -31,10 +31,10 @@ export default async function ProfileExample() {
 
     return (
       <>
-        <ProfileResult profile={result.response.profile} />
-        <p className="mt-4 text-center text-sm text-slate-500">
+        <p className="mb-4 text-center text-sm text-slate-500">
           {t("caption")}
         </p>
+        <ProfileResult profile={result.response.profile} />
       </>
     );
   } catch {
