@@ -139,7 +139,7 @@ describe("home page ISR shell", () => {
     expect(html).toContain('href="/instapv-alternative"');
     expect(html).toContain('href="/post-viewer"');
     expect(html).toContain('href="/highlights-viewer"');
-    expect(html).toMatch(/<a[^>]+href="\/highlights-viewer"[^>]*>instagram highlights viewer<\/a>/);
+    expect(html).toMatch(/Exploring saved Stories\? Use the <a[^>]+href="\/highlights-viewer"[^>]*>instagram highlights viewer<\/a>\.<\/p>/);
     const relatedTools = html.match(/<section[^>]+aria-labelledby="related-tools-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(relatedTools).toContain("More ways to view an account");
     expect(relatedTools.match(/<a[^>]+href="\/comment-viewer"[^>]*>view comments on a public post<\/a>/g)).toHaveLength(1);
@@ -175,6 +175,7 @@ describe("home page ISR shell", () => {
       expect(html.indexOf('id="features"')).toBeLessThan(html.indexOf('id="related-tools-heading"'));
       const example = html.match(/<section[^>]+aria-labelledby="profile-example-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
       expect(example.includes(`href="/${locale}/highlights-viewer"`)).toBe(locale !== "es");
+      expect(example).not.toContain("Use the ");
     },
   );
 

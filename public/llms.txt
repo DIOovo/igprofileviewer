@@ -1,0 +1,19 @@
+# ScanInsta
+
+> ScanInsta is an independent browser-based viewer for publicly available Instagram profiles, posts, Stories, Highlights, and comments.
+
+The tools read available public data without connecting to an Instagram account. Daily free lookups require signing in to ScanInsta. Data availability varies by account and post.
+
+## Tools
+
+- [Instagram Profile Viewer](https://scaninsta.com/): View a public profile's bio, follower and post counts, and available recent posts.
+- [Instagram Post Viewer](https://scaninsta.com/post-viewer): Open a public post or Reel from its link to see available media and engagement counts.
+- [Instagram Story Viewer](https://scaninsta.com/anonymous-story-viewer): View currently available public Stories for a username.
+- [Instagram Highlights Viewer](https://scaninsta.com/highlights-viewer): View the available Highlights list and open individual Highlights on a public profile.
+- [Instagram Comment Viewer](https://scaninsta.com/comment-viewer): Browse available comments on public posts and Reels. Reply counts are available when provided by Instagram.
+
+## Reference
+
+- [Pricing](https://scaninsta.com/pricing): Daily allowances, Credit usage, and paid options.
+- [Instagram Profile Guides](https://scaninsta.com/guides): Guides to reading and interpreting public Instagram profile data.
+- [Privacy Policy](https://scaninsta.com/privacy): How ScanInsta handles data.
