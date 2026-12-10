@@ -230,12 +230,24 @@ export default async function HomePage() {
               {tHome("relatedToolsHeading")}
             </h2>
             {locale === "en" ? (
-              <p className="mt-4 leading-relaxed text-slate-600">
-                {tHome("commentViewerDescription")}{" "}
-                <Link href="/comment-viewer" className="font-semibold text-indigo-600 hover:underline">
-                  {tHome("commentViewerDescriptionLink")}
-                </Link>.
-              </p>
+              <>
+                <p className="mt-4 leading-relaxed text-slate-600">
+                  {tHome("commentViewerDescription")}{" "}
+                  <Link href="/comment-viewer" className="font-semibold text-indigo-600 hover:underline">
+                    {tHome("commentViewerDescriptionLink")}
+                  </Link>.
+                </p>
+                <p className="mt-4 leading-relaxed text-slate-600">
+                  Need the follower list itself? Use the{" "}
+                  <a
+                    href="https://igfollowerexporter.com/?utm_source=scaninsta&amp;utm_medium=referral&amp;utm_campaign=tools"
+                    className="font-semibold text-indigo-600 hover:underline"
+                  >
+                    instagram follower export tool
+                  </a>{" "}
+                  to export a public account&apos;s followers as a CSV file.
+                </p>
+              </>
             ) : (
               <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {relatedTools.map(({ path, label }) => (

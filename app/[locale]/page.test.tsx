@@ -143,6 +143,14 @@ describe("home page ISR shell", () => {
     const relatedTools = html.match(/<section[^>]+aria-labelledby="related-tools-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(relatedTools).toContain("More ways to view an account");
     expect(relatedTools.match(/<a[^>]+href="\/comment-viewer"[^>]*>view comments on a public post<\/a>/g)).toHaveLength(1);
+    const exportHref = "https://igfollowerexporter.com/?utm_source=scaninsta&amp;utm_medium=referral&amp;utm_campaign=tools";
+    expect(html.match(/href="https:\/\/igfollowerexporter\.com\//g)).toHaveLength(1);
+    expect(relatedTools).toMatch(
+      /view comments on a public post<\/a>\.<\/p><p[^>]*>Need the follower list itself\? Use the <a[^>]*>instagram follower export tool<\/a> to export a public account&#x27;s followers as a CSV file\.<\/p>/,
+    );
+    const exportLink = relatedTools.match(/<a href="https:\/\/igfollowerexporter\.com\/[^>]+>/)?.[0];
+    expect(exportLink).toContain(`href="${exportHref}"`);
+    expect(exportLink).not.toMatch(/\srel=/);
     expect(relatedTools).not.toContain("<button");
     expect(html).not.toContain('href="/follower-tracker"');
     expect(html).not.toContain('<section class="container-page py-14"></section>');
@@ -163,6 +171,7 @@ describe("home page ISR shell", () => {
         : ["/anonymous-story-viewer", "/comment-viewer", "/post-viewer"];
 
       expect(paths).toEqual(expected.map((path) => `/${locale}${path}`));
+      expect(html).not.toContain("igfollowerexporter.com");
       expect(html.indexOf('id="features"')).toBeLessThan(html.indexOf('id="related-tools-heading"'));
       const example = html.match(/<section[^>]+aria-labelledby="profile-example-heading"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
       expect(example.includes(`href="/${locale}/highlights-viewer"`)).toBe(locale !== "es");
