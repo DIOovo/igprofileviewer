@@ -1,4 +1,7 @@
 "use client";
+
+import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -294,7 +297,9 @@ export default function CommentViewerTool() {
             </button>
           ) : null}
           {result.error.code === "AUTH_REQUIRED" ? <a href={signInHref} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a> : null}
-          {result.error.actionUrl === "/pricing" ? <a href={localizedPath(locale, "/pricing")} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.pricing")}</a> : null}
+          {isLookupQuotaWall(result.error.code) ? (
+            <div className="mt-2"><QuotaUpgradeLink tool="comment" code={result.error.code} /></div>
+          ) : result.error.actionUrl === "/pricing" ? <a href={localizedPath(locale, "/pricing")} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.pricing")}</a> : null}
         </div>
       ) : null}
 

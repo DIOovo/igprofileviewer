@@ -4,6 +4,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { getNeonAuthConfig } from "@/lib/auth/config";
 import { locales, defaultLocale } from "@/i18n/config";
+import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/analytics/internal";
 
 function buildIntlMiddleware() {
   return createIntlMiddleware({
@@ -33,6 +34,22 @@ export default async function middleware(request: NextRequest) {
     if (authMiddleware) {
       return authMiddleware(request);
     }
+  }
+
+  const analyticsMode = request.nextUrl.searchParams.get("internal");
+  if ((request.method === "GET" || request.method === "HEAD") && (analyticsMode === "1" || analyticsMode === "0")) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete("internal");
+    const response = NextResponse.redirect(url);
+    response.cookies.set(INTERNAL_ANALYTICS_COOKIE, analyticsMode, {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+      maxAge: analyticsMode === "1" ? 30 * 86400 : 0,
+    });
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
 
   const intlMiddleware = buildIntlMiddleware();

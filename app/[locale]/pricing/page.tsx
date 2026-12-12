@@ -115,7 +115,7 @@ export default async function PricingPage() {
             <p className="mt-4 text-base text-slate-600 sm:text-lg">
               {freeTierEnabled ? t("subtitleFree") : t("subtitlePaid")}
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3 md:hidden">
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Link
                 href={profileSearchHref}
                 data-plausible-click="pricing_start_free"

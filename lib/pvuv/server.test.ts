@@ -44,6 +44,8 @@ describe("server-side conversion delivery", () => {
     expect(JSON.stringify(fetcher.mock.calls)).not.toContain("customer@example.com");
     db.query.mockResolvedValue([{ email: "e2e+one@example.com", auth_provider_user_id: "auth1" }]);
     await reportVerifiedPayment(db, payment); expect(fetcher).toHaveBeenCalledTimes(2);
+    db.query.mockResolvedValue([{ email: "customer@example.com", auth_provider_user_id: "auth1", analytics_internal: true }]);
+    await reportVerifiedPayment(db, payment); expect(fetcher).toHaveBeenCalledTimes(2);
   });
   it("does not infer Waffo payment from subscription activation or a zero amount", async () => {
     enable(); const db = { query: vi.fn() }; vi.stubGlobal("fetch", vi.fn());

@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { getNeonAuth } from "@/lib/auth/server";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { ensureAppUser } from "@/lib/db/entitlements";
-import { eventId, excludedUser, pvuvEvent, visitorId } from "@/lib/pvuv/server";
+import { hasInternalAnalyticsCookie } from "@/lib/analytics/internal";
+import { eventId, excludedUser, isInternalAnalyticsAccount, pvuvEvent, visitorId } from "@/lib/pvuv/server";
 
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return NextResponse.json({ error: "INVALID_ORIGIN" }, { status: 403, headers });
   }
+  if (hasInternalAnalyticsCookie(request)) return NextResponse.json({ excluded: true }, { headers });
   try {
     const auth = getNeonAuth();
     const session = auth ? await auth.getSession() : null;
@@ -18,6 +20,7 @@ export async function POST(request: Request) {
     const db = createDatabaseFromEnv();
     if (!db) return NextResponse.json({ error: "UNAVAILABLE" }, { status: 503, headers });
     const accountId = await ensureAppUser(db, { providerUserId: String(user.id), email: user.email ?? null });
+    if (await isInternalAnalyticsAccount(db, accountId)) return NextResponse.json({ excluded: true }, { headers });
     const vid = visitorId(request);
     const now = Date.now();
     const events = [pvuvEvent({ name: "authenticated", id: eventId("auth", accountId, vid ?? "", new Date(now).toISOString().slice(0, 10)), user_id: accountId, visitor_id: vid })];

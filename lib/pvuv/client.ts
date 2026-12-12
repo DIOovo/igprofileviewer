@@ -1,3 +1,5 @@
+import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
+
 type Props = Record<string, string | number | boolean>;
 type Pvuv = ((...args: unknown[]) => void) & { q?: unknown[][] };
 declare global { interface Window { pvuv?: Pvuv; } }
@@ -22,6 +24,7 @@ export function pvuvCall(...args: unknown[]): void {
 }
 
 export function setPvuvExcluded(value: boolean) { excluded = value; }
+export function isAnalyticsExcluded(): boolean { return excluded; }
 
 export function trackPvuv(name: string, props?: Props) {
   const safe: Props = { ...experimentProps };
@@ -35,7 +38,7 @@ export function trackLookupResult(tool: string, result: { ok: boolean; error?: {
   const code = result.error?.code;
   const error_code = code && /^[A-Z_]{2,64}$/.test(code) ? code : "INTERNAL";
   trackPvuv(result.ok ? "lookup_success" : "lookup_failed", { tool, ...(result.ok ? {} : { error_code }) });
-  if (!result.ok && /(?:LIMIT_REACHED|BUDGET_REACHED|INSUFFICIENT_CREDITS|ONE_TIME_PASS_REQUIRED)/.test(error_code)) {
+  if (!result.ok && isLookupQuotaWall(error_code)) {
     trackPvuv("free_limit_reached", { tool, error_code });
   }
   if (!result.ok && error_code === "AUTH_REQUIRED") trackPvuv("lookup_login_required", { tool });
@@ -58,4 +61,5 @@ export const PVUV_EVENT_MAP: Record<string, string> = {
   "Profile: Success": "lookup_success",
   "Profile: Failed": "lookup_failed",
   "Profile: Free Limit Reached": "free_limit_reached",
+  "Quota: Upgrade Clicked": "quota_upgrade_clicked",
 };

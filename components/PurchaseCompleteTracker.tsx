@@ -30,7 +30,7 @@ export default function PurchaseCompleteTracker({ provider, intentId }: {
             trackPlausible(TRACKING_EVENTS.purchaseComplete, result.props);
             return;
           }
-          if (result?.state === "already_claimed" || response.status === 401 || response.status === 403) return;
+          if (result?.state === "already_claimed" || result?.state === "excluded" || response.status === 401 || response.status === 403) return;
         } catch { /* No optimistic purchase event on network failure. */ }
       }
       if (!stopped && checks < 20) timer = setTimeout(check, 3000);

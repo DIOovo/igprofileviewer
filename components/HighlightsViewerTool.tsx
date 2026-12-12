@@ -1,5 +1,8 @@
 "use client";
 
+import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
+
 import LookupFeedback from "./LookupFeedback";
 import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
@@ -107,7 +110,7 @@ function HighlightDetail({
         <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">{t("tool.detailClose")}</button>
       </div>
 
-      {!result?.ok && !loading && !verificationUnavailable ? (
+      {!result && !loading && !verificationUnavailable ? (
         <div className="mt-5 rounded-xl bg-slate-50 p-4">
           <p className="text-center text-sm text-slate-600">{t("tool.detailVerification")}</p>
           <TurnstileWidget
@@ -126,7 +129,11 @@ function HighlightDetail({
       {result && !result.ok ? (
         <div className="mt-5 rounded-xl bg-amber-50 p-4 text-center">
           <p role="alert" className="text-sm text-amber-800">{messageFor(result)}</p>
-          <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("tool.detailTryAgain")}</button>
+          {isLookupQuotaWall(result.error.code) ? (
+            <div className="mt-3"><QuotaUpgradeLink tool="highlights" code={result.error.code} /></div>
+          ) : (
+            <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("tool.detailTryAgain")}</button>
+          )}
         </div>
       ) : null}
       {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
@@ -346,6 +353,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           <p className="font-semibold">{t("tool.errorTitle")}</p>
           <p className="mt-1">{result.error.message}</p>
           <div className="mt-2 flex flex-wrap gap-3">
+            <QuotaUpgradeLink tool="highlights" code={result.error.code} />
             <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
           </div>
         </div>
@@ -354,7 +362,12 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       {result && !result.ok && accountLookupReason(result.error.code) ? <AccountLookupNotice code={result.error.code} /> : null}
 
       {result && !result.ok && !accountLookupReason(result.error.code) && result.error.code !== "AUTH_REQUIRED" && result.error.code !== "FREE_VIEWER_DAILY_LIMIT_REACHED" && result.error.code !== "FREE_VIEWER_BUDGET_REACHED" ? (
-        <p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">{messageFor(result)}</p>
+        <div role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">
+          <p>{messageFor(result)}</p>
+          {isLookupQuotaWall(result.error.code) ? (
+            <div className="mt-2"><QuotaUpgradeLink tool="highlights" code={result.error.code} /></div>
+          ) : null}
+        </div>
       ) : null}
 
       {feedbackRequestId && result ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}

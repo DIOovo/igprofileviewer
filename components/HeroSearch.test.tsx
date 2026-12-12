@@ -204,7 +204,7 @@ describe("HeroSearch", () => {
     expect(mocks.fetchProfile).toHaveBeenCalledTimes(2);
   });
 
-  it("shows the credit-pack link when an account has no remaining credits", async () => {
+  it("shows and records the Pricing link when an account reaches its quota", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
       ok: true,
       json: () => Promise.resolve(url === "/api/account/balance"
@@ -216,7 +216,13 @@ describe("HeroSearch", () => {
     fireEvent.click(await screen.findByText("Complete verification"));
     enterUsername();
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
-    expect((await screen.findByRole("link", { name: "View credit packs" })).getAttribute("href")).toBe("/pricing#credit-packs");
+    const upgrade = await screen.findByRole("link", { name: "Upgrade to continue" });
+    expect(upgrade.getAttribute("href")).toBe("/pricing");
+    upgrade.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(upgrade);
+    expect(window.plausible).toHaveBeenCalledWith(TRACKING_EVENTS.quotaUpgradeClicked, {
+      props: { tool: "profile", error_code: "FREE_VIEWER_DAILY_LIMIT_REACHED", locale: "en" },
+    });
     expect(screen.queryByRole("button", { name: "Use 1 Credit to continue" })).toBeNull();
   });
 

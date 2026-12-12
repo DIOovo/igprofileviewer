@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import type { DatabaseClient } from "@/lib/db";
 
 export interface PvuvEvent {
   name: string; id: string; user_id?: string; visitor_id?: string;
@@ -17,6 +18,14 @@ export function excludedUser(email?: string | null, providerId?: string) {
     .split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
   return /^(e2e|test)\+/.test(normalized) || list.includes(normalized)
     || (process.env.WAFFO_PASS_TEST_USER_IDS ?? "").split(",").map((s) => s.trim()).includes(providerId ?? "__none__");
+}
+
+export async function isInternalAnalyticsAccount(db: DatabaseClient, accountId: string): Promise<boolean> {
+  const [account] = await db.query<{ analytics_internal: boolean }>(
+    "select analytics_internal from public.app_users where id = $1::uuid",
+    [accountId],
+  );
+  return account?.analytics_internal === true;
 }
 
 export function visitorId(request: Request) {

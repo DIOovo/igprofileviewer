@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ user: vi.fn(), db: vi.fn(), ensure: vi.fn(), claim: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), db: vi.fn(), ensure: vi.fn(), claim: vi.fn(), query: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({ getCurrentUser: mocks.user }));
 vi.mock("@/lib/db", () => ({ createDatabaseFromEnv: mocks.db }));
 vi.mock("@/lib/db/entitlements", () => ({ ensureAppUser: mocks.ensure }));
@@ -17,20 +17,26 @@ function request(provider = "dodo", origin = "https://scaninsta.com", intent = i
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.user.mockResolvedValue({ providerUserId: "trusted-session", email: null });
-  mocks.db.mockReturnValue({});
+  mocks.db.mockReturnValue({ query: mocks.query });
+  mocks.query.mockResolvedValue([{ analytics_internal: false }]);
   mocks.ensure.mockResolvedValue("trusted-account");
   mocks.claim.mockResolvedValue({ state: "ready", sku: "pro_monthly" });
 });
 describe("purchase conversion permission", () => {
   it.each(["dodo", "waffo"])("uses only the verified session's account and safe props: %s", async (provider) => {
     const response = await POST(request(provider));
-    expect(mocks.claim).toHaveBeenCalledWith({}, provider, "trusted-account", intentId);
+    expect(mocks.claim).toHaveBeenCalledWith({ query: mocks.query }, provider, "trusted-account", intentId);
     expect(await response.json()).toEqual({ state: "ready", props: { provider, plan: "pro", billing: "monthly" } });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
   it("rejects anonymous requests", async () => {
     mocks.user.mockResolvedValue(null);
     expect((await POST(request())).status).toBe(401);
+    expect(mocks.claim).not.toHaveBeenCalled();
+  });
+  it("leaves the analytics receipt unclaimed for a marked internal account", async () => {
+    mocks.query.mockResolvedValue([{ analytics_internal: true }]);
+    expect(await (await POST(request())).json()).toEqual({ state: "excluded" });
     expect(mocks.claim).not.toHaveBeenCalled();
   });
   it("rejects CSRF, unsupported providers and invalid intents", async () => {

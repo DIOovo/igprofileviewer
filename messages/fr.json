@@ -117,6 +117,7 @@
     ]
   },
   "common": {
+    "upgradeToContinue": "Passez à une offre payante pour continuer",
     "siteName": "ScanInsta",
     "siteTagline": "Consultez les profils, publications, Stories, Highlights et commentaires Instagram publics dans votre navigateur.",
     "allRightsReserved": "Tous droits réservés.",
@@ -205,6 +206,7 @@
     "seeWhatYouGet": "Voir ce que vous obtenez"
   },
   "heroSearch": {
+    "freePlanSummary": "Offre gratuite · 1 recherche par outil et par jour",
     "lookupSignInTitle": "Continuer la recherche de @{username}",
     "lookupSignInDescription": "Connectez-vous pour utiliser votre consultation gratuite quotidienne de profils. Aucun compte Instagram ni mot de passe n’est nécessaire.",
     "lookupSignInCancel": "Revenir à la recherche",

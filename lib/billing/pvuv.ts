@@ -20,10 +20,10 @@ export async function reportVerifiedPayment(db: DatabaseClient, payment: {
   if (!pvuvEnabled() || !isBillingSku(payment.sku) || !Number.isFinite(payment.amount)
     || payment.amount <= 0 || !/^[A-Z]{3}$/.test(payment.currency)) return;
   try {
-    const [account] = await db.query<{ email: string | null; auth_provider_user_id: string }>(
-      "select email, auth_provider_user_id from public.app_users where id = $1::uuid", [payment.accountId],
+    const [account] = await db.query<{ email: string | null; auth_provider_user_id: string; analytics_internal: boolean }>(
+      "select email, auth_provider_user_id, analytics_internal from public.app_users where id = $1::uuid", [payment.accountId],
     );
-    if (!account || excludedUser(account.email, account.auth_provider_user_id)) return;
+    if (!account || account.analytics_internal || excludedUser(account.email, account.auth_provider_user_id)) return;
     await pvuvEvent({
       name: payment.renewal ? "renewal" : "purchase",
       // A different webhook delivery for the same payment cannot inflate revenue.

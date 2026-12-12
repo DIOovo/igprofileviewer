@@ -32,3 +32,22 @@ Configure a Custom Event Goal named `Purchase: Complete`, with the same display
 name, no filters and no Revenue Tracking. Real payment + webhook + return-page
 attribution remains a manual acceptance step; automated tests never pay or send
 fake purchase events.
+
+## Internal traffic and the quota funnel
+
+Apply `20261212000000_internal_analytics_accounts.sql` before deployment. Set
+`app_users.analytics_internal` for verified staff or test accounts. Their
+server-side signup and purchase conversions are excluded. Account and payment
+records stay available for reconciliation.
+
+Open `https://scaninsta.com/?internal=1` in each test browser before clicking
+through the site. This sets a 30-day first-party cookie and stops Plausible and
+PVUV from loading in that browser. Open `/?internal=0` to restore tracking.
+Use data from the release onward for comparisons.
+
+The PVUV conversion path uses `signup`, `free_limit_reached`,
+`quota_upgrade_clicked`, and `purchase`. The quota event includes the tool
+and error code so daily allowances and site-wide caps can be separated.
+The upgrade event fires only on the quota notice link. Purchases come from
+verified payment fulfillment. The Plausible upgrade event is
+`Quota: Upgrade Clicked` and its purchase event remains `Purchase: Complete`.

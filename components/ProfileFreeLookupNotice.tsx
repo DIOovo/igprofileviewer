@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { localizedPath } from "@/lib/auth/paths";
 import { useAccountBalance } from "./useEntitlementGate";
+import QuotaUpgradeLink from "./QuotaUpgradeLink";
 
 const actionClass = "inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function ProfileFreeLookupNotice({
   siteBudgetReached,
+  code,
   freeResetsAt,
   signedIn,
   verificationReady,
@@ -16,6 +16,7 @@ export default function ProfileFreeLookupNotice({
   onUseCredit,
 }: {
   siteBudgetReached: boolean;
+  code: string;
   freeResetsAt?: string;
   signedIn: boolean;
   verificationReady: boolean;
@@ -38,15 +39,12 @@ export default function ProfileFreeLookupNotice({
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+        <QuotaUpgradeLink tool="profile" code={code} />
         {signedIn && balance && balance.creditsRemaining > 0 ? (
           <button type="button" onClick={onUseCredit} disabled={!verificationReady} className={actionClass}>
             {t("useOneCredit")}
           </button>
-        ) : (
-          <Link href={`${localizedPath(locale, "/pricing")}#credit-packs`} className={actionClass}>
-            {t("buyCredits")}
-          </Link>
-        )}
+        ) : null}
         {!signedIn && (
           <button
             type="button"

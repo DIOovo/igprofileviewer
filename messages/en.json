@@ -118,6 +118,7 @@
     ]
   },
   "common": {
+    "upgradeToContinue": "Upgrade to continue",
     "siteName": "ScanInsta",
     "siteTagline": "View public Instagram profiles, posts, Stories, Highlights and comments in your browser.",
     "allRightsReserved": "All rights reserved.",
@@ -207,6 +208,7 @@
     "seeWhatYouGet": "See what you get"
   },
   "heroSearch": {
+    "freePlanSummary": "Free plan · 1 lookup per tool per day",
     "lookupSignInTitle": "Continue your lookup for @{username}",
     "lookupSignInDescription": "Sign in to use your daily free Profile Viewer lookup. You don’t need an Instagram account or password.",
     "lookupSignInCancel": "Back to search",

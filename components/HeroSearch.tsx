@@ -16,6 +16,8 @@ import LoadingState from "./LoadingState";
 import ErrorState from "./ErrorState";
 import ProfileResult from "./ProfileResult";
 import ProfileFreeLookupNotice from "./ProfileFreeLookupNotice";
+import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 import ProfileLookupSignIn from "./auth/ProfileLookupSignIn";
 import TurnstileWidget from "./TurnstileWidget";
 import PaymentMethodChoice, {
@@ -170,7 +172,7 @@ export default function HeroSearch({
         }
       } else {
         profileEvent(TRACKING_EVENTS.profileFailed, data.error.code, mode);
-        if (FREE_LIMIT_CODES.has(data.error.code)) {
+        if (isLookupQuotaWall(data.error.code)) {
           profileEvent(TRACKING_EVENTS.profileFreeLimitReached, data.error.code, mode);
         }
         setStatus({
@@ -291,23 +293,27 @@ export default function HeroSearch({
       {intentUnavailable ? <p role="alert" className="mt-3 text-center text-sm text-slate-600">{t("intentUnavailable")}</p> : null}
 
       <div className="mx-auto max-w-xl">
-        <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="sr-only">{t("billingLabel")}</legend>
-          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("billingLabel")}</span>
-          {(["free", "credits"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => handleBillingModeChange(option)}
-              data-plausible-click={`profile_billing_${option}`}
-              data-plausible-section="profile_tool"
-              aria-pressed={billingMode === option}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
-            >
-              {t(option === "free" ? "billingFree" : option === "credits" ? "billingCredits" : "billingPass")}
-            </button>
-          ))}
-        </fieldset>
+        <details>
+          <summary className="cursor-pointer text-xs font-semibold text-slate-600">
+            {t("freePlanSummary")}
+          </summary>
+          <fieldset className="mt-2 flex flex-wrap items-center gap-2">
+            <legend className="sr-only">{t("billingLabel")}</legend>
+            {(["free", "credits"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => handleBillingModeChange(option)}
+                data-plausible-click={`profile_billing_${option}`}
+                data-plausible-section="profile_tool"
+                aria-pressed={billingMode === option}
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
+              >
+                {t(option === "free" ? "billingFree" : option === "credits" ? "billingCredits" : "billingPass")}
+              </button>
+            ))}
+          </fieldset>
+        </details>
         {billingMode !== "free" ? (
           <PaymentMethodChoice
             value={billingMode === "pass" ? "pass" : "credits"}
@@ -371,6 +377,7 @@ export default function HeroSearch({
         {status.type === "error" && FREE_LIMIT_CODES.has(status.code) ? (
           <ProfileFreeLookupNotice
             siteBudgetReached={status.code === "FREE_VIEWER_BUDGET_REACHED"}
+            code={status.code}
             freeResetsAt={status.freeResetsAt}
             signedIn={isSignedIn}
             verificationReady={Boolean(turnstileToken) && !verificationUnavailable}
@@ -393,10 +400,15 @@ export default function HeroSearch({
         ) : null}
 
         {status.type === "error" && status.code !== "AUTH_REQUIRED" && status.code !== "FREE_VIEWER_LOOKUP_IN_PROGRESS" && !FREE_LIMIT_CODES.has(status.code) ? (
-          <ErrorState
-            code={status.code}
-            onRetry={lastUsername ? () => void runLookup(lastUsername) : undefined}
-          />
+          <>
+            <ErrorState
+              code={status.code}
+              onRetry={!isLookupQuotaWall(status.code) && lastUsername ? () => void runLookup(lastUsername) : undefined}
+            />
+            {isLookupQuotaWall(status.code) ? (
+              <div className="mt-3 text-center"><QuotaUpgradeLink tool="profile" code={status.code} /></div>
+            ) : null}
+          </>
         ) : null}
         {feedbackRequestId && (status.type === "success" || status.type === "error") ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>

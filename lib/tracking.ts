@@ -1,5 +1,5 @@
 import type { BillingSku } from "@/lib/billing/products";
-import { PVUV_EVENT_MAP, trackPvuv } from "@/lib/pvuv/client";
+import { isAnalyticsExcluded, PVUV_EVENT_MAP, trackPvuv } from "@/lib/pvuv/client";
 
 /**
  * Client-side Plausible event tracking for key navigation, tool, and checkout
@@ -28,6 +28,7 @@ export const TRACKING_EVENTS = {
   profileSuccess: "Profile: Success",
   profileFailed: "Profile: Failed",
   profileFreeLimitReached: "Profile: Free Limit Reached",
+  quotaUpgradeClicked: "Quota: Upgrade Clicked",
 } as const;
 
 export type CheckoutPlan =
@@ -95,7 +96,7 @@ export function trackPlausible(
   eventName: string,
   props?: PlausibleProps,
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isAnalyticsExcluded()) return;
   // Purchase is intentionally absent: PVUV receives verified server payments,
   // never a second purchase inferred from the browser's return page.
   const pvuvName = PVUV_EVENT_MAP[eventName];

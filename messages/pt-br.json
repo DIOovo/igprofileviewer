@@ -117,6 +117,7 @@
     ]
   },
   "common": {
+    "upgradeToContinue": "Mude de plano para continuar",
     "siteName": "ScanInsta",
     "siteTagline": "Veja perfis, posts, Stories, Destaques e comentários públicos do Instagram no navegador.",
     "allRightsReserved": "Todos os direitos reservados.",
@@ -205,6 +206,7 @@
     "seeWhatYouGet": "Veja o que está disponível"
   },
   "heroSearch": {
+    "freePlanSummary": "Plano grátis · 1 consulta por ferramenta por dia",
     "lookupSignInTitle": "Continue a consulta de @{username}",
     "lookupSignInDescription": "Entre para usar sua consulta gratuita diária de perfis. Você não precisa de uma conta do Instagram nem de senha.",
     "lookupSignInCancel": "Voltar à busca",

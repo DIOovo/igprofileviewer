@@ -25,9 +25,22 @@ describe("PVUV business events", () => {
     trackLookupResult("story", { ok: false, error: { code: "FREE_VIEWER_DAILY_LIMIT_REACHED" } });
     expect(window.pvuv).toHaveBeenCalledWith("event", "lookup_failed", { tool: "story", error_code: "FREE_VIEWER_DAILY_LIMIT_REACHED" });
     expect(window.pvuv).toHaveBeenCalledWith("event", "free_limit_reached", { tool: "story", error_code: "FREE_VIEWER_DAILY_LIMIT_REACHED" });
+    trackLookupResult("comment", { ok: false, error: { code: "INSUFFICIENT_CREDITS" } });
+    expect(window.pvuv).not.toHaveBeenCalledWith("event", "free_limit_reached", { tool: "comment", error_code: "INSUFFICIENT_CREDITS" });
   });
   it("suppresses excluded accounts and tolerates blocked storage/scripts", () => {
     window.pvuv = vi.fn((..._args: unknown[]) => {}); setPvuvExcluded(true); trackPvuv("lookup_success");
     expect(window.pvuv).not.toHaveBeenCalled();
+    window.plausible = vi.fn();
+    trackPlausible("Quota: Upgrade Clicked", { tool: "profile" });
+    expect(window.plausible).not.toHaveBeenCalled();
+  });
+  it("sends a single named upgrade event to each tracker", () => {
+    window.pvuv = vi.fn((..._args: unknown[]) => {});
+    window.plausible = vi.fn();
+    const props = { tool: "profile", error_code: "FREE_VIEWER_DAILY_LIMIT_REACHED" };
+    trackPlausible("Quota: Upgrade Clicked", props);
+    expect(window.pvuv).toHaveBeenCalledExactlyOnceWith("event", "quota_upgrade_clicked", props);
+    expect(window.plausible).toHaveBeenCalledExactlyOnceWith("Quota: Upgrade Clicked", { props });
   });
 });

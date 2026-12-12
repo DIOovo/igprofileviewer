@@ -1,5 +1,8 @@
 "use client";
 
+import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
+
 import LookupFeedback from "./LookupFeedback";
 import { useLookupResume } from "./useLookupResume";
 import AccountLookupNotice, { accountLookupReason } from "./AccountLookupNotice";
@@ -332,6 +335,7 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
             <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
             <div className="mt-2 flex flex-wrap gap-3">
+              <QuotaUpgradeLink tool="story" code={result.error.code} />
               <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
             </div>
           </div>
@@ -343,7 +347,9 @@ export default function AnonymousStoryViewerTool({ currency = "USD" }: { currenc
           <div role="alert" className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p className="font-semibold">{t("tool.errorTitle")}</p>
             <p className="mt-1">{result.error.message}</p>
-            {result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
+            {isLookupQuotaWall(result.error.code) ? (
+              <div className="mt-2"><QuotaUpgradeLink tool="story" code={result.error.code} /></div>
+            ) : result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
           </div>
         ) : null}
 

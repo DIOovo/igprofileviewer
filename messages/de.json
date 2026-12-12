@@ -117,6 +117,7 @@
     ]
   },
   "common": {
+    "upgradeToContinue": "Upgrade zum Fortfahren",
     "siteName": "ScanInsta",
     "siteTagline": "Öffentliche Instagram-Profile, Beiträge, Stories, Highlights und Kommentare im Browser ansehen.",
     "allRightsReserved": "Alle Rechte vorbehalten.",
@@ -205,6 +206,7 @@
     "seeWhatYouGet": "Sehen Sie, was Sie erhalten"
   },
   "heroSearch": {
+    "freePlanSummary": "Kostenloser Tarif · 1 Abfrage pro Tool und Tag",
     "lookupSignInTitle": "Suche nach @{username} fortsetzen",
     "lookupSignInDescription": "Melden Sie sich an, um Ihre tägliche kostenlose Profilabfrage zu nutzen. Sie brauchen weder ein Instagram-Konto noch ein Passwort.",
     "lookupSignInCancel": "Zurück zur Suche",

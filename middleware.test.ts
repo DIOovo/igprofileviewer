@@ -77,6 +77,17 @@ describe("middleware behavior", () => {
     expect(mockIntlMiddleware).toHaveBeenCalled();
     expect(mocks.createNeonAuth).not.toHaveBeenCalled();
   });
+
+  it("sets or clears an analytics-only cookie and preserves other query parameters", async () => {
+    const response = await configExport(new NextRequest("https://scaninsta.com/de/pricing?internal=1&utm_source=check"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://scaninsta.com/de/pricing?utm_source=check");
+    expect(response.headers.get("set-cookie")).toContain("scaninsta_internal_analytics=1");
+    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const reset = await configExport(new NextRequest("https://scaninsta.com/?internal=0"));
+    expect(reset.headers.get("set-cookie")).toContain("Max-Age=0");
+  });
 });
 
 
