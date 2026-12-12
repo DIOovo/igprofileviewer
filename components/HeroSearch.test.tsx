@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HeroSearch from "./HeroSearch";
+import PlausibleClickTracker from "./PlausibleClickTracker";
 import { saveProfileLookupIntent } from "@/lib/auth/profile-lookup-intent";
 import { TRACKING_EVENTS } from "@/lib/tracking";
 
@@ -80,6 +81,29 @@ function enterUsername() {
 }
 
 describe("HeroSearch", () => {
+  it("shows the localized Pricing link after the free-plan note and tracks the click", () => {
+    mocks.locale = "de";
+    stubConfigPending();
+    render(
+      <>
+        <HeroSearch profileLookupEnabled />
+        <PlausibleClickTracker />
+      </>,
+    );
+
+    const note = screen.getByText("Free plan · 1 lookup per tool per day");
+    const link = screen.getByRole("link", { name: "See pricing →" });
+    expect(note.nextElementSibling).toBe(link);
+    expect(link.getAttribute("href")).toBe("/de/pricing");
+    expect(screen.queryByRole("button", { name: "Credits" })).toBeNull();
+
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+    expect(window.plausible).toHaveBeenCalledExactlyOnceWith(TRACKING_EVENTS.uiClick, {
+      props: expect.objectContaining({ target: "pricing_teaser_click", section: "home_hero" }),
+    });
+  });
+
   it("does no config or profile work while lookup is paused", () => {
     stubConfigPending();
     render(createElement(HeroSearch, { profileLookupEnabled: false }));

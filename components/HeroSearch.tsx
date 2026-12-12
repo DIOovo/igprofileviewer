@@ -5,11 +5,13 @@ import { useChatgptOffer, ChatgptOfferNotice } from "./useChatgptOffer";
 
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import type { InstagramProfile, ProfileErrorCode, ViewerBillingMode } from "@/lib/types";
 import { fetchProfile } from "@/lib/client";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { authClient } from "@/lib/auth/client";
+import { localizedPath } from "@/lib/auth/paths";
 import { clearProfileLookupIntent, consumeProfileLookupIntent, saveProfileLookupIntent } from "@/lib/auth/profile-lookup-intent";
 import { TRACKING_EVENTS, trackPlausible } from "@/lib/tracking";
 import LoadingState from "./LoadingState";
@@ -54,6 +56,7 @@ export default function HeroSearch({
   currency?: Currency;
 }) {
   const t = useTranslations("heroSearch");
+  const tCta = useTranslations("bottomCTA");
   const offer = useChatgptOffer();
   const locale = useLocale();
   const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -293,34 +296,38 @@ export default function HeroSearch({
       {intentUnavailable ? <p role="alert" className="mt-3 text-center text-sm text-slate-600">{t("intentUnavailable")}</p> : null}
 
       <div className="mx-auto max-w-xl">
-        <details>
-          <summary className="cursor-pointer text-xs font-semibold text-slate-600">
-            {t("freePlanSummary")}
-          </summary>
-          <fieldset className="mt-2 flex flex-wrap items-center gap-2">
-            <legend className="sr-only">{t("billingLabel")}</legend>
-            {(["free", "credits"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => handleBillingModeChange(option)}
-                data-plausible-click={`profile_billing_${option}`}
-                data-plausible-section="profile_tool"
-                aria-pressed={billingMode === option}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${billingMode === option ? "bg-indigo-100 text-indigo-700" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}
-              >
-                {t(option === "free" ? "billingFree" : option === "credits" ? "billingCredits" : "billingPass")}
-              </button>
-            ))}
-          </fieldset>
-        </details>
+        <p className="text-xs font-semibold text-slate-600">{t("freePlanSummary")}</p>
+        <Link
+          href={localizedPath(locale, "/pricing")}
+          data-plausible-click="pricing_teaser_click"
+          data-plausible-section="home_hero"
+          className="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline"
+        >
+          {tCta("seePricing")}
+        </Link>
         {billingMode !== "free" ? (
-          <PaymentMethodChoice
-            value={billingMode === "pass" ? "pass" : "credits"}
-            onChange={(method) => handleBillingModeChange(method)}
-            currency={currency}
-            hideTryOnce
-          />
+          <>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
+              <span className="rounded-lg bg-indigo-100 px-3 py-1.5 text-indigo-700">
+                {t(billingMode === "pass" ? "billingPass" : "billingCredits")}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleBillingModeChange("free")}
+                data-plausible-click="profile_billing_free"
+                data-plausible-section="profile_tool"
+                className="rounded-lg bg-slate-50 px-3 py-1.5 hover:bg-slate-100"
+              >
+                {t("billingFree")}
+              </button>
+            </div>
+            <PaymentMethodChoice
+              value={billingMode === "pass" ? "pass" : "credits"}
+              onChange={(method) => handleBillingModeChange(method)}
+              currency={currency}
+              hideTryOnce
+            />
+          </>
         ) : null}
       </div>
 
