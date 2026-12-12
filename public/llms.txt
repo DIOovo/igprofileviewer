@@ -2,7 +2,7 @@
 
 > ScanInsta is an independent browser-based viewer for publicly available Instagram profiles, posts, Stories, Highlights, and comments.
 
-The tools read available public data without connecting to an Instagram account. Daily free lookups require signing in to ScanInsta. Data availability varies by account and post.
+The tools read only publicly available data without connecting to an Instagram account. Daily free lookups require signing in to ScanInsta. Data availability varies by account and post.
 
 ## Tools
 
@@ -11,9 +11,18 @@ The tools read available public data without connecting to an Instagram account.
 - [Instagram Story Viewer](https://scaninsta.com/anonymous-story-viewer): View currently available public Stories for a username.
 - [Instagram Highlights Viewer](https://scaninsta.com/highlights-viewer): View the available Highlights list and open individual Highlights on a public profile.
 - [Instagram Comment Viewer](https://scaninsta.com/comment-viewer): Browse available comments on public posts and Reels. Reply counts are available when provided by Instagram.
+- [Is InstaPV down? What still works](https://scaninsta.com/instapv-alternative): What remains usable when instapv.com will not load, and which alternative covers which tool.
 
 ## Reference
 
 - [Pricing](https://scaninsta.com/pricing): Daily allowances, Credit usage, and paid options.
 - [Instagram Profile Guides](https://scaninsta.com/guides): Guides to reading and interpreting public Instagram profile data.
 - [Privacy Policy](https://scaninsta.com/privacy): How ScanInsta handles data.
+
+## Limits
+
+- Public accounts only. Private profiles, private posts, private followers and non-public Stories cannot be viewed.
+- No Instagram login, password or app is required, and ScanInsta never asks for one.
+- Free access: 1 lookup per tool per UTC day after signing in to ScanInsta. Further lookups use paid Credits.
+- On paid plans a Story lookup costs 5 Credits and is charged only when active Stories are found. Comments cost 5 Credits per additional page.
+- Follower lists are not available here. For CSV export use the Instagram Follower Export tool at https://igfollowerexporter.com/
