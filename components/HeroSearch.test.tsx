@@ -379,3 +379,14 @@ it("lets an enrolled ChatGPT visitor query without logging in, including pending
   await waitFor(() => expect(mocks.fetchProfile).toHaveBeenCalledWith("nasa", "fresh-token", "free", "credits", undefined));
   expect(mocks.push).not.toHaveBeenCalled();
 });
+
+it("prompts a Chrome visitor to sign in after the network allowance is used", async () => {
+  mocks.offer.mockReturnValue({ eligible: true, remaining: 0, source: "chrome" });
+  mocks.session.mockReturnValue({ data: null, isPending: false });
+  stubConfigReady();
+  render(createElement(HeroSearch, { profileLookupEnabled: true }));
+  enterUsername();
+  fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  expect(mocks.fetchProfile).not.toHaveBeenCalled();
+});

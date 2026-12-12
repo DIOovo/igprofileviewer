@@ -57,15 +57,16 @@ export default function HeroSearch({
 }) {
   const t = useTranslations("heroSearch");
   const tCta = useTranslations("bottomCTA");
-  const offer = useChatgptOffer();
   const locale = useLocale();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
+  const offer = useChatgptOffer(isSignedIn ? undefined : "profile");
   const [input, setInput] = useState("");
   const [feedbackRequestId, setFeedbackRequestId] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [billingMode, setBillingMode] = useState<ViewerBillingMode>("free");
-  const promoFree = offer?.eligible === true && billingMode === "free";
+  const promoFree = offer?.eligible === true && billingMode === "free"
+    && (offer.source !== "chrome" || (!isSignedIn && offer.remaining !== 0));
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credits");
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -84,6 +85,7 @@ export default function HeroSearch({
   function profileEvent(event: string, code?: ProfileErrorCode, mode = billingMode) {
     trackPlausible(event, {
       tool: "profile", source: "home", signed_in: isSignedIn,
+      ...(!isSignedIn && offer?.source === "chrome" ? { offer_source: "chrome" } : {}),
       ...(mode === "pass" ? {} : { billing_mode: mode }),
       ...(code ? { error_code: SAFE_ERROR_CODES.has(code) ? code : "INTERNAL" } : {}),
     });
@@ -251,7 +253,7 @@ export default function HeroSearch({
 
   return (
     <div>
-      <ChatgptOfferNotice offer={offer} />
+      <ChatgptOfferNotice offer={isSignedIn && offer?.source === "chrome" ? null : offer} />
       <form
         id="search"
         onSubmit={handleSubmit}

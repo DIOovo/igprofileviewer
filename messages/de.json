@@ -1125,6 +1125,9 @@
     "error": "Feedback konnte nicht gesendet werden. Bitte versuche es erneut."
   },
   "chatgptOffer": {
+    "chromeAvailable": "Heute eine Profilabfrage kostenlos und ohne Anmeldung ausprobieren.",
+    "chromeUsed": "Die kostenlose Gastabfrage für dieses Netzwerk wurde heute bereits genutzt. Melde dich an, um fortzufahren.",
+    "chromeDetails": "Eine Gastabfrage pro Netzwerk. Das Kontingent wird um 00:00 Uhr UTC zurückgesetzt.",
     "titleUnknown": "Dein tägliches Willkommensgeschenk: 3 kostenlose Abfragen ohne Anmeldung.",
     "title": "Heute noch kostenlose Abfragen: {remaining}.",
     "details": "Ohne Anmeldung. Profile, Story und Highlights teilen 3 Abfragen täglich. Eine Highlights-Liste oder jedes geöffnete Highlight zählt als eine Abfrage. Zurücksetzung um 00:00 UTC. Verfügbarkeit und Verifizierung gelten."

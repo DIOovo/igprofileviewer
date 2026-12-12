@@ -187,27 +187,40 @@ export class RedisEntitlementStore implements EntitlementStore {
     return count > 0;
   }
 
-  async claimChatgptFreeAttempt(identityHash: string, ipHash: string, requestId: string): Promise<ViewerFreeAttemptResult> {
+  async claimChatgptFreeAttempt(identityHash: string, ipHash: string, requestId: string, limit: 1 | 3 = 3): Promise<ViewerFreeAttemptResult> {
     const { day, ttl } = this.utcDayWindow();
     const accountKey = `gpt-three:visitor:${identityHash}:${day}`;
     const ipKey = `gpt-three:ip:${ipHash}:${day}`;
     const campaignReservationKey = `gpt-three:request:${requestId}`;
-    const script = 'if redis.call("exists",KEYS[3]) == 1 then return -2 end; local a=tonumber(redis.call("get",KEYS[1]) or "0"); local b=tonumber(redis.call("get",KEYS[2]) or "0"); if a>=3 then return 0 end; if b>=3 then return -1 end; redis.call("incr",KEYS[1]); redis.call("expire",KEYS[1],ARGV[1]); redis.call("incr",KEYS[2]); redis.call("expire",KEYS[2],ARGV[1]); redis.call("set",KEYS[3],ARGV[2],"EX",ARGV[1]); return 1';
-    const result = await this.redis<number>(["EVAL", script, 3, accountKey, ipKey, campaignReservationKey, ttl, requestId]);
-    if (result === 0 || result === -1) {
+    const script = `
+      if redis.call("exists", KEYS[3]) == 1 then return -2 end
+      local visitor = tonumber(redis.call("get", KEYS[1]) or "0")
+      local network = tonumber(redis.call("get", KEYS[2]) or "0")
+      local limit = tonumber(ARGV[3])
+      if visitor >= limit then return 0 end
+      if network >= limit then return -1 end
+      for i = 1, 2 do
+        redis.call("incr", KEYS[i])
+        redis.call("expire", KEYS[i], ARGV[1])
+      end
+      redis.call("set", KEYS[3], ARGV[2], "EX", ARGV[1])
+      return 1
+    `;
+    const result = await this.redis<number>(["EVAL", script, 3, accountKey, ipKey, campaignReservationKey, ttl, requestId, limit]);
+    if (limit === 3 && (result === 0 || result === -1)) {
       const bonus = await this.reserveLookupFeedbackBonus("guest", identityHash, "profile", requestId);
       if (bonus) return { ok: true, reservation: bonus };
     }
     return result === 1 ? { ok: true, reservation: { accountKey, ipKey, requestId, tool: "profile", campaignReservationKey } } : { ok: false, reason: result === -2 ? "in_progress" : result === -1 ? "ip_limit" : "account_limit" };
   }
 
-  async getChatgptFreeRemaining(identityHash: string, ipHash: string): Promise<number> {
+  async getChatgptFreeRemaining(identityHash: string, ipHash: string, limit: 1 | 3 = 3): Promise<number> {
     const { day } = this.utcDayWindow();
-    const secret = feedbackSecret();
+    const secret = limit === 3 ? feedbackSecret() : null;
     const keys = [`gpt-three:visitor:${identityHash}:${day}`, `gpt-three:ip:${ipHash}:${day}`];
     if (secret) keys.push(`lookup-feedback:bonus:${feedbackActor("guest", identityHash, secret)}:${day}`);
     const [visitorCount, networkCount, bonus] = await this.redis<(string | null)[]>(["MGET", ...keys]);
-    return Math.max(0, 3 - Math.max(Number(visitorCount ?? 0), Number(networkCount ?? 0))) + (bonus === "available" ? 1 : 0);
+    return Math.max(0, limit - Math.max(Number(visitorCount ?? 0), Number(networkCount ?? 0))) + (bonus === "available" ? 1 : 0);
   }
 
   async claimViewerFreeAttempt(
@@ -297,17 +310,30 @@ export class RedisEntitlementStore implements EntitlementStore {
     ]);
   }
 
-  async claimViewerFreeProviderCall(limit: number): Promise<boolean> {
+  async claimViewerFreeProviderCall(limit: number, chromeProfileLimit?: number): Promise<boolean> {
     const { day, ttl } = this.utcDayWindow();
-    const script =
-      'local current = tonumber(redis.call("get", KEYS[1]) or "0"); if current >= tonumber(ARGV[1]) then return 0 end; current = redis.call("incr", KEYS[1]); if current == 1 then redis.call("expire", KEYS[1], ARGV[2]) end; return current';
+    const keys = [`viewer-free-provider-calls:${day}`];
+    const limits = [limit];
+    if (chromeProfileLimit !== undefined) {
+      keys.push(`chrome-profile-provider-calls:${day}`);
+      limits.push(chromeProfileLimit);
+    }
+    const script = `
+      for i, key in ipairs(KEYS) do
+        if tonumber(redis.call("get", key) or "0") >= tonumber(ARGV[i + 1]) then return 0 end
+      end
+      for _, key in ipairs(KEYS) do
+        if redis.call("incr", key) == 1 then redis.call("expire", key, ARGV[1]) end
+      end
+      return 1
+    `;
     const count = await this.redis<number>([
       "EVAL",
       script,
-      1,
-      `viewer-free-provider-calls:${day}`,
-      limit,
+      keys.length,
+      ...keys,
       ttl,
+      ...limits,
     ]);
     return count > 0;
   }

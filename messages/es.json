@@ -663,6 +663,9 @@
     "error": "No se pudo enviar tu opinión. Inténtalo de nuevo."
   },
   "chatgptOffer": {
+    "chromeAvailable": "Prueba hoy una consulta de perfil gratis sin iniciar sesión.",
+    "chromeUsed": "Ya se usó la consulta gratuita de invitado de esta red. Inicia sesión para continuar.",
+    "chromeDetails": "Una consulta de perfil como invitado por red. Se renueva a las 00:00 UTC.",
     "titleUnknown": "Tu regalo diario: 3 consultas gratis sin iniciar sesión.",
     "title": "Consultas gratis restantes hoy: {remaining}.",
     "details": "Sin iniciar sesión. Perfil, Stories y Highlights comparten 3 consultas diarias. La lista o cada Highlight abierto cuenta como una consulta. Se renueva a las 00:00 UTC. Sujeto a disponibilidad y verificación."

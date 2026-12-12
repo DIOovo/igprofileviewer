@@ -1,6 +1,7 @@
 import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
-import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
+import { CHROME_PROFILE_DAILY_LIMIT, CHROME_PROFILE_PROVIDER_DAILY_LIMIT, getChromeProfileOffer } from "@/lib/experiments/chrome-profile";
+import { reportChatgptQuery, reportChromeProfileQuery } from "@/lib/experiments/chatgpt-server";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/types";
@@ -193,7 +194,10 @@ export async function POST(request: Request) {
 
     const promotion = billingMode === "free" ? await requestChatgptGrant(request) : null;
     if (billingMode === "free") {
-      const identity = promotion ? { accountId: null, plan: "free" as const } : await resolveAuthenticatedBillingIdentity();
+      const account = promotion ? null : await resolveAuthenticatedBillingIdentity();
+      const chrome = !promotion && !account ? getChromeProfileOffer(request) : null;
+      const guest = Boolean(promotion || chrome);
+      const identity = guest ? { accountId: null, plan: "free" as const } : account;
       if (!identity) {
         return respond(error("AUTH_REQUIRED", "Sign in to use the daily free Profile Viewer lookup.", {
           actionUrl: "/auth/sign-in?returnTo=/",
@@ -202,14 +206,17 @@ export async function POST(request: Request) {
 
       const claimed = promotion
         ? await entitlementStore.claimChatgptFreeAttempt!(promotion, anonymousIdentityHash, requestId)
-        : await entitlementStore.claimViewerFreeAttempt(identity.accountId!, anonymousIdentityHash, "profile", requestId);
+        : chrome
+          ? await entitlementStore.claimChatgptFreeAttempt!(chrome.visitorKey, chrome.ipHash, requestId, CHROME_PROFILE_DAILY_LIMIT)
+          : await entitlementStore.claimViewerFreeAttempt(identity.accountId!, anonymousIdentityHash, "profile", requestId);
       if (!claimed.ok) {
         if (claimed.reason === "in_progress") {
           return respond(error("FREE_VIEWER_LOOKUP_IN_PROGRESS", "A free Profile Viewer lookup is already in progress."), requestId);
         }
         return respond(error(
           "FREE_VIEWER_DAILY_LIMIT_REACHED",
-          promotion ? CHATGPT_LIMIT_MESSAGE : "Your daily free Profile Viewer lookup has been used. Choose Credits to continue.",
+          chrome ? "This network's free guest lookup has been used today. Sign in to continue."
+            : promotion ? CHATGPT_LIMIT_MESSAGE : "Your daily free Profile Viewer lookup has been used. Choose Credits to continue.",
           { pricingUrl: "/pricing", freeResetsAt: nextFreeReset() },
         ), requestId);
       }
@@ -218,7 +225,10 @@ export async function POST(request: Request) {
       let cacheHit = false;
       let providerCallCount = 0;
       const claimProviderCall = async (): Promise<boolean> => {
-        if (!(await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
+        const allowed = chrome
+          ? await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY, CHROME_PROFILE_PROVIDER_DAILY_LIMIT)
+          : await entitlementStore.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY);
+        if (!allowed) {
           await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
           return false;
         }
@@ -243,12 +253,12 @@ export async function POST(request: Request) {
           },
         });
       } catch (cause) {
-        if (promotion || freeAttempt.feedbackBonusKey) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
+        if (guest || freeAttempt.feedbackBonusKey) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
         console.error("Profile service threw", { requestId, cause });
         await entitlementStore.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
+          anonymousIdentityHash: guest ? anonymousIdentityHash : null,
           usernameHash,
           credits: 0,
           operation: "profile_lookup",
@@ -259,6 +269,7 @@ export async function POST(request: Request) {
           providerCreditsUsed: 0,
           outcome: "provider_error",
         });
+        if (chrome) await reportChromeProfileQuery(request, requestId, "provider_error", providerCallCount > 0 ? null : 0);
         return respond(error("INTERNAL", "Profile lookup failed."), requestId);
       } finally {
         if (freeAttempt.pendingKeys) {
@@ -271,7 +282,7 @@ export async function POST(request: Request) {
         await entitlementStore.recordUsage({
           requestId,
           accountId: identity.accountId,
-          anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
+          anonymousIdentityHash: guest ? anonymousIdentityHash : null,
           usernameHash,
           credits: 0,
           operation: "profile_lookup",
@@ -282,13 +293,15 @@ export async function POST(request: Request) {
           providerCreditsUsed: lookup.providerCreditsUsed ?? 0,
           outcome: "limit_reached",
         });
+        if (chrome) await reportChromeProfileQuery(request, requestId, "limit_reached", lookup.providerCreditsUsed);
         return respond({ ...result, error: { ...result.error, freeResetsAt: nextFreeReset() } }, requestId);
       }
 
+      if (chrome && !result.ok) await entitlementStore.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
       await entitlementStore.recordUsage({
         requestId,
         accountId: identity.accountId,
-        anonymousIdentityHash: promotion ? anonymousIdentityHash : null,
+        anonymousIdentityHash: guest ? anonymousIdentityHash : null,
         usernameHash,
         credits: 0,
         operation: "profile_lookup",
@@ -300,6 +313,10 @@ export async function POST(request: Request) {
         outcome: result.ok ? "success" : "business_error",
       });
       if (promotion) await reportChatgptQuery(request, requestId, "profile", result.ok ? "success" : "business_error");
+      if (chrome) {
+        await reportChromeProfileQuery(request, requestId, result.ok ? "success" : "business_error", lookup.providerCreditsUsed);
+        return respond(result, requestId);
+      }
       return withLookupFeedback(respond(result, requestId), requestId);
     }
 

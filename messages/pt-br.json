@@ -1125,6 +1125,9 @@
     "error": "Não foi possível enviar o feedback. Tente novamente."
   },
   "chatgptOffer": {
+    "chromeAvailable": "Experimente hoje uma consulta de perfil grátis sem fazer login.",
+    "chromeUsed": "A consulta gratuita de visitante desta rede já foi usada hoje. Faça login para continuar.",
+    "chromeDetails": "Uma consulta de perfil como visitante por rede. A cota é renovada às 00:00 UTC.",
     "titleUnknown": "Seu presente diário: 3 consultas grátis sem login.",
     "title": "Consultas grátis restantes hoje: {remaining}.",
     "details": "Sem login. Perfil, Stories e Highlights compartilham 3 consultas diárias. A lista ou cada Highlight aberto conta como uma consulta. Renova às 00:00 UTC. Sujeito à disponibilidade e verificação."

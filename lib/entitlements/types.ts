@@ -90,8 +90,8 @@ export interface EntitlementStore {
   ): Promise<CommentFreeAttemptResult>;
   releaseCommentFreeAttempt(reservation: CommentFreeAttemptReservation): Promise<void>;
   claimCommentFreeProviderCall(limit: number): Promise<boolean>;
-  claimChatgptFreeAttempt?(identityHash: string, ipHash: string, requestId: string): Promise<ViewerFreeAttemptResult>;
-  getChatgptFreeRemaining?(identityHash: string, ipHash: string): Promise<number>;
+  claimChatgptFreeAttempt?(identityHash: string, ipHash: string, requestId: string, limit?: 1 | 3): Promise<ViewerFreeAttemptResult>;
+  getChatgptFreeRemaining?(identityHash: string, ipHash: string, limit?: 1 | 3): Promise<number>;
   claimViewerFreeAttempt(
     accountId: string,
     identityHash: string,
@@ -100,7 +100,7 @@ export interface EntitlementStore {
   ): Promise<ViewerFreeAttemptResult>;
   finishViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
   releaseViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
-  claimViewerFreeProviderCall(limit: number): Promise<boolean>;
+  claimViewerFreeProviderCall(limit: number, chromeProfileLimit?: number): Promise<boolean>;
   reserve(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reserveStory(identity: BillingIdentity, requestId: string, credits: number): Promise<ReserveResult>;
   reservePass(

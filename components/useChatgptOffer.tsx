@@ -4,16 +4,21 @@ import { useTranslations } from "next-intl";
 import { pvuvCall, setPvuvExperiment } from "@/lib/pvuv/client";
 import { CHATGPT_EXPERIMENT } from "@/lib/experiments/chatgpt";
 const exposed = new Set<string>();
-export function useChatgptOffer() {
-  const [offer, setOffer] = useState<{ eligible: boolean; remaining: number | null } | null>(null);
+export function useChatgptOffer(tool?: "profile") {
+  const [offer, setOffer] = useState<{ eligible: boolean; remaining: number | null; source?: "chrome" } | null>(null);
   useEffect(() => {
     let active = true, sequence = 0;
+    const eligibilityUrl = tool === "profile" ? "/api/experiments/chatgpt?eligibility=1&tool=profile" : "/api/experiments/chatgpt?eligibility=1";
     async function refresh() {
       const current = ++sequence;
       try {
-        const r = await fetch("/api/experiments/chatgpt?eligibility=1", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+        const r = await fetch(eligibilityUrl, { cache: "no-store", signal: AbortSignal.timeout(5000) });
         if (!r.ok) { if (active && current === sequence) setOffer({ eligible: false, remaining: 0 }); return; }
         const data = await r.json(); if (!active || current !== sequence) return;
+        if (data.eligible && data.source === "chrome") {
+          setOffer({ eligible: true, remaining: Number(data.remaining), source: "chrome" });
+          return;
+        }
         setOffer({ eligible: data.eligible === true, remaining: data.remaining == null ? null : Number(data.remaining) });
         if (data.eligible) {
           setPvuvExperiment(CHATGPT_EXPERIMENT, "three_free", data.source === "safari" ? "safari" : "chatgpt");
@@ -37,11 +42,19 @@ export function useChatgptOffer() {
     }
     void refresh(); window.addEventListener("entitlements-changed", refresh);
     return () => { active = false; sequence++; window.removeEventListener("entitlements-changed", refresh); };
-  }, []);
+  }, [tool]);
   return offer;
 }
 export function ChatgptOfferNotice({ offer }: { offer: ReturnType<typeof useChatgptOffer> }) {
   const t = useTranslations("chatgptOffer");
   if (!offer?.eligible) return null;
+  if (offer.source === "chrome") {
+    return (
+      <aside role="status" className="mx-auto mb-4 max-w-xl rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
+        <p className="font-semibold">{t(offer.remaining === 0 ? "chromeUsed" : "chromeAvailable")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-indigo-800">{t("chromeDetails")}</p>
+      </aside>
+    );
+  }
   return <aside role="status" className="mx-auto mb-4 max-w-xl rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-950"><p className="font-semibold">{offer.remaining === null ? t("titleUnknown") : t("title", { remaining: offer.remaining })}</p><p className="mt-1 text-xs leading-relaxed text-indigo-800">{t("details")}</p></aside>;
 }

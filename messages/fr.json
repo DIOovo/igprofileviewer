@@ -1125,6 +1125,9 @@
     "error": "L’avis n’a pas pu être envoyé. Réessayez."
   },
   "chatgptOffer": {
+    "chromeAvailable": "Essayez une recherche de profil gratuite aujourd’hui, sans vous connecter.",
+    "chromeUsed": "La recherche gratuite en tant qu’invité a déjà été utilisée sur ce réseau aujourd’hui. Connectez-vous pour continuer.",
+    "chromeDetails": "Une recherche de profil en tant qu’invité par réseau. Le quota est réinitialisé à 00 h 00 UTC.",
     "titleUnknown": "Votre cadeau quotidien : 3 consultations gratuites sans connexion.",
     "title": "Recherches gratuites restantes aujourd’hui : {remaining}.",
     "details": "Sans connexion. Profil, Stories et Highlights partagent 3 consultations par jour. Une liste ou chaque Highlight ouvert compte pour une consultation. Renouvellement à 00:00 UTC. Selon disponibilité et vérification."

@@ -1131,6 +1131,9 @@
     "error": "Feedback could not be sent. Please try again."
   },
   "chatgptOffer": {
+    "chromeAvailable": "Try one Profile lookup free today without signing in.",
+    "chromeUsed": "This network’s free guest lookup has been used today. Sign in to continue.",
+    "chromeDetails": "One guest Profile lookup per network. Resets at 00:00 UTC.",
     "titleUnknown": "Your daily welcome gift: 3 free queries, no sign-in needed.",
     "title": "Free lookups left today: {remaining}.",
     "details": "No sign-in needed. Profile, Story and Highlights share 3 queries per day. A Highlights list or each Highlight opened counts as one query. Resets at 00:00 UTC. Availability and verification apply."
