@@ -19,7 +19,7 @@ vi.mock("next-intl/server", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return {
     getTranslations: (ns: string) => Promise.resolve(getT(ns)),
-    getLocale: () => Promise.resolve("en"),
+    getLocale: () => Promise.resolve(mockLocale.value),
   };
 });
 
@@ -40,11 +40,12 @@ vi.mock("next/headers", () => ({
   headers: () => new Map<string, string>(),
 }));
 
-const { mockIsFreeTierEnabled, mockResolveCurrency } = vi.hoisted(() => ({
+const { mockIsFreeTierEnabled, mockResolveCurrency, mockLocale } = vi.hoisted(() => ({
   mockIsFreeTierEnabled: vi.fn(() => Promise.resolve(true)),
   mockResolveCurrency: vi.fn<() => Promise<"USD" | "EUR">>(
     () => Promise.resolve("USD"),
   ),
+  mockLocale: { value: "en" },
 }));
 
 vi.mock("@/lib/feature-flags", () => ({
@@ -76,6 +77,7 @@ describe("Pricing page (free tier enabled)", () => {
   beforeEach(() => {
     mockIsFreeTierEnabled.mockResolvedValue(true);
     mockResolveCurrency.mockResolvedValue("USD");
+    mockLocale.value = "en";
   });
 
   it("renders the H1, four plans in order, and the Most Popular badge", async () => {
@@ -227,9 +229,26 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.getByRole("link", { name: "View a profile" }).getAttribute("href")).toBe("/#search");
   });
 
+  it.each([
+    ["en", "/#search"],
+    ["de", "/de#search"],
+    ["fr", "/fr#search"],
+    ["pt-br", "/pt-br#search"],
+    ["es", "/es#search"],
+  ])("sends the %s Start free CTA directly to the profile form", async (locale, href) => {
+    mockLocale.value = locale;
+    try {
+      await renderPage();
+      expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toBe(href);
+    } finally {
+      mockLocale.value = "en";
+    }
+  });
+
   it("renders the extra credit packs with 12-month validity notes", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 2, name: "Extra credit packs" })).toBeTruthy();
+    expect(screen.getByText(/Buy credits as needed without a subscription/)).toBeTruthy();
     expect(screen.getByText("Pack A")).toBeTruthy();
     expect(screen.getByText("Pack B")).toBeTruthy();
     expect(screen.getByText("1,000 credits")).toBeTruthy();

@@ -250,7 +250,7 @@ export default function HeroSearch({
       <form
         id="search"
         onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-xl flex-col gap-3 sm:flex-row"
+        className="mx-auto flex w-full max-w-xl scroll-mt-24 flex-col gap-3 sm:flex-row"
       >
         <div className="relative flex-1">
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">

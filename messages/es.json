@@ -192,6 +192,7 @@
     "description": "Consulta perfiles públicos de Instagram, biografías, seguidores y publicaciones recientes. Una consulta gratuita al día después de iniciar sesión en ScanInsta. No necesitas iniciar sesión en Instagram.",
     "descriptionPaid": "Consulta perfiles públicos de Instagram, biografías, seguidores y publicaciones recientes. Una consulta gratuita al día después de iniciar sesión en ScanInsta. No necesitas iniciar sesión en Instagram.",
     "tagline": "Consulta cualquier perfil público de Instagram: biografía, número de seguidores y publicaciones recientes. Sin iniciar sesión en Instagram, sin contraseña y sin instalar una aplicación.",
+    "freeLookupSignIn": "Inicia sesión en ScanInsta para consultar un perfil gratis cada día (UTC).",
     "lookingUpOnePost": "¿Buscas una publicación concreta?",
     "postViewerLink": "Visor de publicaciones de Instagram →",
     "exploringSavedStories": "¿Quieres explorar Stories guardadas?",

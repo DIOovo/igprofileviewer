@@ -175,6 +175,7 @@ export default async function HomePage() {
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">
               {tHome("tagline")}
             </p>
+            <p className="mt-2 text-sm text-slate-600">{tHome("freeLookupSignIn")}</p>
           </div>
 
           <div className="mt-7 md:hidden">

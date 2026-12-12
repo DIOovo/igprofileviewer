@@ -129,6 +129,7 @@ describe("home page ISR shell", () => {
     const html = await renderHomePage();
 
     expect(pageModule.dynamic).toBe("force-dynamic");
+    expect(html).toContain("Sign in to ScanInsta for one free Profile Viewer lookup per UTC day.");
     expect(html).toContain("See what you get");
     expect(html).toContain("Provider example card");
     expect(html).not.toContain("Loading example");
