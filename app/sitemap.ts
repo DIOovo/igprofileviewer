@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { blogPosts } from "@/lib/blog";
 import { site } from "@/lib/site";
 import { locales, localeLangTags } from "@/i18n/config";
 import { localizedPath } from "@/lib/auth/paths";
@@ -36,6 +37,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       });
     }
+  }
+
+  const blogEntries = blogPosts.map((post) => ({
+    url: `${site.url}/blog/${post.slug}`,
+    lastModified: post.modified ?? post.published,
+  }));
+  const latestBlogChange = blogEntries.map(({ lastModified }) => lastModified).sort().at(-1);
+
+  for (const entry of [{ url: `${site.url}/blog`, lastModified: latestBlogChange }, ...blogEntries]) {
+    sitemap.push({
+      ...entry,
+      alternates: { languages: { en: entry.url, "x-default": entry.url } },
+    });
   }
 
   return sitemap;

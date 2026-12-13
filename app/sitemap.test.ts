@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blogPosts } from "@/lib/blog";
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
@@ -41,9 +42,9 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/es/highlights-viewer");
   });
 
-  it("lists 34 canonical URLs and excludes Follower Tracker across all locales", () => {
+  it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(34);
+    expect(entries).toHaveLength(35 + blogPosts.length);
     const sitemapUrls = entries.flatMap(({ url, alternates }) => [
       url,
       ...Object.values(alternates?.languages ?? {}),
@@ -55,6 +56,24 @@ describe("sitemap", () => {
       expect(pathname).not.toMatch(/\/follower-tracker\/?$/);
       expect(pathname === "/" || !pathname.endsWith("/")).toBe(true);
     }
+  });
+
+  it("automatically publishes the English blog and article dates", () => {
+    const entries = sitemap().filter(({ url }) => /^\/blog(?:\/|$)/.test(new URL(url).pathname));
+    expect(entries).toHaveLength(blogPosts.length + 1);
+    for (const post of blogPosts) {
+      const url = `https://scaninsta.com/blog/${post.slug}`;
+      expect(entries).toContainEqual({
+        url,
+        lastModified: post.modified ?? post.published,
+        alternates: { languages: { en: url, "x-default": url } },
+      });
+    }
+    expect(entries[0]).toMatchObject({
+      url: "https://scaninsta.com/blog",
+      lastModified: blogPosts.map((post) => post.modified ?? post.published).sort().at(-1),
+    });
+    expect(sitemap().some(({ url }) => /^\/(de|fr|pt-br|es)\/blog(?:\/|$)/.test(new URL(url).pathname))).toBe(false);
   });
 
   it("includes all four locale alternates for viewer tools", () => {

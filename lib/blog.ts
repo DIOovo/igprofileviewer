@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { site } from "@/lib/site";
+import viewProfileWithoutLogin from "./blog/how-to-view-instagram-profile-without-login";
+
+export type BlogParagraph = string | readonly (string | { href: string; label: string })[];
+
+export interface BlogPost {
+  slug: string;
+  title: string;
+  description: string;
+  published: string;
+  modified?: string;
+  intro: BlogParagraph;
+  sections: readonly { heading: string; paragraphs: readonly BlogParagraph[] }[];
+}
+
+export const blogPosts: readonly BlogPost[] = [viewProfileWithoutLogin]
+  .sort((a, b) => b.published.localeCompare(a.published));
+
+export const blogAuthor = "ScanInsta Editorial";
+
+export function buildBlogMetadata(path: string, title: string, description: string, type: "website" | "article"): Metadata {
+  const url = `${site.url}${path}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url, languages: { en: url, "x-default": url } },
+    robots: { index: true, follow: true },
+    openGraph: { type, url, title, description, locale: "en", siteName: site.name },
+    twitter: { card: "summary", title, description },
+  };
+}
+
+export function formatBlogDate(date: string): string {
+  return new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
+}

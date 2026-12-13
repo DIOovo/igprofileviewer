@@ -66,6 +66,19 @@ describe("Header account navigation", () => {
     expect(links.every((link) => link.getAttribute("href") === "/instapv-alternative")).toBe(true);
   });
 
+  it("shows the Blog destination in every English menu and hides it in other locales", () => {
+    mocks.useSession.mockReturnValue({ data: null, isPending: false });
+    const { rerender } = render(<Header />);
+    const links = screen.getAllByRole("link", { name: "Blog" });
+    expect(links.map((link) => link.getAttribute("data-plausible-section")))
+      .toEqual(["header_desktop", "header_menu", "header_mobile_menu"]);
+    expect(links.every((link) => link.getAttribute("href") === "/blog")).toBe(true);
+
+    mocks.useLocale.mockReturnValue("de");
+    rerender(<Header />);
+    expect(screen.queryByRole("link", { name: "Blog" })).toBeNull();
+  });
+
   it("omits untranslated pages in all three Spanish header menus", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     mocks.useLocale.mockReturnValue("es");

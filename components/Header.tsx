@@ -26,6 +26,7 @@ const NAV_LINK_KEYS = [
   { href: "/#how-it-works", key: "howItWorks" },
   { href: "/pricing", key: "pricing" },
   { href: "/#faq", key: "faq" },
+  { href: "/blog", key: "blog" },
 ];
 
 function UserAvatarIcon() {
@@ -60,7 +61,9 @@ export default function Header() {
   const { data: session } = authClient.useSession();
   const t = useTranslations("nav");
   const locale = useLocale();
-  const navLinks = NAV_LINK_KEYS.filter(({ href }) => isNavigationLinkVisible(locale, href));
+  const navLinks = NAV_LINK_KEYS
+    .filter(({ href }) => (href !== "/blog" || locale === "en") && isNavigationLinkVisible(locale, href))
+    .map((link) => ({ ...link, label: link.key === "blog" ? "Blog" : t(link.key as any) }));
   const pathname = usePathname();
   const compactMenu = useRef<HTMLDetailsElement>(null);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
@@ -124,7 +127,7 @@ export default function Header() {
                 data-plausible-section="header_desktop"
                 className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
               >
-                {t(link.key as any)}
+                {link.label}
               </Link>
             ))}
           </nav>
@@ -148,7 +151,7 @@ export default function Header() {
                     data-plausible-section="header_menu"
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
-                    {t(link.key as any)}
+                    {link.label}
                   </Link>
                 ))}
               </nav>
@@ -184,7 +187,7 @@ export default function Header() {
                       data-plausible-section="header_mobile_menu"
                       className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                     >
-                      {t(link.key as any)}
+                      {link.label}
                     </Link>
                   ))}
                   <Link
