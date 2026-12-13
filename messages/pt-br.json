@@ -1124,6 +1124,22 @@
     "network_limit": "Esta rede já resgatou uma recompensa de visitante hoje.",
     "error": "Não foi possível enviar o feedback. Tente novamente."
   },
+  "profileMonitorWaitlist": {
+    "button": "Monitorar",
+    "title": "O monitoramento de perfis está em beta",
+    "description": "Deixe seu e-mail para entrar na lista de espera. O monitoramento não começa hoje.",
+    "email": "E-mail",
+    "consent": "Concordo em receber contato sobre o beta de monitoramento do ScanInsta.",
+    "submit": "Entrar na lista de espera",
+    "sending": "Enviando…",
+    "success": "Você está na lista de espera. Confira sua caixa de entrada para ver a confirmação.",
+    "confirmationPending": "Seu cadastro foi salvo. Não conseguimos confirmar o envio do e-mail. Tente enviar novamente.",
+    "retryConfirmation": "Reenviar a confirmação",
+    "emailSubject": "Você está na lista de espera do monitoramento do ScanInsta",
+    "emailBody": "Você entrou na lista de espera do beta gratuito de monitoramento de perfis do ScanInsta.\n\nO monitoramento ainda não começou. Avisaremos por e-mail quando o beta estiver disponível.\n\nSe você não fez o cadastro, pode ignorar esta mensagem.\n\nScanInsta",
+    "error": "Não foi possível concluir o cadastro. Tente novamente.",
+    "close": "Fechar"
+  },
   "chatgptOffer": {
     "chromeAvailable": "Experimente hoje uma consulta de perfil grátis sem fazer login.",
     "chromeUsed": "A consulta gratuita de visitante desta rede já foi usada hoje. Faça login para continuar.",

@@ -21,6 +21,7 @@ import ProfileFreeLookupNotice from "./ProfileFreeLookupNotice";
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
 import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 import ProfileLookupSignIn from "./auth/ProfileLookupSignIn";
+import ProfileMonitorWaitlist from "./ProfileMonitorWaitlist";
 import TurnstileWidget from "./TurnstileWidget";
 import PaymentMethodChoice, {
   createPassOperationId,
@@ -50,13 +51,16 @@ export default function HeroSearch({
   profileLookupEnabled,
   googleSignInEnabled = false,
   currency = "USD",
+  monitorWaitlistEnabled = false,
 }: {
   profileLookupEnabled: boolean;
   googleSignInEnabled?: boolean;
   currency?: Currency;
+  monitorWaitlistEnabled?: boolean;
 }) {
   const t = useTranslations("heroSearch");
   const tCta = useTranslations("bottomCTA");
+  const tMonitor = useTranslations("profileMonitorWaitlist");
   const locale = useLocale();
   const { data: session, isPending: sessionPending } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
@@ -74,6 +78,7 @@ export default function HeroSearch({
   const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [turnstileReset, setTurnstileReset] = useState(0);
   const [signInTarget, setSignInTarget] = useState<string | null>(null);
+  const [monitorOpen, setMonitorOpen] = useState(false);
   const [lookupRestored, setLookupRestored] = useState(false);
   const [intentUnavailable, setIntentUnavailable] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -259,7 +264,7 @@ export default function HeroSearch({
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-xl scroll-mt-24 flex-col gap-3 sm:flex-row"
       >
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
             <Search className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -277,22 +282,30 @@ export default function HeroSearch({
             aria-label={t("ariaLabel")}
           />
         </div>
-        <button
-          type="submit"
-          data-plausible-click="profile_lookup_submit"
-          data-plausible-section="profile_tool"
-          disabled={
-            !profileLookupEnabled ||
-            offer === null ||
-            (sessionPending && !promoFree) ||
-            Boolean(signInTarget) ||
-            status.type === "loading" ||
-            ((isSignedIn || promoFree) && (!turnstileToken || verificationUnavailable))
-          }
-          className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {t("viewProfile")}
-        </button>
+        <div className={monitorWaitlistEnabled ? "flex flex-wrap gap-2 sm:flex-nowrap" : "contents"}>
+          <button
+            type="submit"
+            data-plausible-click="profile_lookup_submit"
+            data-plausible-section="profile_tool"
+            disabled={
+              !profileLookupEnabled ||
+              offer === null ||
+              (sessionPending && !promoFree) ||
+              Boolean(signInTarget) ||
+              status.type === "loading" ||
+              ((isSignedIn || promoFree) && (!turnstileToken || verificationUnavailable))
+            }
+            className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {t("viewProfile")}
+          </button>
+          {monitorWaitlistEnabled ? (
+            <button type="button" onClick={() => setMonitorOpen(true)}
+              className="inline-flex h-14 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+              {tMonitor("button")}
+            </button>
+          ) : null}
+        </div>
       </form>
       {lookupRestored ? <p role="status" className="mt-3 text-center text-sm text-slate-600">{t("lookupRestored")}</p> : null}
       {intentUnavailable ? <p role="alert" className="mt-3 text-center text-sm text-slate-600">{t("intentUnavailable")}</p> : null}
@@ -421,6 +434,7 @@ export default function HeroSearch({
         ) : null}
         {feedbackRequestId && (status.type === "success" || status.type === "error") ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>
+      {monitorOpen ? <ProfileMonitorWaitlist onClose={() => setMonitorOpen(false)} /> : null}
       {signInTarget && <ProfileLookupSignIn username={signInTarget} googleEnabled={googleSignInEnabled} onClose={() => {
         clearProfileLookupIntent();
         setSignInTarget(null);

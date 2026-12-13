@@ -1124,6 +1124,22 @@
     "network_limit": "In diesem Netzwerk wurde heute bereits eine Gastbelohnung eingelöst.",
     "error": "Feedback konnte nicht gesendet werden. Bitte versuche es erneut."
   },
+  "profileMonitorWaitlist": {
+    "button": "Überwachen",
+    "title": "Profilüberwachung in der Betaphase",
+    "description": "Hinterlasse deine E-Mail-Adresse für die Warteliste. Die Überwachung startet heute noch nicht.",
+    "email": "E-Mail-Adresse",
+    "consent": "ScanInsta darf mich zur Betaphase der Profilüberwachung kontaktieren.",
+    "submit": "Auf die Warteliste",
+    "sending": "Wird gesendet…",
+    "success": "Du stehst auf der Warteliste. Schau in deinem Postfach nach der Bestätigung.",
+    "confirmationPending": "Deine Anmeldung ist gespeichert. Der E-Mail-Versand konnte nicht bestätigt werden. Versuche es erneut.",
+    "retryConfirmation": "Bestätigung erneut senden",
+    "emailSubject": "Du stehst auf der ScanInsta-Warteliste für die Profilüberwachung",
+    "emailBody": "Du stehst auf der Warteliste für die kostenlose Betaphase der ScanInsta-Profilüberwachung.\n\nDie Überwachung hat noch nicht begonnen. Wir melden uns per E-Mail, sobald die Betaphase startet.\n\nFalls du dich nicht angemeldet hast, kannst du diese E-Mail ignorieren.\n\nScanInsta",
+    "error": "Die Anmeldung war nicht möglich. Versuche es erneut.",
+    "close": "Schließen"
+  },
   "chatgptOffer": {
     "chromeAvailable": "Heute eine Profilabfrage kostenlos und ohne Anmeldung ausprobieren.",
     "chromeUsed": "Die kostenlose Gastabfrage für dieses Netzwerk wurde heute bereits genutzt. Melde dich an, um fortzufahren.",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import HeroSearch from "@/components/HeroSearch";
+import { monitorWaitlistSender } from "@/lib/profile/monitor-waitlist";
 import TrustBar from "@/components/TrustBar";
 import AdSlot from "@/components/AdSlot";
 import HowItWorks from "@/components/HowItWorks";
@@ -187,6 +188,7 @@ export default async function HomePage() {
               profileLookupEnabled={process.env.PROFILE_LOOKUP_ENABLED === "true"}
               googleSignInEnabled={process.env.GOOGLE_SIGN_IN_ENABLED === "true"}
               currency={currency}
+              monitorWaitlistEnabled={Boolean(monitorWaitlistSender())}
             />
           </div>
 

@@ -1130,6 +1130,22 @@
     "network_limit": "This network has already claimed a guest reward today.",
     "error": "Feedback could not be sent. Please try again."
   },
+  "profileMonitorWaitlist": {
+    "button": "Monitor",
+    "title": "Profile monitoring is in beta",
+    "description": "Leave your email to join the waitlist. Monitoring will not start today.",
+    "email": "Email address",
+    "consent": "I agree to be contacted about the ScanInsta monitoring beta.",
+    "submit": "Join the waitlist",
+    "sending": "Submitting…",
+    "success": "You’re on the waitlist. Check your inbox for the confirmation email.",
+    "confirmationPending": "Your signup is saved. We couldn’t confirm that the email was sent. Try sending it again.",
+    "retryConfirmation": "Retry confirmation email",
+    "emailSubject": "You’re on the ScanInsta monitoring waitlist",
+    "emailBody": "You’re on the waitlist for ScanInsta’s free profile monitoring beta.\n\nMonitoring hasn’t started. We’ll email you when the beta is ready.\n\nIf you didn’t sign up, you can ignore this email.\n\nScanInsta",
+    "error": "Could not sign you up. Please try again.",
+    "close": "Close"
+  },
   "chatgptOffer": {
     "chromeAvailable": "Try one Profile lookup free today without signing in.",
     "chromeUsed": "This network’s free guest lookup has been used today. Sign in to continue.",
