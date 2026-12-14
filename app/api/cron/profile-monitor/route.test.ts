@@ -28,7 +28,7 @@ describe("profile monitor cron", () => {
     vi.stubEnv("PROFILE_MONITOR_ENABLED", "false");
     expect(await (await GET(request("Bearer test-secret"))).json()).toEqual({ disabled: true });
     vi.stubEnv("PROFILE_MONITOR_ENABLED", "true");
-    vi.stubEnv("PROFILE_MONITOR_SIGNING_SECRET", "");
+    vi.stubEnv("SOCIALCRAWL_API_KEY", "");
     expect((await GET(request("Bearer test-secret"))).status).toBe(503);
     expect(run).not.toHaveBeenCalled();
   });

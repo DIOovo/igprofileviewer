@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PROFILE_MONITOR_ADMIN_PATH } from "@/lib/auth/paths";
 import { getVerifiedAdminAccess } from "@/lib/feedback/admin";
-import { monitorSecret, monitorSender } from "@/lib/profile/monitor-access";
+import { monitorEnabled, monitorSender } from "@/lib/profile/monitor-access";
 import { approveMonitor } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export default async function MonitorAdmin({ searchParams }: { searchParams: Pro
        order by (w.monitor_slot is null), w.created_at desc limit 200`,
     ).catch(() => null),
   ]);
-  const configured = Boolean(monitorSecret() && monitorSender());
+  const configured = Boolean(monitorEnabled() && monitorSender());
   const slots = applicants?.filter((applicant) => applicant.monitor_slot !== null).length ?? 0;
   return (
     <main lang="zh-CN" className="mx-auto w-full max-w-3xl px-5 py-12">

@@ -8,6 +8,8 @@ import {
   localizedPath,
   normalizeAuthReturnTo,
   normalizeToolReturnTo,
+  profileMonitorSetupPath,
+  profileMonitorSignInPath,
   signInPathForLocale,
 } from "./paths";
 
@@ -60,6 +62,15 @@ describe("localized auth paths", () => {
     expect(authCompletionPath(PROFILE_MONITOR_ADMIN_PATH)).toBe("/auth/complete?returnTo=%2Finternal%2Fprofile-monitor");
     expect(normalizeAuthReturnTo("/internal/profile-monitor/setup")).toBe("/");
     expect(normalizeAuthReturnTo("/internal/profile-monitor?returnTo=https://evil.example")).toBe("/");
+  });
+
+  it("returns signed-in users only to supported monitoring setup destinations", () => {
+    const setup = profileMonitorSetupPath("pt-br");
+    expect(setup).toBe("/internal/profile-monitor/setup?lang=pt-br");
+    expect(normalizeAuthReturnTo(setup)).toBe(setup);
+    expect(profileMonitorSignInPath("pt-br")).toBe(`/pt-br/auth/sign-in?returnTo=${encodeURIComponent(setup)}`);
+    expect(normalizeAuthReturnTo("/internal/profile-monitor/setup?lang=xx")).toBe("/");
+    expect(normalizeAuthReturnTo(`${setup}&next=https://evil.example`)).toBe("/");
   });
 
   it("keeps tool return paths on-site and falls back within the current locale", () => {

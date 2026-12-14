@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createDatabaseFromEnv } from "@/lib/db";
-import { monitorSecret, monitorSender } from "@/lib/profile/monitor-access";
+import { monitorEnabled, monitorSender } from "@/lib/profile/monitor-access";
 import { runProfileMonitor } from "@/lib/profile/monitor-scheduler";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 
@@ -12,20 +12,19 @@ export async function GET(request: Request) {
   if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return new Response(null, { status: 401, headers: NO_STORE_HEADERS });
   }
-  if (process.env.PROFILE_MONITOR_ENABLED !== "true") {
+  if (!monitorEnabled()) {
     return Response.json({ disabled: true }, { headers: NO_STORE_HEADERS });
   }
 
   const db = createDatabaseFromEnv();
   const sender = monitorSender();
-  const secret = monitorSecret();
   const apiKey = process.env.SOCIALCRAWL_API_KEY?.trim();
-  if (!db || !sender || !secret || !apiKey) {
+  if (!db || !sender || !apiKey) {
     return new Response("Profile monitoring not configured", { status: 503, headers: NO_STORE_HEADERS });
   }
 
   try {
-    const result = await runProfileMonitor(db, { apiKey, secret, sender, now: new Date() });
+    const result = await runProfileMonitor(db, { apiKey, sender, now: new Date() });
     console.info("[profile-monitor] Daily run", result);
     return Response.json(result, { headers: NO_STORE_HEADERS });
   } catch {

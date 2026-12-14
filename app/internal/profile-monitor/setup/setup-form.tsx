@@ -1,47 +1,40 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { localizedPath, profileMonitorSignInPath } from "@/lib/auth/paths";
 
 type State = "ready" | "pending" | "active" | "stopped" | "feedUnavailable";
-type Result = { state: State; username?: string };
+type Result = { state: State; username: string | null };
+type SetupError = "unavailable" | "notApproved" | "unverified" | "signedOut" | "invalid" | "conflict" | "error";
 type Action = "status" | "bind" | "stop";
 
-async function manage(action: Action, username?: string, signal?: AbortSignal): Promise<Result> {
-  const token = window.location.hash.slice(1);
-  if (!token) throw new Error("unavailable");
+async function manage(action: Action, username?: string): Promise<Result> {
   const response = await fetch("/api/profile-monitor/manage", {
     method: "POST",
     cache: "no-store",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token, action, username }),
-    signal,
+    body: JSON.stringify({ action, username }),
   });
   const result = await response.json();
   if (response.ok) return result;
   if (result.state === "invalid" || result.state === "conflict") throw new Error(result.state);
-  if (response.status === 400 || response.status === 404) throw new Error("unavailable");
+  if (response.status === 401) throw new Error("signedOut");
+  if (response.status === 403) throw new Error("unverified");
+  if (response.status === 404) throw new Error("notApproved");
   throw new Error("error");
 }
 
-export default function MonitorSetup() {
+export default function MonitorSetup({ initialResult, initialError }: {
+  initialResult: Result | null;
+  initialError?: SetupError;
+}) {
   const t = useTranslations("profileMonitoring");
   const locale = useLocale();
-  const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState(initialResult);
+  const [error, setError] = useState<string>(initialError ?? "");
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    manage("status", undefined, controller.signal).then(setResult).catch((cause) => {
-      if (!controller.signal.aborted) setError(cause.message);
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
-    return () => controller.abort();
-  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,15 +59,20 @@ export default function MonitorSetup() {
     }
   }
 
-  const errorKey = error === "unavailable" || error === "invalid" || error === "conflict" ? error : "error";
+  const errorKey = ["unavailable", "notApproved", "unverified", "signedOut", "invalid", "conflict"].includes(error)
+    ? error as SetupError
+    : "error";
   return (
     <main lang={locale} className="mx-auto w-full max-w-lg px-5 py-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold text-indigo-700">ScanInsta</p>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">{t("title")}</h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">{t("description")}</p>
-        {loading && <p role="status" className="mt-5 text-sm">{t("loading")}</p>}
         {error && <p role="alert" className="mt-5 text-sm text-red-700">{t(errorKey)}</p>}
+        {error === "signedOut" && <a className="mt-4 inline-block text-sm font-semibold text-indigo-700 underline"
+          href={profileMonitorSignInPath(locale)}>{t("signIn")}</a>}
+        {error === "notApproved" && <a className="mt-4 inline-block text-sm font-semibold text-indigo-700 underline"
+          href={`${localizedPath(locale, "/")}#search`}>{t("backToProfile")}</a>}
         {result?.state === "ready" && (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block text-sm font-medium text-slate-800">

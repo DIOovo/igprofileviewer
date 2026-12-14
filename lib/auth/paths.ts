@@ -1,6 +1,7 @@
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 
 export const PROFILE_MONITOR_ADMIN_PATH = "/internal/profile-monitor";
+const PROFILE_MONITOR_SETUP_PATH = "/internal/profile-monitor/setup";
 
 export type AuthReturnTo =
   | ToolReturnTo
@@ -9,6 +10,7 @@ export type AuthReturnTo =
   | `/${Exclude<Locale, "en">}#search`
   | "/account"
   | typeof PROFILE_MONITOR_ADMIN_PATH
+  | `${typeof PROFILE_MONITOR_SETUP_PATH}?lang=${Locale}`
   | "/account#feature-suggestions"
   | `/${Exclude<Locale, "en">}/account#feature-suggestions`
   | "/comment-viewer"
@@ -39,6 +41,14 @@ export function localizedPath(locale: string, path: string): string {
   const resolvedLocale = supportedLocale(locale);
   if (resolvedLocale === defaultLocale) return path;
   return path === "/" ? `/${resolvedLocale}` : `/${resolvedLocale}${path}`;
+}
+
+export function profileMonitorSetupPath(locale: string): AuthReturnTo {
+  return `${PROFILE_MONITOR_SETUP_PATH}?lang=${supportedLocale(locale)}`;
+}
+
+export function profileMonitorSignInPath(locale: string): string {
+  return `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(profileMonitorSetupPath(locale))}`;
 }
 
 export function accountPathForLocale(locale: string): AuthReturnTo {
@@ -80,6 +90,7 @@ export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
     return value as AuthReturnTo;
   }
   if (value === "/account" || value === PROFILE_MONITOR_ADMIN_PATH) return value;
+  if (locales.some((locale) => value === profileMonitorSetupPath(locale))) return value as AuthReturnTo;
   if (value === "/comment-viewer") return value;
   if (value === "/follower-tracker") return value;
   if (value === "/billing/checkout/resume") return value;

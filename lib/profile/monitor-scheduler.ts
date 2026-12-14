@@ -51,7 +51,7 @@ async function checkProfile(db: DatabaseClient, username: string, subscriptions:
 
 export async function runProfileMonitor(
   db: DatabaseClient,
-  options: { apiKey: string; secret: string; sender: Parameters<typeof sendMonitorMail>[3]; now: Date },
+  options: { apiKey: string; sender: Parameters<typeof sendMonitorMail>[2]; now: Date },
 ) {
   const subscriptions = await db.query<Subscription>(
     `select confirmation_id, monitor_username, monitor_account_id, monitor_watermark::text as monitor_watermark
@@ -88,7 +88,7 @@ export async function runProfileMonitor(
   );
   for (let offset = 0; offset < pending.length; offset += 4) {
     const deliveries = await Promise.allSettled(pending.slice(offset, offset + 4).map(
-      (mail) => sendMonitorMail(db, mail.id, options.secret, options.sender),
+      (mail) => sendMonitorMail(db, mail.id, options.sender),
     ));
     for (const delivery of deliveries) {
       if (delivery.status === "rejected" || delivery.value === "failed") result.mailFailed++;

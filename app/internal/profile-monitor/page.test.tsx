@@ -20,7 +20,6 @@ beforeEach(() => {
   vi.stubEnv("PROFILE_MONITOR_ADMIN_EMAILS", "monitor@example.test");
   vi.stubEnv("LOOKUP_FEEDBACK_ADMIN_EMAILS", "feedback@example.test");
   vi.stubEnv("PROFILE_MONITOR_ENABLED", "true");
-  vi.stubEnv("PROFILE_MONITOR_SIGNING_SECRET", "test-secret-for-monitoring-page-only");
   vi.stubEnv("PROFILE_MONITOR_EMAIL_FROM", "monitor@scaninsta.test");
   vi.stubEnv("RESEND_API_KEY", "test-only");
   mocks.query.mockResolvedValue(applicants);

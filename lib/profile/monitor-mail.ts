@@ -4,7 +4,9 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import type { DatabaseClient } from "@/lib/db";
 import { sendResendEmail } from "@/lib/email/resend";
-import { monitorManagementUrl, type monitorSender } from "./monitor-access";
+import { profileMonitorSetupPath } from "@/lib/auth/paths";
+import { site } from "@/lib/site";
+import type { monitorSender } from "./monitor-access";
 
 type Sender = NonNullable<ReturnType<typeof monitorSender>>;
 
@@ -20,9 +22,8 @@ async function sendWithRetry(sender: Sender, message: Parameters<typeof sendRese
   }
 }
 
-export async function sendMonitorMail(db: DatabaseClient, id: string, secret: string, sender: Sender) {
+export async function sendMonitorMail(db: DatabaseClient, id: string, sender: Sender) {
   const [mail] = await db.query<{
-    application_id: string;
     email: string;
     locale: Locale;
     monitor_username: string | null;
@@ -36,13 +37,13 @@ export async function sendMonitorMail(db: DatabaseClient, id: string, secret: st
        and w.monitor_slot is not null and w.monitor_stopped_at is null and m.sent_at is null
        and (m.lease_until is null or m.lease_until <= now())
        and (m.first_attempt_at is null or m.first_attempt_at > now() - interval '23 hours')
-     returning m.application_id, w.email, w.locale, w.monitor_username, m.kind, m.links`, [id],
+     returning w.email, w.locale, w.monitor_username, m.kind, m.links`, [id],
   );
   if (!mail) return "skip";
 
   try {
     const t = await getTranslations({ locale: mail.locale, namespace: "profileMonitoring" });
-    const url = monitorManagementUrl(mail.application_id, mail.locale, secret);
+    const url = new URL(profileMonitorSetupPath(mail.locale), site.url).toString();
     const username = mail.monitor_username ?? "";
     await sendWithRetry(sender, {
       to: mail.email,
