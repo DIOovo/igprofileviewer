@@ -1124,6 +1124,27 @@
     "network_limit": "Esta rede já resgatou uma recompensa de visitante hoje.",
     "error": "Não foi possível enviar o feedback. Tente novamente."
   },
+  "profileMonitoring": {
+    "title": "Beta de monitoramento de perfil",
+    "description": "Vincule uma conta pública do Instagram. O ScanInsta verifica as publicações recentes uma vez por dia e envia um e-mail se encontrar novidades. A primeira verificação bem-sucedida serve de referência.",
+    "username": "Nome de usuário público do Instagram",
+    "bind": "Iniciar monitoramento",
+    "loading": "Aguarde…",
+    "pending": "@{username} foi salvo. A primeira verificação pública bem-sucedida servirá de referência.",
+    "feedUnavailable": "Na última verificação, não conseguimos acessar as publicações públicas de @{username}. Verifique se a conta é pública.",
+    "active": "Você está monitorando as publicações públicas de @{username}.",
+    "stop": "Parar monitoramento",
+    "stopped": "O monitoramento foi encerrado. Você não receberá mais notificações sobre essa conta.",
+    "invalid": "Digite um nome de usuário válido do Instagram.",
+    "conflict": "Já há uma conta vinculada a este convite.",
+    "unavailable": "Este link de monitoramento está indisponível.",
+    "error": "Algo deu errado. Tente novamente em instantes.",
+    "inviteSubject": "Seu convite para o beta de monitoramento do ScanInsta",
+    "inviteBody": "Você pode monitorar uma conta pública do Instagram. Abra seu link privado para escolher a conta e iniciar as verificações diárias.",
+    "updateSubject": "Novas publicações no Instagram de @{username}",
+    "updateBody": "O ScanInsta encontrou novas publicações públicas de @{username}:",
+    "stopEmail": "Use seu link privado para gerenciar ou parar essas notificações:"
+  },
   "profileMonitorWaitlist": {
     "button": "Monitorar",
     "title": "Solicite acesso ao beta gratuito de monitoramento",

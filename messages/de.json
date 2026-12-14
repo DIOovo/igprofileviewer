@@ -1124,6 +1124,27 @@
     "network_limit": "In diesem Netzwerk wurde heute bereits eine Gastbelohnung eingelöst.",
     "error": "Feedback konnte nicht gesendet werden. Bitte versuche es erneut."
   },
+  "profileMonitoring": {
+    "title": "Beta für die Profilüberwachung",
+    "description": "Wähle ein öffentliches Instagram-Konto. ScanInsta prüft einmal täglich die neuesten Beiträge und schickt dir eine E-Mail, wenn es neue Beiträge findet. Die erste erfolgreiche Prüfung dient als Ausgangspunkt.",
+    "username": "Öffentlicher Instagram-Benutzername",
+    "bind": "Überwachung starten",
+    "loading": "Bitte warten…",
+    "pending": "@{username} ist gespeichert. Die erste erfolgreiche öffentliche Prüfung legt den Ausgangspunkt fest.",
+    "feedUnavailable": "Bei der letzten Prüfung konnten wir keine öffentlichen Beiträge von @{username} lesen. Stelle sicher, dass das Konto öffentlich ist.",
+    "active": "Du überwachst öffentliche Beiträge von @{username}.",
+    "stop": "Überwachung beenden",
+    "stopped": "Die Überwachung wurde beendet. Du erhältst keine weiteren Meldungen zu diesem Konto.",
+    "invalid": "Gib einen gültigen Instagram-Benutzernamen ein.",
+    "conflict": "Mit dieser Einladung wurde bereits ein Konto verknüpft.",
+    "unavailable": "Dieser Link zur Überwachung ist nicht verfügbar.",
+    "error": "Ein Fehler ist aufgetreten. Versuch es gleich noch einmal.",
+    "inviteSubject": "Deine Einladung zur ScanInsta-Monitoring-Beta",
+    "inviteBody": "Du kannst ein öffentliches Instagram-Konto überwachen. Öffne deinen persönlichen Link, um das Konto zu wählen und tägliche Prüfungen zu starten.",
+    "updateSubject": "Neue Instagram-Beiträge von @{username}",
+    "updateBody": "ScanInsta hat neue öffentliche Beiträge von @{username} gefunden:",
+    "stopEmail": "Über deinen persönlichen Link kannst du diese Meldungen verwalten oder beenden:"
+  },
   "profileMonitorWaitlist": {
     "button": "Überwachen",
     "title": "Für die kostenlose Beta der Profilüberwachung bewerben",

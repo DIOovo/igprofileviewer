@@ -1,0 +1,61 @@
+import "server-only";
+
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
+import type { DatabaseClient } from "@/lib/db";
+import { sendResendEmail } from "@/lib/email/resend";
+import { monitorManagementUrl, type monitorSender } from "./monitor-access";
+
+type Sender = NonNullable<ReturnType<typeof monitorSender>>;
+
+async function sendWithRetry(sender: Sender, message: Parameters<typeof sendResendEmail>[1]) {
+  try {
+    await sendResendEmail(sender, message);
+  } catch (cause) {
+    const transient = cause instanceof TypeError || (cause instanceof Error
+      && (cause.name === "TimeoutError" || cause.name === "AbortError" || /^RESEND_REJECTED_(429|5[0-9]{2})$/.test(cause.message)));
+    if (!transient) throw cause;
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    await sendResendEmail(sender, message);
+  }
+}
+
+export async function sendMonitorMail(db: DatabaseClient, id: string, secret: string, sender: Sender) {
+  const [mail] = await db.query<{
+    application_id: string;
+    email: string;
+    locale: Locale;
+    monitor_username: string | null;
+    kind: "invite" | "updates";
+    links: string[];
+  }>(
+    `update public.profile_monitor_mail m
+     set first_attempt_at = coalesce(m.first_attempt_at, now()), lease_until = now() + interval '1 minute'
+     from public.profile_monitor_waitlist w
+     where m.id = $1 and w.confirmation_id = m.application_id
+       and w.monitor_slot is not null and w.monitor_stopped_at is null and m.sent_at is null
+       and (m.lease_until is null or m.lease_until <= now())
+       and (m.first_attempt_at is null or m.first_attempt_at > now() - interval '23 hours')
+     returning m.application_id, w.email, w.locale, w.monitor_username, m.kind, m.links`, [id],
+  );
+  if (!mail) return "skip";
+
+  try {
+    const t = await getTranslations({ locale: mail.locale, namespace: "profileMonitoring" });
+    const url = monitorManagementUrl(mail.application_id, mail.locale, secret);
+    const username = mail.monitor_username ?? "";
+    await sendWithRetry(sender, {
+      to: mail.email,
+      subject: mail.kind === "invite" ? t("inviteSubject") : t("updateSubject", { username }),
+      text: mail.kind === "invite"
+        ? [t("inviteBody"), url].join("\n\n")
+        : [t("updateBody", { username }), mail.links.join("\n"), t("stopEmail"), url].join("\n\n"),
+      idempotencyKey: `scaninsta-profile-monitor/${id}`,
+    });
+    await db.query("update public.profile_monitor_mail set sent_at = now() where id = $1 and sent_at is null", [id]);
+    return "sent";
+  } catch {
+    console.warn("[profile-monitor] Could not confirm email delivery");
+    return "failed";
+  }
+}

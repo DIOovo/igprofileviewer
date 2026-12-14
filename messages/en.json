@@ -1130,6 +1130,27 @@
     "network_limit": "This network has already claimed a guest reward today.",
     "error": "Feedback could not be sent. Please try again."
   },
+  "profileMonitoring": {
+    "title": "Profile monitoring beta",
+    "description": "Bind one public Instagram account. ScanInsta checks its recent posts once a day and emails you when it finds new posts. Your first successful check sets the baseline.",
+    "username": "Public Instagram username",
+    "bind": "Start monitoring",
+    "loading": "Please wait…",
+    "pending": "@{username} is saved. We’ll set your baseline on the first successful public check.",
+    "feedUnavailable": "We couldn’t read public posts for @{username} on the last check. Make sure the account is public.",
+    "active": "You’re monitoring public posts from @{username}.",
+    "stop": "Stop monitoring",
+    "stopped": "Monitoring stopped. You’ll receive no further updates for this account.",
+    "invalid": "Enter a valid Instagram username.",
+    "conflict": "This invitation already has an account bound to it.",
+    "unavailable": "This monitoring link is unavailable.",
+    "error": "Something went wrong. Try again in a moment.",
+    "inviteSubject": "Your invitation to the ScanInsta monitoring beta",
+    "inviteBody": "You’re invited to monitor one public Instagram account. Open your private link to choose the account and start daily post checks.",
+    "updateSubject": "New Instagram posts from @{username}",
+    "updateBody": "ScanInsta found new public posts from @{username}:",
+    "stopEmail": "Manage or stop these updates using your private link:"
+  },
   "profileMonitorWaitlist": {
     "button": "Monitor",
     "title": "Apply for the free profile monitoring beta",

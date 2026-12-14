@@ -1124,6 +1124,27 @@
     "network_limit": "Ce réseau a déjà reçu une récompense pour invité aujourd’hui.",
     "error": "L’avis n’a pas pu être envoyé. Réessayez."
   },
+  "profileMonitoring": {
+    "title": "Bêta de suivi de profil",
+    "description": "Choisissez un compte Instagram public. ScanInsta vérifie ses publications récentes une fois par jour et vous envoie un e-mail s’il en trouve de nouvelles. La première vérification réussie sert de référence.",
+    "username": "Nom d’utilisateur Instagram public",
+    "bind": "Démarrer le suivi",
+    "loading": "Veuillez patienter…",
+    "pending": "@{username} est enregistré. La première vérification publique réussie servira de référence.",
+    "feedUnavailable": "Nous n’avons pas pu lire les publications publiques de @{username} lors de la dernière vérification. Assurez-vous que le compte est public.",
+    "active": "Vous suivez les publications publiques de @{username}.",
+    "stop": "Arrêter le suivi",
+    "stopped": "Le suivi est arrêté. Vous ne recevrez plus de notifications pour ce compte.",
+    "invalid": "Saisissez un nom d’utilisateur Instagram valide.",
+    "conflict": "Un compte est déjà associé à cette invitation.",
+    "unavailable": "Ce lien de suivi est indisponible.",
+    "error": "Une erreur est survenue. Réessayez dans un instant.",
+    "inviteSubject": "Votre invitation à la bêta de suivi ScanInsta",
+    "inviteBody": "Vous pouvez suivre un compte Instagram public. Ouvrez votre lien privé pour choisir le compte et démarrer les vérifications quotidiennes.",
+    "updateSubject": "Nouvelles publications Instagram de @{username}",
+    "updateBody": "ScanInsta a repéré de nouvelles publications publiques de @{username} :",
+    "stopEmail": "Utilisez votre lien privé pour gérer ou arrêter ces notifications :"
+  },
   "profileMonitorWaitlist": {
     "button": "Suivre le profil",
     "title": "Postuler à la bêta gratuite du suivi de profils",
