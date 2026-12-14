@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   accountPathForLocale,
+  authCompletionPath,
+  PROFILE_MONITOR_ADMIN_PATH,
   checkoutResumePathForLocale,
   localeForPath,
   localizedPath,
@@ -51,6 +53,13 @@ describe("localized auth paths", () => {
     expect(normalizeAuthReturnTo("/account#feature-suggestions")).toBe("/account#feature-suggestions");
     expect(normalizeAuthReturnTo("/es/account#feature-suggestions")).toBe("/es/account#feature-suggestions");
     expect(normalizeAuthReturnTo("//example.test/account#feature-suggestions")).toBe("/");
+  });
+
+  it("allows only the exact monitoring admin return path", () => {
+    expect(normalizeAuthReturnTo(PROFILE_MONITOR_ADMIN_PATH)).toBe(PROFILE_MONITOR_ADMIN_PATH);
+    expect(authCompletionPath(PROFILE_MONITOR_ADMIN_PATH)).toBe("/auth/complete?returnTo=%2Finternal%2Fprofile-monitor");
+    expect(normalizeAuthReturnTo("/internal/profile-monitor/setup")).toBe("/");
+    expect(normalizeAuthReturnTo("/internal/profile-monitor?returnTo=https://evil.example")).toBe("/");
   });
 
   it("keeps tool return paths on-site and falls back within the current locale", () => {

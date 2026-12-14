@@ -1,13 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { PROFILE_MONITOR_ADMIN_PATH } from "@/lib/auth/paths";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { requireVerifiedAdmin } from "@/lib/feedback/admin";
 import { approveMonitorApplication, monitorSecret, monitorSender } from "@/lib/profile/monitor-access";
 import { sendMonitorMail } from "@/lib/profile/monitor-mail";
 
 export async function approveMonitor(form: FormData) {
-  await requireVerifiedAdmin(process.env.ADMIN_EMAILS);
+  await requireVerifiedAdmin(process.env.ADMIN_EMAILS, process.env.PROFILE_MONITOR_ADMIN_EMAILS);
   const id = form.get("id");
   const db = createDatabaseFromEnv();
   const secret = monitorSecret();
@@ -22,5 +23,5 @@ export async function approveMonitor(form: FormData) {
       outcome = "error";
     }
   }
-  redirect(`/internal/profile-monitor?outcome=${outcome}`);
+  redirect(`${PROFILE_MONITOR_ADMIN_PATH}?outcome=${outcome}`);
 }

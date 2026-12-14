@@ -1,5 +1,8 @@
 import { createDatabaseFromEnv } from "@/lib/db";
-import { requireVerifiedAdmin } from "@/lib/feedback/admin";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PROFILE_MONITOR_ADMIN_PATH } from "@/lib/auth/paths";
+import { getVerifiedAdminAccess } from "@/lib/feedback/admin";
 import { monitorSecret, monitorSender } from "@/lib/profile/monitor-access";
 import { approveMonitor } from "./actions";
 
@@ -14,7 +17,20 @@ const outcomes: Record<string, string> = {
 };
 
 export default async function MonitorAdmin({ searchParams }: { searchParams: Promise<{ outcome?: string }> }) {
-  await requireVerifiedAdmin(process.env.ADMIN_EMAILS);
+  const access = await getVerifiedAdminAccess(process.env.ADMIN_EMAILS, process.env.PROFILE_MONITOR_ADMIN_EMAILS);
+  if (access.status === "signed_out") {
+    redirect(`/auth/sign-in?returnTo=${encodeURIComponent(PROFILE_MONITOR_ADMIN_PATH)}`);
+  }
+  if (access.status === "denied") {
+    return (
+      <main lang="zh-CN" className="mx-auto w-full max-w-lg px-5 py-12">
+        <h1 className="text-2xl font-bold">需要管理员权限</h1>
+        <p className="mt-3 text-sm text-slate-700">请使用已验证邮箱的 ScanInsta 管理员账号登录，然后重新打开此页面。</p>
+        <Link href="/account" className="mt-5 inline-block text-sm font-semibold text-indigo-700 underline">查看当前账号</Link>
+      </main>
+    );
+  }
+
   const [{ outcome }, applicants] = await Promise.all([
     searchParams,
     createDatabaseFromEnv()?.query<{

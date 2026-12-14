@@ -1,11 +1,14 @@
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 
+export const PROFILE_MONITOR_ADMIN_PATH = "/internal/profile-monitor";
+
 export type AuthReturnTo =
   | ToolReturnTo
   | "/"
   | "/#search"
   | `/${Exclude<Locale, "en">}#search`
   | "/account"
+  | typeof PROFILE_MONITOR_ADMIN_PATH
   | "/account#feature-suggestions"
   | `/${Exclude<Locale, "en">}/account#feature-suggestions`
   | "/comment-viewer"
@@ -76,7 +79,7 @@ export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   )) {
     return value as AuthReturnTo;
   }
-  if (value === "/account") return value;
+  if (value === "/account" || value === PROFILE_MONITOR_ADMIN_PATH) return value;
   if (value === "/comment-viewer") return value;
   if (value === "/follower-tracker") return value;
   if (value === "/billing/checkout/resume") return value;
