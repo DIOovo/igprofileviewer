@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import viewProfileWithoutLogin from "./blog/how-to-view-instagram-profile-without-login";
+import privateAccountsShowNothing from "./blog/why-private-instagram-accounts-show-nothing";
 
 export type BlogParagraph = string | readonly (string | { href: string; label: string })[];
 
@@ -14,7 +15,7 @@ export interface BlogPost {
   sections: readonly { heading: string; paragraphs: readonly BlogParagraph[] }[];
 }
 
-export const blogPosts: readonly BlogPost[] = [viewProfileWithoutLogin]
+export const blogPosts: readonly BlogPost[] = [privateAccountsShowNothing, viewProfileWithoutLogin]
   .sort((a, b) => b.published.localeCompare(a.published));
 
 export const blogAuthor = "ScanInsta Editorial";
