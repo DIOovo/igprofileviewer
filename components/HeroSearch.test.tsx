@@ -81,6 +81,45 @@ function enterUsername() {
 }
 
 describe("HeroSearch", () => {
+  it("carries the homepage username into the monitoring application and submits it with the email", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({ ok: true, status: 200 });
+    vi.stubGlobal("fetch", fetch);
+    render(createElement(HeroSearch, { profileLookupEnabled: false, monitorWaitlistEnabled: true }));
+
+    enterUsername();
+    fireEvent.click(screen.getByRole("button", { name: "Monitor" }));
+    const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Public Instagram username" });
+    expect(input.value).toBe("nasa");
+    fireEvent.change(screen.getByRole("textbox", { name: "Email address" }), {
+      target: { value: "pilot@example.test" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit application" }));
+
+    await screen.findByText(/Application received/);
+    expect(fetch).toHaveBeenLastCalledWith("/api/profile-monitor/waitlist", expect.objectContaining({
+      body: JSON.stringify({ username: "nasa", email: "pilot@example.test", consent: true, locale: "en" }),
+    }));
+  });
+
+  it("asks for a public Instagram username before submitting the monitoring application", async () => {
+    const fetch = vi.fn().mockResolvedValue({ ok: false, status: 401 });
+    vi.stubGlobal("fetch", fetch);
+    render(createElement(HeroSearch, { profileLookupEnabled: false, monitorWaitlistEnabled: true }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Monitor" }));
+    const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Public Instagram username" });
+    expect(input.required).toBe(true);
+    expect(input.value).toBe("");
+    expect(input.form).not.toBeNull();
+    fireEvent.submit(input.form!);
+
+    expect(screen.getByRole("alert").textContent).toBe("Enter a valid Instagram username.");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the localized Pricing link after the free-plan note and tracks the click", () => {
     mocks.locale = "de";
     stubConfigPending();

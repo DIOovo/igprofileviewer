@@ -82,8 +82,23 @@ describe("profile monitoring", () => {
     ]);
   });
 
+  it("sends the automatic monitoring approval template when a target was saved with the invitation", async () => {
+    const link = "https://www.instagram.com/example.studio/";
+    const query = vi.fn().mockResolvedValueOnce([{
+      email: "test@example.test", locale: "en", kind: "invite", monitor_username: "example.studio", links: [link],
+    }]).mockResolvedValueOnce([]);
+    const fetch = vi.fn().mockImplementation(() => new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+
+    expect(await sendMonitorMail({ query } as DatabaseClient, "saved-approval", sender)).toBe("sent");
+    const message = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(message.text.split("\n\n")).toEqual([
+      "inviteBodyScheduled", link, "https://scaninsta.com/internal/profile-monitor/setup?lang=en",
+    ]);
+  });
+
   it("reuses a persisted mail ID so a retry after a failed receipt cannot duplicate a Resend delivery", async () => {
-    const mail = { email: "test@example.test", locale: "en", kind: "invite" };
+    const mail = { email: "test@example.test", locale: "en", kind: "invite", links: [] };
     const query = vi.fn().mockResolvedValueOnce([mail]).mockRejectedValueOnce(Error("DB write failed"))
       .mockResolvedValueOnce([mail]).mockResolvedValueOnce([]);
     const fetch = vi.fn().mockImplementation(() => new Response(null, { status: 200 }));
@@ -95,7 +110,8 @@ describe("profile monitoring", () => {
       .toEqual(["scaninsta-profile-monitor/persisted-id", "scaninsta-profile-monitor/persisted-id"]);
     const message = JSON.parse(fetch.mock.calls[0][1].body);
     expect(message.text).toContain("https://scaninsta.com/internal/profile-monitor/setup?lang=en");
-    expect(message.text).not.toContain("#");
+    expect(message.text).toContain("inviteBody\n\n");
+    expect(message.text).not.toContain("inviteBodyScheduled");
     expect(query.mock.calls[0][0]).toContain("interval '23 hours'");
   });
 });

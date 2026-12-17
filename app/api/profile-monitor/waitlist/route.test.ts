@@ -20,11 +20,11 @@ const registration = {
 };
 const provider = vi.fn();
 
-function signup(consent = true, origin = "https://scaninsta.com") {
+function signup(consent = true, origin = "https://scaninsta.com", username: unknown = " @NASA ") {
   return new Request("https://scaninsta.com/api/profile-monitor/waitlist", {
     method: "POST",
     headers: { Origin: origin, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: " Pilot@example.test ", consent, locale: "en" }),
+    body: JSON.stringify({ email: " Pilot@example.test ", consent, locale: "en", username }),
   });
 }
 
@@ -51,7 +51,7 @@ describe("monitor waitlist confirmation", () => {
     const response = await POST(signup());
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "registered" });
-    expect(mocks.query.mock.calls[0][1]).toEqual(["pilot@example.test", "en"]);
+    expect(mocks.query.mock.calls[0][1]).toEqual(["pilot@example.test", "en", "nasa"]);
     expect(provider).toHaveBeenCalledExactlyOnceWith("https://api.resend.com/emails", expect.objectContaining({
       headers: expect.objectContaining({ "Idempotency-Key": `scaninsta-monitor-waitlist/${registration.confirmation_id}` }),
     }));
@@ -89,6 +89,12 @@ describe("monitor waitlist confirmation", () => {
     expect((await POST(signup(true, "https://somewhere.example"))).status).toBe(400);
     vi.stubEnv("RESEND_API_KEY", "");
     expect((await POST(signup())).status).toBe(503);
+    expect(mocks.query).not.toHaveBeenCalled();
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it.each([null, "", "   ", "https://example.test/nasa"])("rejects a missing or invalid Instagram username before saving", async (username) => {
+    expect((await POST(signup(true, undefined, username))).status).toBe(400);
     expect(mocks.query).not.toHaveBeenCalled();
     expect(provider).not.toHaveBeenCalled();
   });

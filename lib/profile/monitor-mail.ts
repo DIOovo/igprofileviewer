@@ -45,12 +45,14 @@ export async function sendMonitorMail(db: DatabaseClient, id: string, sender: Se
     const t = await getTranslations({ locale: mail.locale, namespace: "profileMonitoring" });
     const url = new URL(profileMonitorSetupPath(mail.locale), site.url).toString();
     const username = mail.monitor_username ?? "";
+    // An approval that already had a target carries its profile link in the outbox.
+    const paragraphs = mail.kind === "invite"
+      ? [mail.links.length ? t("inviteBodyScheduled", { username }) : t("inviteBody"), ...mail.links, url]
+      : [t("updateBody", { username }), mail.links.join("\n"), t("stopEmail"), url];
     await sendWithRetry(sender, {
       to: mail.email,
       subject: mail.kind === "invite" ? t("inviteSubject") : t("updateSubject", { username }),
-      text: mail.kind === "invite"
-        ? [t("inviteBody"), url].join("\n\n")
-        : [t("updateBody", { username }), mail.links.join("\n"), t("stopEmail"), url].join("\n\n"),
+      text: paragraphs.join("\n\n"),
       idempotencyKey: `scaninsta-profile-monitor/${id}`,
     });
     await db.query("update public.profile_monitor_mail set sent_at = now() where id = $1 and sent_at is null", [id]);

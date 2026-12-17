@@ -21,10 +21,13 @@ export async function approveMonitorApplication(db: DatabaseClient, id: string) 
          order by slot limit 1
        )
        where confirmation_id = $1 and monitor_slot is null and monitor_stopped_at is null
-       returning confirmation_id, monitor_slot
+       returning confirmation_id, monitor_slot, monitor_username
      )
-     insert into public.profile_monitor_mail (application_id, kind)
-     select confirmation_id, 'invite' from approved where monitor_slot is not null
+     insert into public.profile_monitor_mail (application_id, kind, links)
+     select confirmation_id, 'invite',
+       case when monitor_username is null then array[]::text[]
+         else array['https://www.instagram.com/' || monitor_username || '/'] end
+     from approved where monitor_slot is not null
      on conflict do nothing returning id`, [id],
   );
   return mail?.id ?? null;

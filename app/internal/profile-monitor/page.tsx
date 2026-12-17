@@ -35,9 +35,9 @@ export default async function MonitorAdmin({ searchParams }: { searchParams: Pro
     searchParams,
     createDatabaseFromEnv()?.query<{
       confirmation_id: string; email: string; monitor_slot: number | null;
-      monitor_stopped_at: string | null; monitor_username: string | null; sent_at: string | null;
+      monitor_stopped_at: string | null; monitor_username: string | null; monitor_watermark: string | null; sent_at: string | null;
     }>(
-      `select w.confirmation_id, w.email, w.monitor_slot, w.monitor_stopped_at, w.monitor_username, m.sent_at
+      `select w.confirmation_id, w.email, w.monitor_slot, w.monitor_stopped_at, w.monitor_username, w.monitor_watermark, m.sent_at
        from public.profile_monitor_waitlist w left join public.profile_monitor_mail m
          on m.application_id = w.confirmation_id and m.kind = 'invite'
        order by (w.monitor_slot is null), w.created_at desc limit 200`,
@@ -48,7 +48,7 @@ export default async function MonitorAdmin({ searchParams }: { searchParams: Pro
   return (
     <main lang="zh-CN" className="mx-auto w-full max-w-3xl px-5 py-12">
       <h1 className="text-2xl font-bold">监控内测申请</h1>
-      <p className="mt-2 text-sm text-slate-600">已占用 {slots} / 20 个名额。审核通过后会给申请邮箱发送绑定链接。</p>
+      <p className="mt-2 text-sm text-slate-600">已占用 {slots} / 20 个名额。有用户名的申请审核通过后会加入每日检查。</p>
       {outcome && Object.hasOwn(outcomes, outcome) && <p role="status" className="mt-4">{outcomes[outcome]}</p>}
       {!configured && <p className="mt-4">监控尚未启用或邮件配置缺失。</p>}
       {!applicants && <p className="mt-4">暂时无法读取申请。</p>}
@@ -58,9 +58,12 @@ export default async function MonitorAdmin({ searchParams }: { searchParams: Pro
           <li key={applicant.confirmation_id} className="flex flex-wrap items-center justify-between gap-4 py-4">
             <div>
               <p className="break-all font-medium">{applicant.email}</p>
-              <p className="text-sm text-slate-600">{applicant.monitor_stopped_at ? "已停止" : applicant.monitor_username
-                ? `监控 @${applicant.monitor_username}`
-                : applicant.monitor_slot ? applicant.sent_at ? "已邀请，待绑定" : "已审核，邀请发送待确认" : "待审核"}</p>
+              {applicant.monitor_username && <p className="text-sm text-slate-700">@{applicant.monitor_username}</p>}
+              <p className="text-sm text-slate-600">{applicant.monitor_stopped_at ? "已停止"
+                : !applicant.monitor_slot ? "待审核"
+                : applicant.monitor_watermark ? "已开始检查"
+                : applicant.monitor_username ? "已审核，等待首次检查"
+                : applicant.sent_at ? "已邀请，待绑定" : "已审核，邀请发送待确认"}</p>
             </div>
             {configured && !applicant.monitor_slot && !applicant.monitor_stopped_at && (
               <form action={approveMonitor}>

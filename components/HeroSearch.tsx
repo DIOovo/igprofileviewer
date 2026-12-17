@@ -434,7 +434,7 @@ export default function HeroSearch({
         ) : null}
         {feedbackRequestId && (status.type === "success" || status.type === "error") ? <LookupFeedback key={feedbackRequestId} lookupId={feedbackRequestId} /> : null}
       </div>
-      {monitorOpen ? <ProfileMonitorWaitlist onClose={() => setMonitorOpen(false)} /> : null}
+      {monitorOpen ? <ProfileMonitorWaitlist initialUsername={input} onClose={() => setMonitorOpen(false)} /> : null}
       {signInTarget && <ProfileLookupSignIn username={signInTarget} googleEnabled={googleSignInEnabled} onClose={() => {
         clearProfileLookupIntent();
         setSignInTarget(null);

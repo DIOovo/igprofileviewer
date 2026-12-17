@@ -4,13 +4,17 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import ProfileActionDialog from "./ProfileActionDialog";
 import { profileMonitorSetupPath, profileMonitorSignInPath } from "@/lib/auth/paths";
+import { normalizeInstagramUsername } from "@/lib/profile/username";
 
-export default function ProfileMonitorWaitlist({ onClose }: { onClose: () => void }) {
+export default function ProfileMonitorWaitlist({ initialUsername, onClose }: {
+  initialUsername: string;
+  onClose: () => void;
+}) {
   const t = useTranslations("profileMonitorWaitlist");
   const tMonitor = useTranslations("profileMonitoring");
   const locale = useLocale();
   const [checking, setChecking] = useState(true);
-  const [status, setStatus] = useState<"idle" | "sending" | "registered" | "confirmationPending" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "registered" | "confirmationPending" | "invalidUsername" | "error">("idle");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,12 +46,17 @@ export default function ProfileMonitorWaitlist({ onClose }: { onClose: () => voi
     event.preventDefault();
     if (status === "sending") return;
     const form = new FormData(event.currentTarget);
+    const username = normalizeInstagramUsername(form.get("username"));
+    if (!username) {
+      setStatus("invalidUsername");
+      return;
+    }
     setStatus("sending");
     try {
       const response = await fetch("/api/profile-monitor/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), consent: form.get("consent") === "on", locale }),
+        body: JSON.stringify({ username, email: form.get("email"), consent: form.get("consent") === "on", locale }),
       });
       setStatus(response.status === 202 ? "confirmationPending" : response.ok ? "registered" : "error");
     } catch {
@@ -63,6 +72,14 @@ export default function ProfileMonitorWaitlist({ onClose }: { onClose: () => voi
             href={profileMonitorSignInPath(locale)}>{tMonitor("approvedSignIn")}</a>
           {status === "registered" ? <p role="status" className="mt-4 text-sm font-medium text-emerald-800">{t("success")}</p> : (
             <form className="mt-4 space-y-3" onSubmit={submit}>
+              <label className="block text-sm font-medium">
+                {tMonitor("username")}
+                <input name="username" required maxLength={200} autoCapitalize="none" spellCheck={false}
+                  defaultValue={normalizeInstagramUsername(initialUsername) ?? initialUsername.trim()} placeholder="@username"
+                  aria-invalid={status === "invalidUsername"}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5" />
+              </label>
+              {status === "invalidUsername" && <p role="alert" className="text-sm text-red-700">{tMonitor("invalid")}</p>}
               <label className="block text-sm font-medium">
                 {t("email")}
                 <input type="email" name="email" required maxLength={254} autoComplete="email"

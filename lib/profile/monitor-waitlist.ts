@@ -10,7 +10,7 @@ export function monitorWaitlistSender() {
   return resendSender(process.env.PROFILE_MONITOR_EMAIL_FROM?.trim() || process.env.GUEST_CREDITS_EMAIL_FROM);
 }
 
-export async function registerMonitorWaitlist(db: DatabaseClient, email: string, locale: Locale,
+export async function registerMonitorWaitlist(db: DatabaseClient, email: string, locale: Locale, username: string,
   sender: NonNullable<ReturnType<typeof monitorWaitlistSender>>,
 ) {
   const [registration] = await db.query<{
@@ -19,12 +19,16 @@ export async function registerMonitorWaitlist(db: DatabaseClient, email: string,
     confirmed: boolean;
     retry_allowed: boolean;
   }>(
-    `insert into public.profile_monitor_waitlist as waitlist (email, locale)
-     values ($1, $2)
-     on conflict (email) do update set email=excluded.email
+    `insert into public.profile_monitor_waitlist as waitlist (email, locale, monitor_username)
+     values ($1, $2, $3)
+     on conflict (email) do update set monitor_username = case
+       when waitlist.monitor_slot is null and waitlist.monitor_stopped_at is null
+         then coalesce(waitlist.monitor_username, excluded.monitor_username)
+       else waitlist.monitor_username
+     end
      returning confirmation_id, locale, confirmation_sent_at is not null as confirmed,
        created_at > now() - interval '23 hours' as retry_allowed`,
-    [email, locale],
+    [email, locale, username],
   );
   if (!registration) throw new Error("WAITLIST_REGISTRATION_UNAVAILABLE");
   if (registration.confirmed) return "registered";
