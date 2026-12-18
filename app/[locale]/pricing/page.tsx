@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Check, ChevronDown, Minus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -79,6 +80,9 @@ export default async function PricingPage() {
   ]);
   const freeTierEnabled = await isFreeTierEnabled();
   const currency = await resolveCurrency(locale);
+  const provider = billingProvider();
+  const showBrazilPaymentNotice =
+    provider === "waffo" && locale === "pt-br" && (await headers()).get("x-vercel-ip-country") === "BR";
   const profileSearchHref = `${localizedPath(locale, "/")}#search`;
 
   const trustItems = freeTierEnabled
@@ -141,7 +145,7 @@ export default async function PricingPage() {
       {/* 2. Credit packs and subscriptions */}
       <section id="subscriptions" className="container-page order-2 py-10 md:order-none md:py-14">
         <div className="mb-6 flex justify-center">
-          {billingProvider() === "dodo" ? (
+          {provider === "dodo" ? (
             <p className="mx-auto max-w-2xl text-center text-sm text-slate-600">{t("adaptiveCurrencyNotice")}</p>
           ) : <CurrencySwitcher initialCurrency={currency} />}
         </div>
@@ -180,6 +184,9 @@ export default async function PricingPage() {
                           currency={currency}
                           className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                         />
+                        {showBrazilPaymentNotice && (
+                          <p className="mt-2 text-sm text-slate-600">{t("creditPackBrazilPaymentNotice")}</p>
+                        )}
                       </div>
                     ) : null}
                   </div>

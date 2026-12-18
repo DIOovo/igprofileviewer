@@ -37,15 +37,16 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next/headers", () => ({
   cookies: () => new Map<string, { value: string }>(),
-  headers: () => new Map<string, string>(),
+  headers: () => mockRequestHeaders,
 }));
 
-const { mockIsFreeTierEnabled, mockResolveCurrency, mockLocale } = vi.hoisted(() => ({
+const { mockIsFreeTierEnabled, mockResolveCurrency, mockLocale, mockRequestHeaders } = vi.hoisted(() => ({
   mockIsFreeTierEnabled: vi.fn(() => Promise.resolve(true)),
   mockResolveCurrency: vi.fn<() => Promise<"USD" | "EUR">>(
     () => Promise.resolve("USD"),
   ),
   mockLocale: { value: "en" },
+  mockRequestHeaders: new Map<string, string>(),
 }));
 
 vi.mock("@/lib/feature-flags", () => ({
@@ -258,6 +259,31 @@ describe("Pricing page (free tier enabled)", () => {
     expect(screen.getByText("Does not refresh monthly")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Buy" })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Get Pro" })).toBeNull();
+  });
+
+  it.each([
+    { locale: "pt-br", country: "BR", provider: "waffo", visible: true },
+    { locale: "en", country: "BR", provider: "waffo", visible: false },
+    { locale: "es", country: "BR", provider: "waffo", visible: false },
+    { locale: "pt-br", country: "PT", provider: "waffo", visible: false },
+    { locale: "pt-br", country: null, provider: "waffo", visible: false },
+    { locale: "pt-br", country: "BR", provider: "dodo", visible: false },
+  ])("shows the Brazilian pack notice for $locale / $country / $provider only when eligible", async ({ locale, country, provider, visible }) => {
+    mockLocale.value = locale;
+    if (country) mockRequestHeaders.set("x-vercel-ip-country", country);
+    vi.stubEnv("BILLING_PROVIDER", provider);
+    try {
+      await renderPage();
+      const notices = screen.queryAllByText("creditPackBrazilPaymentNotice");
+      expect(notices).toHaveLength(visible ? 2 : 0);
+      for (const notice of notices) {
+        expect(notice.closest("#pricing-credit-pack-options")).not.toBeNull();
+      }
+    } finally {
+      mockLocale.value = "en";
+      mockRequestHeaders.clear();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("reopens credit packs when following the existing anchor after choosing a subscription", async () => {
