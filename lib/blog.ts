@@ -5,6 +5,7 @@ import privateAccountsShowNothing from "./blog/why-private-instagram-accounts-sh
 import viewStoriesWithoutAccount from "./blog/how-to-view-instagram-stories-without-account";
 import whyStoriesDisappear from "./blog/why-instagram-stories-disappear-after-24-hours";
 import watchHighlightsWithoutAccount from "./blog/how-to-watch-instagram-highlights-without-account";
+import readCommentsWithoutAccount from "./blog/how-to-read-instagram-comments-without-account";
 
 export type BlogParagraph = string | readonly (string | { href: string; label: string })[];
 
@@ -18,8 +19,14 @@ export interface BlogPost {
   sections: readonly { heading: string; paragraphs: readonly BlogParagraph[] }[];
 }
 
-export const blogPosts: readonly BlogPost[] = [watchHighlightsWithoutAccount, whyStoriesDisappear, viewStoriesWithoutAccount, privateAccountsShowNothing, viewProfileWithoutLogin]
-  .sort((a, b) => b.published.localeCompare(a.published));
+export const blogPosts: readonly BlogPost[] = [
+  readCommentsWithoutAccount,
+  watchHighlightsWithoutAccount,
+  whyStoriesDisappear,
+  viewStoriesWithoutAccount,
+  privateAccountsShowNothing,
+  viewProfileWithoutLogin,
+].sort((a, b) => b.published.localeCompare(a.published));
 
 export const blogAuthor = "ScanInsta Editorial";
 
