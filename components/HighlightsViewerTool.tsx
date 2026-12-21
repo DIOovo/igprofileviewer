@@ -1,6 +1,7 @@
 "use client";
 
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import ViewerPricingTeaser from "./ViewerPricingTeaser";
 import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 
 import LookupFeedback from "./LookupFeedback";
@@ -297,6 +298,8 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
 
   const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/highlights-viewer"))}`;
 
+  const notice = !offer?.eligible ? <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p> : null;
+
   return (
     <div id="highlights-search" className="mx-auto max-w-3xl scroll-mt-24">
       <ChatgptOfferNotice offer={offer} />
@@ -308,9 +311,17 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
+      {locale === "en" ? (
+        <>
+          <ViewerPricingTeaser section="highlights_viewer_hero" />
+          {notice}
+        </>
+      ) : null}
       <fieldset className="mt-3 flex flex-wrap items-center gap-2">
         <legend className="sr-only">{t("tool.billingLabel")}</legend>
-        <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        {locale !== "en" ? (
+          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        ) : null}
         {(["free", "credits"] as const).map((option) => (
           <button
             key={option}
@@ -333,7 +344,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           hideTryOnce
         />
       ) : null}
-      {!offer?.eligible ? <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p> : null}
+      {locale !== "en" ? notice : null}
       {siteKey && !verificationUnavailable ? (
         <TurnstileWidget key={`list:${widgetGeneration}`} siteKey={siteKey} action={TURNSTILE_HIGHLIGHTS_LIST_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} />
       ) : null}

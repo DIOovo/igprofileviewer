@@ -190,8 +190,12 @@ export default async function AnonymousStoryViewerPage() {
           <div className="mt-5 space-y-4 leading-relaxed text-slate-600">
             <p>{t("howAnonymous1")}</p>
             <p>{t("howAnonymous2")}</p>
-            <p>{t("howAnonymous3")}</p>
-            <p>{t("howAnonymous4")}</p>
+            {locale !== "en" ? (
+              <>
+                <p>{t("howAnonymous3")}</p>
+                <p>{t("howAnonymous4")}</p>
+              </>
+            ) : null}
           </div>
         </article>
       </section>

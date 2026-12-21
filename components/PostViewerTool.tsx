@@ -1,6 +1,7 @@
 "use client";
 
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
+import ViewerPricingTeaser from "./ViewerPricingTeaser";
 import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 
 import LookupFeedback from "./LookupFeedback";
@@ -171,6 +172,8 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
 
   const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/post-viewer"))}`;
 
+  const notice = <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>;
+
   return (
     <div id="post-search" className="mx-auto max-w-3xl scroll-mt-24">
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:flex sm:gap-3">
@@ -180,9 +183,17 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
           {loading ? t("tool.buttonLoading") : t("tool.buttonReady")}
         </button>
       </form>
+      {locale === "en" ? (
+        <>
+          <ViewerPricingTeaser section="post_viewer_hero" />
+          {notice}
+        </>
+      ) : null}
       <fieldset className="mt-3 flex flex-wrap items-center gap-2">
         <legend className="sr-only">{t("tool.billingLabel")}</legend>
-        <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        {locale !== "en" ? (
+          <span aria-hidden="true" className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t("tool.billingLabel")}</span>
+        ) : null}
         {(["free", "credits"] as const).map((option) => (
           <button
             key={option}
@@ -205,7 +216,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
           hideTryOnce
         />
       ) : null}
-      <p className="mt-3 text-center text-sm text-slate-500">{t("tool.notice")}</p>
+      {locale !== "en" ? notice : null}
       {siteKey && !verificationUnavailable ? <TurnstileWidget siteKey={siteKey} action={TURNSTILE_POST_VIEWER_ACTION} readyMessage={t("tool.readyMessage")} onTokenChange={setToken} onUnavailable={() => setVerificationUnavailable(true)} /> : null}
       {verificationUnavailable ? <p role="alert" className="mt-4 text-center text-sm text-amber-700">{t("tool.verificationUnavailable")}</p> : null}
       {entitlementMissing && billingMode !== "free" ? <EntitlementNotice notice={entitlementT("notice")} pricingLink={entitlementT("pricingLink")} /> : null}
