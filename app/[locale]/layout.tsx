@@ -66,7 +66,8 @@ export default async function LocaleLayout({
   if (!locales.includes(locale as Locale)) notFound();
 
   const [messages, cookieStore] = await Promise.all([getMessages(), cookies()]);
-  const analyticsExcluded = cookieStore.get(INTERNAL_ANALYTICS_COOKIE)?.value === "1";
+  const analyticsExcluded = process.env.SCANINSTA_DEPLOYMENT_ENV === "preview"
+    || cookieStore.get(INTERNAL_ANALYTICS_COOKIE)?.value === "1";
   return (
     <>
       <NextIntlClientProvider messages={messages}>

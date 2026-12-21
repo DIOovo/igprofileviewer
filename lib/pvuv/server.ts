@@ -34,7 +34,8 @@ export function visitorId(request: Request) {
 }
 
 export function pvuvEnabled() {
-  return Boolean(process.env.PVUV_SITE && process.env.PVUV_INGEST_TOKEN)
+  return process.env.SCANINSTA_DEPLOYMENT_ENV !== "preview"
+    && Boolean(process.env.PVUV_SITE && process.env.PVUV_INGEST_TOKEN)
     && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 }
 
