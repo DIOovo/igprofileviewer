@@ -215,6 +215,8 @@
     "useOneCredit": "Mit 1 Credit fortfahren",
     "buyCredits": "Credit-Pakete ansehen",
     "lookupRestored": "Dein Benutzername ist bereit. Schließe die Verifizierung ab und wähle „Profil ansehen“, um fortzufahren.",
+    "cachedPreview": "Profilvorschau aus dem Zwischenspeicher",
+    "previewUnavailable": "Für dieses Profil ist keine gespeicherte Vorschau verfügbar. Melde dich an, um das Profil abzufragen.",
     "intentUnavailable": "Deine Abfrage konnte nicht gespeichert werden. Bitte erlaube Sitzungsspeicher und versuche es erneut.",
     "placeholder": "Instagram-Benutzername eingeben",
     "ariaLabel": "Instagram-Benutzername eingeben",

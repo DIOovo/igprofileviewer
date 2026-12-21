@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/types";
 import { getMockProfile } from "@/lib/mock";
 import { createProfileCacheFromEnv } from "@/lib/profile/cache";
-import { getProfileWithCache } from "@/lib/profile/service";
+import { getProfileWithCache, readCachedProfilePreview } from "@/lib/profile/service";
 import { fetchSocialCrawlProfile } from "@/lib/profile/socialcrawl";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
@@ -140,8 +140,12 @@ export async function POST(request: Request) {
   const input = isRecord(body) ? body.input : undefined;
   const turnstileToken = isRecord(body) ? body.turnstileToken : undefined;
   const billingMode = normalizeViewerBillingMode(isRecord(body) ? body.billingMode : undefined);
+  const cacheOnly = isRecord(body) ? body.cacheOnly : undefined;
   if (!billingMode) {
     return respond(error("INVALID_PAYMENT_METHOD", "Choose free, credits, or a One-Time Pass."), requestId);
+  }
+  if (cacheOnly !== undefined && (cacheOnly !== true || billingMode !== "free")) {
+    return respond(error("INVALID_PAYMENT_METHOD", "Choose the free preview to use the cache only."), requestId);
   }
   const paymentMethod = billingMode === "free" ? "credits" : normalizePaymentMethod(isRecord(body) ? body.paymentMethod : undefined);
   if (billingMode !== "free" && !paymentMethod) {
@@ -161,7 +165,7 @@ export async function POST(request: Request) {
   const mockEnabled = process.env.NODE_ENV !== "production" && process.env.ENABLE_MOCK === "1";
   if (
     !profileCache || !entitlementStore
-    || (!mockEnabled && !process.env.SOCIALCRAWL_API_KEY?.trim())
+    || (!cacheOnly && !mockEnabled && !process.env.SOCIALCRAWL_API_KEY?.trim())
     || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()
     || !process.env.TURNSTILE_SECRET_KEY?.trim()
   ) {
@@ -191,6 +195,30 @@ export async function POST(request: Request) {
     }
 
     const usernameHash = hashValue(username, hashSecret);
+
+    if (cacheOnly) {
+      const preview = await readCachedProfilePreview(username, profileCache);
+      if (!preview) {
+        return respond(error("AUTH_REQUIRED", "No cached preview is available. Sign in to look up this profile.", {
+          actionUrl: "/auth/sign-in?returnTo=/",
+        }), requestId);
+      }
+      await entitlementStore.recordUsage({
+        requestId,
+        accountId: null,
+        anonymousIdentityHash,
+        usernameHash,
+        credits: 0,
+        operation: "profile_lookup",
+        cacheHit: preview.cacheHit,
+        plan: "free",
+        allocations: [],
+        providerCallPerformed: false,
+        providerCreditsUsed: preview.providerCreditsUsed,
+        outcome: "success",
+      });
+      return respond(preview.response, requestId);
+    }
 
     const promotion = billingMode === "free" ? await requestChatgptGrant(request) : null;
     if (billingMode === "free") {

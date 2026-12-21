@@ -11,14 +11,20 @@ const mocks = vi.hoisted(() => ({
   socialCrawl: vi.fn(),
 }));
 
-vi.mock("@/lib/profile/cache", () => ({ createProfileCacheFromEnv: mocks.createCache }));
+vi.mock("@/lib/profile/cache", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/profile/cache")>(),
+  createProfileCacheFromEnv: mocks.createCache,
+}));
 vi.mock("@/lib/entitlements/store", () => ({ createEntitlementStoreFromEnv: mocks.createEntitlements }));
 vi.mock("@/lib/entitlements/identity", () => ({
   resolveBillingIdentity: mocks.resolveIdentity,
   resolveAuthenticatedBillingIdentity: mocks.resolveAuthenticatedIdentity,
 }));
 vi.mock("@/lib/feature-flags", () => ({ isFreeTierEnabled: () => Promise.resolve(true) }));
-vi.mock("@/lib/profile/service", () => ({ getProfileWithCache: mocks.lookup }));
+vi.mock("@/lib/profile/service", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/profile/service")>(),
+  getProfileWithCache: mocks.lookup,
+}));
 vi.mock("@/lib/security/turnstile", () => ({ verifyTurnstileToken: mocks.verify }));
 vi.mock("@/lib/profile/socialcrawl", () => ({ fetchSocialCrawlProfile: mocks.socialCrawl }));
 
@@ -32,7 +38,7 @@ const profile: ProfileResponse = {
     recentPosts: [], recentPostsStatus: "empty", fetchedAt: "2026-09-21T00:00:00.000Z",
   },
 };
-const cache = {};
+const cache = { get: vi.fn() };
 const reservation = { id: "free:reservation", credits: 1, allocations: [] };
 const passReservation = {
   id: "pass-reservation",
@@ -69,6 +75,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
   mocks.createCache.mockReturnValue(cache);
+  cache.get.mockReset().mockResolvedValue(null);
   mocks.createEntitlements.mockReturnValue(entitlements);
   mocks.resolveIdentity.mockImplementation(async (identityHash: string) => ({ kind: "anonymous", identityHash, plan: "free" }));
   mocks.verify.mockResolvedValue({ ok: true });
@@ -86,6 +93,69 @@ afterEach(() => {
 });
 
 describe("POST /api/profile", () => {
+  it.each([["instagram-profile:nasa", "insufficient"], ["instagram-profile-about:nasa", "unavailable"]] as const)(
+    "returns the public preview from %s with zero usage charges",
+    async (cacheKey, recentPostsStatus) => {
+      if (!profile.ok) throw new Error("Expected a profile fixture");
+      vi.stubEnv("SOCIALCRAWL_API_KEY", "");
+      const recentPosts = recentPostsStatus === "unavailable" ? [] : [{
+        id: "example", thumbnailUrl: "https://example.com/post.jpg", isVideo: false,
+        url: "https://www.instagram.com/p/example/", authorUsername: "nasa",
+      }];
+      const cached = { ok: true, profile: { ...profile.profile, recentPosts, recentPostsStatus } };
+      cache.get.mockImplementation(async (key: string) => key === cacheKey ? cached : null);
+
+      const response = await POST(request({
+        input: "@NASA", billingMode: "free", cacheOnly: true, turnstileToken: "verified-token",
+      }));
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject(cached);
+      expect(cache.get.mock.calls.flat()).toEqual(cacheKey.startsWith("instagram-profile-about")
+        ? ["instagram-profile:nasa", cacheKey] : [cacheKey]);
+      expect(mocks.lookup).not.toHaveBeenCalled();
+      expect(mocks.socialCrawl).not.toHaveBeenCalled();
+      expect(entitlements.reserve).not.toHaveBeenCalled();
+      expect(entitlements.claimViewerFreeAttempt).not.toHaveBeenCalled();
+      expect(entitlements.recordUsage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        accountId: null, credits: 0, cacheHit: true,
+        providerCallPerformed: false, providerCreditsUsed: 0, outcome: "success",
+      }));
+    },
+  );
+
+  it.each([null, { ok: false, error: { code: "PRIVATE" } }])(
+    "offers sign-in on a missing or unusable preview without calling the provider",
+    async (cached) => {
+      cache.get.mockResolvedValueOnce(cached).mockResolvedValue(cached ? profile : null);
+      const response = await POST(request({ input: "nasa", billingMode: "free", cacheOnly: true, turnstileToken: "token" }));
+      expect(response.status).toBe(401);
+      expect(await response.json()).toMatchObject({ ok: false, error: { code: "AUTH_REQUIRED" } });
+      expect(mocks.lookup).not.toHaveBeenCalled();
+      expect(mocks.socialCrawl).not.toHaveBeenCalled();
+      expect(entitlements.reserve).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps verification and IP limits in front of the preview cache", async () => {
+    const body = { input: "nasa", billingMode: "free", cacheOnly: true, turnstileToken: "token" };
+    entitlements.claimTurnstileToken.mockResolvedValueOnce(false);
+    entitlements.incrementBaseRate.mockResolvedValueOnce(61);
+    expect((await POST(request(body))).status).toBe(403);
+    expect((await POST(request(body))).status).toBe(429);
+    expect(cache.get).not.toHaveBeenCalled();
+    expect(mocks.lookup).not.toHaveBeenCalled();
+    expect(mocks.socialCrawl).not.toHaveBeenCalled();
+  });
+
+  it("does not turn a failed cache read into an upstream request", async () => {
+    cache.get.mockRejectedValueOnce(new Error("Redis unavailable"));
+    const response = await POST(request({ input: "nasa", billingMode: "free", cacheOnly: true, turnstileToken: "token" }));
+    expect(response.status).toBe(500);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+    expect(mocks.socialCrawl).not.toHaveBeenCalled();
+  });
+
   it.each([undefined, "false", "0", "TRUE", ""])(
     "keeps PROFILE_LOOKUP_ENABLED first when set to %s",
     async (value) => {

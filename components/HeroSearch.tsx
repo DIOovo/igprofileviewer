@@ -8,7 +8,7 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import type { InstagramProfile, ProfileErrorCode, ViewerBillingMode } from "@/lib/types";
-import { fetchProfile } from "@/lib/client";
+import { fetchProfile, fetchProfilePreview } from "@/lib/client";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { authClient } from "@/lib/auth/client";
 import { localizedPath } from "@/lib/auth/paths";
@@ -33,7 +33,7 @@ import type { PaymentMethod } from "@/lib/entitlements/payment-method";
 type Status =
   | { type: "idle" }
   | { type: "loading"; username: string }
-  | { type: "success"; profile: InstagramProfile }
+  | { type: "success"; profile: InstagramProfile; previewOnly: boolean }
   | { type: "error"; code: ProfileErrorCode; username: string; message?: string; freeResetsAt?: string };
 
 const FREE_LIMIT_CODES = new Set(["FREE_VIEWER_DAILY_LIMIT_REACHED", "FREE_VIEWER_BUDGET_REACHED", "FREE_DAILY_LIMIT_REACHED"]);
@@ -81,6 +81,9 @@ export default function HeroSearch({
   const [monitorOpen, setMonitorOpen] = useState(false);
   const [lookupRestored, setLookupRestored] = useState(false);
   const [intentUnavailable, setIntentUnavailable] = useState(false);
+  const previewOnly = !isSignedIn && !promoFree && billingMode === "free";
+  const signInInstead = !isSignedIn && !promoFree && (!previewOnly || verificationUnavailable);
+  const canVerify = profileLookupEnabled && (!sessionPending || promoFree);
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestInFlightRef = useRef(false);
@@ -115,7 +118,7 @@ export default function HeroSearch({
   }, [isSignedIn]);
 
   useEffect(() => {
-    if (!profileLookupEnabled || (!isSignedIn && !promoFree) || (sessionPending && !promoFree)) return;
+    if (!canVerify) return;
     let active = true;
     fetch("/api/turnstile/config", { cache: "no-store" })
       .then(async (response) => {
@@ -123,20 +126,19 @@ export default function HeroSearch({
           siteKey?: unknown;
           verificationRequired?: unknown;
         };
-        if (!response.ok || payload.verificationRequired !== true) {
+        if (!response.ok || payload.verificationRequired !== true ||
+          typeof payload.siteKey !== "string" || !payload.siteKey.trim()) {
           throw new Error("Turnstile configuration unavailable");
         }
         if (!active) return;
-        setTurnstileSiteKey(
-          typeof payload.siteKey === "string" ? payload.siteKey : null,
-        );
+        setTurnstileSiteKey(payload.siteKey);
       })
       .catch(() => {
         if (active) setVerificationUnavailable(true);
       })
       .finally(() => { if (active) setTurnstileConfigLoaded(true); });
     return () => { active = false; };
-  }, [profileLookupEnabled, isSignedIn, sessionPending, promoFree]);
+  }, [canVerify]);
 
   async function runLookup(
     raw: string,
@@ -144,8 +146,9 @@ export default function HeroSearch({
     mode = billingMode,
     method = paymentMethod,
   ) {
-    if (!profileLookupEnabled) return;
-    if ((sessionPending && !promoFree) || (!isSignedIn && !promoFree)) return;
+    if (!canVerify) return;
+    const cachedPreview = previewOnly && mode === "free";
+    if (!isSignedIn && !promoFree && !cachedPreview) return;
     if (requestInFlightRef.current) return;
     const username = normalizeInstagramUsername(raw);
     if (!username) {
@@ -170,18 +173,22 @@ export default function HeroSearch({
     setStatus({ type: "loading", username });
     profileEvent(TRACKING_EVENTS.profileRequestStarted, undefined, mode);
     try {
-      const data = await fetchProfile(raw, token, mode, method, operationId);
+      const data = cachedPreview
+        ? await fetchProfilePreview(raw, token)
+        : await fetchProfile(raw, token, mode, method, operationId);
       setFeedbackRequestId(data.feedbackRequestId ?? null);
       if (data.ok) {
         profileEvent(TRACKING_EVENTS.profileSuccess, undefined, mode);
-        setStatus({ type: "success", profile: data.profile });
+        setStatus({ type: "success", profile: data.profile, previewOnly: cachedPreview });
         if (mode === "pass") {
           operationIdRef.current = undefined;
           operationTargetRef.current = undefined;
           notifyEntitlementsChanged();
         }
       } else {
-        profileEvent(TRACKING_EVENTS.profileFailed, data.error.code, mode);
+        const previewMiss = cachedPreview && data.error.code === "AUTH_REQUIRED";
+        if (previewMiss) profileEvent(TRACKING_EVENTS.profileLoginRequired);
+        else profileEvent(TRACKING_EVENTS.profileFailed, data.error.code, mode);
         if (isLookupQuotaWall(data.error.code)) {
           profileEvent(TRACKING_EVENTS.profileFreeLimitReached, data.error.code, mode);
         }
@@ -189,7 +196,7 @@ export default function HeroSearch({
           type: "error",
           code: SAFE_ERROR_CODES.has(data.error.code) ? data.error.code : "INTERNAL",
           username,
-          message: data.error.message,
+          message: previewMiss ? t("previewUnavailable") : data.error.message,
           freeResetsAt: data.error.freeResetsAt,
         });
       }
@@ -227,7 +234,7 @@ export default function HeroSearch({
       return;
     }
     profileEvent(TRACKING_EVENTS.profileSubmit);
-    if (!isSignedIn && !promoFree) {
+    if (signInInstead) {
       profileEvent(TRACKING_EVENTS.profileLoginRequired);
       openLookupSignIn(target);
       return;
@@ -293,7 +300,7 @@ export default function HeroSearch({
               (sessionPending && !promoFree) ||
               Boolean(signInTarget) ||
               status.type === "loading" ||
-              ((isSignedIn || promoFree) && (!turnstileToken || verificationUnavailable))
+              (!signInInstead && (!turnstileToken || verificationUnavailable))
             }
             className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -352,7 +359,7 @@ export default function HeroSearch({
         </p>
       ) : null}
 
-      {profileLookupEnabled && (isSignedIn || promoFree) && (!sessionPending || promoFree) ? turnstileSiteKey && !verificationUnavailable ? (
+      {canVerify ? turnstileSiteKey && !verificationUnavailable ? (
         <TurnstileWidget
           key={turnstileReset}
           siteKey={turnstileSiteKey}
@@ -380,7 +387,12 @@ export default function HeroSearch({
         {status.type === "loading" ? <LoadingState /> : null}
 
         {status.type === "success" ? (
-          <ProfileResult profile={status.profile} />
+          <>
+            {status.previewOnly ? (
+              <p role="status" className="mb-3 text-center text-sm text-slate-600">{t("cachedPreview")}</p>
+            ) : null}
+            <ProfileResult profile={status.profile} />
+          </>
         ) : null}
 
         {status.type === "error" && status.code === "AUTH_REQUIRED" ? (

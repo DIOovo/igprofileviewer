@@ -7,6 +7,7 @@ import {
   type ProfileCache,
 } from "./cache";
 import { sanitizeProfileResponse } from "./ownership";
+import { normalizeInstagramUsername } from "./username";
 import type { ProfileProviderResult } from "./socialcrawl";
 
 const inFlight = new Map<string, Promise<ProfileLookupResult>>();
@@ -40,6 +41,23 @@ function partialProfile(response: ProfileResponse | null): InstagramProfile | un
 
 function cachedResult(response: ProfileResponse): ProfileLookupResult {
   return { response, providerCreditsUsed: 0, cacheHit: true };
+}
+
+export async function readCachedProfilePreview(
+  username: string,
+  cache: Pick<ProfileCache, "get">,
+): Promise<ProfileLookupResult | null> {
+  for (const key of [profileCacheKey(username), profileAboutCacheKey(username)]) {
+    const response = await cache.get(key);
+    if (response?.ok === false && (response.error?.code === "PRIVATE" || response.error?.code === "NOT_FOUND")) {
+      return null;
+    }
+    if (response?.ok && normalizeInstagramUsername(response.profile?.username) === username
+      && Array.isArray(response.profile.recentPosts)) {
+      return cachedResult(sanitizeProfileResponse(username, response));
+    }
+  }
+  return null;
 }
 
 export function getProfileWithCache(

@@ -215,6 +215,8 @@
     "useOneCredit": "Usar 1 crédito para continuar",
     "buyCredits": "Ver paquetes de créditos",
     "lookupRestored": "Tu nombre de usuario está listo. Completa la verificación y selecciona «Ver perfil» para continuar.",
+    "cachedPreview": "Vista previa del perfil en caché",
+    "previewUnavailable": "No hay una vista previa en caché para este perfil. Inicia sesión para consultarlo.",
     "intentUnavailable": "No pudimos guardar tu consulta. Permite el almacenamiento de sesión e inténtalo de nuevo.",
     "placeholder": "Introduce un nombre de usuario de Instagram",
     "ariaLabel": "Introduce un nombre de usuario de Instagram",

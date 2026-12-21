@@ -13,16 +13,26 @@ export async function fetchProfile(
   paymentMethod: PaymentMethod = "credits",
   operationId?: string,
 ): Promise<ProfileResponse & { feedbackRequestId?: string }> {
+  return requestProfile({
+    input,
+    turnstileToken,
+    billingMode,
+    paymentMethod: billingMode === "free" ? undefined : paymentMethod,
+    operationId,
+  });
+}
+
+export function fetchProfilePreview(input: string, turnstileToken: string) {
+  return requestProfile({ input, turnstileToken, billingMode: "free", cacheOnly: true });
+}
+
+async function requestProfile(
+  body: Record<string, string | boolean | undefined>,
+): Promise<ProfileResponse & { feedbackRequestId?: string }> {
   const res = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      input,
-      turnstileToken,
-      billingMode,
-      paymentMethod: billingMode === "free" ? undefined : paymentMethod,
-      operationId,
-    }),
+    body: JSON.stringify(body),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as ProfileResponse | null;

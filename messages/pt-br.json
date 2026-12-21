@@ -215,6 +215,8 @@
     "useOneCredit": "Usar 1 crédito para continuar",
     "buyCredits": "Ver pacotes de créditos",
     "lookupRestored": "Seu nome de usuário está pronto. Conclua a verificação e selecione “Ver perfil” para continuar.",
+    "cachedPreview": "Prévia do perfil em cache",
+    "previewUnavailable": "Não há uma prévia em cache para este perfil. Entre no ScanInsta para consultá-lo.",
     "intentUnavailable": "Não foi possível salvar sua consulta. Permita o armazenamento da sessão e tente novamente.",
     "placeholder": "Digite um nome de usuário do Instagram",
     "ariaLabel": "Digite um nome de usuário do Instagram",

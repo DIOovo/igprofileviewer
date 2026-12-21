@@ -215,6 +215,8 @@
     "useOneCredit": "Utiliser 1 crédit pour continuer",
     "buyCredits": "Voir les packs de crédits",
     "lookupRestored": "Votre nom d’utilisateur est prêt. Terminez la vérification, puis sélectionnez « Voir le profil » pour continuer.",
+    "cachedPreview": "Aperçu du profil en cache",
+    "previewUnavailable": "Aucun aperçu en cache n’est disponible pour ce profil. Connectez-vous pour lancer la recherche.",
     "intentUnavailable": "Votre recherche n’a pas pu être enregistrée. Autorisez le stockage de session et réessayez.",
     "placeholder": "Saisissez un nom d'utilisateur Instagram",
     "ariaLabel": "Saisissez un nom d'utilisateur Instagram",
