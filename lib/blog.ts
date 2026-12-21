@@ -7,6 +7,7 @@ import whyStoriesDisappear from "./blog/why-instagram-stories-disappear-after-24
 import watchHighlightsWithoutAccount from "./blog/how-to-watch-instagram-highlights-without-account";
 import readCommentsWithoutAccount from "./blog/how-to-read-instagram-comments-without-account";
 import openPostFromLink from "./blog/how-to-open-an-instagram-post-from-a-link";
+import viewerVsFakeAccount from "./blog/instagram-viewer-vs-fake-account";
 
 export type BlogParagraph = string | readonly (string | { href: string; label: string })[];
 
@@ -21,6 +22,7 @@ export interface BlogPost {
 }
 
 export const blogPosts: readonly BlogPost[] = [
+  viewerVsFakeAccount,
   openPostFromLink,
   readCommentsWithoutAccount,
   watchHighlightsWithoutAccount,
