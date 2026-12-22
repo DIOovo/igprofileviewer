@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/types";
 import { getMockProfile } from "@/lib/mock";
 import { createProfileCacheFromEnv } from "@/lib/profile/cache";
+import { fetchSandbaseProfile } from "@/lib/profile/sandbase";
 import { getProfileWithCache, readCachedProfilePreview } from "@/lib/profile/service";
 import { fetchTikHubProfileAbout } from "@/lib/profile/tikhub";
 import { fetchSocialCrawlProfile } from "@/lib/profile/socialcrawl";
@@ -274,6 +275,17 @@ export async function POST(request: Request) {
               providerCallCount++;
               return { response: getMockProfile(handle), providerCreditsUsed: 0 };
             }
+            const sandbase = await fetchSandbaseProfile(handle, generation, async (dailyLimit) => {
+              const allowed = await entitlementStore.claimSandbaseProfileCall(
+                dailyLimit,
+                FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY,
+                chrome ? CHROME_PROFILE_PROVIDER_DAILY_LIMIT : undefined,
+              );
+              if (allowed) providerCallCount++;
+              return allowed;
+            });
+            if (sandbase) return sandbase;
+
             return fetchSocialCrawlProfile(handle, generation, {
               fetchPreferredAbout: () => fetchTikHubProfileAbout(handle, generation, async (dailyLimit) => {
                 const allowed = await entitlementStore.claimTikHubProfileAboutCall(
@@ -411,11 +423,19 @@ export async function POST(request: Request) {
     try {
       lookup = await getProfileWithCache(username, {
         cache: profileCache,
-        fetchProfile: (handle, generation, cachedAbout) => {
-          providerCallPerformed = true;
+        fetchProfile: async (handle, generation, cachedAbout) => {
           if (mockEnabled) {
-            return Promise.resolve({ response: getMockProfile(handle), providerCreditsUsed: 0 });
+            providerCallPerformed = true;
+            return { response: getMockProfile(handle), providerCreditsUsed: 0 };
           }
+          const sandbase = await fetchSandbaseProfile(handle, generation, async (dailyLimit) => {
+            const allowed = await entitlementStore.claimSandbaseProfileCall(dailyLimit);
+            if (allowed) providerCallPerformed = true;
+            return allowed;
+          });
+          if (sandbase) return sandbase;
+
+          providerCallPerformed = true;
           return fetchSocialCrawlProfile(handle, generation, {
             fetchPreferredAbout: () => fetchTikHubProfileAbout(
               handle,

@@ -54,6 +54,7 @@ const entitlements = {
   reserve: vi.fn().mockResolvedValue({ ok: true, reservation }),
   reservePass: vi.fn().mockResolvedValue({ ok: true, reservation: passReservation }),
   claimViewerFreeAttempt: vi.fn(),
+  claimSandbaseProfileCall: vi.fn(),
   finishViewerFreeAttempt: vi.fn().mockResolvedValue(undefined),
   commit: vi.fn().mockResolvedValue(undefined),
   release: vi.fn().mockResolvedValue(undefined),
@@ -90,6 +91,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("POST /api/profile", () => {
@@ -328,6 +330,37 @@ describe("POST /api/profile", () => {
       usernameHash: expect.stringMatching(/^[a-f0-9]{64}$/),
     }));
     expect(entitlements.recordUsage.mock.calls[0][0]).not.toHaveProperty("username");
+  });
+
+  it.each([200, 402])("uses SandBase first and preserves the existing route after response %s", async (status) => {
+    vi.stubEnv("SANDBASE_API_KEY", "test-key");
+    vi.stubEnv("SANDBASE_PROFILE_DAILY_LIMIT", "10");
+    entitlements.claimSandbaseProfileCall.mockResolvedValueOnce(true);
+    mocks.resolveIdentity.mockResolvedValueOnce({ kind: "account", accountId: "account-id", plan: "plus" });
+    mocks.lookup.mockImplementationOnce(async (username, dependencies) => ({
+      ...await dependencies.fetchProfile(username, "lookup"),
+      cacheHit: false,
+    }));
+    if (status === 402) mocks.socialCrawl.mockResolvedValueOnce({ response: profile, providerCreditsUsed: 2 });
+    const provider = vi.fn().mockResolvedValueOnce(Response.json({ data: {
+      username: "nasa",
+      is_private: false,
+      edge_followed_by: { count: 100 },
+      edge_follow: { count: 2 },
+      edge_owner_to_timeline_media: { count: 0, edges: [] },
+    } }, { status }));
+    vi.stubGlobal("fetch", provider);
+
+    const response = await POST(request({ input: "nasa", turnstileToken: "fresh" }));
+
+    expect(response.status).toBe(200);
+    expect(entitlements.claimSandbaseProfileCall).toHaveBeenCalledWith(10);
+    expect(provider).toHaveBeenCalledOnce();
+    expect(mocks.socialCrawl).toHaveBeenCalledTimes(status === 200 ? 0 : 1);
+    expect(entitlements.commit).toHaveBeenCalledOnce();
+    expect(entitlements.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+      credits: 1, providerCallPerformed: true, providerCreditsUsed: status === 200 ? 0 : 2,
+    }));
   });
 
   it("uses exactly one Pass for a successful task without reserving credits", async () => {

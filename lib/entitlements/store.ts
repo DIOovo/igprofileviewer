@@ -315,13 +315,23 @@ export class RedisEntitlementStore implements EntitlementStore {
   }
 
   claimTikHubProfileAboutCall(dailyLimit: number, viewerLimit?: number, chromeProfileLimit?: number): Promise<boolean> {
-    return this.claimDailyViewerProviderCall(viewerLimit, chromeProfileLimit, dailyLimit);
+    return this.claimDailyViewerProviderCall(viewerLimit, chromeProfileLimit, {
+      counter: "tikhub-profile-about-calls",
+      limit: dailyLimit,
+    });
+  }
+
+  claimSandbaseProfileCall(dailyLimit: number, viewerLimit?: number, chromeProfileLimit?: number): Promise<boolean> {
+    return this.claimDailyViewerProviderCall(viewerLimit, chromeProfileLimit, {
+      counter: "sandbase-profile-calls",
+      limit: dailyLimit,
+    });
   }
 
   private async claimDailyViewerProviderCall(
     viewerLimit?: number,
     chromeProfileLimit?: number,
-    tikHubLimit?: number,
+    provider?: { counter: string; limit: number },
   ): Promise<boolean> {
     const { day, ttl } = this.utcDayWindow();
     const keys: string[] = [];
@@ -334,9 +344,9 @@ export class RedisEntitlementStore implements EntitlementStore {
       keys.push(`chrome-profile-provider-calls:${day}`);
       limits.push(chromeProfileLimit);
     }
-    if (tikHubLimit !== undefined) {
-      keys.push(`tikhub-profile-about-calls:${day}`);
-      limits.push(tikHubLimit);
+    if (provider) {
+      keys.push(`${provider.counter}:${day}`);
+      limits.push(provider.limit);
     }
     const script = `
       for i, key in ipairs(KEYS) do

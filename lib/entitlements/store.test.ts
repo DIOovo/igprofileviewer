@@ -92,6 +92,24 @@ describe("server-side anonymous enforcement", () => {
     expect(commands[0][0]).toBe("EVAL");
   });
 
+  it("reserves SandBase attempts atomically alongside guest and Chrome budgets", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return Response.json({ result: 1 });
+    }));
+    const store = new RedisEntitlementStore(
+      "https://redis.test", "token", {} as DatabaseClient, () => new Date("2026-12-22T23:59:30Z"),
+    );
+
+    await expect(store.claimSandbaseProfileCall(10, 200, 25)).resolves.toBe(true);
+    expect(commands[0][0]).toBe("EVAL");
+    expect(commands[0].slice(2)).toEqual([
+      3, "viewer-free-provider-calls:2026-12-22", "chrome-profile-provider-calls:2026-12-22",
+      "sandbase-profile-calls:2026-12-22", 30, 200, 25, 10,
+    ]);
+  });
+
   it("stores only a hash for one-time Turnstile replay prevention", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       new Response(JSON.stringify({ result: "OK" }), { status: 200 }),
