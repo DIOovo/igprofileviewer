@@ -44,6 +44,7 @@ describe("POST /api/stories", () => {
     claimTurnstileToken: vi.fn(),
     incrementBaseRate: vi.fn(),
     reserveStory: vi.fn(),
+    claimSandbaseStoriesCall: vi.fn(),
     commit: vi.fn(),
     release: vi.fn(),
     recordUsage: vi.fn(),
@@ -81,6 +82,32 @@ describe("POST /api/stories", () => {
     expect(mocks.createCache).not.toHaveBeenCalled();
     expect(mocks.verifyTurnstile).not.toHaveBeenCalled();
     expect(mocks.fetchStories).not.toHaveBeenCalled();
+  });
+
+  it.each([200, 429, 504])("tries SandBase first on a paid cache miss and preserves settlement after %s", async (status) => {
+    vi.stubEnv("SANDBASE_API_KEY", "test-key");
+    vi.stubEnv("SANDBASE_STORIES_DAILY_LIMIT", "20");
+    store.claimSandbaseStoriesCall.mockResolvedValueOnce(true);
+    const upstream = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({ data: {
+      items: [{
+        id: "1", media_type: 1, expiring_at: Math.floor(Date.now() / 1_000) + 300,
+        image_versions: { items: [{ url: "https://cdninstagram.example/story.jpg" }] },
+      }],
+      additional_data: { user: { username: "nasa", is_private: false } },
+    } }, { status }));
+    try {
+      const response = await POST(request({ username: "nasa", turnstileToken: "token" }));
+      expect(response.status).toBe(200);
+      expect(store.claimSandbaseStoriesCall).toHaveBeenCalledExactlyOnceWith(20);
+      expect(mocks.fetchStories).toHaveBeenCalledTimes(status === 200 ? 0 : 1);
+      expect(store.commit).toHaveBeenCalledOnce();
+      expect(store.recordUsage).toHaveBeenCalledWith(expect.objectContaining({
+        providerCallPerformed: true, providerCreditsUsed: status === 200 ? 0 : 5,
+      }));
+    } finally {
+      upstream.mockRestore();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("requires a valid fresh Turnstile token before reservation", async () => {

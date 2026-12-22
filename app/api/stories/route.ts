@@ -15,6 +15,7 @@ import {
   reservePayment,
 } from "@/lib/entitlements/payment-method";
 import { isFreeTierBlocked } from "@/lib/feature-flags/enforcement";
+import { fetchSandbaseStories } from "@/lib/instagram/sandbase";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { NO_STORE_HEADERS } from "@/lib/security/response-headers";
 import { TURNSTILE_ANONYMOUS_STORY_ACTION } from "@/lib/security/turnstile-shared";
@@ -195,6 +196,13 @@ export async function POST(request: Request) {
         lookup = await getStoriesWithCache(username, {
           cache,
           fetchStories: async () => {
+            const sandbase = await fetchSandbaseStories(username, requestId, async (limit) => {
+              const allowed = await store.claimSandbaseStoriesCall(limit, FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY);
+              if (allowed) providerCallPerformed = true;
+              return allowed;
+            });
+            if (sandbase) return sandbase;
+
             if (!(await store.claimViewerFreeProviderCall(FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY))) {
               await store.releaseViewerFreeAttempt(freeAttempt).catch(() => undefined);
               return {
@@ -331,7 +339,14 @@ export async function POST(request: Request) {
     try {
       lookup = await getStoriesWithCache(username, {
         cache,
-        fetchStories: () => {
+        fetchStories: async () => {
+          const sandbase = await fetchSandbaseStories(username, requestId, async (limit) => {
+            const allowed = await store.claimSandbaseStoriesCall(limit);
+            if (allowed) providerCallPerformed = true;
+            return allowed;
+          });
+          if (sandbase) return sandbase;
+
           providerCallPerformed = true;
           return fetchSocialCrawlStories(username, requestId);
         },

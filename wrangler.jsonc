@@ -29,7 +29,9 @@
       "triggers": { "crons": ["0 1 * * *", "17 3 * * *"] },
       "vars": {
         "SCANINSTA_DEPLOYMENT_ENV": "production",
-        "TIKHUB_PROFILE_ABOUT_DAILY_LIMIT": "10"
+        "TIKHUB_PROFILE_ABOUT_DAILY_LIMIT": "10",
+        "SANDBASE_PROFILE_DAILY_LIMIT": "40",
+        "SANDBASE_STORIES_DAILY_LIMIT": "20"
       }
     }
   }

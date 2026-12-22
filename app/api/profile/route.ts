@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/types";
 import { getMockProfile } from "@/lib/mock";
 import { createProfileCacheFromEnv } from "@/lib/profile/cache";
-import { fetchSandbaseProfile } from "@/lib/profile/sandbase";
+import { fetchSandbaseProfile } from "@/lib/instagram/sandbase";
 import { getProfileWithCache, readCachedProfilePreview } from "@/lib/profile/service";
 import { fetchTikHubProfileAbout } from "@/lib/profile/tikhub";
 import { fetchSocialCrawlProfile } from "@/lib/profile/socialcrawl";

@@ -328,6 +328,13 @@ export class RedisEntitlementStore implements EntitlementStore {
     });
   }
 
+  claimSandbaseStoriesCall(dailyLimit: number, viewerLimit?: number): Promise<boolean> {
+    return this.claimDailyViewerProviderCall(viewerLimit, undefined, {
+      counter: "sandbase-stories-calls",
+      limit: dailyLimit,
+    });
+  }
+
   private async claimDailyViewerProviderCall(
     viewerLimit?: number,
     chromeProfileLimit?: number,

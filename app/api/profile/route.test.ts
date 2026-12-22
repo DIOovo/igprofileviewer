@@ -332,7 +332,7 @@ describe("POST /api/profile", () => {
     expect(entitlements.recordUsage.mock.calls[0][0]).not.toHaveProperty("username");
   });
 
-  it.each([200, 402])("uses SandBase first and preserves the existing route after response %s", async (status) => {
+  it.each([200, 402, 504])("uses SandBase first and preserves the existing route after response %s", async (status) => {
     vi.stubEnv("SANDBASE_API_KEY", "test-key");
     vi.stubEnv("SANDBASE_PROFILE_DAILY_LIMIT", "10");
     entitlements.claimSandbaseProfileCall.mockResolvedValueOnce(true);
@@ -341,13 +341,13 @@ describe("POST /api/profile", () => {
       ...await dependencies.fetchProfile(username, "lookup"),
       cacheHit: false,
     }));
-    if (status === 402) mocks.socialCrawl.mockResolvedValueOnce({ response: profile, providerCreditsUsed: 2 });
+    if (status !== 200) mocks.socialCrawl.mockResolvedValueOnce({ response: profile, providerCreditsUsed: 2 });
     const provider = vi.fn().mockResolvedValueOnce(Response.json({ data: {
       username: "nasa",
       is_private: false,
-      edge_followed_by: { count: 100 },
-      edge_follow: { count: 2 },
-      edge_owner_to_timeline_media: { count: 0, edges: [] },
+      follower_count: 100,
+      following_count: 2,
+      media_count: 0,
     } }, { status }));
     vi.stubGlobal("fetch", provider);
 
