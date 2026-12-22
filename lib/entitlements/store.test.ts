@@ -67,6 +67,31 @@ describe("server-side anonymous enforcement", () => {
     expect(commands[1]).not.toContain(3);
   });
 
+  it("shares the TikHub quota across paid and free lookups without bypassing guest limits", async () => {
+    const commands: unknown[][] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+      commands.push(JSON.parse(String(init?.body)) as unknown[]);
+      return Response.json({ result: commands.length === 2 ? 0 : 1 });
+    }));
+    let now = new Date("2026-12-22T23:59:30Z");
+    const store = new RedisEntitlementStore("https://redis.test", "token", {} as DatabaseClient, () => now);
+
+    await expect(store.claimTikHubProfileAboutCall(10)).resolves.toBe(true);
+    await expect(store.claimTikHubProfileAboutCall(10, 200, 25)).resolves.toBe(false);
+    now = new Date("2026-12-23T00:00:00Z");
+    await expect(store.claimTikHubProfileAboutCall(10, 200)).resolves.toBe(true);
+
+    expect(commands[0].slice(2)).toEqual([1, "tikhub-profile-about-calls:2026-12-22", 30, 10]);
+    expect(commands[1].slice(2)).toEqual([
+      3, "viewer-free-provider-calls:2026-12-22", "chrome-profile-provider-calls:2026-12-22",
+      "tikhub-profile-about-calls:2026-12-22", 30, 200, 25, 10,
+    ]);
+    expect(commands[2].slice(2)).toEqual([
+      2, "viewer-free-provider-calls:2026-12-23", "tikhub-profile-about-calls:2026-12-23", 86400, 200, 10,
+    ]);
+    expect(commands[0][0]).toBe("EVAL");
+  });
+
   it("stores only a hash for one-time Turnstile replay prevention", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       new Response(JSON.stringify({ result: "OK" }), { status: 200 }),

@@ -27,7 +27,10 @@
       "routes": [{ "pattern": "scaninsta.com/*", "zone_name": "scaninsta.com" }],
       "images": { "binding": "IMAGES" },
       "triggers": { "crons": ["0 1 * * *", "17 3 * * *"] },
-      "vars": { "SCANINSTA_DEPLOYMENT_ENV": "production" }
+      "vars": {
+        "SCANINSTA_DEPLOYMENT_ENV": "production",
+        "TIKHUB_PROFILE_ABOUT_DAILY_LIMIT": "10"
+      }
     }
   }
 }

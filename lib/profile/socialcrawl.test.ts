@@ -60,6 +60,44 @@ function endpoint(input: RequestInfo | URL): "about" | "posts" {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("preferred Profile metadata", () => {
+  it("keeps SocialCrawl posts and their credit receipt after alternate metadata succeeds", async () => {
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL) => jsonResponse({ ...postsPayload, credits_used: 1 }));
+    const result = await fetchSocialCrawlProfile("nasa", lookupId, {
+      apiKey: "test-key",
+      fetchImpl,
+      fetchPreferredAbout: async () => mapAboutResponse(aboutPayload),
+    });
+
+    expect(result.response).toMatchObject({ ok: true, profile: { recentPosts: [{ id: "ABC123" }] } });
+    expect(result.providerCreditsUsed).toBe(1);
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(endpoint(fetchImpl.mock.calls[0][0])).toBe("posts");
+  });
+
+  it("falls back to SocialCrawl metadata when the alternate is unavailable", async () => {
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => jsonResponse(
+      endpoint(url) === "about" ? aboutPayload : postsPayload,
+    ));
+    await expect(fetchSocialCrawlProfile("nasa", lookupId, {
+      apiKey: "test-key",
+      fetchImpl,
+      fetchPreferredAbout: async () => null,
+    })).resolves.toMatchObject({ response: { ok: true } });
+    expect(fetchImpl.mock.calls.map(([url]) => endpoint(url))).toEqual(["about", "posts"]);
+  });
+
+  it("stops before querying posts when the alternate confirms a private account", async () => {
+    const fetchImpl = vi.fn();
+    await expect(fetchSocialCrawlProfile("nasa", lookupId, {
+      apiKey: "test-key",
+      fetchImpl,
+      fetchPreferredAbout: async () => ({ ok: false, error: { code: "PRIVATE", message: "Private account" } }),
+    })).resolves.toMatchObject({ response: { ok: false, error: { code: "PRIVATE" } } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
 describe("SocialCrawl adapters", () => {
   it("merges About and Posts and preserves provider field meanings", () => {
     expect(

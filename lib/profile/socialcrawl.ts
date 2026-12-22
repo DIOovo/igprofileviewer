@@ -460,6 +460,7 @@ export async function fetchSocialCrawlProfile(
   lookupId: string,
   options: {
     apiKey?: string;
+    fetchPreferredAbout?: () => Promise<AboutResult | null>;
     timeoutMs?: number;
     maxRetries?: number;
     fetchImpl?: typeof fetch;
@@ -531,6 +532,8 @@ export async function fetchSocialCrawlProfile(
         },
       }
     : await (async () => {
+        const preferred = await options.fetchPreferredAbout?.();
+        if (preferred) return preferred;
         if (claimProviderCall && !(await claimProviderCall())) return budgetErrorResponse.response;
         const endpoint = await fetchEndpoint(username, "about", randomUUID(), requestOptions);
         recordCall(endpoint.creditsUsed);

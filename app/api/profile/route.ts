@@ -8,6 +8,7 @@ import type { ProfileError, ProfileErrorCode, ProfileResponse } from "@/lib/type
 import { getMockProfile } from "@/lib/mock";
 import { createProfileCacheFromEnv } from "@/lib/profile/cache";
 import { getProfileWithCache, readCachedProfilePreview } from "@/lib/profile/service";
+import { fetchTikHubProfileAbout } from "@/lib/profile/tikhub";
 import { fetchSocialCrawlProfile } from "@/lib/profile/socialcrawl";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { createEntitlementStoreFromEnv } from "@/lib/entitlements/store";
@@ -273,7 +274,17 @@ export async function POST(request: Request) {
               providerCallCount++;
               return { response: getMockProfile(handle), providerCreditsUsed: 0 };
             }
-            return fetchSocialCrawlProfile(handle, generation, {}, cachedAbout, claimProviderCall);
+            return fetchSocialCrawlProfile(handle, generation, {
+              fetchPreferredAbout: () => fetchTikHubProfileAbout(handle, generation, async (dailyLimit) => {
+                const allowed = await entitlementStore.claimTikHubProfileAboutCall(
+                  dailyLimit,
+                  FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY,
+                  chrome ? CHROME_PROFILE_PROVIDER_DAILY_LIMIT : undefined,
+                );
+                if (allowed) providerCallCount++;
+                return allowed;
+              }),
+            }, cachedAbout, claimProviderCall);
           },
           onCacheEvent: (cacheEvent) => {
             if (["hit", "in_flight", "hit_after_lock", "about_hit"].includes(cacheEvent)) cacheHit = true;
@@ -405,7 +416,13 @@ export async function POST(request: Request) {
           if (mockEnabled) {
             return Promise.resolve({ response: getMockProfile(handle), providerCreditsUsed: 0 });
           }
-          return fetchSocialCrawlProfile(handle, generation, {}, cachedAbout);
+          return fetchSocialCrawlProfile(handle, generation, {
+            fetchPreferredAbout: () => fetchTikHubProfileAbout(
+              handle,
+              generation,
+              (dailyLimit) => entitlementStore.claimTikHubProfileAboutCall(dailyLimit),
+            ),
+          }, cachedAbout);
         },
         onCacheEvent: (cacheEvent) => {
           if (["hit", "in_flight", "hit_after_lock", "about_hit"].includes(cacheEvent)) cacheHit = true;

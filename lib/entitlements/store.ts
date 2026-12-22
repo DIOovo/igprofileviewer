@@ -310,13 +310,33 @@ export class RedisEntitlementStore implements EntitlementStore {
     ]);
   }
 
-  async claimViewerFreeProviderCall(limit: number, chromeProfileLimit?: number): Promise<boolean> {
+  claimViewerFreeProviderCall(limit: number, chromeProfileLimit?: number): Promise<boolean> {
+    return this.claimDailyViewerProviderCall(limit, chromeProfileLimit);
+  }
+
+  claimTikHubProfileAboutCall(dailyLimit: number, viewerLimit?: number, chromeProfileLimit?: number): Promise<boolean> {
+    return this.claimDailyViewerProviderCall(viewerLimit, chromeProfileLimit, dailyLimit);
+  }
+
+  private async claimDailyViewerProviderCall(
+    viewerLimit?: number,
+    chromeProfileLimit?: number,
+    tikHubLimit?: number,
+  ): Promise<boolean> {
     const { day, ttl } = this.utcDayWindow();
-    const keys = [`viewer-free-provider-calls:${day}`];
-    const limits = [limit];
+    const keys: string[] = [];
+    const limits: number[] = [];
+    if (viewerLimit !== undefined) {
+      keys.push(`viewer-free-provider-calls:${day}`);
+      limits.push(viewerLimit);
+    }
     if (chromeProfileLimit !== undefined) {
       keys.push(`chrome-profile-provider-calls:${day}`);
       limits.push(chromeProfileLimit);
+    }
+    if (tikHubLimit !== undefined) {
+      keys.push(`tikhub-profile-about-calls:${day}`);
+      limits.push(tikHubLimit);
     }
     const script = `
       for i, key in ipairs(KEYS) do
