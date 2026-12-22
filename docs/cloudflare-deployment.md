@@ -14,6 +14,6 @@ The preview Worker uses `cf-preview.scaninsta.com` and sets `X-Robots-Tag: noind
 
 ## Scheduled jobs
 
-The GitHub Actions workflow in `.github/workflows/scaninsta-schedules.yml` calls the production Worker daily at 01:00 UTC for profile monitoring and 03:17 UTC for yearly subscription credit grants. The repository's `SCANINSTA_CRON_SECRET` must match the Worker's `CRON_SECRET`. Update both settings when rotating the credential.
+Cloudflare Cron Triggers in `wrangler.jsonc` run the production Worker's profile monitoring at 01:00 UTC and yearly subscription credit grants at 03:17 UTC. The Worker dispatches these jobs internally using its `CRON_SECRET` binding.
 
-Cloudflare's account has no available Workers Free cron trigger slots. The schedules run from the GitHub default branch. GitHub can deactivate scheduled workflows in public repositories after 60 days without repository activity. Check the workflow's status after extended inactivity.
+The preview Worker has no Cron Triggers. Do not enable another scheduler for the production jobs.

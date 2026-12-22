@@ -45,4 +45,48 @@ describe("ScanInsta Workers runtime", () => {
     expect(response.headers.get("location")).toBe("/");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
+
+  it.each([
+    ["0 1 * * *", "/api/cron/profile-monitor"],
+    ["17 3 * * *", "/api/cron/yearly-credit-grants"],
+  ])("dispatches the %s schedule only in production", async (cron, path) => {
+    const fetch = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe(path);
+      expect(request.headers.get("authorization")).toBe("Bearer test-secret");
+      return Response.json({ ok: true });
+    });
+    const worker = createWorker({ fetch });
+    await worker.scheduled({ cron }, { SCANINSTA_DEPLOYMENT_ENV: "preview" }, {});
+    expect(fetch).not.toHaveBeenCalled();
+    await worker.scheduled({ cron }, { SCANINSTA_DEPLOYMENT_ENV: "production", CRON_SECRET: "test-secret" }, {});
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("rejects an unconfigured schedule without calling the app", async () => {
+    const fetch = vi.fn();
+    const worker = createWorker({ fetch });
+
+    await expect(worker.scheduled(
+      { cron: "0 1 * * *" },
+      { SCANINSTA_DEPLOYMENT_ENV: "production" },
+      {},
+    )).rejects.toThrow("ScanInsta cron authentication is missing");
+    await expect(worker.scheduled(
+      { cron: "15 2 * * *" },
+      { SCANINSTA_DEPLOYMENT_ENV: "production", CRON_SECRET: "test-secret" },
+      {},
+    )).rejects.toThrow("Unexpected ScanInsta cron schedule");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reports unsuccessful job responses to Cloudflare", async () => {
+    const fetch = vi.fn(async () => new Response(null, { status: 503 }));
+    const worker = createWorker({ fetch });
+
+    await expect(worker.scheduled(
+      { cron: "0 1 * * *" },
+      { SCANINSTA_DEPLOYMENT_ENV: "production", CRON_SECRET: "test-secret" },
+      {},
+    )).rejects.toThrow("HTTP 503 for /api/cron/profile-monitor");
+  });
 });
