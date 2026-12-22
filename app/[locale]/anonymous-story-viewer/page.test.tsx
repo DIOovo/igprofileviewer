@@ -30,13 +30,13 @@ import es from "@/messages/es.json";
 describe("Anonymous Story Viewer page", () => {
   it("renders the page with the required title and description", async () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: "en" }) });
-    const title = "Instagram Story Viewer — Watch Public Stories Anonymously";
+    const title = "Anonymous Instagram Story Viewer — Watch Without Login";
     const description = "Instagram anonymous story viewer: view public Stories online without an Instagram login. One free Story lookup per day after signing in to ScanInsta.";
     expect(metadata.title).toBe(title);
     expect(metadata.description).toBe(description);
     expect(metadata.openGraph).toMatchObject({ title, description });
     expect(metadata.twitter).toMatchObject({ title, description });
-    expect(en.anonymousStoryViewer.h1).toBe("Instagram Story Viewer");
+    expect(en.anonymousStoryViewer.h1).toBe("Anonymous Instagram Story Viewer");
     expect(en.anonymousStoryViewer.subtitle).toMatch(/^Instagram story viewer: enter a public username/);
     expect(en.anonymousStoryViewer.description.length).toBeLessThanOrEqual(160);
     expect(en.anonymousStoryViewer.description.toLowerCase()).toContain("instagram anonymous story viewer");
@@ -73,14 +73,14 @@ describe("Anonymous Story Viewer page", () => {
     }
   });
 
-  it("keeps the anonymous viewer phrase in visible English page copy", () => {
-    const copy = [
-      en.anonymousStoryViewer.h1,
-      en.anonymousStoryViewer.howAnonymous4,
-      en.anonymousStoryViewer.cannotSeeExplanation,
-      en.anonymousStoryViewer.intentComparisonBody,
-    ].join(" ");
-    expect(copy.match(/instagram anonymous story viewer/gi)).toHaveLength(3);
+  it("uses two English paragraphs to explain anonymous public Story lookups", () => {
+    const story = en.anonymousStoryViewer;
+    expect(Object.keys(story).filter((key) => /^howAnonymous\d+$/.test(key))).toEqual([
+      "howAnonymous1", "howAnonymous2",
+    ]);
+    expect(story.howAnonymous1).toContain("An anonymous Instagram story viewer");
+    expect(story.howAnonymous1).toContain("the lookup is not tied to your Instagram account");
+    expect(story.howAnonymous2).toBe("Only publicly available Stories can be returned. Private-account Stories, expired Stories, Close Friends Stories and viewer lists stay unavailable.");
   });
 
   it("describes the same public lookup in both comparison cards", () => {
