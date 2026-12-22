@@ -1,10 +1,5 @@
 import { isIP } from "node:net";
 
-const CRON_PATHS = new Map([
-  ["0 1 * * *", "/api/cron/profile-monitor"],
-  ["17 3 * * *", "/api/cron/yearly-credit-grants"],
-]);
-
 function withVisitorHeaders(request) {
   const headers = new Headers(request.headers);
   const ip = headers.get("cf-connecting-ip");
@@ -35,19 +30,6 @@ export function createWorker(nextWorker) {
         statusText: response.statusText,
         headers,
       });
-    },
-
-    async scheduled(controller, env, context) {
-      if (env.SCANINSTA_DEPLOYMENT_ENV !== "production") return;
-      const path = CRON_PATHS.get(controller.cron);
-      if (!path) throw new Error("Unexpected ScanInsta cron schedule");
-      if (!env.CRON_SECRET) throw new Error("ScanInsta cron authentication is missing");
-
-      const response = await nextWorker.fetch(new Request(new URL(path, "https://scaninsta.com"), {
-        headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
-      }), env, context);
-      await response.body?.cancel();
-      if (!response.ok) throw new Error(`ScanInsta cron returned HTTP ${response.status} for ${path}`);
     },
   };
 }

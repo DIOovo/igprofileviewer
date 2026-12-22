@@ -1,12 +1,5 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/yearly-credit-grants",
-      "schedule": "17 3 * * *"
-    },
-    {
-      "path": "/api/cron/profile-monitor",
-      "schedule": "0 1 * * *"
-    }
-  ]
+  "git": {
+    "deploymentEnabled": false
+  }
 }

@@ -45,20 +45,4 @@ describe("ScanInsta Workers runtime", () => {
     expect(response.headers.get("location")).toBe("/");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
-
-  it.each([
-    ["0 1 * * *", "/api/cron/profile-monitor"],
-    ["17 3 * * *", "/api/cron/yearly-credit-grants"],
-  ])("dispatches the %s schedule only in production", async (cron, path) => {
-    const fetch = vi.fn(async (request: Request) => {
-      expect(new URL(request.url).pathname).toBe(path);
-      expect(request.headers.get("authorization")).toBe("Bearer test-secret");
-      return Response.json({ ok: true });
-    });
-    const worker = createWorker({ fetch });
-    await worker.scheduled({ cron }, { SCANINSTA_DEPLOYMENT_ENV: "preview" }, {});
-    expect(fetch).not.toHaveBeenCalled();
-    await worker.scheduled({ cron }, { SCANINSTA_DEPLOYMENT_ENV: "production", CRON_SECRET: "test-secret" }, {});
-    expect(fetch).toHaveBeenCalledOnce();
-  });
 });

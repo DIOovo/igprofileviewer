@@ -24,7 +24,7 @@
       "name": "scaninsta",
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [],
+      "routes": [{ "pattern": "scaninsta.com/*", "zone_name": "scaninsta.com" }],
       "images": { "binding": "IMAGES" },
       "vars": { "SCANINSTA_DEPLOYMENT_ENV": "production" }
     }

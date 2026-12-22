@@ -1,0 +1,40 @@
+name: ScanInsta production schedules
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+    - cron: "17 3 * * *"
+
+permissions: {}
+
+jobs:
+  run-schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SCANINSTA_CRON_SECRET: ${{ secrets.SCANINSTA_CRON_SECRET }}
+      SCANINSTA_SCHEDULE: ${{ github.event.schedule }}
+    steps:
+      - name: Call the Cloudflare production Worker
+        shell: bash
+        run: |
+          if [[ -z "$SCANINSTA_CRON_SECRET" ]]; then
+            echo "::error::SCANINSTA_CRON_SECRET is missing."
+            exit 1
+          fi
+          case "$SCANINSTA_SCHEDULE" in
+            "0 1 * * *") path=/api/cron/profile-monitor ;;
+            "17 3 * * *") path=/api/cron/yearly-credit-grants ;;
+            *) echo "::error::Unexpected ScanInsta schedule."; exit 1 ;;
+          esac
+
+          # Pass the authorization header on stdin so the secret stays out of arguments and logs.
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --connect-timeout 15 --max-time 310 --config - "https://scaninsta.com$path" <<EOF
+          header = "Authorization: Bearer $SCANINSTA_CRON_SECRET"
+          EOF
+          )
+          if [[ "$status" != 200 ]]; then
+            echo "::error::$path returned HTTP $status."
+            exit 1
+          fi
