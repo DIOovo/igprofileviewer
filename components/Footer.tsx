@@ -15,6 +15,7 @@ const FOOTER_LINK_KEYS = [
   { href: "/terms", key: "terms" },
   { href: "/guides", key: "guides" },
   { href: "/blog", key: "blog" },
+  { href: "/vs", key: "comparisons" },
   { href: "/instapv-alternative", key: "instapvAlternative" },
   { href: "/contact", key: "contact" },
 ];
@@ -26,7 +27,7 @@ export default async function Footer() {
     getLocale(),
   ]);
   const footerLinks = FOOTER_LINK_KEYS
-    .filter(({ href }) => (href !== "/blog" || locale === "en") && isNavigationLinkVisible(locale, href));
+    .filter(({ href }) => (locale === "en" || (href !== "/blog" && href !== "/vs")) && isNavigationLinkVisible(locale, href));
 
   return (
     <footer className="border-t border-slate-200 bg-white">
@@ -56,6 +57,7 @@ export default async function Footer() {
                 className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
               >
                 {link.key === "blog" ? "Blog"
+                  : link.key === "comparisons" ? "Compare viewers"
                   : link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
                     ? tNav(link.key as any)
                     : t(link.key as any)}

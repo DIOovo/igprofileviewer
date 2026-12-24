@@ -2,6 +2,7 @@
 
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
 import ViewerPricingTeaser from "./ViewerPricingTeaser";
+import ViewerExamples, { publicAccountExamples } from "./ViewerExamples";
 import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 
 import LookupFeedback from "./LookupFeedback";
@@ -313,6 +314,12 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
       </form>
       {locale === "en" ? (
         <>
+          <ViewerExamples
+            label="Try a public account"
+            examples={publicAccountExamples}
+            onSelect={(value) => { setInput(value); resume.remember(value); }}
+            disabled={loading}
+          />
           <ViewerPricingTeaser section="highlights_viewer_hero" />
           {notice}
         </>

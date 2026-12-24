@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blogPosts } from "@/lib/blog";
+import { comparisonPaths } from "@/lib/viewer-comparisons";
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
@@ -45,7 +46,7 @@ describe("sitemap", () => {
 
   it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(36 + blogPosts.length);
+    expect(entries).toHaveLength(36 + blogPosts.length + comparisonPaths.length);
     const sitemapUrls = entries.flatMap(({ url, alternates }) => [
       url,
       ...Object.values(alternates?.languages ?? {}),
@@ -75,6 +76,14 @@ describe("sitemap", () => {
       lastModified: blogPosts.map((post) => post.modified ?? post.published).sort().at(-1),
     });
     expect(sitemap().some(({ url }) => /^\/(de|fr|pt-br|es)\/blog(?:\/|$)/.test(new URL(url).pathname))).toBe(false);
+  });
+
+  it("publishes the viewer comparisons and hub in English only", () => {
+    const entries = sitemap().filter(({ url }) => /\/vs(?:\/|$)/.test(new URL(url).pathname));
+    expect(entries.map(({ url }) => new URL(url).pathname)).toEqual(comparisonPaths);
+    for (const { url, alternates } of entries) {
+      expect(alternates?.languages).toEqual({ en: url, "x-default": url });
+    }
   });
 
   it("includes all four locale alternates for viewer tools", () => {

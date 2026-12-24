@@ -38,6 +38,7 @@ describe("Footer", () => {
       ["Terms", "/terms"],
       ["Guides", "/guides"],
       ["Blog", "/blog"],
+      ["Compare viewers", "/vs"],
       ["Is InstaPV down? What still works", "/instapv-alternative"],
       ["Post Viewer", "/post-viewer"],
       ["Comment Viewer", "/comment-viewer"],
@@ -62,6 +63,7 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Guides" }).getAttribute("href")).toBe("/guides");
     expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href")).toBe("/fr/highlights-viewer");
     expect(screen.queryByRole("link", { name: "Blog" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Compare viewers" })).toBeNull();
   });
 
   it("omits untranslated destinations from the Spanish footer", async () => {

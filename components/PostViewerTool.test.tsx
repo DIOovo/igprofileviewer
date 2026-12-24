@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const passMocks = vi.hoisted(() => ({ create: vi.fn() }));
@@ -40,6 +40,19 @@ describe("PostViewerTool Pass retry", () => {
     vi.unstubAllGlobals();
   });
 
+  it("fills a public post URL without submitting the lookup", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ siteKey: "site-key" }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PostViewerTool />);
+    await screen.findByRole("button", { name: "Verify" });
+
+    fireEvent.click(screen.getByRole("button", { name: "@nasahubble" }));
+
+    expect((screen.getByLabelText("Paste an Instagram post link") as HTMLInputElement).value)
+      .toBe("https://www.instagram.com/p/DhTCEx6Frq1/");
+    expect(fetchMock.mock.calls.flat()).not.toContain("/api/post");
+  });
+
   it("reuses the same logical operation ID after a lost network response", async () => {
     const success = {
       ok: true,
@@ -70,7 +83,7 @@ describe("PostViewerTool Pass retry", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     fireEvent.click(screen.getByRole("button", { name: "View Post" }));
-    await waitFor(() => expect(screen.getByText("@nasa")).toBeTruthy());
+    expect(within(await screen.findByRole("article")).getByText("@nasa")).toBeTruthy();
 
     const calls = fetchMock.mock.calls.filter(([url]) => url === "/api/post");
     expect(calls).toHaveLength(2);

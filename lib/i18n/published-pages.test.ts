@@ -7,9 +7,10 @@ import {
 } from "@/lib/i18n/published-pages";
 
 describe("published pages configuration", () => {
-  it("publishes all 14 active pages for English", () => {
+  it("publishes the registered English pages", () => {
     const enPages = getPublishedPagesForLocale("en");
-    expect(enPages).toHaveLength(14);
+    expect(enPages).toContain("/tagged-viewer");
+    expect(enPages).toContain("/vs");
     expect(enPages).toEqual(allPagePaths);
   });
 

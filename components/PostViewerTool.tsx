@@ -2,6 +2,7 @@
 
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
 import ViewerPricingTeaser from "./ViewerPricingTeaser";
+import ViewerExamples from "./ViewerExamples";
 import { isLookupQuotaWall } from "@/lib/analytics/lookup-quota";
 
 import LookupFeedback from "./LookupFeedback";
@@ -24,6 +25,12 @@ import EntitlementNotice from "./EntitlementNotice";
 import { authClient } from "@/lib/auth/client";
 import { localizedPath } from "@/lib/auth/paths";
 import { isEntitlementMissing, useEntitlementSummary } from "./useEntitlementGate";
+
+const postExamples = [
+  { label: "@nasa", value: "https://www.instagram.com/p/DgqSvVqn29N/" },
+  { label: "@nasahubble", value: "https://www.instagram.com/p/DhTCEx6Frq1/" },
+  { label: "@nasawebb", value: "https://www.instagram.com/p/DhF9UgWjMmZ/" },
+];
 
 function Result({ post, t, locale }: { post: InstagramPostDetail; t: (key: string) => string; locale: string }) {
   const imageUrl = post.mediaUrl ?? post.thumbnailUrl;
@@ -185,6 +192,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
       </form>
       {locale === "en" ? (
         <>
+          <ViewerExamples label="Try a public post" examples={postExamples} onSelect={setInput} disabled={loading} />
           <ViewerPricingTeaser section="post_viewer_hero" />
           {notice}
         </>

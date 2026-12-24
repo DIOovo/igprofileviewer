@@ -53,6 +53,16 @@ describe("HighlightsViewerTool", () => {
     vi.unstubAllGlobals();
   });
 
+  it("fills an example username without querying Highlights", async () => {
+    render(<HighlightsViewerTool />);
+    await screen.findByRole("button", { name: "Verify highlights_viewer" });
+
+    fireEvent.click(screen.getByRole("button", { name: "@nasawebb" }));
+
+    expect((screen.getByLabelText("Enter an Instagram username") as HTMLInputElement).value).toBe("nasawebb");
+    expect((fetch as ReturnType<typeof vi.fn>).mock.calls.flat()).not.toContain("/api/highlights");
+  });
+
   it("uses a new detail verification before calling the detail route", async () => {
     render(<HighlightsViewerTool />);
     fireEvent.change(screen.getByLabelText("Enter an Instagram username"), { target: { value: "@NASA" } });

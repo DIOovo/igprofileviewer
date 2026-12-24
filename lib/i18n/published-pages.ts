@@ -1,4 +1,5 @@
 import { type Locale } from "@/i18n/config";
+import { comparisonPaths, type ComparisonPath } from "@/lib/viewer-comparisons";
 
 export type PagePath =
   | "/"
@@ -16,7 +17,8 @@ export type PagePath =
   | "/instapv-alternative"
   | "/guides"
   | "/guides/public-instagram-profile-data"
-  | "/guides/instagram-profile-research";
+  | "/guides/instagram-profile-research"
+  | ComparisonPath;
 
 export const allPagePaths: PagePath[] = [
   "/",
@@ -34,6 +36,7 @@ export const allPagePaths: PagePath[] = [
   "/guides",
   "/guides/public-instagram-profile-data",
   "/guides/instagram-profile-research",
+  ...comparisonPaths,
 ];
 
 const publishedPages: Record<Locale, PagePath[]> = {

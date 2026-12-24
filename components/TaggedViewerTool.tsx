@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import MediaImage from "./MediaImage";
 import TurnstileWidget from "./TurnstileWidget";
+import ViewerExamples, { publicAccountExamples } from "./ViewerExamples";
 import { TURNSTILE_TAGGED_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
 import type { TaggedResponse } from "@/lib/tagged/types";
 
@@ -97,6 +98,7 @@ export default function TaggedViewerTool() {
           {verificationUnavailable ? <p role="status" className="text-sm text-slate-600">Verification is temporarily unavailable. Refresh the page to try again.</p> : null}
         </div>
       </form>
+      <ViewerExamples label="Try a public account" examples={publicAccountExamples} onSelect={setUsername} disabled={loading} />
       {result && !result.ok ? (
         <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-amber-950">
           <p>{result.error.message}</p>
