@@ -152,6 +152,12 @@ export default async function PostViewerPage() {
           <p className="mt-4 leading-relaxed text-slate-600">{t("visibleFieldsBody1")}</p>
           <p className="mt-4 text-sm text-slate-600">{t("visibleFieldsBody2")} <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("viewProfileLink")}</Link></p>
           <p className="mt-4 text-sm text-slate-600">{t("instapvBefore")}<Link href={localizedPath(locale, "/instapv-alternative")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("instapvLink")}</Link>{t("instapvAfter")}</p>
+          {locale === "en" ? (
+            <p className="mt-4 leading-relaxed text-slate-600">
+              To find public posts from other publishers that tag an account, use the{" "}
+              <Link href="/tagged-viewer" className="font-semibold text-indigo-600 hover:underline">instagram tagged viewer</Link>.
+            </p>
+          ) : null}
         </div>
       </section>
 

@@ -1,3 +1,4 @@
+import type { FreeLookupTool } from "./types";
 import "server-only";
 
 import { createDatabaseFromEnv, type DatabaseClient } from "@/lib/db";
@@ -226,7 +227,7 @@ export class RedisEntitlementStore implements EntitlementStore {
   async claimViewerFreeAttempt(
     accountId: string,
     identityHash: string,
-    tool: ViewerTool,
+    tool: FreeLookupTool,
     requestId: string,
   ): Promise<ViewerFreeAttemptResult> {
     const { day, ttl } = this.utcDayWindow();
@@ -266,7 +267,7 @@ export class RedisEntitlementStore implements EntitlementStore {
     if (result === 1) {
       return { ok: true, reservation: { accountKey, ipKey, requestId, tool, pendingKeys } };
     }
-    if (result === 0 || result === -1) {
+    if (tool !== "tagged" && (result === 0 || result === -1)) {
       const bonus = await this.reserveLookupFeedbackBonus("account", accountId, tool, requestId);
       if (bonus) return { ok: true, reservation: bonus };
     }
@@ -331,6 +332,13 @@ export class RedisEntitlementStore implements EntitlementStore {
   claimSandbaseStoriesCall(dailyLimit: number, viewerLimit?: number): Promise<boolean> {
     return this.claimDailyViewerProviderCall(viewerLimit, undefined, {
       counter: "sandbase-stories-calls",
+      limit: dailyLimit,
+    });
+  }
+
+  claimSandbaseTaggedCall(dailyLimit: number, viewerLimit: number): Promise<boolean> {
+    return this.claimDailyViewerProviderCall(viewerLimit, undefined, {
+      counter: "sandbase-tagged-calls",
       limit: dailyLimit,
     });
   }

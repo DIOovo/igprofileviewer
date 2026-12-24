@@ -171,6 +171,12 @@ export default async function HighlightsViewerPage() {
               </a>.
             </p>
           ) : null}
+          {locale === "en" ? (
+            <p className="mt-4 leading-relaxed text-slate-600">
+              To{" "}
+              <Link href="/tagged-viewer" className="font-semibold text-indigo-600 hover:underline">view tagged photos</Link> from other publishers, enter a public username in the Tagged Viewer.
+            </p>
+          ) : null}
         </div>
       </section>
 

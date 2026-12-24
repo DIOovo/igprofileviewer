@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchSandbaseProfile, fetchSandbaseStories } from "./sandbase";
+import { fetchSandbaseProfile, fetchSandbaseStories, fetchSandbaseTaggedPosts } from "./sandbase";
 
 const claimCall = vi.fn();
 const fetchApi = vi.fn();
@@ -141,5 +141,64 @@ describe("SandBase Stories provider", () => {
     vi.stubEnv("SANDBASE_STORIES_DAILY_LIMIT", "20");
     fetchApi.mockResolvedValueOnce(Response.json({ data: { items: [] } }));
     await expect(fetchSandbaseStories("nasa", "lookup", claimCall)).resolves.toBeNull();
+  });
+});
+
+describe("SandBase Tagged Viewer", () => {
+  const publicNode = {
+    code: "public-post",
+    user: { username: "publisher", is_private: false },
+    image_versions2: { candidates: [{ url: "https://scontent-example.cdninstagram.com/v/photo.jpg" }] },
+  };
+
+  it("uses a bounded public preview and checks the original publication date", async () => {
+    fetchApi.mockResolvedValueOnce(Response.json({ data: profile }))
+      .mockResolvedValueOnce(Response.json({ data: { edge_user_to_photos_of_you: { edges: [
+        { node: { ...publicNode, code: "private", user: { ...publicNode.user, is_private: true } } },
+        { node: { ...publicNode, code: "restricted", audience: "close_friends" } },
+        { node: { ...publicNode, code: "wrong-host", image_versions2: { candidates: [{ url: "https://example.org/photo.jpg" }] } } },
+        { node: publicNode },
+        { node: publicNode },
+      ] } } }))
+      .mockResolvedValueOnce(Response.json({ data: { ...publicNode, taken_at: 1_700_000_000 } }));
+
+    const result = await fetchSandbaseTaggedPosts("nasa", "lookup", claimCall);
+    expect(result).toMatchObject({
+      ok: true, username: "nasa", posts: [{
+        url: "https://www.instagram.com/p/public-post/",
+        author: "publisher", publishedAt: "2023-11-14T22:13:20.000Z",
+      }],
+    });
+    expect(result.ok && result.posts).toHaveLength(1);
+    expect(claimCall).toHaveBeenCalledTimes(3);
+    expect(String(fetchApi.mock.calls[2][0])).toMatch(/v2\/post-info$/);
+  });
+
+  it("stops before fetching posts for a private target or a denied upstream reservation", async () => {
+    fetchApi.mockResolvedValueOnce(Response.json({ data: { ...profile, is_private: true } }));
+    await expect(fetchSandbaseTaggedPosts("nasa", "lookup", claimCall)).resolves.toMatchObject({
+      ok: false, error: { code: "PRIVATE" },
+    });
+    expect(fetchApi).toHaveBeenCalledOnce();
+
+    claimCall.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    fetchApi.mockResolvedValueOnce(Response.json({ data: profile }));
+    await expect(fetchSandbaseTaggedPosts("nasa", "lookup", claimCall)).resolves.toMatchObject({
+      ok: false, error: { code: "BUDGET_REACHED" },
+    });
+    expect(fetchApi).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the returned card when the date request cannot be reserved", async () => {
+    claimCall.mockResolvedValueOnce(true).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    fetchApi.mockResolvedValueOnce(Response.json({ data: profile }))
+      .mockResolvedValueOnce(Response.json({ data: { user: {
+        edge_user_to_photos_of_you: { edges: [{ node: publicNode }] },
+      } } }));
+
+    await expect(fetchSandbaseTaggedPosts("nasa", "lookup", claimCall)).resolves.toMatchObject({
+      ok: true, posts: [{ author: "publisher", publishedAt: null }],
+    });
+    expect(fetchApi).toHaveBeenCalledTimes(2);
   });
 });

@@ -6,12 +6,15 @@ import { getNeonAuthConfig } from "@/lib/auth/config";
 import { locales, defaultLocale } from "@/i18n/config";
 import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/analytics/internal";
 
-function buildIntlMiddleware() {
+const TAGGED_VIEWER_PATH = "/tagged-viewer";
+
+function buildIntlMiddleware(alternateLinks: boolean) {
   return createIntlMiddleware({
     locales,
     defaultLocale,
     localePrefix: "as-needed",
     localeDetection: false,
+    alternateLinks,
   });
 }
 
@@ -52,7 +55,9 @@ export default async function middleware(request: NextRequest) {
     return response;
   }
 
-  const intlMiddleware = buildIntlMiddleware();
+  const isTaggedViewer = pathname === TAGGED_VIEWER_PATH
+    || locales.some((locale) => pathname === `/${locale}${TAGGED_VIEWER_PATH}`);
+  const intlMiddleware = buildIntlMiddleware(!isTaggedViewer);
   const response = await intlMiddleware(request);
   const fromChatgpt = isChatgptArrival(request.url, request.headers.get("referer"));
   if ((fromChatgpt || isSafariArrival(request.headers.get("user-agent"))) && !await verifyChatgptGrant(request.cookies.get(CHATGPT_COOKIE)?.value)) {

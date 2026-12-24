@@ -3,6 +3,7 @@ import "server-only";
 import { sanitizeProfileResponse } from "@/lib/profile/ownership";
 import type { ProfileProviderResult } from "@/lib/profile/socialcrawl";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
+import type { TaggedPost, TaggedResponse } from "@/lib/tagged/types";
 import type { StoryProviderResult } from "@/lib/stories/socialcrawl";
 import type {
   InstagramPost,
@@ -15,12 +16,16 @@ const API_URL = "https://api.sandbase.ai/v1/api/instagram/";
 const PROFILE_ENDPOINT = "v2/user-info";
 const POSTS_ENDPOINT = "v2/user-posts";
 const STORIES_ENDPOINT = "v2/user-stories";
+const TAGGED_ENDPOINT = "v1/user-tagged-posts";
+const POST_INFO_ENDPOINT = "v2/post-info";
+const TAGGED_PREVIEW_COUNT = 3;
 const REQUEST_TIMEOUT_MS = 8_000;
 const MAX_DAILY_ATTEMPTS = 60;
 const PROFILE_PREVIEW_COUNT = 3;
 
 type JsonObject = Record<string, unknown>;
-type Endpoint = typeof PROFILE_ENDPOINT | typeof POSTS_ENDPOINT | typeof STORIES_ENDPOINT;
+type ViewerEndpoint = typeof PROFILE_ENDPOINT | typeof POSTS_ENDPOINT | typeof STORIES_ENDPOINT;
+type Endpoint = ViewerEndpoint | typeof TAGGED_ENDPOINT | typeof POST_INFO_ENDPOINT;
 type ClaimCall = (dailyLimit: number) => Promise<boolean>;
 
 function object(value: unknown): JsonObject | undefined {
@@ -66,7 +71,7 @@ function payloadData(payload: unknown): JsonObject | undefined {
 }
 
 async function request(
-  endpoint: Endpoint,
+  endpoint: ViewerEndpoint,
   username: string,
   lookupId: string,
   claimCall: ClaimCall,
@@ -84,12 +89,21 @@ async function request(
   });
   if (!allowed) return null;
 
+  return fetchInstagramData(endpoint, { username }, lookupId, apiKey);
+}
+
+async function fetchInstagramData(
+  endpoint: Endpoint,
+  parameters: JsonObject,
+  lookupId: string,
+  apiKey: string,
+): Promise<JsonObject | null> {
   const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(new URL(endpoint, API_URL), {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ username }),
+      body: JSON.stringify(parameters),
       cache: "no-store",
       redirect: "error",
       signal,
@@ -267,4 +281,89 @@ export async function fetchSandbaseStories(
       pageSize: null,
     },
   };
+}
+
+function taggedThumbnail(value: unknown): string | null {
+  const candidate = mediaUrl(value);
+  if (!candidate) return null;
+  const hostname = new URL(candidate).hostname;
+  return hostname.endsWith(".cdninstagram.com") || hostname.endsWith(".fbcdn.net") ? candidate : null;
+}
+
+function mapTaggedPost(value: unknown): (TaggedPost & { code: string }) | null {
+  const post = object(object(value)?.node);
+  const owner = object(post?.owner ?? post?.user);
+  const author = normalizeInstagramUsername(owner?.username);
+  const code = string(post?.code ?? post?.shortcode);
+
+  if (!post || !author || owner?.is_private !== false || owner.is_unpublished === true
+    || post.is_internal_only === true || post.is_fb_only === true
+    || post.is_close_friends === true || post.is_besties_media === true
+    || (post.visibility != null && post.visibility !== "public")
+    || (post.audience != null && post.audience !== "everyone" && post.audience !== "public")
+    || !code || !/^[A-Za-z0-9_-]{1,64}$/.test(code)) return null;
+
+  const thumbnailUrl = taggedThumbnail(firstMedia(object(post.image_versions2)?.candidates))
+    ?? taggedThumbnail(post.display_uri ?? post.display_url);
+  if (!thumbnailUrl) return null;
+
+  return {
+    code,
+    url: `https://www.instagram.com/p/${code}/`,
+    thumbnailUrl,
+    author,
+    publishedAt: isoTime(post.taken_at ?? post.taken_at_timestamp),
+    kind: post.media_type === 8 || number(post.carousel_media_count) ? "carousel"
+      : post.media_type === 2 || post.is_video === true ? "video" : "photo",
+  };
+}
+
+function taggedError(code: string, message: string): TaggedResponse {
+  return { ok: false, error: { code, message } };
+}
+
+export async function fetchSandbaseTaggedPosts(
+  username: string,
+  lookupId: string,
+  claimCall: () => Promise<boolean>,
+): Promise<TaggedResponse> {
+  const apiKey = process.env.SANDBASE_API_KEY?.trim();
+  if (!apiKey) return taggedError("UNAVAILABLE", "Tagged posts are temporarily unavailable.");
+
+  const budget = () => taggedError("BUDGET_REACHED", "Today's tagged lookup capacity has been reached. Try again tomorrow.");
+  if (!await claimCall()) return budget();
+  const user = await fetchInstagramData(PROFILE_ENDPOINT, { username }, lookupId, apiKey);
+  if (normalizeInstagramUsername(user?.username) !== username || typeof user?.is_private !== "boolean") {
+    return taggedError("ACCOUNT_UNAVAILABLE", "This username could not be verified. Check the spelling and try again.");
+  }
+  if (user.is_private) return taggedError("PRIVATE", "Only public Instagram accounts are supported.");
+  const userId = id(user.pk ?? user.id);
+  if (!userId || !/^\d{1,30}$/.test(userId)) return taggedError("UNAVAILABLE", "Tagged posts are temporarily unavailable.");
+
+  if (!await claimCall()) return budget();
+  const feed = await fetchInstagramData(TAGGED_ENDPOINT, { user_id: userId, count: 12 }, lookupId, apiKey);
+  const edges = object((object(feed?.user) ?? feed)?.edge_user_to_photos_of_you)?.edges;
+  if (!Array.isArray(edges)) return taggedError("UNAVAILABLE", "Tagged posts are temporarily unavailable.");
+
+  const posts = new Map<string, TaggedPost & { code: string }>();
+  for (const edge of edges.slice(0, 12)) {
+    const item = mapTaggedPost(edge);
+    if (item && !posts.has(item.code)) posts.set(item.code, item);
+    if (posts.size === TAGGED_PREVIEW_COUNT) break;
+  }
+
+  // Some tagged feeds omit publication dates. Add dates to the preview from the
+  // original posts, keeping every detail request within the same upstream cap.
+  const previews = await Promise.all([...posts.values()].map(async ({ code, ...post }) => {
+    if (post.publishedAt || !await claimCall()) return post;
+    const details = await fetchInstagramData(POST_INFO_ENDPOINT, { code_or_url: code }, lookupId, apiKey);
+    if (!details || details.code !== code) return post;
+    const owner = object(details.user ?? details.owner);
+    if (owner?.is_private === true || details.is_close_friends === true || details.is_besties_media === true
+      || details.is_internal_only === true || details.is_fb_only === true
+      || (details.audience != null && details.audience !== "public" && details.audience !== "everyone")) return null;
+    if (owner?.is_private !== false || normalizeInstagramUsername(owner.username) !== post.author) return post;
+    return { ...post, publishedAt: isoTime(details.taken_at ?? details.taken_at_timestamp) };
+  }));
+  return { ok: true, username, posts: previews.filter((post) => post !== null) };
 }

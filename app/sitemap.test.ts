@@ -9,6 +9,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/about");
     expect(paths).toContain("/pricing");
     expect(paths).toContain("/post-viewer");
+    expect(paths.filter((path) => path.endsWith("/tagged-viewer"))).toEqual(["/tagged-viewer"]);
     expect(paths).toContain("/comment-viewer");
     expect(paths).toContain("/highlights-viewer");
     expect(paths).toContain("/anonymous-story-viewer");
@@ -44,7 +45,7 @@ describe("sitemap", () => {
 
   it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(35 + blogPosts.length);
+    expect(entries).toHaveLength(36 + blogPosts.length);
     const sitemapUrls = entries.flatMap(({ url, alternates }) => [
       url,
       ...Object.values(alternates?.languages ?? {}),

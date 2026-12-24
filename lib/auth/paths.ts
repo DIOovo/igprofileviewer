@@ -14,6 +14,7 @@ export type AuthReturnTo =
   | "/account#feature-suggestions"
   | `/${Exclude<Locale, "en">}/account#feature-suggestions`
   | "/comment-viewer"
+  | "/tagged-viewer"
   | "/follower-tracker"
   | `/${Exclude<Locale, "en">}/follower-tracker`
   | `/${Exclude<Locale, "en">}/account`
@@ -91,7 +92,7 @@ export function normalizeAuthReturnTo(value: unknown): AuthReturnTo {
   }
   if (value === "/account" || value === PROFILE_MONITOR_ADMIN_PATH) return value;
   if (locales.some((locale) => value === profileMonitorSetupPath(locale))) return value as AuthReturnTo;
-  if (value === "/comment-viewer") return value;
+  if (value === "/comment-viewer" || value === "/tagged-viewer") return value;
   if (value === "/follower-tracker") return value;
   if (value === "/billing/checkout/resume") return value;
   if (typeof value === "string") {

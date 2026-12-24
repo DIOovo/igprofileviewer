@@ -44,11 +44,13 @@ export type CommentFreeAttemptResult =
   | { ok: true; reservation: CommentFreeAttemptReservation }
   | { ok: false; reason: "account_limit" | "ip_limit" | "in_progress" };
 
+export type FreeLookupTool = ViewerTool | "tagged";
+
 export type ViewerFreeAttemptReservation = {
   accountKey: string;
   ipKey: string;
   requestId: string;
-  tool: ViewerTool;
+  tool: FreeLookupTool;
   campaignReservationKey?: string;
   feedbackBonusKey?: string;
   pendingKeys?: [string, string];
@@ -95,7 +97,7 @@ export interface EntitlementStore {
   claimViewerFreeAttempt(
     accountId: string,
     identityHash: string,
-    tool: ViewerTool,
+    tool: FreeLookupTool,
     requestId: string,
   ): Promise<ViewerFreeAttemptResult>;
   finishViewerFreeAttempt(reservation: ViewerFreeAttemptReservation): Promise<void>;
