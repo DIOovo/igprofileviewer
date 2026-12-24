@@ -213,14 +213,14 @@ export default async function HomePage() {
           {isPagePublished(locale as Locale, "/highlights-viewer") ? (
             <p className="mt-6 text-center text-sm text-slate-600">
               {tHome("exploringSavedStories")}
-              {locale === "en" ? " Use the " : " "}
+              {locale === "en" ? " You can " : " "}
               <Link
                 href={localizedPath(locale, "/highlights-viewer")}
                 className="font-semibold text-indigo-600 hover:text-indigo-700"
               >
                 {tHome("highlightsViewerLink")}
               </Link>
-              {locale === "en" ? "." : null}
+              {locale === "en" ? " by entering a public username." : null}
             </p>
           ) : null}
         </div>

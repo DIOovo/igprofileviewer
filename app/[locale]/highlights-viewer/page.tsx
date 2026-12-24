@@ -160,6 +160,17 @@ export default async function HighlightsViewerPage() {
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t("visibleFieldsHeading")}</h2>
           <p className="mt-4 leading-relaxed text-slate-600">{t("visibleFieldsBody1")}</p>
           <p className="mt-4 leading-relaxed text-slate-600">{t("visibleFieldsBody2")}</p>
+          {locale === "en" ? (
+            <p className="mt-4 leading-relaxed text-slate-600">
+              To compare a public account&apos;s follower lists over time, use the{" "}
+              <a
+                href="https://igfollowerexporter.com/follower-tracker?utm_source=scaninsta&utm_medium=referral"
+                className="font-semibold text-indigo-600 hover:underline"
+              >
+                Instagram follower tracker
+              </a>.
+            </p>
+          ) : null}
         </div>
       </section>
 

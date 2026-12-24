@@ -198,11 +198,11 @@ export default async function PostViewerPage() {
         <div className="mt-6 flex flex-col items-center gap-4 text-center">
           <Link href={localizedPath(locale, "/")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink1")}</Link>
           <p className="text-slate-600">
-            {locale === "en" ? "For saved Stories, use the " : null}
+            {locale === "en" ? "For saved Stories, you can " : null}
             <Link href={localizedPath(locale, "/highlights-viewer")} className="font-semibold text-indigo-600 hover:text-indigo-700">{t("comparisonLink2")}</Link>
             {locale === "en" ? (
               <>
-                . For Stories that are still live, use{" "}
+                {" on the account’s public profile. For Stories that are still live, use "}
                 <Link href="/anonymous-story-viewer" className="font-semibold text-indigo-600 hover:text-indigo-700">the anonymous story viewer</Link>.
               </>
             ) : null}
