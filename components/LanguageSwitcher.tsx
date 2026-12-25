@@ -47,8 +47,8 @@ export default function LanguageSwitcher() {
   }, []);
 
   function handleLocaleChange(newLocale: Locale) {
-    const blogPath = pathname === "/blog" || pathname.startsWith("/blog/");
-    router.replace(blogPath && newLocale !== "en" ? "/" : pathname, { locale: newLocale });
+    const englishOnly = pathname === "/tagged-viewer" || pathname === "/blog" || pathname.startsWith("/blog/");
+    router.replace(englishOnly && newLocale !== "en" ? "/" : pathname, { locale: newLocale });
     setOpen(false);
   }
 

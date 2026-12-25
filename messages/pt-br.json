@@ -126,6 +126,8 @@
     "home": "início"
   },
   "nav": {
+    "tools": "Ferramentas",
+    "instapvAlternativeShort": "Alternativa ao InstaPV",
     "followerTracker": "Rastreador de seguidores",
     "profileViewer": "Perfil",
     "postViewer": "Publicações",

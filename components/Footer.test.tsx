@@ -43,6 +43,7 @@ describe("Footer", () => {
       ["Post Viewer", "/post-viewer"],
       ["Comment Viewer", "/comment-viewer"],
       ["Highlights Viewer", "/highlights-viewer"],
+      ["Tagged Viewer", "/tagged-viewer"],
       ["Anonymous Story Viewer", "/anonymous-story-viewer"],
     ]) {
       expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
@@ -64,6 +65,7 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Highlights Viewer" }).getAttribute("href")).toBe("/fr/highlights-viewer");
     expect(screen.queryByRole("link", { name: "Blog" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Compare viewers" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tagged Viewer" })).toBeNull();
   });
 
   it("omits untranslated destinations from the Spanish footer", async () => {

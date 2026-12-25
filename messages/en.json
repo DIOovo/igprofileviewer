@@ -127,6 +127,9 @@
     "home": "home"
   },
   "nav": {
+    "tools": "Tools",
+    "instapvAlternativeShort": "InstaPV Alternative",
+    "taggedViewer": "Tagged Viewer",
     "followerTracker": "Follower Tracker",
     "profileViewer": "Profile Viewer",
     "postViewer": "Post Viewer",

@@ -35,33 +35,26 @@ afterEach(() => {
 });
 
 describe("Header account navigation", () => {
-  it("links to every Viewer in order before Pricing in desktop and mobile navigation", () => {
+  it("groups the six English viewer destinations in Tools in every layout", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
-    render(<Header />);
-    const profiles = screen.getAllByRole("link", { name: "Profile Viewer" });
-    const posts = screen.getAllByRole("link", { name: "Post Viewer" });
-    const comments = screen.getAllByRole("link", { name: "Comment Viewer" });
-    const highlights = screen.getAllByRole("link", { name: "Highlights Viewer" });
-    const stories = screen.getAllByRole("link", { name: "Anonymous Story Viewer" });
-    const pricing = screen.getAllByRole("link", { name: "Pricing" });
-    expect(profiles.every((link) => link.getAttribute("href") === "/")).toBe(true);
-    expect(posts.every((link) => link.getAttribute("href") === "/post-viewer")).toBe(true);
-    expect(comments.every((link) => link.getAttribute("href") === "/comment-viewer")).toBe(true);
-    expect(highlights.every((link) => link.getAttribute("href") === "/highlights-viewer")).toBe(true);
-    expect(stories.every((link) => link.getAttribute("href") === "/anonymous-story-viewer")).toBe(true);
-    expect(pricing.every((link) => link.getAttribute("href") === "/pricing")).toBe(true);
-    expect(profiles[0].compareDocumentPosition(posts[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(posts[0].compareDocumentPosition(comments[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(comments[0].compareDocumentPosition(highlights[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(highlights[0].compareDocumentPosition(stories[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(stories[0].compareDocumentPosition(pricing[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getAllByText("Menu")).toHaveLength(2);
+    const { container } = render(<Header />);
+    const expected = ["/", "/post-viewer", "/comment-viewer", "/highlights-viewer", "/anonymous-story-viewer", "/tagged-viewer"];
+    const sections = [...container.querySelectorAll("nav[data-header-navigation]")];
+    expect(sections).toHaveLength(3);
+    for (const section of sections) {
+      const tools = section.querySelector("details[data-header-tools]");
+      expect(tools?.querySelector("summary")?.textContent).toBe("Tools");
+      expect([...tools!.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(expected);
+      expect([...section.querySelectorAll(":scope > a")].map((link) => link.getAttribute("href")))
+        .toEqual(expect.arrayContaining(["/#features", "/#how-it-works", "/#faq", "/blog", "/instapv-alternative"]));
+      expect(section.querySelector('a[href="/pricing"]')).toBeNull();
+    }
   });
 
   it("links to the InstaPV alternative page in all three navigation layouts", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    const links = screen.getAllByRole("link", { name: "Is InstaPV down? What still works" });
+    const links = screen.getAllByRole("link", { name: "InstaPV Alternative" });
     expect(links).toHaveLength(3);
     expect(links.every((link) => link.getAttribute("href") === "/instapv-alternative")).toBe(true);
   });
@@ -77,6 +70,7 @@ describe("Header account navigation", () => {
     mocks.useLocale.mockReturnValue("de");
     rerender(<Header />);
     expect(screen.queryByRole("link", { name: "Blog" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tagged Viewer" })).toBeNull();
   });
 
   it("omits untranslated pages in all three Spanish header menus", () => {
@@ -92,17 +86,21 @@ describe("Header account navigation", () => {
       expect(hrefs).not.toContain("/comment-viewer");
       expect(hrefs).not.toContain("/highlights-viewer");
       expect(hrefs).not.toContain("/instapv-alternative");
+      expect(hrefs).not.toContain("/tagged-viewer");
     }
   });
 
-  it("keeps a branded Pricing link directly visible in the mobile header", () => {
+  it("keeps Pricing directly available with the same text treatment on mobile and desktop", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
     render(<Header />);
-    const mobilePricing = screen.getAllByRole("link", { name: "Pricing" })
-      .find((link) => link.className.includes("sm:hidden"));
-    expect(mobilePricing).toBeTruthy();
-    expect(mobilePricing?.className).toContain("bg-indigo-600");
-    expect(mobilePricing?.className).toContain("text-white");
+    const pricingLinks = screen.getAllByRole("link", { name: "Pricing" });
+    expect(pricingLinks).toHaveLength(2);
+    expect(pricingLinks.some((link) => link.classList.contains("sm:hidden"))).toBe(true);
+    for (const link of pricingLinks) {
+      expect(link.getAttribute("href")).toBe("/pricing");
+      expect(link.classList.contains("text-slate-600")).toBe(true);
+      expect(link.classList.contains("min-h-10")).toBe(true);
+    }
   });
   it("uses My Account as the signed-out entry to the account sign-in flow", () => {
     mocks.useSession.mockReturnValue({ data: null, isPending: false });
@@ -231,6 +229,25 @@ describe("Mobile menu dismissal", () => {
     expect(event.defaultPrevented).toBe(false);
     menu.open = true;
     fireEvent.click(menu.querySelector("a")!);
+    expect(menu.open).toBe(false);
+  });
+
+  it("closes the inner Tools group first with Escape and dismisses both menus on tool navigation", () => {
+    mocks.useSession.mockReturnValue({ data: null });
+    const { container } = render(<Header />);
+    const menu = container.querySelector<HTMLDetailsElement>('details.sm\\:hidden')!;
+    const tools = menu.querySelector<HTMLDetailsElement>("details[data-header-tools]")!;
+    const tagged = tools.querySelector('a[href="/tagged-viewer"]')!;
+    menu.open = true;
+    tools.open = true;
+    fireEvent.keyDown(tagged, { key: "Escape" });
+    expect(tools.open).toBe(false);
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(tools.querySelector("summary"));
+
+    tools.open = true;
+    fireEvent.click(tagged);
+    expect(tools.open).toBe(false);
     expect(menu.open).toBe(false);
   });
 

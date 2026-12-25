@@ -10,6 +10,7 @@ const FOOTER_LINK_KEYS = [
   { href: "/comment-viewer", key: "commentViewer" },
   { href: "/highlights-viewer", key: "highlightsViewer" },
   { href: "/anonymous-story-viewer", key: "anonymousStoryViewer" },
+  { href: "/tagged-viewer", key: "taggedViewer" },
   { href: "/about", key: "about" },
   { href: "/privacy", key: "privacy" },
   { href: "/terms", key: "terms" },
@@ -27,7 +28,7 @@ export default async function Footer() {
     getLocale(),
   ]);
   const footerLinks = FOOTER_LINK_KEYS
-    .filter(({ href }) => (locale === "en" || (href !== "/blog" && href !== "/vs")) && isNavigationLinkVisible(locale, href));
+    .filter(({ href }) => (locale === "en" || (href !== "/blog" && href !== "/vs" && href !== "/tagged-viewer")) && isNavigationLinkVisible(locale, href));
 
   return (
     <footer className="border-t border-slate-200 bg-white">
@@ -58,7 +59,7 @@ export default async function Footer() {
               >
                 {link.key === "blog" ? "Blog"
                   : link.key === "comparisons" ? "Compare viewers"
-                  : link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1 }
+                  : link.key in { postViewer: 1, commentViewer: 1, highlightsViewer: 1, anonymousStoryViewer: 1, taggedViewer: 1 }
                     ? tNav(link.key as any)
                     : t(link.key as any)}
               </FooterLink>
