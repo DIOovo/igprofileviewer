@@ -8,6 +8,7 @@ import watchHighlightsWithoutAccount from "./blog/how-to-watch-instagram-highlig
 import readCommentsWithoutAccount from "./blog/how-to-read-instagram-comments-without-account";
 import openPostFromLink from "./blog/how-to-open-an-instagram-post-from-a-link";
 import viewerVsFakeAccount from "./blog/instagram-viewer-vs-fake-account";
+import viewerLimits from "./blog/what-instagram-viewers-cannot-show";
 
 export type BlogParagraph = string | readonly (string | { href: string; label: string })[];
 
@@ -22,6 +23,7 @@ export interface BlogPost {
 }
 
 export const blogPosts: readonly BlogPost[] = [
+  viewerLimits,
   viewerVsFakeAccount,
   openPostFromLink,
   readCommentsWithoutAccount,
