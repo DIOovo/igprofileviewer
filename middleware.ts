@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getNeonAuthConfig } from "@/lib/auth/config";
 import { locales, defaultLocale } from "@/i18n/config";
 import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/analytics/internal";
+import { getSiteBridgeSecret, SITE_BRIDGE_PATH, SITE_BRIDGE_RESPONSE_HEADERS } from "@/lib/site-bridge/config";
 
 function isEnglishOnlyViewerPath(path: string) {
   return path === "/tagged-viewer" || path === "/vs" || path.startsWith("/vs/");
@@ -28,6 +29,18 @@ function buildAuthMiddleware() {
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === SITE_BRIDGE_PATH) {
+    // Let the signed POST bypass locale, account, and analytics middleware.
+    if (request.method === "POST") return NextResponse.next();
+    if (!getSiteBridgeSecret()) {
+      return new NextResponse(null, { status: 404, headers: SITE_BRIDGE_RESPONSE_HEADERS });
+    }
+    // App Router would otherwise synthesize a successful OPTIONS response.
+    return new NextResponse(null, {
+      status: 405,
+      headers: { ...SITE_BRIDGE_RESPONSE_HEADERS, Allow: "POST" },
+    });
+  }
   if (pathname === "/internal" || pathname.startsWith("/internal/")) {
     return NextResponse.next();
   }
@@ -75,6 +88,7 @@ export default async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/site-bridge",
     "/auth/complete",
     "/((?!api|_next|_vercel|.*\\..*).*)",
   ],

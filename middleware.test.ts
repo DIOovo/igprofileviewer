@@ -35,14 +35,32 @@ afterEach(() => {
 
 describe("middleware matcher", () => {
   it("covers /auth/complete and locale-routed pages", () => {
-    expect(config.matcher).toHaveLength(2);
-    expect(config.matcher[0]).toBe("/auth/complete");
-    expect(config.matcher[1]).toContain("_next");
-    expect(config.matcher[1]).toContain(".*\\..*");
+    expect(config.matcher).toHaveLength(3);
+    expect(config.matcher).toContain("/api/site-bridge");
+    expect(config.matcher).toContain("/auth/complete");
+    expect(config.matcher[2]).toContain("_next");
+    expect(config.matcher[2]).toContain(".*\\..*");
   });
 });
 
 describe("middleware behavior", () => {
+  it("skips site middleware for bridge POST and gates other methods", async () => {
+    const url = "https://scaninsta.com/api/site-bridge?internal=1";
+    process.env.SITE_BRIDGE_SECRET = "";
+    expect((await configExport(new NextRequest(url, { method: "GET" }))).status).toBe(404);
+    process.env.SITE_BRIDGE_SECRET = "k".repeat(64);
+    for (const method of ["GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
+      const result = await configExport(new NextRequest(url, { method }));
+      expect(result.status).toBe(405);
+      expect(result.headers.get("allow")).toBe("POST");
+      expect(result.headers.get("cache-control")).toBe("no-store");
+    }
+    const post = await configExport(new NextRequest(url, { method: "POST" }));
+    expect(post.headers.get("x-middleware-next")).toBe("1");
+    expect(mocks.createIntlMiddleware).not.toHaveBeenCalled();
+    expect(mocks.createNeonAuth).not.toHaveBeenCalled();
+  });
+
   it("routes auth requests through Neon Auth middleware when configured", async () => {
     process.env.NEON_AUTH_BASE_URL = "https://auth.example.com";
     process.env.NEON_AUTH_COOKIE_SECRET = "x".repeat(32);
