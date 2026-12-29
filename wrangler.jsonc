@@ -26,6 +26,12 @@
       "preview_urls": false,
       "routes": [{ "pattern": "scaninsta.com/*", "zone_name": "scaninsta.com" }],
       "images": { "binding": "IMAGES" },
+      "d1_databases": [{
+        "binding": "BLOG_DB",
+        "database_name": "scaninsta-blog-content",
+        "database_id": "89e165d5-9342-4acf-8644-705aa57427e6",
+        "migrations_dir": "db/blog"
+      }],
       "triggers": { "crons": ["0 1 * * *", "17 3 * * *"] },
       "vars": {
         "SCANINSTA_DEPLOYMENT_ENV": "production",
