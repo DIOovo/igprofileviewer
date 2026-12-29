@@ -182,8 +182,8 @@ describe("Site Bridge v1", () => {
         expect(item).not.toHaveProperty("content");
         const get = await readSigned(signedRequest("content_get", { type: "post", id: item.id }));
         expect(get.data.rev).toBe(item.rev);
-        expect(get.data.content).toMatch(/^<p>.+<\/p>/);
-        expect(get.data.content).toContain("<h2>");
+        expect(get.data.content).toMatch(/^<p(?: class="mt-3")?>.+<\/p>/);
+        expect(get.data.content).toContain("<h2");
         ids.push(item.id);
       }
       cursor = data.next_cursor;

@@ -28,8 +28,8 @@ describe("InstaPV alternative page", () => {
     }
   });
 
-  it("adds only the English URL to the sitemap", () => {
-    const paths = sitemap().map((entry) => new URL(entry.url).pathname);
+  it("adds only the English URL to the sitemap", async () => {
+    const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
     expect(paths).toContain("/instapv-alternative");
     expect(paths).not.toContain("/de/instapv-alternative");
     expect(paths).not.toContain("/fr/instapv-alternative");

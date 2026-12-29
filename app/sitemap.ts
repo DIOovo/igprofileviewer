@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { blogPosts } from "@/lib/blog";
+import { bridgeDate } from "@/lib/blog/record";
+import { listPublicBlogPosts } from "@/lib/blog/store";
 import { site } from "@/lib/site";
 import { locales, localeLangTags } from "@/i18n/config";
 import { localizedPath } from "@/lib/auth/paths";
@@ -10,7 +11,9 @@ import {
   type PagePath,
 } from "@/lib/i18n/published-pages";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemap: MetadataRoute.Sitemap = [];
 
   for (const path of allPagePaths) {
@@ -39,9 +42,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const blogEntries = blogPosts.map((post) => ({
+  const blogEntries = (await listPublicBlogPosts(true)).map((post) => ({
     url: `${site.url}/blog/${post.slug}`,
-    lastModified: post.modified ?? post.published,
+    lastModified: bridgeDate(post.updated_at),
   }));
   const latestBlogChange = blogEntries.map(({ lastModified }) => lastModified).sort().at(-1);
 

@@ -36,14 +36,16 @@ export const blogPosts: readonly BlogPost[] = [
 
 export const blogAuthor = "ScanInsta Editorial";
 
-export function buildBlogMetadata(path: string, title: string, description: string, type: "website" | "article"): Metadata {
+export function buildBlogMetadata(path: string, title: string, description: string, type: "website" | "article", options: { noindex?: boolean; image?: string } = {}): Metadata {
   const url = `${site.url}${path}`;
   return {
     title,
     description,
     alternates: { canonical: url, languages: { en: url, "x-default": url } },
-    robots: { index: true, follow: true },
-    openGraph: { type, url, title, description, locale: "en", siteName: site.name },
+    robots: { index: !options.noindex, follow: true },
+    openGraph: { type, url, title, description, locale: "en", siteName: site.name,
+      ...(options.image ? { images: [new URL(options.image, site.url).href] } : {}),
+    },
     twitter: { card: "summary", title, description },
   };
 }

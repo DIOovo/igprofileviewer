@@ -16,6 +16,20 @@ function reject(status: 401 | 413, code: string, message: string): Response {
   });
 }
 
+async function dispatchBeforeTimeout(payload: unknown, signal: AbortSignal) {
+  signal.throwIfAborted();
+  let cancel: () => void = () => undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    cancel = () => reject(signal.reason);
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+  try {
+    return await Promise.race([dispatchBridgeOperation(payload, signal), timeout]);
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
   const secret = getSiteBridgeSecret();
   const timestamp = request.headers.get("x-bridge-timestamp");
@@ -52,7 +66,7 @@ export async function POST(request: Request): Promise<Response> {
       return signedResponse(secret, nonce, failure("bad_args", "The request body must be valid UTF-8 JSON."));
     }
 
-    return signedResponse(secret, nonce, dispatchBridgeOperation(requestPayload));
+    return signedResponse(secret, nonce, await dispatchBeforeTimeout(requestPayload, deadline));
   } catch {
     return signedResponse(secret, nonce, failure("server_error", "Site Bridge could not complete the request."));
   }

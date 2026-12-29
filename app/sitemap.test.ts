@@ -4,8 +4,8 @@ import { comparisonPaths } from "@/lib/viewer-comparisons";
 import sitemap from "./sitemap";
 
 describe("sitemap", () => {
-  it("includes English URLs and published localized pages", () => {
-    const paths = sitemap().map((entry) => new URL(entry.url).pathname);
+  it("includes English URLs and published localized pages", async () => {
+    const paths = (await sitemap()).map((entry) => new URL(entry.url).pathname);
     expect(paths).toContain("/");
     expect(paths).toContain("/about");
     expect(paths).toContain("/pricing");
@@ -44,8 +44,8 @@ describe("sitemap", () => {
     expect(paths).not.toContain("/es/highlights-viewer");
   });
 
-  it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", () => {
-    const entries = sitemap();
+  it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", async () => {
+    const entries = await sitemap();
     expect(entries).toHaveLength(36 + blogPosts.length + comparisonPaths.length);
     const sitemapUrls = entries.flatMap(({ url, alternates }) => [
       url,
@@ -60,8 +60,8 @@ describe("sitemap", () => {
     }
   });
 
-  it("automatically publishes the English blog and article dates", () => {
-    const entries = sitemap().filter(({ url }) => /^\/blog(?:\/|$)/.test(new URL(url).pathname));
+  it("automatically publishes the English blog and article dates", async () => {
+    const entries = (await sitemap()).filter(({ url }) => /^\/blog(?:\/|$)/.test(new URL(url).pathname));
     expect(entries).toHaveLength(blogPosts.length + 1);
     for (const post of blogPosts) {
       const url = `https://scaninsta.com/blog/${post.slug}`;
@@ -75,19 +75,19 @@ describe("sitemap", () => {
       url: "https://scaninsta.com/blog",
       lastModified: blogPosts.map((post) => post.modified ?? post.published).sort().at(-1),
     });
-    expect(sitemap().some(({ url }) => /^\/(de|fr|pt-br|es)\/blog(?:\/|$)/.test(new URL(url).pathname))).toBe(false);
+    expect((await sitemap()).some(({ url }) => /^\/(de|fr|pt-br|es)\/blog(?:\/|$)/.test(new URL(url).pathname))).toBe(false);
   });
 
-  it("publishes the viewer comparisons and hub in English only", () => {
-    const entries = sitemap().filter(({ url }) => /\/vs(?:\/|$)/.test(new URL(url).pathname));
+  it("publishes the viewer comparisons and hub in English only", async () => {
+    const entries = (await sitemap()).filter(({ url }) => /\/vs(?:\/|$)/.test(new URL(url).pathname));
     expect(entries.map(({ url }) => new URL(url).pathname)).toEqual(comparisonPaths);
     for (const { url, alternates } of entries) {
       expect(alternates?.languages).toEqual({ en: url, "x-default": url });
     }
   });
 
-  it("includes all four locale alternates for viewer tools", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
+  it("includes all four locale alternates for viewer tools", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/post-viewer");
     expect(entry?.alternates?.languages).toMatchObject({
       "x-default": "https://scaninsta.com/post-viewer",
       en: "https://scaninsta.com/post-viewer",
@@ -97,8 +97,8 @@ describe("sitemap", () => {
     });
   });
 
-  it("includes all four locale alternates for pricing", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/pricing");
+  it("includes all four locale alternates for pricing", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/pricing");
     expect(entry?.alternates?.languages).toMatchObject({
       "x-default": "https://scaninsta.com/pricing",
       en: "https://scaninsta.com/pricing",
@@ -108,8 +108,8 @@ describe("sitemap", () => {
     });
   });
 
-  it("includes all four locale alternates for the homepage", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/");
+  it("includes all four locale alternates for the homepage", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/");
     expect(entry?.alternates?.languages).toMatchObject({
       "x-default": "https://scaninsta.com/",
       en: "https://scaninsta.com/",
@@ -120,13 +120,13 @@ describe("sitemap", () => {
     });
   });
 
-  it("publishes the post viewer weekly with priority 0.8", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/post-viewer");
+  it("publishes the post viewer weekly with priority 0.8", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/post-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
   });
 
-  it("publishes the comment viewer weekly with priority 0.8", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/comment-viewer");
+  it("publishes the comment viewer weekly with priority 0.8", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/comment-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
     expect(entry?.alternates?.languages).toMatchObject({
       "x-default": "https://scaninsta.com/comment-viewer",
@@ -137,13 +137,13 @@ describe("sitemap", () => {
     });
   });
 
-  it("publishes the highlights viewer weekly with priority 0.8", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/highlights-viewer");
+  it("publishes the highlights viewer weekly with priority 0.8", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/highlights-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
   });
 
-  it("publishes the anonymous Story viewer weekly with priority 0.8", () => {
-    const entry = sitemap().find((item) => new URL(item.url).pathname === "/anonymous-story-viewer");
+  it("publishes the anonymous Story viewer weekly with priority 0.8", async () => {
+    const entry = (await sitemap()).find((item) => new URL(item.url).pathname === "/anonymous-story-viewer");
     expect(entry).toMatchObject({ changeFrequency: "weekly", priority: 0.8 });
     expect(entry?.alternates?.languages).toMatchObject({
       "x-default": "https://scaninsta.com/anonymous-story-viewer",

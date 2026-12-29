@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { blogPosts, buildBlogMetadata, formatBlogDate } from "@/lib/blog";
+import { buildBlogMetadata, formatBlogDate } from "@/lib/blog";
+import { bridgeDate } from "@/lib/blog/record";
+import { listPublicBlogPosts } from "@/lib/blog/store";
+
+export const dynamic = "force-dynamic";
 
 const title = "ScanInsta Blog";
 const description = "Practical guides for viewing public Instagram profiles, posts, Stories, Highlights and comments, with steps for checking what is available in your browser.";
@@ -15,6 +19,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
 
 export default async function BlogPage({ params }: BlogPageProps) {
   if ((await params).locale !== "en") notFound();
+  const blogPosts = await listPublicBlogPosts();
 
   return (
     <section className="container-page py-14">
@@ -29,10 +34,12 @@ export default async function BlogPage({ params }: BlogPageProps) {
                   {post.title}
                 </Link>
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.description}</p>
-              <time dateTime={post.published} className="mt-3 block text-sm text-slate-500">
-                {formatBlogDate(post.published)}
-              </time>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
+              {post.published_at && (
+                <time dateTime={bridgeDate(post.published_at)} className="mt-3 block text-sm text-slate-500">
+                  {formatBlogDate(post.published_at)}
+                </time>
+              )}
             </li>
           ))}
         </ul>
