@@ -110,6 +110,11 @@ export default function PrivacyPage() {
             intentionally send Instagram usernames entered into the profile
             lookup tool to Google Analytics.
           </p>
+          <p>
+            When enabled, Microsoft Clarity helps us understand clicks and
+            scrolling. It masks page content in recordings and runs with
+            Clarity cookies disabled.
+          </p>
 
           <h2 className="text-xl font-semibold text-slate-900">
             Advertising

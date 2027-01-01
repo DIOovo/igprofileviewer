@@ -12,7 +12,7 @@ export default async function RootLayout({
 
   return (
     <html lang={localeLangTags[locale]}>
-      <body className="flex min-h-screen flex-col">{children}</body>
+      <body className="flex min-h-screen flex-col" data-clarity-mask="true">{children}</body>
     </html>
   );
 }

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { locales, type Locale } from "@/i18n/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FeedLogWidget from "@/components/FeedLogWidget";
 import PlausibleClickTracker from "@/components/PlausibleClickTracker";
 import PvuvAnalytics from "@/components/PvuvAnalytics";
@@ -125,6 +126,7 @@ export default async function LocaleLayout({
 
           {/* PVUV Analytics */}
           <PvuvAnalytics locale={locale} release={process.env.SCANINSTA_RELEASE_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA} />
+          <ClarityAnalytics />
         </>
       )}
     </>
