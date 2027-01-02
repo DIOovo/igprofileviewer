@@ -7,7 +7,10 @@ import { trackLookupResult, trackPvuv } from "@/lib/pvuv/client";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { BadgeCheck, CircleUserRound, Heart, MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { localizedPath } from "@/lib/auth/paths";
+import { COMMENT_EXPORT_PATH, commentExportRows, commentsToCsv } from "@/lib/comments/export";
+import { normalizeInstagramPostUrl } from "@/lib/post/url";
 import { TURNSTILE_COMMENT_VIEWER_ACTION } from "@/lib/security/turnstile-shared";
 import type {
   CommentSort,
@@ -72,10 +75,30 @@ function CommentCard({ comment, locale }: { comment: InstagramPostComment; local
   );
 }
 
-export default function CommentViewerTool() {
+type ExportFormat = "csv" | "xlsx";
+
+type LoadedComments = {
+  postUrl: string;
+  sort: CommentSort;
+  comments: InstagramPostComment[];
+  total: number | null;
+  page: number;
+  nextPageToken: string | null;
+};
+
+// Pass an already-loaded result through same-tab navigation without another lookup.
+let exportHandoff: LoadedComments | undefined;
+
+export default function CommentViewerTool({
+  exportMode = false,
+  initialPostUrl = "",
+}: {
+  exportMode?: boolean;
+  initialPostUrl?: string;
+} = {}) {
   const t = useTranslations("commentViewer");
   const locale = useLocale();
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialPostUrl);
   const [sort, setSort] = useState<CommentSort>("top");
   const [billingMode, setBillingMode] = useState<CommentBillingMode>("free");
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -90,8 +113,24 @@ export default function CommentViewerTool() {
   const [total, setTotal] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [nextPageToken, setNextPageToken] = useState<string | null>(null);
+  const [loadedSort, setLoadedSort] = useState<CommentSort>("top");
+  const [downloadFormat, setDownloadFormat] = useState<ExportFormat | null>(null);
+  const [downloadFailed, setDownloadFailed] = useState(false);
   const operationIdRef = useRef<string | null>(null);
   const operationTargetRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!exportMode || !exportHandoff || exportHandoff.postUrl !== initialPostUrl) return;
+    const data = exportHandoff;
+    exportHandoff = undefined;
+    setComments(data.comments);
+    setPostUrl(data.postUrl);
+    setSort(data.sort);
+    setLoadedSort(data.sort);
+    setTotal(data.total);
+    setPage(data.page);
+    setNextPageToken(data.nextPageToken);
+  }, [exportMode, initialPostUrl]);
 
   useEffect(() => {
     fetch("/api/turnstile/config", { cache: "no-store" })
@@ -127,6 +166,7 @@ export default function CommentViewerTool() {
     }
 
     setLoading(true);
+    setDownloadFailed(false);
     setComments([]);
     setPostUrl(null);
     setTotal(null);
@@ -153,6 +193,7 @@ export default function CommentViewerTool() {
       if (next.ok) {
         setComments(next.comments);
         setPostUrl(next.postUrl);
+        setLoadedSort(next.sort);
         setTotal(next.total);
         setPage(next.page);
         setNextPageToken(next.nextPageToken);
@@ -202,7 +243,33 @@ export default function CommentViewerTool() {
     }
   }
 
-  const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(localizedPath(locale, "/comment-viewer"))}`;
+  async function download(format: ExportFormat) {
+    if (!postUrl || comments.length === 0 || downloadFormat) return;
+    const shortcode = normalizeInstagramPostUrl(postUrl)?.shortcode ?? "post";
+    setDownloadFormat(format);
+    setDownloadFailed(false);
+    try {
+      const file = format === "csv"
+        ? new Blob([commentsToCsv(comments)], { type: "text/csv;charset=utf-8" })
+        : await (await import("write-excel-file/universal-single-thread")).default(commentExportRows(comments)).toBlob();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "instagram-comments-" + shortcode + "." + format;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      trackPvuv("comment_export_download", { format, rows: comments.length });
+    } catch {
+      setDownloadFailed(true);
+    } finally {
+      setDownloadFormat(null);
+    }
+  }
+
+  const publicPost = exportMode ? normalizeInstagramPostUrl(input)?.url : undefined;
+  const exportReturnPath = publicPost ? COMMENT_EXPORT_PATH + "?post=" + encodeURIComponent(publicPost) : COMMENT_EXPORT_PATH;
+  const returnPath = exportMode ? exportReturnPath : localizedPath(locale, "/comment-viewer");
+  const signInHref = `${localizedPath(locale, "/auth/sign-in")}?returnTo=${encodeURIComponent(returnPath)}`;
   const errorMessage = result && !result.ok
     ? result.error.code === "FREE_COMMENT_DAILY_LIMIT_REACHED"
       ? t("tool.freeUsed")
@@ -310,11 +377,44 @@ export default function CommentViewerTool() {
               <p className="text-sm text-slate-500">{t("tool.resultsFor")}</p>
               <a href={postUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate font-semibold text-indigo-700 hover:text-indigo-800">{postUrl}</a>
             </div>
-            <dl className="flex shrink-0 gap-5 text-sm">
-              <div><dt className="text-slate-500">{t("tool.loaded")}</dt><dd className="font-semibold text-slate-900">{comments.length.toLocaleString(locale)}</dd></div>
-              <div><dt className="text-slate-500">{t("tool.total")}</dt><dd className="font-semibold text-slate-900">{total?.toLocaleString(locale) ?? t("tool.notAvailable")}</dd></div>
-            </dl>
+            <div className="flex flex-wrap items-end gap-4">
+              <dl className="flex shrink-0 gap-5 text-sm">
+                <div><dt className="text-slate-500">{t("tool.loaded")}</dt><dd className="font-semibold text-slate-900">{comments.length.toLocaleString(locale)}</dd></div>
+                <div><dt className="text-slate-500">{t("tool.total")}</dt><dd className="font-semibold text-slate-900">{total?.toLocaleString(locale) ?? t("tool.notAvailable")}</dd></div>
+              </dl>
+              {!exportMode && locale === "en" && comments.length > 0 ? (
+                <Link
+                  href={{ pathname: COMMENT_EXPORT_PATH, query: { post: postUrl } }}
+                  onNavigate={() => {
+                    exportHandoff = { postUrl, sort: loadedSort, comments, total, page, nextPageToken };
+                  }}
+                  className="rounded-lg border border-indigo-200 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+                >
+                  Export
+                </Link>
+              ) : null}
+            </div>
           </div>
+
+          {exportMode && comments.length > 0 ? (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left">
+              <div className="flex flex-wrap gap-2">
+                {(["csv", "xlsx"] as const).map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    disabled={downloadFormat !== null}
+                    onClick={() => { void download(format); }}
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-400"
+                  >
+                    {downloadFormat === format ? "Preparing…" : format === "csv" ? "Download CSV" : "Download Excel"}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-600">Downloads include the {comments.length.toLocaleString(locale)} comments in these results. No extra Credits for the file.</p>
+              {downloadFailed ? <p role="alert" className="mt-2 text-sm text-amber-800">The file could not be downloaded. Try again.</p> : null}
+            </div>
+          ) : null}
 
           {comments.length > 0 ? (
             <div className="mt-4 space-y-3">

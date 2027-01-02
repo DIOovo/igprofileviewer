@@ -7,6 +7,19 @@ vi.mock("next-intl", async () => {
   const { getT } = await import("@/tests/intl-helpers");
   return { useTranslations: (ns: string) => getT(ns), useLocale: () => "en" };
 });
+vi.mock("next/link", () => ({
+  default: ({ href, children, onNavigate }: {
+    href: string | { pathname: string; query: { post: string } };
+    children: string;
+    onNavigate?: () => void;
+  }) => (
+    <a href={typeof href === "string" ? href : href.pathname + "?post=" + encodeURIComponent(href.query.post)} onClick={(event) => {
+      event.preventDefault();
+      onNavigate?.();
+    }}>{children}</a>
+  ),
+}));
+
 vi.mock("./TurnstileWidget", () => ({
   default: ({ onTokenChange }: { onTokenChange: (token: string) => void }) => (
     <button type="button" onClick={() => onTokenChange("fresh-token")}>Verify</button>
@@ -18,6 +31,7 @@ vi.mock("./MediaImage", () => ({
 }));
 
 import CommentViewerTool from "./CommentViewerTool";
+import { commentsToCsv } from "@/lib/comments/export";
 
 const comment = {
   id: "comment-1",
@@ -172,5 +186,36 @@ describe("CommentViewerTool", () => {
     expect(freeBody).toMatchObject({ billingMode: "free" });
     expect(paidBody).toMatchObject({ billingMode: "credits" });
     expect(paidBody.operationId).not.toBe(freeBody.operationId);
+  });
+  it("hands loaded comments to the export page without repeating the lookup", async () => {
+    const postUrl = "https://www.instagram.com/p/ABC/";
+    const fetchMock = vi.fn((url: string) => Promise.resolve(Response.json(
+      url === "/api/turnstile/config" ? { siteKey: "site-key" } : {
+        ok: true, postUrl, sort: "recent", comments: [comment], total: 16, page: 1,
+        hasMore: true, nextPageToken: "signed-page-two",
+      },
+    )));
+    vi.stubGlobal("fetch", fetchMock);
+    const viewer = render(<CommentViewerTool initialPostUrl={postUrl} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Verify" }));
+    fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
+    const link = await screen.findByRole("link", { name: "Export" });
+    expect(link.getAttribute("href")).toBe("/instagram-comments-export?post=" + encodeURIComponent(postUrl));
+    fireEvent.click(link);
+    viewer.unmount();
+
+    render(<CommentViewerTool exportMode initialPostUrl={postUrl} />);
+    expect(await screen.findByText("First public comment")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download CSV" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download Excel" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Load More — 5 Credits" })).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => url).filter((url) => url === "/api/comments")).toHaveLength(1);
+  });
+
+  it("escapes spreadsheet formulas, embedded quotes and Unicode in CSV", () => {
+    const value = commentsToCsv([{ ...comment, text: "  =HYPERLINK(\"url\")\n你好" }]);
+    expect(value).toContain("\"'  =HYPERLINK(\"\"url\"\")\n你好\"");
+    expect(value).toContain('"2026-10-29T10:00:00Z",3,1,');
+    expect(value.charCodeAt(0)).toBe(0xFEFF);
   });
 });

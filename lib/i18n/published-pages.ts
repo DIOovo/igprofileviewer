@@ -10,6 +10,7 @@ export type PagePath =
   | "/pricing"
   | "/post-viewer"
   | "/comment-viewer"
+  | "/instagram-comments-export"
   | "/tagged-viewer"
   | "/follower-tracker"
   | "/highlights-viewer"
@@ -29,6 +30,7 @@ export const allPagePaths: PagePath[] = [
   "/pricing",
   "/post-viewer",
   "/comment-viewer",
+  "/instagram-comments-export",
   "/tagged-viewer",
   "/highlights-viewer",
   "/anonymous-story-viewer",

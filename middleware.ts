@@ -8,7 +8,7 @@ import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/analytics/internal";
 import { getSiteBridgeSecret, SITE_BRIDGE_PATH, SITE_BRIDGE_RESPONSE_HEADERS } from "@/lib/site-bridge/config";
 
 function isEnglishOnlyViewerPath(path: string) {
-  return path === "/tagged-viewer" || path === "/vs" || path.startsWith("/vs/");
+  return path === "/tagged-viewer" || path === "/instagram-comments-export" || path === "/vs" || path.startsWith("/vs/");
 }
 
 function buildIntlMiddleware(alternateLinks: boolean) {

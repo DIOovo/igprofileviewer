@@ -12,6 +12,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/post-viewer");
     expect(paths.filter((path) => path.endsWith("/tagged-viewer"))).toEqual(["/tagged-viewer"]);
     expect(paths).toContain("/comment-viewer");
+    expect(paths.filter((path) => path.endsWith("/instagram-comments-export"))).toEqual(["/instagram-comments-export"]);
     expect(paths).toContain("/highlights-viewer");
     expect(paths).toContain("/anonymous-story-viewer");
     expect(paths).toContain("/instapv-alternative");
@@ -46,7 +47,7 @@ describe("sitemap", () => {
 
   it("lists the canonical site and blog URLs and excludes Follower Tracker across all locales", async () => {
     const entries = await sitemap();
-    expect(entries).toHaveLength(36 + blogPosts.length + comparisonPaths.length);
+    expect(entries).toHaveLength(37 + blogPosts.length + comparisonPaths.length);
     const sitemapUrls = entries.flatMap(({ url, alternates }) => [
       url,
       ...Object.values(alternates?.languages ?? {}),

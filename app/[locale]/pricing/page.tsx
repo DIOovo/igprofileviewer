@@ -291,6 +291,12 @@ export default async function PricingPage() {
         <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white px-6 py-5 text-center shadow-sm">
           <h2 className="text-lg font-semibold text-slate-900">{t("creditsUsageTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("creditsUsageSummary")}</p>
+          {locale === "en" ? (
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <Link href="/instagram-comments-export" className="font-semibold text-indigo-700 hover:underline">Instagram comment exports</Link>{" "}
+              include the first available page on your daily free lookup. Each additional page with new comments costs 5 Credits, and CSV and Excel downloads have no extra charge.
+            </p>
+          ) : null}
         </div>
       </section>
 
