@@ -2,11 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useAccountBalance } from "./useEntitlementGate";
+import type { Currency } from "@/lib/currency";
 import QuotaUpgradeLink from "./QuotaUpgradeLink";
 
 const actionClass = "inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function ProfileFreeLookupNotice({
+  currency,
   siteBudgetReached,
   code,
   freeResetsAt,
@@ -15,6 +17,7 @@ export default function ProfileFreeLookupNotice({
   onSignIn,
   onUseCredit,
 }: {
+  currency: Currency;
   siteBudgetReached: boolean;
   code: string;
   freeResetsAt?: string;
@@ -39,7 +42,7 @@ export default function ProfileFreeLookupNotice({
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-        <QuotaUpgradeLink tool="profile" code={code} />
+        <QuotaUpgradeLink tool="profile" code={code} currency={currency} />
         {signedIn && balance && balance.creditsRemaining > 0 ? (
           <button type="button" onClick={onUseCredit} disabled={!verificationReady} className={actionClass}>
             {t("useOneCredit")}

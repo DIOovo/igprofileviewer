@@ -32,6 +32,7 @@ interface BillingCheckoutButtonProps {
   currency?: Currency;
   returnTo?: ToolReturnTo;
   source?: CheckoutEventSource;
+  onCheckoutStart?: () => void;
 }
 
 async function readPassBalance(): Promise<number | null> {
@@ -58,6 +59,7 @@ export default function BillingCheckoutButton({
   currency,
   returnTo,
   source = "pricing",
+  onCheckoutStart,
 }: BillingCheckoutButtonProps) {
   const t = useTranslations("pricing");
   const locale = useLocale();
@@ -103,6 +105,7 @@ export default function BillingCheckoutButton({
 
     // Fire on the click that starts the purchase, not only after success.
     trackPlausible(TRACKING_EVENTS.pricingClick, { ...baseProps, source });
+    onCheckoutStart?.();
 
     const safeReturnTo = normalizeToolReturnTo(
       returnTo ?? window.location.pathname,

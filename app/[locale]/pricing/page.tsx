@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import PricingPlans from "@/components/PricingPlans";
 import CurrencySwitcher from "@/components/CurrencySwitcher";
 import JsonLd from "@/components/JsonLd";
+import BrazilPaymentDialog from "@/components/BrazilPaymentDialog";
 import BillingCheckoutButton from "@/components/BillingCheckoutButton";
 import { skuForCreditPack } from "@/lib/billing/products";
 import {
@@ -81,7 +82,7 @@ export default async function PricingPage() {
   const freeTierEnabled = await isFreeTierEnabled();
   const currency = await resolveCurrency(locale);
   const provider = billingProvider();
-  const showBrazilPaymentNotice =
+  const showBrazilPaymentDialog =
     provider === "waffo" && locale === "pt-br" && (await headers()).get("x-vercel-ip-country") === "BR";
   const profileSearchHref = `${localizedPath(locale, "/")}#search`;
 
@@ -101,6 +102,7 @@ export default async function PricingPage() {
 
   return (
     <>
+      {showBrazilPaymentDialog && <BrazilPaymentDialog currency={currency} />}
       <JsonLd
         data={[
           buildFaqPageSchema(faqItems),
@@ -184,9 +186,6 @@ export default async function PricingPage() {
                           currency={currency}
                           className="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                         />
-                        {showBrazilPaymentNotice && (
-                          <p className="mt-2 text-sm text-slate-600">{t("creditPackBrazilPaymentNotice")}</p>
-                        )}
                       </div>
                     ) : null}
                   </div>

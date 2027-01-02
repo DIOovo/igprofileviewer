@@ -76,7 +76,7 @@ export default async function CommentViewerPage() {
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 sm:text-lg">{t("subtitle")}</p>
           </div>
           <div className="mt-7"><ToolNavigation active="comments" /></div>
-          <div className="mt-6"><CommentViewerTool /></div>
+          <div className="mt-6"><CommentViewerTool currency={currency} /></div>
         </div>
       </section>
 

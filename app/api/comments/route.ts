@@ -1,3 +1,4 @@
+import { PAID_VIEWER_CREDIT_COST } from "@/lib/entitlements/viewer-costs";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
@@ -34,7 +35,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 20_000;
-const PAGE_CREDITS = 5;
+const PAGE_CREDITS = PAID_VIEWER_CREDIT_COST.comment;
 const FREE_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

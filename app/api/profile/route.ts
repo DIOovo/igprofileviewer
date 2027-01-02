@@ -1,3 +1,4 @@
+import { PAID_VIEWER_CREDIT_COST } from "@/lib/entitlements/viewer-costs";
 import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { CHROME_PROFILE_DAILY_LIMIT, CHROME_PROFILE_PROVIDER_DAILY_LIMIT, getChromeProfileOffer } from "@/lib/experiments/chrome-profile";
@@ -386,7 +387,7 @@ export async function POST(request: Request) {
       operationId: passOperationId,
       operation: "profile_lookup",
       requestFingerprint: usernameHash,
-      credits: 1,
+      credits: PAID_VIEWER_CREDIT_COST.profile,
     });
     if (!reserved.ok) {
       if (isPassReservationFailure(reserved)) {
@@ -480,7 +481,7 @@ export async function POST(request: Request) {
       accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
       usernameHash,
-      credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
+      credits: paymentMethod === "pass" || providerFailure ? 0 : PAID_VIEWER_CREDIT_COST.profile,
       operation: "profile_lookup",
       cacheHit: lookup.cacheHit,
       plan: identity.plan,

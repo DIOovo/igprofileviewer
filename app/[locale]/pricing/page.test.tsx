@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -268,20 +268,39 @@ describe("Pricing page (free tier enabled)", () => {
     { locale: "pt-br", country: "PT", provider: "waffo", visible: false },
     { locale: "pt-br", country: null, provider: "waffo", visible: false },
     { locale: "pt-br", country: "BR", provider: "dodo", visible: false },
-  ])("shows the Brazilian pack notice for $locale / $country / $provider only when eligible", async ({ locale, country, provider, visible }) => {
+  ])("shows one Brazilian payment dialog for $locale / $country / $provider only when eligible", async ({ locale, country, provider, visible }) => {
     mockLocale.value = locale;
     if (country) mockRequestHeaders.set("x-vercel-ip-country", country);
     vi.stubEnv("BILLING_PROVIDER", provider);
+    sessionStorage.clear();
+    const show = HTMLDialogElement.prototype.showModal;
+    const close = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event("close"));
+    };
     try {
-      await renderPage();
-      const notices = screen.queryAllByText("creditPackBrazilPaymentNotice");
-      expect(notices).toHaveLength(visible ? 2 : 0);
-      for (const notice of notices) {
-        expect(notice.closest("#pricing-credit-pack-options")).not.toBeNull();
+      const page = await renderPage();
+      const dialog = screen.queryByRole("dialog", { name: "brazilPaymentsTitle" });
+      expect(Boolean(dialog)).toBe(visible);
+      expect(screen.queryByText("creditPackBrazilPaymentNotice")).toBeNull();
+      if (dialog) {
+        for (const method of ["Pix", "Boleto", "Mercado Pago", "PicPay"]) {
+          expect(within(dialog).getByText(method)).toBeTruthy();
+        }
+        fireEvent.click(within(dialog).getByRole("button", { name: "brazilPaymentsClose" }));
+        expect(screen.queryByRole("dialog")).toBeNull();
+        page.unmount();
+        await renderPage();
+        expect(screen.queryByRole("dialog")).toBeNull();
       }
     } finally {
+      HTMLDialogElement.prototype.showModal = show;
+      HTMLDialogElement.prototype.close = close;
       mockLocale.value = "en";
       mockRequestHeaders.clear();
+      sessionStorage.clear();
       vi.unstubAllEnvs();
     }
   });

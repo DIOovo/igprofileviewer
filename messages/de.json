@@ -904,6 +904,23 @@
     },
     "bottomCtaHighlightsLink": "Zum Highlights-Viewer"
   },
+  "lookupCreditOffer": {
+    "title": "Deine kostenlose Abfrage ist aufgebraucht",
+    "siteBudgetTitle": "Das Tageslimit für kostenlose Abfragen ist erreicht",
+    "description": "Mach mit dem günstigsten einmaligen Paket pro Credit weiter.",
+    "value": "{lookups} für {price}",
+    "terms": "{credits, number} Credits · Einmalkauf · {months, number} Monate gültig",
+    "buy": "Credit-Paket für {price} kaufen",
+    "compare": "Pakete und Abos vergleichen",
+    "close": "Schließen",
+    "allowance": {
+      "profile": "bis zu {count, number} Profilabfragen",
+      "post": "bis zu {count, number} Beitragsabfragen",
+      "story": "bis zu {count, number} Story-Abfragen",
+      "highlights": "bis zu {count, number} Highlights-Abfragen",
+      "comment": "bis zu {count, number} Kommentarseiten"
+    }
+  },
   "pricing": {
     "title": "Preise — Instagram-Profil-Viewer Pläne | ScanInsta",
     "description": "Jedes Viewer-Tool bietet nach der ScanInsta-Anmeldung 1 kostenlose Abfrage pro UTC-Tag. Bezahlte Pläne enthalten monatliche Credits für unterstützte Profile-, Post-, Story-, Highlights- und Comment-Viewer-Abfragen — ab {startingPrice}/Monat.",

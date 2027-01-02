@@ -904,6 +904,23 @@
     },
     "bottomCtaHighlightsLink": "Abrir o visualizador de destaques"
   },
+  "lookupCreditOffer": {
+    "title": "Você já usou a consulta grátis",
+    "siteBudgetTitle": "O limite de consultas grátis de hoje foi atingido",
+    "description": "Continue com o pacote avulso com o melhor preço por crédito.",
+    "value": "{lookups} por {price}",
+    "terms": "{credits, number} créditos · Compra avulsa · Válido por {months, number} meses",
+    "buy": "Comprar pacote por {price}",
+    "compare": "Comparar pacotes e planos",
+    "close": "Fechar",
+    "allowance": {
+      "profile": "até {count, number} consultas de perfil",
+      "post": "até {count, number} consultas de publicações",
+      "story": "até {count, number} consultas de Stories",
+      "highlights": "até {count, number} consultas de Destaques",
+      "comment": "até {count, number} páginas de comentários"
+    }
+  },
   "pricing": {
     "title": "Planos — Planos do Visualizador de Perfil do Instagram | ScanInsta",
     "description": "Cada ferramenta oferece 1 pesquisa gratuita por dia UTC após o login no ScanInsta. Os planos pagos adicionam Credits mensais para consultas compatíveis nos Viewers de Perfil, Post, Story, Destaques e Comentários — a partir de {startingPrice}/mês.",
@@ -923,7 +940,13 @@
     "allPlansItem3": "Funciona no seu navegador",
     "extraCreditPacks": "Pacotes de créditos extras",
     "creditPackTagline": "Compre créditos quando precisar, sem assinatura. Com uma assinatura, você recebe novos créditos todo mês.",
-    "creditPackBrazilPaymentNotice": "Confira as opções de pagamento locais disponíveis ao finalizar a compra.",
+    "brazilPaymentsTitle": "Formas de pagamento no Brasil",
+    "brazilPaymentsDescription": "Os pacotes de créditos com pagamento único em dólar podem oferecer estas opções no checkout da Waffo.",
+    "brazilPaymentsMethods": "Métodos de pagamento brasileiros",
+    "brazilPaymentsEligibility": "Com uma opção local, você paga em reais. Os métodos disponíveis aparecem ao finalizar a compra.",
+    "brazilPaymentsViewPacks": "Ver pacotes de créditos",
+    "brazilPaymentsChooseUsd": "Escolher USD na página",
+    "brazilPaymentsClose": "Fechar",
     "credits": "{count} créditos",
     "buy": "Comprar",
     "creditPackNote1": "Válido por 12 meses",

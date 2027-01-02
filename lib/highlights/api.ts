@@ -1,3 +1,4 @@
+import { PAID_VIEWER_CREDIT_COST } from "@/lib/entitlements/viewer-costs";
 import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
@@ -292,7 +293,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
           operationId: passOperationId,
           operation: options.operation,
           requestFingerprint: targetHash,
-          credits: 1,
+          credits: PAID_VIEWER_CREDIT_COST.highlights,
         });
     if (!reserved.ok) {
       if (isPassReservationFailure(reserved)) {
@@ -363,7 +364,7 @@ export async function runHighlightsLookup<T extends HighlightsResponse>(options:
       accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
       usernameHash: targetHash,
-      credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
+      credits: paymentMethod === "pass" || providerFailure ? 0 : PAID_VIEWER_CREDIT_COST.highlights,
       operation: options.operation,
       cacheHit: lookup.cacheHit,
       plan: identity.plan,

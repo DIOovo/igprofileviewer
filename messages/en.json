@@ -909,6 +909,23 @@
     },
     "bottomCtaHighlightsLink": "Open the Highlights Viewer"
   },
+  "lookupCreditOffer": {
+    "title": "You’ve used your free lookup",
+    "siteBudgetTitle": "Today’s free lookup limit has been reached",
+    "description": "Continue with the best-value one-time credit pack.",
+    "value": "{price} for {lookups}",
+    "terms": "{credits, number} Credits · One-time purchase · Valid for {months, number} months",
+    "buy": "Buy credit pack for {price}",
+    "compare": "Compare packs and plans",
+    "close": "Close",
+    "allowance": {
+      "profile": "up to {count, number} profile lookups",
+      "post": "up to {count, number} post lookups",
+      "story": "up to {count, number} Story lookups",
+      "highlights": "up to {count, number} Highlights lookups",
+      "comment": "up to {count, number} comment pages"
+    }
+  },
   "pricing": {
     "title": "Pricing — Instagram Profile Viewer Plans | ScanInsta",
     "description": "Each viewer tool offers 1 free lookup per UTC day after ScanInsta sign-in. Paid plans add monthly Credits for supported Profile, Post, Story, Highlights and Comment Viewer lookups — from {startingPrice}/month.",

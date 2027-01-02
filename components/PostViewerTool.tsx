@@ -242,7 +242,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
           <p className="font-semibold">{t("tool.errorTitle")}</p>
           <p className="mt-1">{result.error.message}</p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <QuotaUpgradeLink tool="post" code={result.error.code} />
+            <QuotaUpgradeLink tool="post" code={result.error.code} currency={currency} />
             <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
           </div>
         </div>
@@ -253,7 +253,7 @@ export default function PostViewerTool({ currency = "USD" }: { currency?: Curren
           <p className="font-semibold">{t("tool.errorTitle")}</p>
           <p className="mt-1">{result.error.message}</p>
           {isLookupQuotaWall(result.error.code) ? (
-            <div className="mt-2"><QuotaUpgradeLink tool="post" code={result.error.code} /></div>
+            <div className="mt-2"><QuotaUpgradeLink tool="post" code={result.error.code} currency={currency} /></div>
           ) : result.error.pricingUrl ? <a href={result.error.pricingUrl} className="mt-2 inline-block font-semibold text-indigo-700">{t("tool.errorPricingLink")}</a> : null}
         </div>
       ) : null}

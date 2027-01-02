@@ -1,3 +1,4 @@
+import { PAID_VIEWER_CREDIT_COST } from "@/lib/entitlements/viewer-costs";
 import { withLookupFeedback } from "@/lib/feedback/config";
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -242,7 +243,7 @@ export async function POST(request: Request) {
       operationId: passOperationId,
       operation: "post_lookup",
       requestFingerprint: targetHash,
-      credits: 1,
+      credits: PAID_VIEWER_CREDIT_COST.post,
     });
     if (!reserved.ok) {
       if (isPassReservationFailure(reserved)) {
@@ -289,7 +290,7 @@ export async function POST(request: Request) {
     await store.recordUsage({
       requestId, accountId: identity.kind === "account" ? identity.accountId : null,
       anonymousIdentityHash: identity.kind === "anonymous" ? identity.identityHash : null,
-      usernameHash: targetHash, credits: paymentMethod === "pass" || providerFailure ? 0 : 1,
+      usernameHash: targetHash, credits: paymentMethod === "pass" || providerFailure ? 0 : PAID_VIEWER_CREDIT_COST.post,
       operation: "post_lookup", cacheHit: lookup.cacheHit, plan: identity.plan,
       allocations: reservation.allocations, providerCallPerformed: providerCalled,
       providerCreditsUsed: providerCalled ? lookup.providerCreditsUsed : 0,

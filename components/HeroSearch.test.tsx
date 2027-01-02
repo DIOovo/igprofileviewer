@@ -289,6 +289,7 @@ describe("HeroSearch", () => {
     enterUsername();
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
     expect(await screen.findByText(/Free lookups reset on/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
     const useCredit = await screen.findByRole("button", { name: "Use 1 Credit to continue" }) as HTMLButtonElement;
     expect(useCredit.disabled).toBe(true);
     fireEvent.click(screen.getByText("Complete verification"));
@@ -309,6 +310,7 @@ describe("HeroSearch", () => {
     fireEvent.click(await screen.findByText("Complete verification"));
     enterUsername();
     fireEvent.click(screen.getByRole("button", { name: "View Profile" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
     const upgrade = await screen.findByRole("link", { name: "Upgrade to continue" });
     expect(upgrade.getAttribute("href")).toBe("/pricing");
     upgrade.addEventListener("click", (event) => event.preventDefault());

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CommentViewerTool from "@/components/CommentViewerTool";
 import JsonLd from "@/components/JsonLd";
+import { resolveCurrency } from "@/lib/currency-server";
 import { COMMENT_EXPORT_PATH } from "@/lib/comments/export";
 import { buildPageMetadata } from "@/lib/i18n/page-metadata";
 import { normalizeInstagramPostUrl } from "@/lib/post/url";
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InstagramCommentsExport({ params, searchParams }: Props) {
   if ((await params).locale !== "en") notFound();
-  const postUrl = normalizeInstagramPostUrl((await searchParams).post)?.url ?? "";
+  const [search, currency] = await Promise.all([searchParams, resolveCurrency("en")]);
+  const postUrl = normalizeInstagramPostUrl(search.post)?.url ?? "";
 
   return (
     <>
@@ -47,7 +49,7 @@ export default async function InstagramCommentsExport({ params, searchParams }: 
               Paste a public Instagram post or Reel link, preview its available comments, and save the results as CSV or Excel.
             </p>
           </div>
-          <CommentViewerTool key={postUrl} exportMode initialPostUrl={postUrl} />
+          <CommentViewerTool key={postUrl} currency={currency} exportMode initialPostUrl={postUrl} />
         </div>
       </section>
 

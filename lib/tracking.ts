@@ -28,6 +28,7 @@ export const TRACKING_EVENTS = {
   profileSuccess: "Profile: Success",
   profileFailed: "Profile: Failed",
   profileFreeLimitReached: "Profile: Free Limit Reached",
+  quotaUpgradeShown: "Quota: Upgrade Shown",
   quotaUpgradeClicked: "Quota: Upgrade Clicked",
 } as const;
 
@@ -41,7 +42,7 @@ export type CheckoutPlan =
 
 export type CheckoutBilling = "monthly" | "yearly" | "one_time";
 
-export type CheckoutEventSource = "pricing" | "account";
+export type CheckoutEventSource = "pricing" | "account" | "quota_offer";
 
 export type LoginEventSource = "header" | "mobile_menu";
 

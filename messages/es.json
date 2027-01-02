@@ -463,6 +463,23 @@
     "confirmedDescription": "El saldo verificado de tu cuenta es ahora de {count} One-Time Pass.",
     "returnToTool": "Volver a la herramienta"
   },
+  "lookupCreditOffer": {
+    "title": "Ya usaste tu consulta gratis",
+    "siteBudgetTitle": "Se alcanzó el límite de consultas gratis de hoy",
+    "description": "Continúa con el paquete de créditos de pago único que más cunde.",
+    "value": "{lookups} por {price}",
+    "terms": "{credits, number} créditos · Pago único · Válido durante {months, number} meses",
+    "buy": "Comprar paquete por {price}",
+    "compare": "Comparar paquetes y planes",
+    "close": "Cerrar",
+    "allowance": {
+      "profile": "hasta {count, number} consultas de perfil",
+      "post": "hasta {count, number} consultas de publicaciones",
+      "story": "hasta {count, number} consultas de Stories",
+      "highlights": "hasta {count, number} consultas de Highlights",
+      "comment": "hasta {count, number} páginas de comentarios"
+    }
+  },
   "pricing": {
     "purchaseOptions": "Opciones de compra",
     "creditPacksTab": "Paquetes de créditos",

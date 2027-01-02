@@ -412,6 +412,7 @@ export default function HeroSearch({
 
         {status.type === "error" && FREE_LIMIT_CODES.has(status.code) ? (
           <ProfileFreeLookupNotice
+            currency={currency}
             siteBudgetReached={status.code === "FREE_VIEWER_BUDGET_REACHED"}
             code={status.code}
             freeResetsAt={status.freeResetsAt}
@@ -442,7 +443,7 @@ export default function HeroSearch({
               onRetry={!isLookupQuotaWall(status.code) && lastUsername ? () => void runLookup(lastUsername) : undefined}
             />
             {isLookupQuotaWall(status.code) ? (
-              <div className="mt-3 text-center"><QuotaUpgradeLink tool="profile" code={status.code} /></div>
+              <div className="mt-3 text-center"><QuotaUpgradeLink tool="profile" code={status.code} currency={currency} /></div>
             ) : null}
           </>
         ) : null}

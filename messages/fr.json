@@ -904,6 +904,23 @@
     },
     "bottomCtaHighlightsLink": "Ouvrir la visionneuse de highlights"
   },
+  "lookupCreditOffer": {
+    "title": "Vous avez utilisé votre recherche gratuite",
+    "siteBudgetTitle": "La limite de recherches gratuites du jour est atteinte",
+    "description": "Continuez avec le pack de crédits sans abonnement le plus avantageux.",
+    "value": "{lookups} pour {price}",
+    "terms": "{credits, number} crédits · Achat unique · Valable {months, number} mois",
+    "buy": "Acheter le pack pour {price}",
+    "compare": "Comparer les packs et les abonnements",
+    "close": "Fermer",
+    "allowance": {
+      "profile": "jusqu’à {count, number} recherches de profils",
+      "post": "jusqu’à {count, number} recherches de publications",
+      "story": "jusqu’à {count, number} recherches de stories",
+      "highlights": "jusqu’à {count, number} recherches de stories à la une",
+      "comment": "jusqu’à {count, number} pages de commentaires"
+    }
+  },
   "pricing": {
     "title": "Tarifs — Forfaits Visionneuse de profils Instagram | ScanInsta",
     "description": "Chaque outil offre 1 recherche gratuite par jour UTC après connexion à ScanInsta. Les forfaits payants ajoutent des crédits mensuels pour les recherches compatibles dans Profile, Post, Story, Highlights et Comment Viewer — à partir de {startingPrice}/mois.",

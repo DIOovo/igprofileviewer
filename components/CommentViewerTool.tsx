@@ -8,6 +8,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { BadgeCheck, CircleUserRound, Heart, MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { Currency } from "@/lib/currency";
 import { localizedPath } from "@/lib/auth/paths";
 import { COMMENT_EXPORT_PATH, commentExportRows, commentsToCsv } from "@/lib/comments/export";
 import { normalizeInstagramPostUrl } from "@/lib/post/url";
@@ -90,9 +91,11 @@ type LoadedComments = {
 let exportHandoff: LoadedComments | undefined;
 
 export default function CommentViewerTool({
+  currency = "USD",
   exportMode = false,
   initialPostUrl = "",
 }: {
+  currency?: Currency;
   exportMode?: boolean;
   initialPostUrl?: string;
 } = {}) {
@@ -365,7 +368,7 @@ export default function CommentViewerTool({
           ) : null}
           {result.error.code === "AUTH_REQUIRED" ? <a href={signInHref} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.signIn")}</a> : null}
           {isLookupQuotaWall(result.error.code) ? (
-            <div className="mt-2"><QuotaUpgradeLink tool="comment" code={result.error.code} /></div>
+            <div className="mt-2"><QuotaUpgradeLink tool="comment" code={result.error.code} currency={currency} /></div>
           ) : result.error.actionUrl === "/pricing" ? <a href={localizedPath(locale, "/pricing")} className="mt-2 inline-flex font-semibold text-indigo-700">{t("tool.pricing")}</a> : null}
         </div>
       ) : null}

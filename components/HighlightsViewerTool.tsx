@@ -52,7 +52,9 @@ function HighlightDetail({
   listUsername,
   onPassConsumed,
   freeExperiment,
+  currency,
 }: {
+  currency: Currency;
   freeExperiment?: boolean;
   highlight: InstagramHighlightSummary;
   siteKey: string;
@@ -132,7 +134,7 @@ function HighlightDetail({
         <div className="mt-5 rounded-xl bg-amber-50 p-4 text-center">
           <p role="alert" className="text-sm text-amber-800">{messageFor(result)}</p>
           {isLookupQuotaWall(result.error.code) ? (
-            <div className="mt-3"><QuotaUpgradeLink tool="highlights" code={result.error.code} /></div>
+            <div className="mt-3"><QuotaUpgradeLink tool="highlights" code={result.error.code} currency={currency} /></div>
           ) : (
             <button type="button" onClick={() => { setResult(null); setAttempt((value) => value + 1); }} className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-700">{t("tool.detailTryAgain")}</button>
           )}
@@ -371,7 +373,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           <p className="font-semibold">{t("tool.errorTitle")}</p>
           <p className="mt-1">{result.error.message}</p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <QuotaUpgradeLink tool="highlights" code={result.error.code} />
+            <QuotaUpgradeLink tool="highlights" code={result.error.code} currency={currency} />
             <button type="button" onClick={() => { handleBillingModeChange("credits"); setResult(null); }} className="font-semibold text-indigo-700">{t("tool.useCredits")}</button>
           </div>
         </div>
@@ -383,7 +385,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
         <div role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-800">
           <p>{messageFor(result)}</p>
           {isLookupQuotaWall(result.error.code) ? (
-            <div className="mt-2"><QuotaUpgradeLink tool="highlights" code={result.error.code} /></div>
+            <div className="mt-2"><QuotaUpgradeLink tool="highlights" code={result.error.code} currency={currency} /></div>
           ) : null}
         </div>
       ) : null}
@@ -418,6 +420,7 @@ export default function HighlightsViewerTool({ currency = "USD" }: { currency?: 
           </div>
           {selected && siteKey ? (
             <HighlightDetail
+              currency={currency}
               key={selected.id}
               highlight={selected}
               freeExperiment={offer?.eligible === true && billingMode === "free"}

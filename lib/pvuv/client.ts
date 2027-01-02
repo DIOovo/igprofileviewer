@@ -61,5 +61,6 @@ export const PVUV_EVENT_MAP: Record<string, string> = {
   "Profile: Success": "lookup_success",
   "Profile: Failed": "lookup_failed",
   "Profile: Free Limit Reached": "free_limit_reached",
+  "Quota: Upgrade Shown": "quota_upgrade_shown",
   "Quota: Upgrade Clicked": "quota_upgrade_clicked",
 };

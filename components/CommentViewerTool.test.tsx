@@ -45,12 +45,23 @@ const comment = {
 };
 
 describe("CommentViewerTool", () => {
+  const showModal = HTMLDialogElement.prototype.showModal;
+  const close = HTMLDialogElement.prototype.close;
+
   beforeEach(() => {
     vi.stubGlobal("crypto", { randomUUID: vi.fn(() => "22222222-2222-4222-8222-222222222222") });
+    sessionStorage.clear();
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event("close"));
+    };
   });
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    HTMLDialogElement.prototype.showModal = showModal;
+    HTMLDialogElement.prototype.close = close;
   });
 
   it("switches sort and appends a cursor page without duplicating comments", async () => {
@@ -172,7 +183,8 @@ describe("CommentViewerTool", () => {
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     fireEvent.click(screen.getByRole("button", { name: "View Comments" }));
 
-    const useCredits = await screen.findByRole("button", { name: "Use 5 Credits instead" });
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    const useCredits = screen.getByRole("button", { name: "Use 5 Credits instead" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     fireEvent.click(useCredits);
     expect(screen.getByRole("button", { name: "5 Credits" }).getAttribute("aria-pressed")).toBe("true");

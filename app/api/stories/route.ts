@@ -1,3 +1,4 @@
+import { PAID_VIEWER_CREDIT_COST } from "@/lib/entitlements/viewer-costs";
 import { withLookupFeedback } from "@/lib/feedback/config";
 import { requestChatgptGrant, CHATGPT_LIMIT_MESSAGE } from "@/lib/experiments/chatgpt";
 import { reportChatgptQuery } from "@/lib/experiments/chatgpt-server";
@@ -29,7 +30,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 4_096;
-const PAID_STORY_CREDITS = 5;
+const PAID_STORY_CREDITS = PAID_VIEWER_CREDIT_COST.story;
 const FREE_VIEWER_PROVIDER_CALLS_PER_UTC_DAY = 100;
 const PROVIDER_FAILURES = new Set<StoryLookupErrorCode>([
   "UPSTREAM_TIMEOUT",
