@@ -35,6 +35,8 @@
       "triggers": { "crons": ["0 1 * * *", "17 3 * * *"] },
       "vars": {
         "SCANINSTA_DEPLOYMENT_ENV": "production",
+        "PROFILE_MONITOR_TRIAL_ENABLED": "true",
+        "WAFFO_PRODUCT_PROFILE_MONITOR_MONTHLY": "PROD_4dAyncKLxgLl2GWdhJC8nr",
         "CLARITY_PROJECT_ID": "1023lsn6qy2",
         "TIKHUB_PROFILE_ABOUT_DAILY_LIMIT": "10",
         "SANDBASE_PROFILE_DAILY_LIMIT": "40",

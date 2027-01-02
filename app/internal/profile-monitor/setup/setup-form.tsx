@@ -3,11 +3,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { localizedPath, profileMonitorSignInPath } from "@/lib/auth/paths";
+import ProfileMonitorCheckoutButton from "@/components/ProfileMonitorCheckoutButton";
+import type { MonitorState } from "@/lib/profile/monitor-access";
 
-type State = "ready" | "pending" | "active" | "stopped" | "feedUnavailable";
-type Result = { state: State; username: string | null };
+type Result = { state: MonitorState; username: string | null; trialEndsAt?: string; paid?: boolean; hasSubscription?: boolean };
 type SetupError = "unavailable" | "notApproved" | "unverified" | "signedOut" | "invalid" | "conflict" | "error";
-type Action = "status" | "bind" | "stop";
+type Action = "status" | "bind" | "stop" | "startTrial";
 
 async function manage(action: Action, username?: string): Promise<Result> {
   const response = await fetch("/api/profile-monitor/manage", {
@@ -25,9 +26,12 @@ async function manage(action: Action, username?: string): Promise<Result> {
   throw new Error("error");
 }
 
-export default function MonitorSetup({ initialResult, initialError }: {
+export default function MonitorSetup({ initialResult, initialError, trialEnabled, checkoutEnabled, checkoutReturned }: {
   initialResult: Result | null;
   initialError?: SetupError;
+  trialEnabled: boolean;
+  checkoutEnabled: boolean;
+  checkoutReturned: boolean;
 }) {
   const t = useTranslations("profileMonitoring");
   const locale = useLocale();
@@ -43,7 +47,7 @@ export default function MonitorSetup({ initialResult, initialError }: {
     setBusy(true);
     setError("");
     const form = new FormData(event.currentTarget);
-    const action = result?.state === "ready" ? "bind" : "stop";
+    const action = result?.state === "ready" ? "bind" : result?.state === "trialReady" ? "startTrial" : "stop";
     try {
       setResult(await manage(action, String(form.get("username") ?? "")));
     } catch (cause) {
@@ -73,6 +77,42 @@ export default function MonitorSetup({ initialResult, initialError }: {
           href={profileMonitorSignInPath(locale)}>{t("signIn")}</a>}
         {error === "notApproved" && <a className="mt-4 inline-block text-sm font-semibold text-indigo-700 underline"
           href={`${localizedPath(locale, "/")}#search`}>{t("backToProfile")}</a>}
+        {result?.state === "trialReady" && !trialEnabled && (
+          <p className="mt-6 text-sm text-slate-800" role="status">{t("unavailable")}</p>
+        )}
+        {result?.state === "trialReady" && trialEnabled && (
+          <form onSubmit={submit} className="mt-6 space-y-4">
+            <p className="text-sm text-slate-800">{t("trialReady")}</p>
+            <label className="block text-sm font-medium text-slate-800">
+              {t("username")}
+              <input name="username" required maxLength={200} autoCapitalize="none" spellCheck={false}
+                placeholder="@username" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+            </label>
+            <button type="submit" disabled={busy}
+              className="min-h-11 rounded-lg bg-indigo-700 px-4 font-semibold text-white disabled:opacity-60">
+              {t(busy ? "loading" : "startTrial")}
+            </button>
+          </form>
+        )}
+        {result?.trialEndsAt && result.state !== "trialExpired" && result.state !== "stopped" && (
+          <p className="mt-5 text-sm text-indigo-800">
+            {t("trialEnds", { date: new Intl.DateTimeFormat(locale, {
+              dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
+            }).format(new Date(result.trialEndsAt)) })}
+          </p>
+        )}
+        {result?.state === "trialExpired" && (
+          <div className="mt-6 space-y-3">
+            <p className="text-sm text-slate-800" role="status">{t("trialExpired")}</p>
+            {checkoutReturned && <p className="text-sm text-slate-700" role="status">{t("checkoutReturned")}</p>}
+            {checkoutEnabled && !result.hasSubscription && (
+              <>
+                <ProfileMonitorCheckoutButton />
+                <p className="text-sm text-slate-700">{t("subscriptionTerms")}</p>
+              </>
+            )}
+          </div>
+        )}
         {result?.state === "ready" && (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block text-sm font-medium text-slate-800">
@@ -89,11 +129,18 @@ export default function MonitorSetup({ initialResult, initialError }: {
         {(result?.state === "pending" || result?.state === "active" || result?.state === "feedUnavailable") && (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <p className="text-sm text-slate-800" role="status">{t(result.state, { username: result.username ?? "" })}</p>
-            <button type="submit" disabled={busy}
-              className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 disabled:opacity-60">
-              {t(busy ? "loading" : "stop")}
-            </button>
+            {result.paid && <p className="text-sm font-medium text-indigo-800">{t("subscriptionActive")}</p>}
+            {!result.hasSubscription && (
+              <button type="submit" disabled={busy}
+                className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 disabled:opacity-60">
+                {t(busy ? "loading" : "stop")}
+              </button>
+            )}
           </form>
+        )}
+        {result?.hasSubscription && (
+          <a className="mt-4 inline-block text-sm font-semibold text-indigo-700 underline"
+            href="https://pancake.waffo.ai/consumer/portal/login">{t("manageSubscription")}</a>
         )}
         {result?.state === "stopped" && <p className="mt-6 text-sm text-slate-800" role="status">{t("stopped")}</p>}
       </div>

@@ -82,6 +82,17 @@ describe("profile monitoring", () => {
     ]);
   });
 
+  it("does not query the provider when the monitor has expired between listing and claiming it", async () => {
+    const row = { confirmation_id: appId, monitor_username: "someone", monitor_account_id: null, monitor_watermark: null };
+    const query = vi.fn().mockResolvedValueOnce([row]).mockResolvedValue([]);
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    expect(await runProfileMonitor({ query } as DatabaseClient, { apiKey: "test-only", sender, now }))
+      .toMatchObject({ checked: 0, skipped: 1 });
+    expect(query.mock.calls[1][0]).toContain("w.monitor_trial_ends_at > statement_timestamp()");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("sends the automatic monitoring approval template when a target was saved with the invitation", async () => {
     const link = "https://www.instagram.com/example.studio/";
     const query = vi.fn().mockResolvedValueOnce([{

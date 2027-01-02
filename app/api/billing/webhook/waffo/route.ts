@@ -5,6 +5,7 @@ import { createDatabaseFromEnv } from "@/lib/db";
 import { processWaffoWebhookEvent, type WaffoWebhookEvent } from "@/lib/billing/webhook";
 import { recordWaffoPurchaseConversion } from "@/lib/billing/purchase-conversion";
 import { reportWaffoPayment } from "@/lib/billing/pvuv";
+import { isMonitorWebhook, processMonitorWebhook } from "@/lib/profile/monitor-billing";
 
 export async function POST(request: Request) {
   // Signature is computed over the raw body, so read it unparsed and verify
@@ -38,6 +39,11 @@ export async function POST(request: Request) {
 
   let result;
   try {
+    if (isMonitorWebhook(event)) {
+      const outcome = await processMonitorWebhook(db, event);
+      console.info("[billing:webhook:monitor]", { eventType: event.eventType, eventId: event.id, outcome });
+      return new Response("OK", { status: 200 });
+    }
     result = await processWaffoWebhookEvent(db, event);
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause);

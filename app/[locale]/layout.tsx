@@ -10,6 +10,9 @@ import Footer from "@/components/Footer";
 import ClarityAnalytics from "@/components/ClarityAnalytics";
 import FeedLogWidget from "@/components/FeedLogWidget";
 import PlausibleClickTracker from "@/components/PlausibleClickTracker";
+import ProfileMonitorTrialOffer from "@/components/ProfileMonitorTrialOffer";
+import { monitorCheckoutEnabled } from "@/lib/profile/monitor-billing";
+import { monitorEnabled } from "@/lib/profile/monitor-access";
 import PvuvAnalytics from "@/components/PvuvAnalytics";
 import { ogImage, site } from "@/lib/site";
 import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/analytics/internal";
@@ -79,6 +82,7 @@ export default async function LocaleLayout({
         <Footer />
 
         <FeedLogWidget />
+        {monitorEnabled() && monitorCheckoutEnabled() && <ProfileMonitorTrialOffer />}
         {!analyticsExcluded && <PlausibleClickTracker />}
       </NextIntlClientProvider>
 

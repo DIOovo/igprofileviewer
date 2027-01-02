@@ -106,3 +106,28 @@ describe("monitor waitlist confirmation", () => {
     expect(provider).not.toHaveBeenCalled();
   });
 });
+
+describe("automatic monitor trial registration", () => {
+  beforeEach(() => {
+    vi.stubEnv("PROFILE_MONITOR_ENABLED", "true");
+    vi.stubEnv("PROFILE_MONITOR_TRIAL_ENABLED", "true");
+  });
+
+  it("starts a guest trial directly after submission", async () => {
+    mocks.query.mockResolvedValueOnce([{ admitted: true }]);
+    const response = await POST(signup());
+    expect(await response.json()).toEqual({ status: "trial_received" });
+    expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
+      "select public.start_profile_monitor_trial($1, $2, $3) as admitted",
+      ["pilot@example.test", "en", "nasa"],
+    );
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it("shows a retryable capacity response when the daily budget has been reached", async () => {
+    mocks.query.mockResolvedValueOnce([{ admitted: false }]);
+    const response = await POST(signup());
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ status: "trial_capacity" });
+  });
+});

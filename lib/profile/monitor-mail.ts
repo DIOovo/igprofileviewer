@@ -7,6 +7,7 @@ import { sendResendEmail } from "@/lib/email/resend";
 import { profileMonitorSetupPath } from "@/lib/auth/paths";
 import { site } from "@/lib/site";
 import type { monitorSender } from "./monitor-access";
+import { MONITOR_HAS_ACCESS } from "./monitor-trial";
 
 type Sender = NonNullable<ReturnType<typeof monitorSender>>;
 
@@ -34,7 +35,8 @@ export async function sendMonitorMail(db: DatabaseClient, id: string, sender: Se
      set first_attempt_at = coalesce(m.first_attempt_at, now()), lease_until = now() + interval '1 minute'
      from public.profile_monitor_waitlist w
      where m.id = $1 and w.confirmation_id = m.application_id
-       and w.monitor_slot is not null and w.monitor_stopped_at is null and m.sent_at is null
+       and w.monitor_stopped_at is null and m.sent_at is null
+       and ${MONITOR_HAS_ACCESS}
        and (m.lease_until is null or m.lease_until <= now())
        and (m.first_attempt_at is null or m.first_attempt_at > now() - interval '23 hours')
      returning w.email, w.locale, w.monitor_username, m.kind, m.links`, [id],

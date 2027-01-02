@@ -3,6 +3,7 @@ import "server-only";
 import type { DatabaseClient } from "@/lib/db";
 import { fetchMonitorFeed, measureMonitorChanges } from "./monitor-feed";
 import { sendMonitorMail } from "./monitor-mail";
+import { MONITOR_HAS_ACCESS } from "./monitor-trial";
 
 interface Subscription extends Record<string, unknown> {
   confirmation_id: string;
@@ -14,7 +15,12 @@ interface Subscription extends Record<string, unknown> {
 async function checkProfile(db: DatabaseClient, username: string, subscriptions: Subscription[], now: Date, apiKey: string) {
   const day = now.toISOString().slice(0, 10);
   const claim = await db.query(
-    `insert into public.profile_monitor_checks as checks (username, checked_day) values ($1, $2)
+    `insert into public.profile_monitor_checks as checks (username, checked_day)
+     select $1::text, $2::date
+     where exists (
+       select 1 from public.profile_monitor_waitlist w
+       where w.monitor_username = $1 and w.monitor_stopped_at is null and ${MONITOR_HAS_ACCESS}
+     )
      on conflict (username) do update set checked_day = excluded.checked_day, available = null
      where checks.checked_day < excluded.checked_day
      returning username`, [username, day],
@@ -34,9 +40,9 @@ async function checkProfile(db: DatabaseClient, username: string, subscriptions:
     const { watermark, links } = measureMonitorChanges(feed, sub.monitor_watermark, now);
     await db.query(
       `with advanced as (
-         update public.profile_monitor_waitlist
+         update public.profile_monitor_waitlist w
          set monitor_account_id = $3, monitor_watermark = $5
-         where confirmation_id = $1 and monitor_username = $2 and monitor_slot is not null
+         where confirmation_id = $1 and monitor_username = $2 and ${MONITOR_HAS_ACCESS}
            and monitor_stopped_at is null and monitor_watermark is not distinct from $4::timestamptz
          returning confirmation_id
        )
@@ -55,8 +61,8 @@ export async function runProfileMonitor(
 ) {
   const subscriptions = await db.query<Subscription>(
     `select confirmation_id, monitor_username, monitor_account_id, monitor_watermark::text as monitor_watermark
-     from public.profile_monitor_waitlist where monitor_slot is not null
-       and monitor_stopped_at is null and monitor_username is not null order by monitor_slot`,
+     from public.profile_monitor_waitlist w where monitor_stopped_at is null and monitor_username is not null
+       and ${MONITOR_HAS_ACCESS} order by monitor_slot nulls last, w.confirmation_id`,
   );
   const targets = new Map<string, Subscription[]>();
   for (const sub of subscriptions) {
@@ -81,7 +87,8 @@ export async function runProfileMonitor(
   const pending = await db.query<{ id: string }>(
     `select m.id from public.profile_monitor_mail m join public.profile_monitor_waitlist w
        on w.confirmation_id = m.application_id
-     where m.sent_at is null and w.monitor_slot is not null and w.monitor_stopped_at is null
+     where m.sent_at is null and w.monitor_stopped_at is null
+       and ${MONITOR_HAS_ACCESS}
        and (m.lease_until is null or m.lease_until <= now())
        and (m.first_attempt_at is null or m.first_attempt_at > now() - interval '23 hours')
      order by m.checked_day, m.id limit 40`,

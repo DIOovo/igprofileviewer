@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { locales, type Locale } from "@/i18n/config";
 import { createDatabaseFromEnv } from "@/lib/db";
+import { monitorTrialEnabled, requestMonitorTrial } from "@/lib/profile/monitor-trial";
 import { monitorWaitlistSender, registerMonitorWaitlist } from "@/lib/profile/monitor-waitlist";
 import { normalizeInstagramUsername } from "@/lib/profile/username";
 import { allowPublicForm, normalizedEmail, publicFormBody } from "@/lib/security/public-form";
@@ -13,6 +14,7 @@ function reply(status: string, code: number) {
 export async function POST(request: Request) {
   if (process.env.PROFILE_MONITOR_WAITLIST_ENABLED !== "true") return reply("unavailable", 404);
   const sender = monitorWaitlistSender();
+  const trial = monitorTrialEnabled();
   if (!sender) return reply("unavailable", 503);
   const body = await publicFormBody(request);
   const email = normalizedEmail(body?.email);
@@ -25,6 +27,11 @@ export async function POST(request: Request) {
     if (!await allowPublicForm(request, "monitor-waitlist", 6)
       || !await allowPublicForm(request, "monitor-waitlist-email", 3, email)
       || !await allowPublicForm(request, "monitor-waitlist-global", 30, "global")) return reply("rate_limited", 429);
+    if (trial) {
+      if (!await requestMonitorTrial(db, email, locale, username)) return reply("trial_capacity", 429);
+      // Avoid disclosing whether an address already belongs to another monitor.
+      return reply("trial_received", 200);
+    }
     const status = await registerMonitorWaitlist(db, email, locale, username, sender);
     return reply(status, status === "registered" ? 200 : 202);
   } catch {

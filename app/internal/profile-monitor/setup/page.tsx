@@ -6,6 +6,8 @@ import { profileMonitorSignInPath } from "@/lib/auth/paths";
 import { createDatabaseFromEnv } from "@/lib/db";
 import { getMonitorAccount } from "@/lib/profile/monitor-account";
 import { manageMonitor, monitorEnabled } from "@/lib/profile/monitor-access";
+import { monitorCheckoutEnabled } from "@/lib/profile/monitor-billing";
+import { monitorTrialEnabled } from "@/lib/profile/monitor-trial";
 import MonitorSetup from "./setup-form";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +17,8 @@ export const metadata = {
   referrer: "no-referrer",
 };
 
-export default async function MonitorSetupPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
-  const { lang } = await searchParams;
+export default async function MonitorSetupPage({ searchParams }: { searchParams: Promise<{ lang?: string; checkout?: string }> }) {
+  const { lang, checkout } = await searchParams;
   const locale = locales.find((value): value is Locale => value === lang) ?? defaultLocale;
   const { profileMonitoring } = await getMessages({ locale });
   if (!monitorEnabled()) return renderSetup(null, "unavailable");
@@ -39,7 +41,8 @@ export default async function MonitorSetupPage({ searchParams }: { searchParams:
     error?: Parameters<typeof MonitorSetup>[0]["initialError"]) {
     return (
       <NextIntlClientProvider locale={locale} messages={{ profileMonitoring }}>
-        <MonitorSetup initialResult={result} initialError={error} />
+        <MonitorSetup initialResult={result} initialError={error} trialEnabled={monitorTrialEnabled()}
+          checkoutEnabled={monitorCheckoutEnabled()} checkoutReturned={checkout === "returned"} />
       </NextIntlClientProvider>
     );
   }

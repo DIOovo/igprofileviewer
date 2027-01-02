@@ -19,6 +19,8 @@ function request(body: object, origin = "https://scaninsta.com") {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("PROFILE_MONITOR_ENABLED", "true");
+  vi.stubEnv("PROFILE_MONITOR_EMAIL_FROM", "monitor@example.test");
+  vi.stubEnv("RESEND_API_KEY", "test-resend-key");
   mocks.incrementBaseRate.mockResolvedValue(1);
   mocks.getSession.mockResolvedValue({ data: { user: { email: "Owner@example.test", emailVerified: true } } });
 });
@@ -54,6 +56,19 @@ describe("signed-in monitoring access", () => {
       ["owner@example.test", "nasa"],
     ]);
     expect(mocks.query.mock.calls[0][0]).toContain("monitor_username is null");
+  });
+
+  it("starts a previously approved trial that was missing a target, using the verified account", async () => {
+    vi.stubEnv("PROFILE_MONITOR_TRIAL_ENABLED", "true");
+    vi.stubEnv("PROFILE_MONITOR_WAITLIST_ENABLED", "true");
+    mocks.query.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { state: "pending", monitor_username: "nasa", trial_ends_at: "2026-12-29T12:00:00Z" },
+    ]);
+    const response = await POST(request({ action: "startTrial", email: "other@example.test", username: "@NASA" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ state: "pending", username: "nasa", trialEndsAt: "2026-12-29T12:00:00.000Z" });
+    expect(mocks.query).toHaveBeenNthCalledWith(1, expect.stringContaining("monitor_username is null"),
+      ["owner@example.test", "nasa"]);
   });
 
   it("rejects requests from other origins before checking session or database", async () => {
